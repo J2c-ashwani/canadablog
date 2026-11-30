@@ -49,6 +49,10 @@ const nextConfig = {
     '/blog/[slug]': ['./lib/data/blog-content/**/*'],
     '/api/products/download-asset': ['./private-assets/templates/**/*'],
   },
+  experimental: {
+    cpus: 4,
+    memoryBasedWorkersCount: true,
+  },
   eslint: {
     ignoreDuringBuilds: false,
   },
