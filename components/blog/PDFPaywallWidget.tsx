@@ -9,7 +9,14 @@ import { ShieldCheck, Check, Mail, Lock, CheckCircle, Loader2, Sparkles, Downloa
 import Link from "next/link"
 
 import { getOrCreateJourneyId, getOrCreateFunnelId, decorateTelemetryPayload } from "@/lib/analytics/journey"
-import { createServerPayPalProductOrder, finalizeServerPayPalProductOrder } from "@/lib/payments/product-checkout-client"
+import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from "@/lib/payments/product-checkout-client"
+import {
+  getPayPalProductSdk,
+  isValidCheckoutEmail,
+  loadPayPalProductSdkScript,
+  resolveProductPayPalClientId,
+  startRedirectPayPalCheckout,
+} from "@/lib/payments/paypal-sdk-client"
 import { trackPurchaseConversion } from "@/lib/analytics/conversion-tracker"
 
 interface PDFPaywallWidgetProps {
@@ -21,16 +28,20 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
   const [email, setEmail] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState("")
-  const isEmailValid = !!(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+  const isEmailValid = isValidCheckoutEmail(email)
   
   const [leadSaved, setLeadSaved] = useState(false)
   const [sdkReady, setSdkReady] = useState(false)
   const [isPurchased, setIsPurchased] = useState(false)
+  const [deliveryUrl, setDeliveryUrl] = useState<string | null>(null)
+  const [redirectingCheckout, setRedirectingCheckout] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
   
   const buttonsRenderedRef = useRef(false)
   const popupOpenedAtRef = useRef<number | null>(null)
-  const paypalClientId = "AeuWqg4P1NhiSmsyZt2lDqXg4K6Fz4_lV_mU9t_l1K-08lQ_v2n2vG1T_w_R5f2R2"
+  const emailRef = useRef(email)
+  useEffect(() => { emailRef.current = email }, [email])
+  const paypalClientId = resolveProductPayPalClientId()
 
   // Track paywall viewed state
   useEffect(() => {
@@ -144,26 +155,46 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
     }
   }
 
-  // Load PayPal SDK
+  // Load PayPal SDK immediately (no email blocker)
   useEffect(() => {
-    if (!leadSaved || isPurchased) return
-    if ((window as any).paypal) { setSdkReady(true); return; }
+    if (isPurchased) return
+    return loadPayPalProductSdkScript({
+      clientId: paypalClientId,
+      onReady: () => setSdkReady(true),
+      onError: () => {
+        console.error("PayPal SDK failed to load.")
+        setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.")
+      },
+    })
+  }, [isPurchased, paypalClientId])
 
-    const script = document.createElement("script")
-    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalClientId)}&currency=USD&intent=capture&components=buttons&enable-funding=card`
-    script.type = "text/javascript"
-    script.async = true
-    script.onload = () => setSdkReady(true)
-    script.onerror = () => {
-      console.error("PayPal SDK failed to load.")
-      setPaymentError("Could not load secure checkout. Please refresh the page.")
+  const handleDirectRedirect = async () => {
+    const cleanEmail = emailRef.current.trim()
+    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
+      setPaymentError("Enter a valid email above, or clear it to use your PayPal email.")
+      return
     }
-    document.head.appendChild(script)
-  }, [leadSaved, isPurchased])
+    setPaymentError(null)
+    setRedirectingCheckout(true)
+    try {
+      const approveUrl = await startRedirectPayPalCheckout({
+        productId: 'guide-companion-kit',
+        email: cleanEmail,
+        name: 'Guide Reader',
+        profileData: { province: 'ON', industry: 'other', revenue: '10-49', goal: 'execute' },
+        attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
+      })
+      window.location.href = approveUrl
+    } catch (err: any) {
+      setPaymentError(err?.message || "Could not start secure checkout. Please try again.")
+      setRedirectingCheckout(false)
+    }
+  }
 
-  // Render PayPal buttons
+  // Render PayPal buttons immediately once SDK is ready
   useEffect(() => {
-    if (!leadSaved || isPurchased || !isEmailValid || !sdkReady || !(window as any).paypal) {
+    const paypalSdk = getPayPalProductSdk()
+    if (isPurchased || !sdkReady || !paypalSdk) {
       buttonsRenderedRef.current = false
       return
     }
@@ -179,38 +210,42 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
     container.innerHTML = ""
 
     try {
-      // Telemetry: paypal_rendered
-      fetch("/api/subscriber/track-activity", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(decorateTelemetryPayload({
-          email,
-          event: "paypal_buttons_rendered"
-        }, "pdf_paywall"))
-      }).catch(() => {});
+      const initialEmail = emailRef.current.trim()
+      if (initialEmail && isValidCheckoutEmail(initialEmail)) {
+        fetch("/api/subscriber/track-activity", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(decorateTelemetryPayload({
+            email: initialEmail,
+            event: "paypal_buttons_rendered"
+          }, "pdf_paywall"))
+        }).catch(() => {});
+      }
 
-      (window as any).paypal.Buttons({
+      paypalSdk.Buttons({
         style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 45 },
         onClick: () => {
           popupOpenedAtRef.current = Date.now();
-          // Telemetry: clicked, popup opened
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email,
-              event: "paypal_button_clicked"
-            }, "pdf_paywall"))
-          }).catch(() => {});
+          const currentEmail = emailRef.current.trim()
+          if (currentEmail && isValidCheckoutEmail(currentEmail)) {
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "paypal_button_clicked"
+              }, "pdf_paywall"))
+            }).catch(() => {});
 
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email,
-              event: "paypal_popup_opened"
-            }, "pdf_paywall"))
-          }).catch(() => {});
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "paypal_popup_opened"
+              }, "pdf_paywall"))
+            }).catch(() => {});
+          }
         },
         onCancel: () => {
           const duration = popupOpenedAtRef.current ? (Date.now() - popupOpenedAtRef.current) / 1000 : 0;
@@ -220,34 +255,25 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
           } else if (duration >= 20) {
             heuristic = "Login/Auth Friction (Closed after > 20s)";
           }
-
-          // Telemetry: payment_cancelled & popup_closed with heuristics
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email,
-              event: "payment_cancelled",
-              heuristicMetadata: heuristic
-            }, "pdf_paywall"))
-          }).catch(() => {});
-
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email,
-              event: "popup_closed",
-              heuristicMetadata: heuristic
-            }, "pdf_paywall"))
-          }).catch(() => {});
+          const currentEmail = emailRef.current.trim()
+          if (currentEmail && isValidCheckoutEmail(currentEmail)) {
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "payment_cancelled",
+                heuristicMetadata: heuristic
+              }, "pdf_paywall"))
+            }).catch(() => {});
+          }
 
           fetch("/api/telemetry", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(decorateTelemetryPayload({
               eventName: "payment_cancelled",
-              sessionId: email || "sess_anonymous",
+              sessionId: currentEmail || "sess_anonymous",
               pagePath: window.location.pathname,
               referrer: document.referrer || "direct",
               productId: "guide-companion-kit",
@@ -260,54 +286,66 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
         },
         createOrder: async () => {
           setPaymentError(null);
+          const currentEmail = emailRef.current.trim();
+          if (currentEmail && !isValidCheckoutEmail(currentEmail)) {
+            throw new Error("Enter a valid email above, or clear it to use your PayPal email.");
+          }
 
-          // Telemetry
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email,
-              event: "guide_companion_checkout_started",
-              guideSlug
-            }, "pdf_paywall"))
-          }).catch(() => {});
+          if (currentEmail) {
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "guide_companion_checkout_started",
+                guideSlug
+              }, "pdf_paywall"))
+            }).catch(() => {});
+          }
 
-          return createServerPayPalProductOrder({
+          const checkout = await createServerPayPalProductCheckout({
             productId: 'guide-companion-kit',
-            email,
+            email: currentEmail,
+            guestCheckout: currentEmail.length === 0,
+            returnPath: window.location.pathname,
             name: 'Guide Reader',
             profileData: { province: 'ON', industry: 'other', revenue: '10-49', goal: 'execute' },
             attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
-          })
+          });
+          return checkout.orderId;
         },
         onApprove: async (_data: any) => {
           try {
             const orderId = _data?.orderID || ''
             if (!orderId) throw new Error('PayPal did not return an order ID.')
             const res = await finalizeServerPayPalProductOrder(orderId)
+            const buyerEmail = res.email || emailRef.current.trim()
+            if (buyerEmail) setEmail(buyerEmail)
+            if (res.deliveryUrl) setDeliveryUrl(res.deliveryUrl)
             trackPurchaseConversion({
               transactionId: orderId,
-              value: typeof res.amountPaid === 'number' ? res.amountPaid : 19,
-              productId: res.productId || 'companion-guide-pdf',
+              value: typeof res.amountPaid === 'number' ? res.amountPaid : 9,
+              productId: res.productId || 'guide-companion-kit',
               productName: res.productName || `${guideName} Guide & Toolkit`,
-              email,
+              email: buyerEmail,
             })
             setIsPurchased(true)
 
-            // Telemetry
-            fetch("/api/subscriber/track-activity", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, event: "guide_companion_purchase_success", guideSlug })
-            }).catch(() => {})
+            if (buyerEmail) {
+              fetch("/api/subscriber/track-activity", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: buyerEmail, event: "guide_companion_purchase_success", guideSlug })
+              }).catch(() => {})
+            }
           } catch (e) {
             console.error("Companion Kit Payment capture error:", e)
-            setPaymentError("An error occurred during payment capture.")
+            setPaymentError("An error occurred during payment capture. Use direct checkout or contact hello@fsidigital.ca.")
           }
         },
         onError: (err: any) => {
           console.error("PayPal Companion Kit Error:", err)
-          setPaymentError("Secure checkout closed or encountered an error.")
+          setPaymentError("Popup was blocked or interrupted. Use the direct PayPal & Card button below.")
           buttonsRenderedRef.current = false
         }
       }).render("#guide-paypal-button")
@@ -315,7 +353,7 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
       console.error("PayPal Companion Kit render exception:", e)
       buttonsRenderedRef.current = false
     }
-  }, [leadSaved, isPurchased, isEmailValid, sdkReady, guideName, guideSlug])
+  }, [isPurchased, sdkReady, guideName, guideSlug])
 
   return (
     <Card className="border-2 border-emerald-600 bg-white rounded-2xl shadow-md overflow-hidden text-left my-8">
@@ -345,11 +383,18 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
             </div>
             <h4 className="text-lg font-bold text-slate-900">Companion Kit Ready!</h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              The {guideName} Implementation Pack is being sent to <strong className="text-slate-800">{email}</strong>. Download link is active in your inbox.
+              The {guideName} Implementation Pack is ready{email ? <> and sent to <strong className="text-slate-800">{email}</strong></> : null}.
             </p>
-            <Button className="bg-slate-850 hover:bg-slate-900 text-white font-bold" asChild>
-              <a href="/grants">Back to Database</a>
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {deliveryUrl && (
+                <Button className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold" asChild>
+                  <a href={deliveryUrl}>Open Download Pack &rarr;</a>
+                </Button>
+              )}
+              <Button className="bg-slate-850 hover:bg-slate-900 text-white font-bold" asChild>
+                <a href="/grants">Back to Database</a>
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-6">
@@ -383,48 +428,57 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
                   <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">One-Time Download</span>
                 </div>
 
-                {!leadSaved ? (
-                  <form onSubmit={handleLeadSubmit} className="space-y-3">
-                    {error && (
-                      <p className="text-[10px] text-red-500 font-bold text-center">{error}</p>
-                    )}
-                    <div className="space-y-1">
-                      <Label htmlFor="guide-email" className="text-[9px] font-bold text-slate-450 uppercase tracking-wider">
-                        Work Email Address
-                      </Label>
-                      <Input
-                        id="guide-email"
-                        type="email"
-                        placeholder="your@business.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="bg-white text-xs h-9"
-                      />
-                    </div>
-                    <Button 
-                      type="submit"
-                      disabled={isSubmitting || !isEmailValid}
-                      className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs"
-                    >
-                      {isSubmitting ? "Saving Email..." : "Continue to Checkout"}
-                    </Button>
-                  </form>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="min-h-[100px]">
-                      {!sdkReady ? (
-                        <div className="flex items-center justify-center py-4 gap-2 text-xs text-slate-400 animate-pulse font-medium">
-                          <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading secure transaction...
-                        </div>
-                      ) : (
-                        <div id="guide-paypal-button" className="w-full"></div>
-                      )}
-                      {paymentError && (
-                        <p className="text-[10px] text-red-500 mt-2 font-bold">{paymentError}</p>
-                      )}
-                    </div>
+                <form onSubmit={handleLeadSubmit} className="space-y-2.5 mb-3">
+                  {error && (
+                    <p className="text-[10px] text-red-500 font-bold text-center">{error}</p>
+                  )}
+                  <div className="space-y-1">
+                    <Label htmlFor="guide-email" className="text-[9px] font-bold text-slate-450 uppercase tracking-wider">
+                      Delivery Email &middot; Optional
+                    </Label>
+                    <Input
+                      id="guide-email"
+                      type="email"
+                      placeholder="Optional (or use PayPal email)"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="bg-white text-xs h-9"
+                    />
                   </div>
-                )}
+                  {isEmailValid && !leadSaved && (
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      disabled={isSubmitting}
+                      className="w-full text-slate-700 font-bold text-[11px] h-8"
+                    >
+                      {isSubmitting ? "Saving Email..." : "Save Email Copy"}
+                    </Button>
+                  )}
+                </form>
+
+                <div className="space-y-2.5">
+                  <div className="min-h-[50px]">
+                    {!sdkReady ? (
+                      <div className="flex items-center justify-center py-3 gap-2 text-xs text-slate-400 font-medium">
+                        <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading card &amp; PayPal...
+                      </div>
+                    ) : (
+                      <div id="guide-paypal-button" className="w-full"></div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={redirectingCheckout}
+                    onClick={handleDirectRedirect}
+                    className="w-full rounded-lg bg-[#0070ba] hover:bg-[#003087] text-white font-bold text-xs py-2.5 px-3 transition-colors disabled:opacity-50"
+                  >
+                    {redirectingCheckout ? "Opening PayPal & Card checkout..." : "Pay $9 Directly (Card / PayPal Redirect) →"}
+                  </button>
+                  {paymentError && (
+                    <p className="text-[10px] text-red-500 font-bold">{paymentError}</p>
+                  )}
+                </div>
               </div>
 
               <div className="text-center mt-3 pt-2 border-t border-slate-100">

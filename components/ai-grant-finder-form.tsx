@@ -15,7 +15,14 @@ import { formatFundingRange } from "@/lib/grants-data"
 import Link from "next/link"
 import { LEAD_CONSENT_TEXT } from "@/lib/leads/scoring"
 import { getOrCreateJourneyId, getOrCreateFunnelId, decorateTelemetryPayload } from "@/lib/analytics/journey"
-import { createServerPayPalProductOrder, finalizeServerPayPalProductOrder } from "@/lib/payments/product-checkout-client"
+import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from "@/lib/payments/product-checkout-client"
+import {
+  getPayPalProductSdk,
+  isValidCheckoutEmail,
+  loadPayPalProductSdkScript,
+  resolveProductPayPalClientId,
+  startRedirectPayPalCheckout,
+} from "@/lib/payments/paypal-sdk-client"
 import { trackPurchaseConversion } from "@/lib/analytics/conversion-tracker"
 
 export function AIGrantFinderForm() {
@@ -29,17 +36,23 @@ export function AIGrantFinderForm() {
   // Monetization State Variables
   const [selectedProductId, setSelectedProductId] = useState<'funding-match-report' | 'funding-roadmap' | 'funding-bundle'>('funding-bundle')
   const [isPurchased, setIsPurchased] = useState(false)
+  const [deliveryUrl, setDeliveryUrl] = useState<string | null>(null)
   const [checkoutEmail, setCheckoutEmail] = useState("")
   const [emailValidationError, setEmailValidationError] = useState("")
   const [leadSaved, setLeadSaved] = useState(false)
   const [sdkReady, setSdkReady] = useState(false)
+  const [redirectingCheckout, setRedirectingCheckout] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
 
   const buttonsRenderedRef = useRef(false)
   const popupOpenedAtRef = useRef<number | null>(null)
-  const paypalClientId = "AeuWqg4P1NhiSmsyZt2lDqXg4K6Fz4_lV_mU9t_l1K-08lQ_v2n2vG1T_w_R5f2R2"
+  const checkoutEmailRef = useRef(checkoutEmail)
+  const selectedProductIdRef = useRef(selectedProductId)
+  useEffect(() => { checkoutEmailRef.current = checkoutEmail }, [checkoutEmail])
+  useEffect(() => { selectedProductIdRef.current = selectedProductId }, [selectedProductId])
+  const paypalClientId = resolveProductPayPalClientId()
 
-  const isEmailValid = !!(checkoutEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(checkoutEmail.trim()))
+  const isEmailValid = isValidCheckoutEmail(checkoutEmail)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -240,69 +253,103 @@ export function AIGrantFinderForm() {
     return () => window.removeEventListener("beforeunload", handleUnload);
   }, [results, isPurchased, isEmailValid, checkoutEmail]);
 
-  // Load PayPal SDK
+  // Load PayPal SDK immediately on results
   useEffect(() => {
     if (!results || isPurchased) return
-    if ((window as any).paypal) { setSdkReady(true); return; }
+    return loadPayPalProductSdkScript({
+      clientId: paypalClientId,
+      onReady: () => setSdkReady(true),
+      onError: () => {
+        console.error("PayPal SDK failed to load.")
+        setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.")
+      },
+    })
+  }, [results, isPurchased, paypalClientId])
 
-    const script = document.createElement("script")
-    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalClientId)}&currency=USD&intent=capture&components=buttons`
-    script.type = "text/javascript"
-    script.async = true
-    script.onload = () => setSdkReady(true)
-    script.onerror = () => {
-      console.error("PayPal SDK failed to load.")
-      setPaymentError("Could not load secure checkout. Please refresh the page.")
+  const handleDirectRedirect = async () => {
+    const cleanEmail = checkoutEmailRef.current.trim()
+    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
+      setEmailValidationError("Enter a valid email above, or clear it to use your PayPal email.")
+      return
     }
-    document.head.appendChild(script)
-  }, [results, isPurchased])
+    setEmailValidationError("")
+    setPaymentError(null)
+    setRedirectingCheckout(true)
+    const activeProductId = selectedProductIdRef.current
+    try {
+      const approveUrl = await startRedirectPayPalCheckout({
+        productId: activeProductId,
+        email: cleanEmail,
+        name: cleanEmail ? cleanEmail.split('@')[0] : 'Founder',
+        profileData: {
+          province: formData.state || 'ON',
+          industry: formData.industry || 'other',
+          revenue: formData.businessStage || 'startup',
+          goal: formData.fundingPurpose || 'research',
+        },
+        attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
+      })
+      window.location.href = approveUrl
+    } catch (err: any) {
+      setPaymentError(err?.message || "Could not start secure checkout. Please try again.")
+      setRedirectingCheckout(false)
+    }
+  }
 
-  // Render PayPal buttons
+  // Render PayPal buttons immediately on results (no email wall)
   useEffect(() => {
-    if (!results || isPurchased || !isEmailValid || !sdkReady || !(window as any).paypal) {
+    const paypalSdk = getPayPalProductSdk()
+    if (!results || isPurchased || !sdkReady || !paypalSdk) {
       buttonsRenderedRef.current = false
       return
     }
 
-    if (buttonsRenderedRef.current) return
-    buttonsRenderedRef.current = true
-
     const container = document.getElementById("finder-paypal-button")
-    if (container) container.innerHTML = ""
+    if (!container) {
+      buttonsRenderedRef.current = false
+      return
+    }
+    if (buttonsRenderedRef.current && container.children.length > 0) return
+    buttonsRenderedRef.current = true
+    container.innerHTML = ""
 
     try {
-      // Telemetry: paypal_rendered
-      (window.fetch as any)("/api/subscriber/track-activity", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(decorateTelemetryPayload({
-          email: checkoutEmail,
-          event: "paypal_buttons_rendered"
-        }, "ai_grant_finder"))
-      }).catch(() => {})
+      const initialEmail = checkoutEmailRef.current.trim()
+      if (initialEmail && isValidCheckoutEmail(initialEmail)) {
+        (window.fetch as any)("/api/subscriber/track-activity", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(decorateTelemetryPayload({
+            email: initialEmail,
+            event: "paypal_buttons_rendered"
+          }, "ai_grant_finder"))
+        }).catch(() => {})
+      }
 
-      (window as any).paypal.Buttons({
+      paypalSdk.Buttons({
         style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 45 },
         onClick: () => {
           popupOpenedAtRef.current = Date.now();
-          // Telemetry: clicked, popup opened
-          (window.fetch as any)("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email: checkoutEmail,
-              event: "paypal_button_clicked"
-            }, "ai_grant_finder"))
-          }).catch(() => {});
+          const currentEmail = checkoutEmailRef.current.trim();
+          if (currentEmail && isValidCheckoutEmail(currentEmail)) {
+            (window.fetch as any)("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "paypal_button_clicked"
+              }, "ai_grant_finder"))
+            }).catch(() => {});
 
-          (window.fetch as any)("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email: checkoutEmail,
-              event: "paypal_popup_opened"
-            }, "ai_grant_finder"))
-          }).catch(() => {})
+            (window.fetch as any)("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "paypal_popup_opened"
+              }, "ai_grant_finder"))
+            }).catch(() => {})
+          }
         },
         onCancel: () => {
           const duration = popupOpenedAtRef.current ? (Date.now() - popupOpenedAtRef.current) / 1000 : 0;
@@ -312,38 +359,31 @@ export function AIGrantFinderForm() {
           } else if (duration >= 20) {
             heuristic = "Login/Auth Friction (Closed after > 20s)";
           }
+          const currentEmail = checkoutEmailRef.current.trim();
+          const activeProductId = selectedProductIdRef.current;
 
-          // Telemetry: payment_cancelled & popup_closed with heuristics
-          (window.fetch as any)("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email: checkoutEmail,
-              event: "payment_cancelled",
-              heuristicMetadata: heuristic
-            }, "ai_grant_finder"))
-          }).catch(() => {});
-
-          (window.fetch as any)("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email: checkoutEmail,
-              event: "popup_closed",
-              heuristicMetadata: heuristic
-            }, "ai_grant_finder"))
-          }).catch(() => {});
+          if (currentEmail && isValidCheckoutEmail(currentEmail)) {
+            (window.fetch as any)("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "payment_cancelled",
+                heuristicMetadata: heuristic
+              }, "ai_grant_finder"))
+            }).catch(() => {});
+          }
 
           (window.fetch as any)("/api/telemetry", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(decorateTelemetryPayload({
               eventName: "payment_cancelled",
-              sessionId: checkoutEmail || "sess_anonymous",
+              sessionId: currentEmail || "sess_anonymous",
               pagePath: window.location.pathname,
               referrer: document.referrer || "direct",
-              productId: selectedProductId || "report",
-              revenue: selectedProductId === "funding-bundle" ? "79.00" : selectedProductId === "funding-roadmap" ? "49.00" : "19.00",
+              productId: activeProductId || "report",
+              revenue: activeProductId === "funding-bundle" ? "79.00" : activeProductId === "funding-roadmap" ? "49.00" : "19.00",
               heuristicMetadata: heuristic
             }, "ai_grant_finder"))
           }).catch(() => {});
@@ -352,25 +392,33 @@ export function AIGrantFinderForm() {
         },
         createOrder: async () => {
           setPaymentError(null)
-          
-          let price = selectedProductId === 'funding-bundle' ? 79 : selectedProductId === 'funding-roadmap' ? 49 : 19;
-          const desc = `${selectedProductId === 'funding-bundle' ? 'Complete Funding Bundle' : selectedProductId === 'funding-roadmap' ? 'Funding Action Plan' : 'Funding Match Report'} - AI Finder`;
+          setEmailValidationError("")
+          const currentEmail = checkoutEmailRef.current.trim()
+          if (currentEmail && !isValidCheckoutEmail(currentEmail)) {
+            setEmailValidationError("Enter a valid email above, or clear it to use your PayPal email.")
+            throw new Error("Enter a valid email above, or clear it to use your PayPal email.")
+          }
+          const activeProductId = selectedProductIdRef.current
+          let price = activeProductId === 'funding-bundle' ? 79 : activeProductId === 'funding-roadmap' ? 49 : 19;
 
-          // Telemetry
-          (window.fetch as any)("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(decorateTelemetryPayload({
-              email: checkoutEmail,
-              event: "ai_finder_checkout_started",
-              priceShown: price.toString()
-            }, "ai_grant_finder"))
-          }).catch(() => {})
+          if (currentEmail) {
+            (window.fetch as any)("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(decorateTelemetryPayload({
+                email: currentEmail,
+                event: "ai_finder_checkout_started",
+                priceShown: price.toString()
+              }, "ai_grant_finder"))
+            }).catch(() => {})
+          }
 
-          return createServerPayPalProductOrder({
-            productId: selectedProductId,
-            email: checkoutEmail,
-            name: formData.email ? formData.email.split("@")[0] : 'Founder',
+          const checkout = await createServerPayPalProductCheckout({
+            productId: activeProductId,
+            email: currentEmail,
+            guestCheckout: currentEmail.length === 0,
+            returnPath: window.location.pathname,
+            name: currentEmail ? currentEmail.split("@")[0] : 'Founder',
             profileData: {
               province: formData.state || 'ON',
               industry: formData.industry || 'other',
@@ -380,31 +428,34 @@ export function AIGrantFinderForm() {
             attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
             sessionId: sessionStorage.getItem('fsi_session_id') || 'sess_anonymous',
           })
+          return checkout.orderId
         },
         onApprove: async (_data: any) => {
           try {
             const orderId = _data?.orderID || ''
             if (!orderId) throw new Error('PayPal did not return an order ID.')
             const res = await finalizeServerPayPalProductOrder(orderId)
+            const buyerEmail = res.email || checkoutEmailRef.current.trim() || formData.email || ''
+            if (res.deliveryUrl) setDeliveryUrl(res.deliveryUrl)
             trackPurchaseConversion({
               transactionId: orderId,
               value: typeof res.amountPaid === 'number' ? res.amountPaid : 19,
-              productId: res.productId || 'ai-grant-match-report',
+              productId: res.productId || selectedProductIdRef.current || 'funding-match-report',
               productName: res.productName || 'Funding Match Report',
-              email: formData.email,
+              email: buyerEmail,
             })
             setIsPurchased(true);
-              
-              // Telemetry
+            if (buyerEmail) {
               (window.fetch as any)("/api/subscriber/track-activity", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(decorateTelemetryPayload({
-                  email: checkoutEmail,
+                  email: buyerEmail,
                   event: "ai_finder_purchase_success",
-                  productId: selectedProductId
+                  productId: selectedProductIdRef.current
                 }, "ai_grant_finder"))
               }).catch(() => {})
+            }
           } catch (e) {
             console.error("Payment capture error:", e)
             setPaymentError("An error occurred during payment capture.")
@@ -412,7 +463,7 @@ export function AIGrantFinderForm() {
         },
         onError: (err: any) => {
           console.error("PayPal Error:", err)
-          setPaymentError("Secure checkout closed or encountered an error.")
+          setPaymentError("Popup was blocked or interrupted. Use the direct PayPal & Card button below.")
           buttonsRenderedRef.current = false
         }
       }).render("#finder-paypal-button")
@@ -420,7 +471,7 @@ export function AIGrantFinderForm() {
       console.error("PayPal render exception:", e)
       buttonsRenderedRef.current = false
     }
-  }, [results, isPurchased, isEmailValid, sdkReady, selectedProductId, checkoutEmail])
+  }, [results, isPurchased, sdkReady, formData.state, formData.industry, formData.businessStage, formData.fundingPurpose, formData.email])
 
   if (results) {
     // Show first 3 results, blur the rest if not purchased
@@ -534,43 +585,15 @@ export function AIGrantFinderForm() {
                     Based on your profile, we identified regional, federal, and industry-specific grants. Unlock the complete list of matching programs, dynamic deadlines, and direct application links.
                   </p>
 
-                  {/* Benefit-Driven Email Capture */}
-                  {!leadSaved ? (
-                    <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-5 shadow-2xs mb-6 text-left">
-                      <h5 className="text-xs font-bold text-slate-800 mb-1.5">
-                        Save Your Funding Search &amp; Results
-                      </h5>
-                      <p className="text-[11px] text-slate-400 mb-4">
-                        Save your search so you can return to it anytime. We will also email you a copy of your matched opportunities.
-                      </p>
-                      <div className="space-y-3">
-                        <Input
-                          type="email"
-                          placeholder="your@business.com"
-                          value={checkoutEmail}
-                          onChange={(e) => setCheckoutEmail(e.target.value)}
-                          className="h-10 bg-white"
-                        />
-                        {emailValidationError && (
-                          <p className="text-[10px] text-red-500">{emailValidationError}</p>
-                        )}
-                        <Button 
-                          onClick={() => {
-                            if (!isEmailValid) {
-                              setEmailValidationError("Please enter a valid email address.")
-                            } else {
-                              setEmailValidationError("")
-                              setLeadSaved(true)
-                            }
-                          }}
-                          className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs"
-                        >
-                          Save &amp; Continue →
-                        </Button>
+                  {/* Optional Delivery Email + Instant 3-Tier Checkout */}
+                  <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-6 text-left shadow-xs">
+                    {deliveryUrl && isPurchased && (
+                      <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
+                        <a href={deliveryUrl} className="inline-flex items-center gap-2 font-bold text-emerald-700 hover:underline text-sm">
+                          Open Your Purchased Report &amp; PDF Dashboard &rarr;
+                        </a>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-6 text-left shadow-xs">
+                    )}
                       
                       {/* Locked preview categories */}
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
@@ -704,24 +727,52 @@ export function AIGrantFinderForm() {
                       </div>
 
                       {/* Checkout Action Section */}
-                      <div className="border border-slate-200 rounded-xl p-5 shadow-2xs mb-4">
-                        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 mb-4">
+                      <div className="border border-slate-200 rounded-xl p-5 shadow-2xs mb-4 space-y-3">
+                        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
                           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <h5 className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">Secure PayPal Checkout</h5>
+                          <h5 className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">Secure PayPal &amp; Card Checkout</h5>
                         </div>
-                        <div className="min-h-[100px]">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                            Delivery Email &middot; Optional (or leave blank to use PayPal email)
+                          </label>
+                          <Input
+                            type="email"
+                            placeholder="Optional: you@business.com"
+                            value={checkoutEmail}
+                            onChange={(e) => {
+                              setCheckoutEmail(e.target.value)
+                              setEmailValidationError("")
+                            }}
+                            className="h-9 bg-white text-xs"
+                          />
+                          {emailValidationError && (
+                            <p className="text-[10px] text-red-500 font-semibold">{emailValidationError}</p>
+                          )}
+                        </div>
+                        <div className="min-h-[60px]">
                           {!sdkReady ? (
-                            <div className="flex items-center justify-center py-4 gap-2 text-xs text-slate-400 animate-pulse font-medium">
-                              <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading secure transaction...
+                            <div className="flex items-center justify-center py-4 gap-2 text-xs text-slate-400 font-medium">
+                              <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading card &amp; PayPal...
                             </div>
                           ) : (
                             <div id="finder-paypal-button" className="w-full"></div>
                           )}
-                          {paymentError && (
-                            <p className="text-xs text-red-500 mt-2 font-bold">{paymentError}</p>
-                          )}
                         </div>
-                        <div className="mt-4 flex items-center justify-center gap-4 text-[10px] text-slate-400 font-semibold">
+                        <button
+                          type="button"
+                          disabled={redirectingCheckout}
+                          onClick={handleDirectRedirect}
+                          className="w-full rounded-lg bg-[#0070ba] hover:bg-[#003087] text-white font-bold text-xs py-2.5 px-4 transition-colors disabled:opacity-50"
+                        >
+                          {redirectingCheckout
+                            ? "Opening PayPal & Card checkout..."
+                            : `Pay $${selectedProductId === 'funding-bundle' ? '79' : selectedProductId === 'funding-roadmap' ? '49' : '19'} Directly (Card / PayPal Redirect) →`}
+                        </button>
+                        {paymentError && (
+                          <p className="text-xs text-red-500 font-bold">{paymentError}</p>
+                        )}
+                        <div className="pt-2 flex items-center justify-center gap-4 text-[10px] text-slate-400 font-semibold">
                           <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> 30-Day Guarantee</span>
                           <span className="flex items-center gap-1">🔒 SSL Secured</span>
                         </div>
@@ -735,7 +786,6 @@ export function AIGrantFinderForm() {
                       </div>
 
                     </div>
-                  )}
 
                 </div>
               </div>

@@ -12,6 +12,13 @@ import type { FundingMatchReport } from "@/lib/products/report-generator"
 import type { FundingRecommendationResult } from "@/lib/engine/types"
 import { EnterpriseReportRenderer } from "./EnterpriseReportRenderer"
 import { createServerPayPalProductOrder, finalizeServerPayPalProductOrder } from "@/lib/payments/product-checkout-client"
+import {
+  getPayPalProductSdk,
+  isSyntheticGuestEmail,
+  loadPayPalProductSdkScript,
+  resolveProductPayPalClientId,
+  startRedirectPayPalCheckout,
+} from "@/lib/payments/paypal-sdk-client"
 import { trackPurchaseConversion } from "@/lib/analytics/conversion-tracker"
 
 function ReportContent() {
@@ -41,7 +48,7 @@ function ReportContent() {
   const [alertsError, setAlertsError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (purchaseInfo?.email) {
+    if (purchaseInfo?.email && !isSyntheticGuestEmail(purchaseInfo.email)) {
       setAlertsEmail(purchaseInfo.email);
     }
   }, [purchaseInfo]);
@@ -177,39 +184,46 @@ function ReportContent() {
   // --- PayPal SDK Load for Action Plan Upgrade ---
   const [sdkReady, setSdkReady] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [redirectingUpgrade, setRedirectingUpgrade] = useState(false);
 
-  const paypalClientId = process.env.NEXT_PUBLIC_CONSULTATION_PAYPAL_CLIENT_ID
-    || process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID
-    || "ATiNArUnyarxHv-FRUJ7pVi14uHjafO8fEGrRVGBSUBRIrS-Rpx-w8LNEcHyGsF5sExfJjT03aYo_0xq";
-  const PAYPAL_PRODUCT_NAMESPACE = 'paypalProductCheckout';
-  const getPayPalProductSdk = (): any =>
-    typeof window !== 'undefined' ? (window as any)[PAYPAL_PRODUCT_NAMESPACE] : undefined;
+  const paypalClientId = resolveProductPayPalClientId();
 
   useEffect(() => {
     if (loading || hasStrategyUnlocked || !report) return;
-    if (getPayPalProductSdk()?.Buttons) { setSdkReady(true); return; }
-
-    const existingScript = document.querySelector(
-      `script[data-namespace="${PAYPAL_PRODUCT_NAMESPACE}"][src*="paypal.com/sdk/js"]`
-    ) as HTMLScriptElement | null;
-    if (existingScript) {
-      const onLoad = () => setSdkReady(true);
-      existingScript.addEventListener('load', onLoad);
-      return () => existingScript.removeEventListener('load', onLoad);
-    }
-
-    const script = document.createElement("script");
-    script.setAttribute("data-namespace", PAYPAL_PRODUCT_NAMESPACE);
-    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalClientId)}&currency=USD&intent=capture&components=buttons&enable-funding=card`;
-    script.type = "text/javascript";
-    script.async = true;
-    script.onload = () => setSdkReady(true);
-    script.onerror = () => {
-      console.error("PayPal SDK failed to load.");
-      setPaymentError("Could not load secure checkout. Please refresh the page.");
-    };
-    document.head.appendChild(script);
+    return loadPayPalProductSdkScript({
+      clientId: paypalClientId,
+      onReady: () => setSdkReady(true),
+      onError: () => {
+        console.error("PayPal SDK failed to load.");
+        setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.");
+      },
+    });
   }, [loading, hasStrategyUnlocked, report, paypalClientId]);
+
+  const handleDirectUpgradeRedirect = async () => {
+    if (!report || redirectingUpgrade) return;
+    setRedirectingUpgrade(true);
+    setPaymentError(null);
+    const cleanEmail = isSyntheticGuestEmail(purchaseInfo?.email) ? '' : String(purchaseInfo?.email || '');
+    try {
+      const approveUrl = await startRedirectPayPalCheckout({
+        productId: 'funding-roadmap',
+        email: cleanEmail,
+        name: purchaseInfo?.name || 'Customer',
+        profileData: {
+          province: platformResult?.profile?.province || report.profile.province,
+          industry: platformResult?.profile?.industry || report.profile.industry,
+          revenue: platformResult?.profile?.revenue || report.profile.revenue,
+          goal: platformResult?.profile?.goal || report.profile.goal,
+        },
+        returnPath: `${window.location.pathname}${window.location.search}`,
+      });
+      window.location.href = approveUrl;
+    } catch (err: any) {
+      setPaymentError(err?.message || 'Unable to start PayPal redirect. Please try again.');
+      setRedirectingUpgrade(false);
+    }
+  };
 
   // Render PayPal buttons when SDK is ready
   useEffect(() => {
@@ -220,13 +234,14 @@ function ReportContent() {
     if (container) container.innerHTML = "";
 
     if (typeof paypalSdk.Buttons !== 'function') {
-      setPaymentError("Could not load secure checkout. Please refresh.");
+      setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.");
       return;
     }
 
     try {
       const isMatchReportBuyer = purchaseInfo?.productId === 'funding-match-report';
       const upgradePrice = isMatchReportBuyer ? 30 : 49;
+      const cleanEmail = isSyntheticGuestEmail(purchaseInfo?.email) ? '' : String(purchaseInfo?.email || '');
 
       paypalSdk.Buttons({
         style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 40 },
@@ -238,18 +253,21 @@ function ReportContent() {
             });
           }
           // Fire checkout_started telemetry
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: purchaseInfo?.email || "",
-              event: "checkout_started",
-              priceShown: upgradePrice.toString()
-            })
-          }).catch(e => console.error("Telemetry error:", e));
+          if (cleanEmail) {
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: cleanEmail,
+                event: "checkout_started",
+                priceShown: upgradePrice.toString()
+              })
+            }).catch(e => console.error("Telemetry error:", e));
+          }
           return createServerPayPalProductOrder({
             productId: 'funding-roadmap',
-            email: purchaseInfo?.email || '',
+            email: cleanEmail,
+            guestCheckout: !cleanEmail,
             name: purchaseInfo?.name || 'Customer',
             profileData: {
               province: platformResult?.profile?.province || report.profile.province,
@@ -257,21 +275,24 @@ function ReportContent() {
               revenue: platformResult?.profile?.revenue || report.profile.revenue,
               goal: platformResult?.profile?.goal || report.profile.goal,
             },
+            returnPath: `${window.location.pathname}${window.location.search}`,
             sessionId: sessionStorage.getItem('fsi_session_id') || 'sess_anonymous',
           });
         },
         onApprove: async (_data: any) => {
           try {
             // Fire payment_approved telemetry
-            fetch("/api/subscriber/track-activity", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                email: purchaseInfo?.email || "",
-                event: "payment_approved",
-                paypalOrderId: _data?.orderID || ''
-              })
-            }).catch(e => console.error("Telemetry error:", e));
+            if (cleanEmail) {
+              fetch("/api/subscriber/track-activity", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  email: cleanEmail,
+                  event: "payment_approved",
+                  paypalOrderId: _data?.orderID || ''
+                })
+              }).catch(e => console.error("Telemetry error:", e));
+            }
             const orderId = _data?.orderID || '';
             if (!orderId) throw new Error('PayPal did not return an order ID.');
             
@@ -282,9 +303,13 @@ function ReportContent() {
               productId: upsellRes.productId || 'funding-action-plan',
               productName: upsellRes.productName || 'Funding Action Plan Upgrade',
               currency: 'USD',
-              email: purchaseInfo?.email || '',
+              email: upsellRes.email || cleanEmail,
             });
-            window.location.reload();
+            if (upsellRes.deliveryUrl) {
+              window.location.href = upsellRes.deliveryUrl;
+            } else {
+              window.location.reload();
+            }
           } catch (err) {
             console.error("Payment capture error:", err);
             setPaymentError("Payment was successful, but we failed to unlock the action plan. Please contact hello@fsidigital.ca.");
@@ -292,12 +317,12 @@ function ReportContent() {
         },
         onError: (err: any) => {
           console.error("PayPal error:", err);
-          setPaymentError("Payment failed. Please check your card/account details and try again.");
+          setPaymentError("Payment popup was blocked or interrupted. Use the direct PayPal & Card button below.");
         }
       }).render('#roadmap-paypal-button');
     } catch (err) {
       console.error("Failed to render PayPal buttons:", err);
-      setPaymentError("Could not load secure checkout. Please refresh.");
+      setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.");
     }
   }, [sdkReady, hasStrategyUnlocked, report, purchaseInfo]);
   // --- Loading State ---
@@ -891,6 +916,14 @@ function ReportContent() {
                 )}
                 
                 <div id="roadmap-paypal-button" className="min-h-[50px] w-full max-w-sm mx-auto"></div>
+                <button
+                  type="button"
+                  disabled={redirectingUpgrade}
+                  onClick={handleDirectUpgradeRedirect}
+                  className="w-full max-w-sm mx-auto block rounded-lg bg-[#0070ba] hover:bg-[#003087] text-white font-bold text-xs py-2.5 px-4 transition-colors disabled:opacity-50"
+                >
+                  {redirectingUpgrade ? 'Opening PayPal & Card checkout...' : 'Or Pay Directly on PayPal (Mobile & Card Friendly) →'}
+                </button>
                 
                 <p className="text-[10px] text-slate-400">100% refund guarantee if your eligibility is not confirmed.</p>
               </div>

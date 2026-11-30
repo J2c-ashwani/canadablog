@@ -296,7 +296,9 @@ export default function ConsultationClient() {
           setPaymentError(null);
           return createServerPayPalProductOrder({
             productId: selectedTier === 'vip' ? 'strategy-vip' : 'strategy-audit',
-            email: params.email,
+            email: params.email.trim(),
+            guestCheckout: params.email.trim().length === 0,
+            returnPath: window.location.pathname,
             name: params.name || 'Customer',
             profileData: {
               province: params.region || 'ON',

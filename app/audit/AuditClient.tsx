@@ -12,7 +12,14 @@ import {
   FileText, Phone, BadgeCheck, ChevronDown, Zap, DollarSign,
   CalendarClock, ShieldCheck, CircleDollarSign, Award, Users, Sparkles, Loader2
 } from 'lucide-react';
-import { createServerPayPalProductOrder, finalizeServerPayPalProductOrder } from '@/lib/payments/product-checkout-client';
+import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from '@/lib/payments/product-checkout-client';
+import {
+  getPayPalProductSdk,
+  isValidCheckoutEmail,
+  loadPayPalProductSdkScript,
+  resolveProductPayPalClientId,
+  startRedirectPayPalCheckout,
+} from '@/lib/payments/paypal-sdk-client';
 import { trackPurchaseConversion } from '@/lib/analytics/conversion-tracker';
 
 /* ─── Architecture: PAY FIRST → CALENDLY UNLOCKS ────────────────────────────
@@ -144,6 +151,7 @@ const getAuditEstimateRange = (industry: string, region: string) => {
 export default function AuditClient() {
   const [sdkReady, setSdkReady] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [redirectingCheckout, setRedirectingCheckout] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [detailsConfirmed, setDetailsConfirmed] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -167,10 +175,7 @@ export default function AuditClient() {
     focus: '',
   });
 
-  const paypalClientId =
-    process.env.NEXT_PUBLIC_CONSULTATION_PAYPAL_CLIENT_ID ||
-    process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID ||
-    'ATiNArUnyarxHv-FRUJ7pVi14uHjafO8fEGrRVGBSUBRIrS-Rpx-w8LNEcHyGsF5sExfJjT03aYo_0xq';
+  const paypalClientId = resolveProductPayPalClientId();
 
   /* ── URL Params & LocalStorage Prefill ── */
   useEffect(() => {
@@ -297,50 +302,94 @@ export default function AuditClient() {
     };
   }, [params.email, params.name, params.source, hasPaid, recoveryId]);
 
+  const paramsRef = useRef(params);
+  useEffect(() => {
+    paramsRef.current = params;
+  }, [params]);
+
+  const handleDirectAuditRedirect = async () => {
+    const cur = paramsRef.current;
+    const cleanEmail = cur.email.trim();
+    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
+      setPaymentError('Please enter a valid email address, or clear it to use your PayPal email.');
+      return;
+    }
+    setPaymentError(null);
+    setRedirectingCheckout(true);
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const approveUrl = await startRedirectPayPalCheckout({
+        productId: 'strategy-audit',
+        email: cleanEmail,
+        name: cur.name.trim() || 'Premium Member',
+        profileData: {
+          province: cur.region || 'ON',
+          industry: cur.industry || 'other',
+          revenue: 'N/A',
+          goal: 'Funding Strategy Audit',
+          company: cur.company || '',
+          credit: cur.discount,
+        },
+        attribution: {
+          landingPage: window.location.pathname,
+          referrer: document.referrer || 'direct',
+          utmSource: sp.get('utm_source') || sp.get('source') || 'direct',
+          utmMedium: sp.get('utm_medium') || 'N/A',
+          utmCampaign: sp.get('utm_campaign') || 'N/A',
+          gaClientId: getGaClientId(),
+        },
+        sessionId: 'sess_audit_landing',
+        returnPath: window.location.pathname,
+      });
+      window.location.href = approveUrl;
+    } catch (err: any) {
+      setPaymentError(err?.message || 'Unable to start PayPal redirect. Please try again.');
+      setRedirectingCheckout(false);
+    }
+  };
+
   /* ── PayPal SDK ── */
   useEffect(() => {
-    if ((window as any).paypal) { setSdkReady(true); return; }
-    const script = document.createElement('script');
-    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalClientId)}&currency=USD&intent=capture&components=buttons`;
-    script.async = true;
-    script.onload = () => setSdkReady(true);
-    script.onerror = () => setPaymentError('Could not load secure checkout. Please refresh the page.');
-    document.head.appendChild(script);
+    return loadPayPalProductSdkScript({
+      clientId: paypalClientId,
+      onReady: () => setSdkReady(true),
+      onError: () => setPaymentError('Could not load embedded checkout. Use the direct PayPal & Card button below.'),
+    });
   }, [paypalClientId]);
 
   /* ── PayPal Buttons ── */
   useEffect(() => {
-    if (!sdkReady || !(window as any).paypal) return;
+    const paypalSdk = getPayPalProductSdk();
+    if (!sdkReady || !paypalSdk) return;
     const container = document.getElementById('audit-paypal-button');
     if (container) container.innerHTML = '';
 
-    const finalPrice = Math.max(0, 199 - params.discount).toFixed(2);
-    const desc = params.discount > 0
-      ? `FSI Digital Funding Strategy Audit ($${params.discount} report credit applied)`
-      : 'FSI Digital Funding Strategy Audit';
-
-    if (typeof (window as any).paypal.Buttons !== 'function') {
-      setPaymentError('Could not load secure checkout. Please refresh the page.');
+    if (typeof paypalSdk.Buttons !== 'function') {
+      setPaymentError('Could not load embedded checkout. Use the direct PayPal & Card button below.');
       return;
     }
 
     try {
-      (window as any).paypal.Buttons({
+      paypalSdk.Buttons({
         style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 52 },
         createOrder: async () => {
           setPaymentError(null);
-          
-          // Send lead draft if email is entered to prevent funnel drop-off
-          if (params.email) {
+          const cur = paramsRef.current;
+          const cleanEmail = cur.email.trim();
+          if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
+            throw new Error('Enter a valid email above, or clear it to use your PayPal email.');
+          }
+
+          if (cleanEmail) {
             const sp = new URLSearchParams(window.location.search);
             fetch('/api/subscribe', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                email: params.email.trim(),
-                name: params.name.trim() || 'Founder',
-                location: params.region || 'ON',
-                industry: params.industry || 'other',
+                email: cleanEmail,
+                name: cur.name.trim() || 'Founder',
+                location: cur.region || 'ON',
+                industry: cur.industry || 'other',
                 country: 'Canada',
                 source: 'Audit Checkout Lead Draft',
                 utmSource: sp.get('utm_source') || 'direct',
@@ -352,50 +401,57 @@ export default function AuditClient() {
           }
 
           const sp = new URLSearchParams(window.location.search);
-          return createServerPayPalProductOrder({
+          const checkout = await createServerPayPalProductCheckout({
             productId: 'strategy-audit',
-            email: params.email.trim(),
-            name: params.name.trim() || 'Premium Member',
+            email: cleanEmail,
+            guestCheckout: cleanEmail.length === 0,
+            returnPath: window.location.pathname,
+            name: cur.name.trim() || 'Premium Member',
             profileData: {
-              province: params.region || 'ON', industry: params.industry || 'other',
-              revenue: 'N/A', goal: 'Funding Strategy Audit', company: params.company || '',
-              credit: params.discount,
+              province: cur.region || 'ON',
+              industry: cur.industry || 'other',
+              revenue: 'N/A',
+              goal: 'Funding Strategy Audit',
+              company: cur.company || '',
+              credit: cur.discount,
             },
             attribution: {
-              landingPage: window.location.pathname, referrer: document.referrer || 'direct',
+              landingPage: window.location.pathname,
+              referrer: document.referrer || 'direct',
               utmSource: sp.get('utm_source') || sp.get('source') || 'direct',
-              utmMedium: sp.get('utm_medium') || 'N/A', utmCampaign: sp.get('utm_campaign') || 'N/A',
+              utmMedium: sp.get('utm_medium') || 'N/A',
+              utmCampaign: sp.get('utm_campaign') || 'N/A',
               gaClientId: getGaClientId(),
             },
             sessionId: 'sess_audit_landing',
           });
+          return checkout.orderId;
         },
         onApprove: async (data: any) => {
           try {
             setIsProcessing(true);
             if ((window as any).clarity) (window as any).clarity('event', 'audit_paid');
             const orderId = data.orderID || '';
-            
+
             const resData = await finalizeServerPayPalProductOrder(orderId);
+            const buyerEmail = resData.email || paramsRef.current.email.trim();
             trackPurchaseConversion({
               transactionId: orderId,
               value: typeof resData.amountPaid === 'number' ? resData.amountPaid : 199,
               productId: resData.productId || 'strategy-audit',
               productName: resData.productName || 'Funding Strategy Audit',
-              email: params.email.trim(),
+              email: buyerEmail,
             });
             let redirectUrl = resData.deliveryUrl;
-            
-            // Deactivate exit-intent and update states
+
             setHasPaid(true);
-            setFinalPayerEmail(params.email.trim());
+            setFinalPayerEmail(buyerEmail);
             setPaymentSuccessState(true);
             setIsProcessing(false);
 
             const separator = redirectUrl.includes('?') ? '&' : '?';
             redirectUrl += `${separator}rid=${encodeURIComponent(recoveryId)}`;
-            
-            // 3-second post-purchase validation freeze to reassure the client
+
             setTimeout(() => {
               window.location.href = redirectUrl;
             }, 3000);
@@ -408,14 +464,14 @@ export default function AuditClient() {
         onCancel: () => setPaymentError('Payment cancelled. You can complete checkout whenever you are ready.'),
         onError: (err: any) => {
           console.error('PayPal error:', err);
-          setPaymentError('Payment failed. Please check your card/account details and try again.');
+          setPaymentError('Popup was blocked or interrupted. Use the direct PayPal & Card button below.');
         }
       }).render('#audit-paypal-button');
     } catch (err) {
       console.error('Failed to render PayPal buttons:', err);
-      setPaymentError('Could not load secure checkout. Please refresh the page.');
+      setPaymentError('Could not load embedded checkout. Use the direct PayPal & Card button below.');
     }
-  }, [sdkReady, params]);
+  }, [sdkReady, recoveryId]);
 
   const finalPrice = Math.max(0, 199 - params.discount);
   const isDiscounted = params.discount > 0;
@@ -835,6 +891,16 @@ export default function AuditClient() {
                         </div>
                       )}
                     </div>
+                    <button
+                      type="button"
+                      disabled={redirectingCheckout}
+                      onClick={handleDirectAuditRedirect}
+                      className="mt-2.5 w-full rounded-lg bg-[#0070ba] hover:bg-[#003087] text-white font-bold text-xs py-3 px-4 transition-colors disabled:opacity-50"
+                    >
+                      {redirectingCheckout
+                        ? 'Opening PayPal & Card checkout...'
+                        : `Pay $${finalPrice.toFixed(0)} Directly (Card / PayPal Redirect) →`}
+                    </button>
                   </div>
 
                   {/* Report Credit toward Audit Banner */}
@@ -902,11 +968,15 @@ export default function AuditClient() {
             <div>
               <h3 className="text-lg font-black text-slate-100">✓ Payment Captured Successfully</h3>
               <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-                Your Funding Strategy Audit is preparing. We have sent receipt and access instructions to:
+                {finalPayerEmail
+                  ? 'Your Funding Strategy Audit is preparing. We have sent receipt and access instructions to:'
+                  : 'Your Funding Strategy Audit is ready and verified.'}
               </p>
-              <div className="mt-3.5 bg-slate-950 border border-slate-850 px-4 py-2.5 rounded-lg text-xs font-bold text-emerald-400 break-all select-all">
-                {finalPayerEmail}
-              </div>
+              {finalPayerEmail && (
+                <div className="mt-3.5 bg-slate-950 border border-slate-850 px-4 py-2.5 rounded-lg text-xs font-bold text-emerald-400 break-all select-all">
+                  {finalPayerEmail}
+                </div>
+              )}
             </div>
             <div className="w-full border-t border-slate-800/60 pt-4 flex flex-col items-center gap-2">
               <div className="flex items-center gap-2 text-[10px] text-slate-500 font-semibold uppercase tracking-wider">

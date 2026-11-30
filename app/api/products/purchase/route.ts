@@ -50,6 +50,44 @@ function stringValue(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
 
+function isSyntheticGuestEmail(email?: string | null): boolean {
+  const normalized = String(email || '').trim().toLowerCase();
+  return !normalized || normalized.endsWith('@checkout.fsidigital.ca');
+}
+
+function extractPayPalCustomerIdentity(orderData: any): { email: string; name: string } {
+  const emailCandidates = [
+    orderData?.payer?.email_address,
+    orderData?.payment_source?.paypal?.email_address,
+    orderData?.payment_source?.venmo?.email_address,
+    orderData?.purchase_units?.[0]?.shipping?.email_address,
+  ];
+  const email =
+    emailCandidates
+      .map((val) => String(val || '').trim().toLowerCase())
+      .find((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) && !isSyntheticGuestEmail(val)) || '';
+
+  const given = String(
+    orderData?.payer?.name?.given_name ||
+      orderData?.payment_source?.paypal?.name?.given_name ||
+      ''
+  ).trim();
+  const surname = String(
+    orderData?.payer?.name?.surname ||
+      orderData?.payment_source?.paypal?.name?.surname ||
+      ''
+  ).trim();
+  const name =
+    [given, surname].filter(Boolean).join(' ').trim() ||
+    String(
+      orderData?.payment_source?.card?.name ||
+        orderData?.purchase_units?.[0]?.shipping?.name?.full_name ||
+        ''
+    ).trim();
+
+  return { email, name };
+}
+
 export async function POST(request: NextRequest) {
   let lockKey = '';
   try {
@@ -119,11 +157,12 @@ export async function POST(request: NextRequest) {
         (p: any) => p.paypalOrderId === paypalOrderId && p.productId === productId
       );
       if (existingPurchase) {
+        const effectiveEmail = existingPurchase.email || email;
         console.log(`ℹ️ Duplicate purchase request resolved. Order ID: ${paypalOrderId}. Returning existing token: ${existingPurchase.accessToken}`);
         if (paymentIntent.status === 'captured' || paymentIntent.status === 'completed') {
           await grantEntitlements({
             purchaseId: existingPurchase.purchaseId,
-            email,
+            email: effectiveEmail,
             productId,
             orderId: paypalOrderId,
           });
@@ -133,14 +172,24 @@ export async function POST(request: NextRequest) {
             existingPurchase.deliveryStatus || 'retry_pending'
           );
         }
-        const credentials = await ensureScopedSubscriberTokens(email);
+        const credentials = isSyntheticGuestEmail(effectiveEmail)
+          ? null
+          : await ensureScopedSubscriberTokens(effectiveEmail);
         const deliveryUrl = productId === 'strategy-audit' || productId === 'strategy-vip'
-          ? credentials ? `/booking?token=${encodeURIComponent(credentials.loginToken)}` : ''
+          ? credentials ? `/booking?token=${encodeURIComponent(credentials.loginToken)}` : '/booking'
           : `/products/report?token=${existingPurchase.accessToken}`;
+        const existingProduct = getProduct(productId);
         return NextResponse.json({
           success: true,
           accessToken: existingPurchase.accessToken,
           deliveryUrl,
+          loginToken: credentials?.loginToken || null,
+          email: isSyntheticGuestEmail(effectiveEmail) ? '' : effectiveEmail,
+          amountPaid: Number(existingPurchase.amount || paymentIntent.expectedAmount) || undefined,
+          productId,
+          productName: existingProduct?.name || productId,
+          paypalOrderId,
+          currency: paymentIntent.currency || 'USD',
         });
       }
     } catch (sheetErr) {
@@ -337,24 +386,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const verifiedPayerEmail = String(verification.orderData?.payer?.email_address || '').trim().toLowerCase();
-    const verifiedPayerGiven = String(verification.orderData?.payer?.name?.given_name || '').trim();
-    const verifiedPayerSurname = String(verification.orderData?.payer?.name?.surname || '').trim();
-    const verifiedPayerName = [verifiedPayerGiven, verifiedPayerSurname].filter(Boolean).join(' ').trim();
+    const { email: verifiedPayerEmail, name: verifiedPayerName } = extractPayPalCustomerIdentity(verification.orderData);
+    const guestEmailMissing = isPendingGuestEmail && !verifiedPayerEmail;
     const resolvedEmail = isPendingGuestEmail
-      ? (verifiedPayerEmail || rawIntentEmail)
+      ? (verifiedPayerEmail || `paypal-guest+${paypalOrderId.toLowerCase()}@checkout.fsidigital.ca`)
       : rawIntentEmail;
     const resolvedName = ((rawIntentName === 'Member' || rawIntentName === 'Premium Member' || !rawIntentName) && verifiedPayerName)
       ? verifiedPayerName
       : (rawIntentName || 'Premium Member');
-    if (!resolvedEmail || resolvedEmail.endsWith('@checkout.fsidigital.ca')) {
-      return NextResponse.json(
-        { error: 'PayPal did not return a verified customer email. Contact hello@fsidigital.ca with your PayPal receipt.' },
-        { status: 400 }
-      );
-    }
 
-    const existing = initialExisting || await SubscriberRepository.getSubscriberByEmail(resolvedEmail).catch(() => null);
+    const existing = isSyntheticGuestEmail(resolvedEmail)
+      ? null
+      : (initialExisting || await SubscriberRepository.getSubscriberByEmail(resolvedEmail).catch(() => null));
     if (!resolvedAttribution.landingPage && existing?.pagePath) resolvedAttribution.landingPage = existing.pagePath;
     if (resolvedAttribution.referrer === 'direct' && existing?.referralSource) resolvedAttribution.referrer = existing.referralSource;
     if (!resolvedAttribution.utmSource && existing?.utmSource) resolvedAttribution.utmSource = existing.utmSource;
@@ -585,8 +628,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ── Sync purchase status back to CRM Leads sheet ──
-    try {
+    // ── Sync purchase status back to CRM Leads sheet (skip synthetic guest handle when PayPal omitted payer email) ──
+    if (!isSyntheticGuestEmail(resolvedEmail)) {
+      try {
       const updates: any = {
         region: normalizedProfileData.province,
         industry: normalizedProfileData.industry,
@@ -702,39 +746,62 @@ export async function POST(request: NextRequest) {
     } catch (crmErr) {
       console.error('⚠️ CRM Leads sheet update failed but purchase was completed:', crmErr);
     }
+    }
 
     let credentials: Awaited<ReturnType<typeof ensureScopedSubscriberTokens>> = null;
-    try {
-      credentials = await ensureScopedSubscriberTokens(resolvedEmail);
-    } catch (credErr) {
-      console.error('⚠️ ensureScopedSubscriberTokens failed (non-blocking, purchase already completed):', credErr);
-    }
-    // If credentials could not be issued, the purchase is still valid — the user can access via accessToken
-    if (!credentials) {
-      console.warn(`⚠️ Secure credentials could not be issued for ${resolvedEmail}. Purchase ${purchase.purchaseId} is valid but user will need manual token recovery.`);
+    if (!isSyntheticGuestEmail(resolvedEmail)) {
+      try {
+        credentials = await ensureScopedSubscriberTokens(resolvedEmail);
+      } catch (credErr) {
+        console.error('⚠️ ensureScopedSubscriberTokens failed (non-blocking, purchase already completed):', credErr);
+      }
+      // If credentials could not be issued, the purchase is still valid — the user can access via accessToken
+      if (!credentials) {
+        console.warn(`⚠️ Secure credentials could not be issued for ${resolvedEmail}. Purchase ${purchase.purchaseId} is valid but user will need manual token recovery.`);
+      }
     }
 
-    // ── Send confirmation email ──
-    const emailContent = buildPurchaseEmail({
-      name: resolvedName,
-      email: resolvedEmail,
-      accessToken: purchase.accessToken,
-      paypalOrderId,
-      productName: product.name + (addons?.toolkit ? ' + Toolkit' : '') + (addons?.approvalLibrary ? ' + Approval Library' : ''),
-      amount: expectedPrice.toFixed(2),
-    });
+    // ── Send confirmation email (or internal alert when guest capture omitted payer email) ──
+    let deliveryStatusValue = 'retry_pending';
+    let providerMsgId = '';
+    if (guestEmailMissing || isSyntheticGuestEmail(resolvedEmail)) {
+      deliveryStatusValue = 'guest_email_missing_onscreen_only';
+      const adminEmail = process.env.RESEND_REPLY_TO_EMAIL || 'ashwani@fsidigital.ca';
+      await sendEmail({
+        to: adminEmail,
+        subject: `✅ Guest Payment Captured Without Payer Email (${product.name})`,
+        html: `<p>A PayPal/Card guest payment was verified and fulfilled on-screen, but PayPal did not include a payer email.</p>
+               <p><strong>Product:</strong> ${product.name} ($${expectedPrice.toFixed(2)} ${paymentIntent.currency})</p>
+               <p><strong>PayPal Order ID:</strong> ${paypalOrderId}</p>
+               <p><strong>Access Token:</strong> ${purchase.accessToken}</p>`,
+        text: `Guest payment verified on-screen without PayPal payer email. Product: ${product.name}, Order: ${paypalOrderId}, Token: ${purchase.accessToken}`,
+        tagType: 'security-alert',
+      }).catch(() => {});
+    } else {
+      const emailContent = buildPurchaseEmail({
+        name: resolvedName,
+        email: resolvedEmail,
+        accessToken: purchase.accessToken,
+        paypalOrderId,
+        productName: product.name + (addons?.toolkit ? ' + Toolkit' : '') + (addons?.approvalLibrary ? ' + Approval Library' : ''),
+        amount: expectedPrice.toFixed(2),
+      });
 
-    const emailResult = await sendEmail({
-      to: resolvedEmail,
-      subject: emailContent.subject,
-      html: emailContent.html,
-      text: emailContent.text,
-      tagType: 'product-purchase',
-    });
+      const emailResult = await sendEmail({
+        to: resolvedEmail,
+        subject: emailContent.subject,
+        html: emailContent.html,
+        text: emailContent.text,
+        tagType: 'product-purchase',
+      });
+      deliveryStatusValue = emailResult.success ? 'provider_accepted' : 'retry_pending';
+      providerMsgId = emailResult.providerMessageId || '';
+    }
+
     await updatePurchaseDeliveryStatus(
       purchase.purchaseId,
-      emailResult.success ? 'provider_accepted' : 'retry_pending',
-      emailResult.providerMessageId || ''
+      deliveryStatusValue,
+      providerMsgId
     ).catch((deliveryLedgerError) => {
       console.error('❌ Could not persist product delivery state:', deliveryLedgerError);
     });
@@ -746,7 +813,7 @@ export async function POST(request: NextRequest) {
     await markProductPaymentIntentFulfilled(
       paymentIntent.intentId,
       purchase.purchaseId,
-      emailResult.success ? 'provider_accepted' : 'retry_pending'
+      deliveryStatusValue
     );
 
     // ── Return success ──
@@ -759,6 +826,7 @@ export async function POST(request: NextRequest) {
       accessToken: purchase.accessToken,
       deliveryUrl,
       loginToken: credentials?.loginToken || null,
+      email: isSyntheticGuestEmail(resolvedEmail) ? '' : resolvedEmail,
       amountPaid: expectedPrice,
       productId,
       productName: product.name,

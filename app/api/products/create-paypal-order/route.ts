@@ -61,7 +61,15 @@ export async function POST(request: NextRequest) {
     // Follows the proven pattern in app/api/mca/priority-order/route.ts.
     const origin = resolvePublicOrigin(request);
     const returnUrl = `${origin}/products/checkout-return?intent=${encodeURIComponent(intent.intentId)}`;
-    const cancelUrl = `${origin}/products/${details.productId === 'funding-match-report' ? 'funding-match-report' : details.productId === 'funding-roadmap' ? 'action-plan' : details.productId === 'funding-bundle' ? 'bundle' : details.productId === 'funding-toolkit' ? 'toolkit' : 'funding-match-report'}?cancelled=true`;
+    const defaultCancelPath = `/products/${details.productId === 'funding-match-report' ? 'funding-match-report' : details.productId === 'funding-roadmap' ? 'action-plan' : details.productId === 'funding-bundle' ? 'bundle' : details.productId === 'funding-toolkit' ? 'toolkit' : details.productId === 'funding-approval-library' ? 'approval-library' : 'funding-match-report'}`;
+    const candidateReturnPath = typeof input.returnPath === 'string' && input.returnPath.startsWith('/') && !input.returnPath.startsWith('//')
+      ? input.returnPath
+      : typeof details.attribution?.lastTouchPage === 'string' && details.attribution.lastTouchPage.startsWith('/') && !details.attribution.lastTouchPage.startsWith('//')
+        ? details.attribution.lastTouchPage
+        : defaultCancelPath;
+    const cancelTargetUrl = new URL(candidateReturnPath, origin);
+    cancelTargetUrl.searchParams.set('cancelled', 'true');
+    const cancelUrl = cancelTargetUrl.toString();
 
     const order = await createProductPayPalOrder({
       intentId: intent.intentId,

@@ -368,10 +368,36 @@ async function run() {
   assert(engagedReaderCTA.includes("eventName: 'paid_offer_impression'") && engagedReaderCTA.includes('trafficQualityClassification'), 'Paid distribution records human-quality recommendation impressions before the click');
   assert(distributionClassifier.includes('selectDistributedOffer') && distributionClassifier.includes('MONITORING_INTENT') && distributionClassifier.includes('ACTION_INTENT'), 'Paid distribution deterministically matches page intent to a current self-serve offer');
   assert(clientOverlays.includes('shouldPrioritizePaidDistribution') && clientOverlays.includes('<EngagedReaderProductCTA />'), 'High-intent content prioritizes paid distribution over competing generic lead popups');
-  assert(standaloneCheckout.includes('!isEmailValid ?') && standaloneCheckout.includes('Delivery Email · Required'), 'Product checkout cannot expose PayPal before the server-required delivery email is valid');
-  assert(!standaloneCheckout.includes("email.trim() === '' ||"), 'Product checkout never claims an empty email is server-valid');
-  assert(!standaloneCheckout.includes('Full Name') && standaloneCheckout.includes('autoComplete="email"'), 'One-time product checkout asks for only the delivery field required before PayPal');
-  assert(standaloneCheckout.includes("PAYPAL_PRODUCT_NAMESPACE = 'paypalProductCheckout'") && standaloneCheckout.includes("setAttribute('data-namespace', PAYPAL_PRODUCT_NAMESPACE)"), 'One-time product checkout isolates its PayPal capture SDK namespace');
+  const pdfPaywallWidget = fs.readFileSync(path.join(root, 'components/blog/PDFPaywallWidget.tsx'), 'utf8');
+  const otoUpsellCard = fs.readFileSync(path.join(root, 'components/download/OTOUpsellCard.tsx'), 'utf8');
+  const aiGrantFinder = fs.readFileSync(path.join(root, 'components/ai-grant-finder-form.tsx'), 'utf8');
+  const auditClient = fs.readFileSync(path.join(root, 'app/audit/AuditClient.tsx'), 'utf8');
+  const purchaseRoute = fs.readFileSync(path.join(root, 'app/api/products/purchase/route.ts'), 'utf8');
+  const paypalSdkClient = fs.readFileSync(path.join(root, 'lib/payments/paypal-sdk-client.ts'), 'utf8');
+  assert(
+    standaloneCheckout.includes('Delivery Email · Optional')
+      && standaloneCheckout.includes('guestCheckout: targetEmail.length === 0')
+      && !standaloneCheckout.includes('Enter your email above to unlock'),
+    'Product checkout unlocks PayPal and Card immediately while supporting optional email override and guest PayPal email capture',
+  );
+  assert(
+    serverCheckout.includes('isGuestCheckout')
+      && purchaseRoute.includes('extractPayPalCustomerIdentity')
+      && purchaseRoute.includes('paypal-guest+'),
+    'Server checkout validates guest orders and never drops a verified PayPal capture even if PayPal omits payer email',
+  );
+  assert(
+    ![standaloneCheckout, pdfPaywallWidget, otoUpsellCard, programEvaluator, aiGrantFinder, auditClient, reportDeliveryClient].some((src) => src.includes('AeuWqg4')),
+    'No checkout surface uses the legacy mismatched PayPal client ID',
+  );
+  assert(!standaloneCheckout.includes('Full Name') && standaloneCheckout.includes('autoComplete="email"'), 'One-time product checkout asks for only the optional delivery field without friction');
+  assert(
+    paypalSdkClient.includes("PAYPAL_PRODUCT_NAMESPACE = 'paypalProductCheckout'")
+      && paypalSdkClient.includes("setAttribute('data-namespace', PAYPAL_PRODUCT_NAMESPACE)")
+      && standaloneCheckout.includes("PAYPAL_PRODUCT_NAMESPACE = 'paypalProductCheckout'")
+      && standaloneCheckout.includes("setAttribute('data-namespace', PAYPAL_PRODUCT_NAMESPACE)"),
+    'One-time product checkout isolates its PayPal capture SDK namespace across widgets',
+  );
   assert(membershipCheckout.includes("PAYPAL_MEMBERSHIP_NAMESPACE = 'paypalMembershipCheckout'") && membershipCheckout.includes("setAttribute('data-namespace', PAYPAL_MEMBERSHIP_NAMESPACE)"), 'Membership checkout isolates its PayPal subscription SDK namespace');
   assert(['product_checkout_viewed', 'checkout_delivery_email_ready', 'paypal_buttons_rendered', 'paypal_button_clicked', 'paypal_order_create_failed', 'paypal_capture_failed'].every((event) => standaloneCheckout.includes(event)), 'Product checkout measures each revenue handoff without customer PII');
   const productProofSurface = `${matchReportPage} ${toolkitPage} ${actionPlanPage} ${approvalLibraryPage} ${bundlePage}`;

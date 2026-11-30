@@ -9,7 +9,14 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { createServerPayPalProductOrder, finalizeServerPayPalProductOrder } from '@/lib/payments/product-checkout-client'
+import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from '@/lib/payments/product-checkout-client'
+import {
+  getPayPalProductSdk,
+  isValidCheckoutEmail,
+  loadPayPalProductSdkScript,
+  resolveProductPayPalClientId,
+  startRedirectPayPalCheckout,
+} from '@/lib/payments/paypal-sdk-client'
 import { trackPurchaseConversion } from '@/lib/analytics/conversion-tracker'
 
 interface InlineMatchEvaluatorProps {
@@ -39,12 +46,17 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
   // Monetization States
   const [leadSaved, setLeadSaved] = useState(false)
   const [sdkReady, setSdkReady] = useState(false)
+  const [redirectingCheckout, setRedirectingCheckout] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
 
   const buttonsRenderedRef = useRef(false)
-  const paypalClientId = "AeuWqg4P1NhiSmsyZt2lDqXg4K6Fz4_lV_mU9t_l1K-08lQ_v2n2vG1T_w_R5f2R2"
+  const emailRef = useRef(email)
+  const companyNameRef = useRef(companyName)
+  useEffect(() => { emailRef.current = email }, [email])
+  useEffect(() => { companyNameRef.current = companyName }, [companyName])
+  const paypalClientId = resolveProductPayPalClientId()
 
-  const isEmailValid = !!(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+  const isEmailValid = isValidCheckoutEmail(email)
 
   const handleInterestToggle = (interest: string) => {
     setInterests(prev => 
@@ -127,26 +139,47 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
     }
   }
 
-  // Load PayPal SDK when lead is saved
+  // Load PayPal SDK immediately upon reaching Step 5 (no email gate)
   useEffect(() => {
-    if (step !== 5 || !leadSaved) return
-    if ((window as any).paypal) { setSdkReady(true); return; }
+    if (step !== 5) return
+    return loadPayPalProductSdkScript({
+      clientId: paypalClientId,
+      onReady: () => setSdkReady(true),
+      onError: () => {
+        console.error("PayPal SDK failed to load.")
+        setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.")
+      },
+    })
+  }, [step, paypalClientId])
 
-    const script = document.createElement("script")
-    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalClientId)}&currency=USD&intent=capture&components=buttons`
-    script.type = "text/javascript"
-    script.async = true
-    script.onload = () => setSdkReady(true)
-    script.onerror = () => {
-      console.error("PayPal SDK failed to load.")
-      setPaymentError("Could not load secure checkout. Please refresh the page.")
+  const handleDirectRedirect = async () => {
+    const cleanEmail = emailRef.current.trim()
+    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
+      setPaymentError("Enter a valid email above, or clear it to use your PayPal email.")
+      return
     }
-    document.head.appendChild(script)
-  }, [step, leadSaved])
+    setPaymentError(null)
+    setRedirectingCheckout(true)
+    const comp = companyNameRef.current.trim()
+    try {
+      const approveUrl = await startRedirectPayPalCheckout({
+        productId: 'funding-match-report',
+        email: cleanEmail,
+        name: comp ? `${comp} Founder` : 'Member',
+        profileData: { province: region, industry, revenue: companySize, goal: (program as any).fundingPurpose || 'research' },
+        attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
+      })
+      window.location.href = approveUrl
+    } catch (err: any) {
+      setPaymentError(err?.message || "Could not start secure checkout. Please try again.")
+      setRedirectingCheckout(false)
+    }
+  }
 
-  // Render PayPal button
+  // Render PayPal button immediately on Step 5
   useEffect(() => {
-    if (step !== 5 || !leadSaved || !isEmailValid || !sdkReady || !(window as any).paypal) {
+    const paypalSdk = getPayPalProductSdk()
+    if (step !== 5 || !sdkReady || !paypalSdk) {
       buttonsRenderedRef.current = false
       return
     }
@@ -158,70 +191,82 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
     if (container) container.innerHTML = ""
 
     try {
-      (window as any).paypal.Buttons({
+      paypalSdk.Buttons({
         style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 45 },
         createOrder: async () => {
           setPaymentError(null)
+          const cleanEmail = emailRef.current.trim()
+          if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
+            throw new Error("Enter a valid email above, or clear it to use your PayPal email.")
+          }
+          const comp = companyNameRef.current.trim()
 
-          // Telemetry
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email,
-              event: "program_checkout_started",
-              programSlug: program.slug
-            })
-          }).catch(() => {})
+          if (cleanEmail) {
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: cleanEmail,
+                event: "program_checkout_started",
+                programSlug: program.slug
+              })
+            }).catch(() => {})
+          }
 
-          return createServerPayPalProductOrder({
-            productId: 'funding-match-report', email, name: `${companyName} Founder`,
+          const checkout = await createServerPayPalProductCheckout({
+            productId: 'funding-match-report',
+            email: cleanEmail,
+            guestCheckout: cleanEmail.length === 0,
+            returnPath: window.location.pathname,
+            name: comp ? `${comp} Founder` : 'Member',
             profileData: { province: region, industry, revenue: companySize, goal: (program as any).fundingPurpose || 'research' },
             attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
           })
+          return checkout.orderId
         },
         onApprove: async (data: any) => {
           try {
             const res = await finalizeServerPayPalProductOrder(data.orderID || '')
+            const resolvedEmail = res.email || emailRef.current.trim()
+            const comp = companyNameRef.current.trim()
             trackPurchaseConversion({
               transactionId: data.orderID || '',
               value: typeof res.amountPaid === 'number' ? res.amountPaid : 19,
-              productId: res.productId || 'program-match-evaluator',
+              productId: res.productId || 'funding-match-report',
               productName: res.productName || `${program.name} Intelligence Report`,
-              email,
+              email: resolvedEmail,
             })
 
-            {
-              const finalProfile: Partial<SubscriberProfile> = {
-                email,
-                name: `${companyName} Founder`,
-                country,
-                region,
-                industry,
-                companySize,
-                fundingInterests: interests as any[],
-                isSubscribed: true,
-                reportPurchased: true
-              }
+            const finalProfile: Partial<SubscriberProfile> = {
+              email: resolvedEmail,
+              name: comp ? `${comp} Founder` : 'Founder',
+              country,
+              region,
+              industry,
+              companySize,
+              fundingInterests: interests as any[],
+              isSubscribed: true,
+              reportPurchased: true
+            }
 
-              if (typeof window !== "undefined") {
-                window.sessionStorage.setItem("fsi_cdp_profile", JSON.stringify(finalProfile))
-                window.sessionStorage.setItem(`fsi_match_${program.slug}`, JSON.stringify(teaserResult))
-              }
+            if (typeof window !== "undefined") {
+              window.sessionStorage.setItem("fsi_cdp_profile", JSON.stringify(finalProfile))
+              window.sessionStorage.setItem(`fsi_match_${program.slug}`, JSON.stringify(teaserResult))
+            }
 
-              // Telemetry
+            if (resolvedEmail) {
               fetch("/api/subscriber/track-activity", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  email,
+                  email: resolvedEmail,
                   event: "program_purchase_success",
                   programSlug: program.slug
                 })
               }).catch(() => {})
-
-              onUnlock(finalProfile, teaserResult!)
             }
+
+            onUnlock(finalProfile, teaserResult!)
           } catch (e) {
             console.error("Payment capture error:", e)
             setPaymentError("An error occurred during payment capture.")
@@ -229,7 +274,7 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
         },
         onError: (err: any) => {
           console.error("PayPal Program Error:", err)
-          setPaymentError("Secure checkout closed or encountered an error.")
+          setPaymentError("Popup was blocked or interrupted. Use the direct PayPal & Card button below.")
           buttonsRenderedRef.current = false
         }
       }).render("#program-paypal-button")
@@ -237,7 +282,7 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
       console.error("PayPal Program render exception:", e)
       buttonsRenderedRef.current = false
     }
-  }, [step, leadSaved, isEmailValid, sdkReady, teaserResult])
+  }, [step, sdkReady, teaserResult, program.slug, program.name, country, region, industry, companySize, interests, onUnlock])
 
   return (
     <Card className="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
@@ -455,110 +500,108 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
               )}
             </div>
 
-            {/* Email Save Form (Pre-Checkout Gate) */}
-            {!leadSaved ? (
-              <form onSubmit={handleSaveLeadDraft} className="space-y-3 pt-2">
-                <div className="p-3 border border-slate-100 rounded-xl bg-slate-50 flex gap-2 items-start text-[10px] text-slate-500 font-semibold mb-3">
-                  <Mail className="h-4 w-4 shrink-0 text-slate-400 mt-0.5" />
-                  <p>Save your personalized funding search so you can return anytime. We will also email you your results.</p>
-                </div>
-
-                {error && (
-                  <div className="p-2.5 bg-rose-50 border border-rose-100 rounded-lg text-rose-700 text-xs font-semibold text-center">
-                    {error}
+            {/* Optional Email Save + Immediate Unlock Checkout */}
+            <div className="space-y-4 pt-2">
+              {!leadSaved && (
+                <form onSubmit={handleSaveLeadDraft} className="space-y-2.5 border border-slate-100 rounded-xl p-3 bg-slate-50/70">
+                  <div className="flex gap-2 items-start text-[10px] text-slate-500 font-semibold">
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400 mt-0.5" />
+                    <span>Optional: enter company &amp; email to save your search copy (or pay directly below using your PayPal email).</span>
                   </div>
-                )}
 
-                <div className="space-y-1">
-                  <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Company Name</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Acme Software Ltd."
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    required
-                    className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Work Email</label>
-                  <input
-                    type="email"
-                    placeholder="e.g. founder@company.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-5 text-xs flex items-center justify-center gap-2 mt-4 shadow-sm"
-                >
-                  {submitting ? (
-                    "Saving Profile..."
-                  ) : (
-                    <>
-                      Save &amp; Continue <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </Button>
-              </form>
-            ) : (
-              <div className="space-y-4 pt-2">
-                {/* Product Description */}
-                <div className="border border-purple-100 bg-purple-500/5 rounded-xl p-4">
-                  <div className="flex flex-col gap-1 items-start text-left mb-3">
-                    <div className="flex gap-2 items-center text-xs font-black text-purple-950 uppercase tracking-wide">
-                      <Lock className="w-4 h-4 text-purple-700 shrink-0" />
-                      Find the Programs Worth Your Time
+                  {error && (
+                    <div className="p-2 bg-rose-50 border border-rose-100 rounded-lg text-rose-700 text-xs font-semibold text-center">
+                      {error}
                     </div>
-                    <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block font-semibold">
-                      Funding Match Report ($19.00)
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-655 leading-relaxed mb-3">
-                    Avoid spending weeks applying for programs that aren't a good fit. We identify which opportunities match your profile before you spend hours researching.
-                  </p>
-                  <ul className="space-y-1.5 text-xs text-slate-700 font-medium">
-                    <li className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-purple-600" /> Know which programs to prioritize first</li>
-                    <li className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-purple-600" /> Avoid applications unlikely to succeed</li>
-                    <li className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-purple-600" /> Stacking map (which programs combine)</li>
-                  </ul>
-                </div>
+                  )}
 
-                {/* Secure Checkout Button */}
-                <div className="border border-slate-200 rounded-xl p-4 bg-slate-50">
-                  <div className="flex items-baseline gap-1 mb-3 justify-center">
-                    <span className="text-xl font-black text-slate-900">$19</span>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Unlock Report</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Company Name (Optional)"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      className="w-full h-9 px-3 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold"
+                    />
+                    <input
+                      type="email"
+                      placeholder="Email Copy (Optional)"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full h-9 px-3 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold"
+                    />
                   </div>
+                  {isEmailValid && companyName.trim().length > 0 && (
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      disabled={submitting}
+                      className="w-full text-slate-700 font-bold h-8 text-[11px]"
+                    >
+                      {submitting ? "Saving Profile..." : "Email Free Pre-Screen Summary"}
+                    </Button>
+                  )}
+                </form>
+              )}
 
-                  <div className="min-h-[100px]">
-                    {!sdkReady ? (
-                      <div className="flex items-center justify-center py-4 gap-2 text-xs text-slate-400 animate-pulse font-medium">
-                        <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading secure transaction...
-                      </div>
-                    ) : (
-                      <div id="program-paypal-button" className="w-full"></div>
-                    )}
-                    {paymentError && (
-                      <p className="text-xs text-red-500 mt-2 font-bold">{paymentError}</p>
-                    )}
+              {/* Product Description */}
+              <div className="border border-purple-100 bg-purple-500/5 rounded-xl p-4">
+                <div className="flex flex-col gap-1 items-start text-left mb-3">
+                  <div className="flex gap-2 items-center text-xs font-black text-purple-950 uppercase tracking-wide">
+                    <Lock className="w-4 h-4 text-purple-700 shrink-0" />
+                    Find the Programs Worth Your Time
                   </div>
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block font-semibold">
+                    Funding Match Report ($19.00)
+                  </span>
                 </div>
-
-                {/* Secondary self-serve action */}
-                <div className="text-center mt-2">
-                  <p className="text-[10px] text-slate-400">
-                    Prefer application documents? <a href={`/api/growth-os/onsite-click?surface=program-evaluator&context=${encodeURIComponent(program.slug)}&offer=toolkit`} className="text-purple-650 font-bold hover:underline">Get the $29 toolkit.</a>
-                  </p>
-                </div>
+                <p className="text-xs text-slate-655 leading-relaxed mb-3">
+                  Avoid spending weeks applying for programs that aren't a good fit. We identify which opportunities match your profile before you spend hours researching.
+                </p>
+                <ul className="space-y-1.5 text-xs text-slate-700 font-medium">
+                  <li className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-purple-600" /> Know which programs to prioritize first</li>
+                  <li className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-purple-600" /> Avoid applications unlikely to succeed</li>
+                  <li className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-purple-600" /> Stacking map (which programs combine)</li>
+                </ul>
               </div>
-            )}
+
+              {/* Secure Checkout Button */}
+              <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2.5">
+                <div className="flex items-baseline gap-1 mb-1 justify-center">
+                  <span className="text-xl font-black text-slate-900">$19</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Unlock Report</span>
+                </div>
+
+                <div className="min-h-[50px]">
+                  {!sdkReady ? (
+                    <div className="flex items-center justify-center py-3 gap-2 text-xs text-slate-400 font-medium">
+                      <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading card &amp; PayPal...
+                    </div>
+                  ) : (
+                    <div id="program-paypal-button" className="w-full"></div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={redirectingCheckout}
+                  onClick={handleDirectRedirect}
+                  className="w-full rounded-lg bg-[#0070ba] hover:bg-[#003087] text-white font-bold text-xs py-2.5 px-4 transition-colors disabled:opacity-50"
+                >
+                  {redirectingCheckout ? "Opening PayPal & Card checkout..." : "Pay $19 Directly (Card / PayPal Redirect) →"}
+                </button>
+                {paymentError && (
+                  <p className="text-xs text-red-500 font-bold">{paymentError}</p>
+                )}
+              </div>
+
+              {/* Secondary self-serve action */}
+              <div className="text-center mt-2">
+                <p className="text-[10px] text-slate-400">
+                  Prefer application documents? <a href={`/api/growth-os/onsite-click?surface=program-evaluator&context=${encodeURIComponent(program.slug)}&offer=toolkit`} className="text-purple-650 font-bold hover:underline">Get the $29 toolkit.</a>
+                </p>
+              </div>
+            </div>
           </div>
         )}
       </CardContent>

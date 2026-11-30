@@ -32,13 +32,13 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function buildServerCheckout(input: ProductCheckoutRequest): Promise<ServerCheckoutDetails> {
   const rawEmail = String(input.email || '').trim().toLowerCase();
-  const isGuestCheckout = input.guestCheckout === true && !rawEmail;
+  const isGuestCheckout = !rawEmail && input.guestCheckout !== false;
   const email = isGuestCheckout
     ? `guest-pending+${crypto.randomUUID().slice(0, 8)}@checkout.fsidigital.ca`
     : rawEmail;
-  const name = String(input.name || '').trim().slice(0, 160) || (isGuestCheckout ? 'Member' : '');
+  const name = String(input.name || '').trim().slice(0, 160) || 'Member';
   const product = getProduct(String(input.productId || ''));
-  if (!product || (!isGuestCheckout && !EMAIL.test(email)) || !name || !input.profileData || typeof input.profileData !== 'object') {
+  if (!product || (!isGuestCheckout && !EMAIL.test(email)) || !input.profileData || typeof input.profileData !== 'object') {
     throw new Error('Invalid checkout details');
   }
   // Funding Watch is a recurring PayPal subscription and must never be sold
@@ -67,9 +67,8 @@ export async function buildServerCheckout(input: ProductCheckoutRequest): Promis
     ['completed', 'processing'].includes(String(p.status || '').toLowerCase())
   );
   const hasReportPurchase = completedPurchases.some((p) => p.productId === 'funding-match-report');
-  const hasBundlePurchase = completedPurchases.some((p) =>
-    ['funding-bundle', 'funding-toolkit'].includes(p.productId)
-  );
+  const hasBundlePurchase = completedPurchases.some((p) => p.productId === 'funding-bundle');
+  const hasToolkitPurchase = completedPurchases.some((p) => p.productId === 'funding-toolkit');
   const hasRoadmapPurchase = completedPurchases.some((p) =>
     ['funding-roadmap', 'funding-action-plan'].includes(p.productId)
   );
@@ -80,6 +79,7 @@ export async function buildServerCheckout(input: ProductCheckoutRequest): Promis
 
   const ownsReport = hasReportPurchase || hasReportSub;
   const ownsBundle = hasBundlePurchase || hasBundleSub;
+  const ownsToolkit = hasToolkitPurchase;
   const ownsRoadmap = hasRoadmapPurchase;
 
   if (['strategy-audit', 'strategy-session'].includes(product.id)) {
@@ -90,18 +90,28 @@ export async function buildServerCheckout(input: ProductCheckoutRequest): Promis
       priorCredit = 79; // $79 Bundle credited (Net: $120)
     } else if (ownsRoadmap) {
       priorCredit = 49; // $49 Action plan credited (Net: $150)
+    } else if (ownsToolkit) {
+      priorCredit = 29; // $29 Toolkit credited (Net: $170)
     } else if (ownsReport) {
       priorCredit = 19; // $19 Report credited (Net: $180)
     }
 
     // Allow explicitly requested credit from client if verified by prior investment
     const requestedCredit = Number(input.profileData?.credit || input.attribution?.credit) || 0;
-    if (requestedCredit > 0 && requestedCredit <= 98 && (ownsReport || ownsBundle || ownsRoadmap)) {
+    if (requestedCredit > 0 && requestedCredit <= 98 && (ownsReport || ownsBundle || ownsRoadmap || ownsToolkit)) {
       priorCredit = Math.max(priorCredit, requestedCredit);
     }
-  } else if (['funding-roadmap', 'funding-bundle'].includes(product.id)) {
+  } else if (product.id === 'funding-roadmap') {
     if (ownsReport) {
-      priorCredit = 19; // $19 Report credited toward bundle or roadmap
+      priorCredit = 19; // $19 Report credited toward roadmap
+    }
+  } else if (product.id === 'funding-bundle') {
+    if (ownsRoadmap) {
+      priorCredit = 49; // $49 Action Plan credited toward bundle ($30 net upgrade)
+    } else if (ownsToolkit) {
+      priorCredit = 29; // $29 Toolkit credited toward bundle
+    } else if (ownsReport) {
+      priorCredit = 19; // $19 Report credited toward bundle ($60 net upgrade)
     }
   }
 

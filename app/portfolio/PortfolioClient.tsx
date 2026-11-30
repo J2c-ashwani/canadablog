@@ -554,7 +554,9 @@ export default function PortfolioClient() {
         createOrder: async () => {
           return createServerPayPalProductOrder({
             productId: 'portfolio-assessment',
-            email: profile.email,
+            email: String(profile.email || '').trim(),
+            guestCheckout: !String(profile.email || '').trim(),
+            returnPath: window.location.pathname,
             name: profile.name || 'Customer',
             profileData: {
               province: profile.region || 'ON',

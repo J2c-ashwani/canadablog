@@ -7,7 +7,14 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { ShieldCheck, Check, DollarSign, Loader2, Sparkles } from "lucide-react"
 import Link from "next/link"
-import { createServerPayPalProductOrder, finalizeServerPayPalProductOrder } from '@/lib/payments/product-checkout-client'
+import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from '@/lib/payments/product-checkout-client'
+import {
+  getPayPalProductSdk,
+  isValidCheckoutEmail,
+  loadPayPalProductSdkScript,
+  resolveProductPayPalClientId,
+  startRedirectPayPalCheckout,
+} from '@/lib/payments/paypal-sdk-client'
 import { trackPurchaseConversion } from '@/lib/analytics/conversion-tracker'
 
 interface OTOUpsellCardProps {
@@ -18,55 +25,75 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
   const [sdkReady, setSdkReady] = useState(false)
   const [checkoutEmail, setCheckoutEmail] = useState("")
   const [isPurchased, setIsPurchased] = useState(false)
+  const [deliveryUrl, setDeliveryUrl] = useState<string | null>(null)
+  const [redirectingCheckout, setRedirectingCheckout] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
-  const [leadSaved, setLeadSaved] = useState(false)
   
   const buttonsRenderedRef = useRef(false)
-  const paypalClientId = "AeuWqg4P1NhiSmsyZt2lDqXg4K6Fz4_lV_mU9t_l1K-08lQ_v2n2vG1T_w_R5f2R2"
+  const paypalClientId = resolveProductPayPalClientId()
 
-  const isEmailValid = !!(checkoutEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(checkoutEmail.trim()))
+  const isEmailValid = isValidCheckoutEmail(checkoutEmail)
 
   const checkoutEmailRef = useRef(checkoutEmail)
   useEffect(() => {
     checkoutEmailRef.current = checkoutEmail
   }, [checkoutEmail])
 
-  // Attempt to recover checkout email from sessionStorage or state and auto-advance leadSaved if valid
+  // Attempt to recover checkout email from sessionStorage if available
   useEffect(() => {
     if (typeof window !== "undefined") {
       const stored = window.sessionStorage.getItem("fsi_cdp_profile")
       if (stored) {
         try {
           const parsed = JSON.parse(stored)
-          if (parsed.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parsed.email.trim())) {
+          if (parsed.email && isValidCheckoutEmail(parsed.email)) {
             setCheckoutEmail(parsed.email)
-            setLeadSaved(true)
           }
         } catch (e) {}
       }
     }
   }, [])
 
-  // Load PayPal SDK
+  // Load PayPal SDK immediately
   useEffect(() => {
     if (isPurchased) return
-    if ((window as any).paypal) { setSdkReady(true); return; }
+    return loadPayPalProductSdkScript({
+      clientId: paypalClientId,
+      onReady: () => setSdkReady(true),
+      onError: () => {
+        console.error("PayPal SDK failed to load.")
+        setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.")
+      },
+    })
+  }, [isPurchased, paypalClientId])
 
-    const script = document.createElement("script")
-    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalClientId)}&currency=USD&intent=capture&components=buttons&enable-funding=card`
-    script.type = "text/javascript"
-    script.async = true
-    script.onload = () => setSdkReady(true)
-    script.onerror = () => {
-      console.error("PayPal SDK failed to load.")
-      setPaymentError("Could not load secure checkout. Please refresh the page.")
+  const handleDirectRedirect = async () => {
+    const targetEmail = (checkoutEmailRef.current || '').trim()
+    if (targetEmail && !isValidCheckoutEmail(targetEmail)) {
+      setPaymentError("Enter a valid email above, or clear it to use your PayPal email.")
+      return
     }
-    document.head.appendChild(script)
-  }, [isPurchased])
+    setPaymentError(null)
+    setRedirectingCheckout(true)
+    try {
+      const approveUrl = await startRedirectPayPalCheckout({
+        productId: 'funding-toolkit',
+        email: targetEmail,
+        name: targetEmail ? targetEmail.split('@')[0] : 'Founder',
+        profileData: { province: 'ON', industry: 'other', revenue: 'startup', goal: 'research' },
+        attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
+      })
+      window.location.href = approveUrl
+    } catch (err: any) {
+      setPaymentError(err?.message || "Could not start secure checkout. Please try again.")
+      setRedirectingCheckout(false)
+    }
+  }
 
-  // Render PayPal buttons safely
+  // Render PayPal buttons immediately once SDK is ready (no email gate)
   useEffect(() => {
-    if (isPurchased || !isEmailValid || !sdkReady || !(window as any).paypal || !leadSaved) {
+    const paypalSdk = getPayPalProductSdk()
+    if (isPurchased || !sdkReady || !paypalSdk) {
       buttonsRenderedRef.current = false
       return
     }
@@ -82,53 +109,64 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
     container.innerHTML = ""
 
     try {
-      (window as any).paypal.Buttons({
+      paypalSdk.Buttons({
         style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 48 },
         createOrder: async () => {
           setPaymentError(null)
-          const targetEmail = checkoutEmailRef.current || checkoutEmail
+          const targetEmail = (checkoutEmailRef.current || '').trim()
+          if (targetEmail && !isValidCheckoutEmail(targetEmail)) {
+            throw new Error("Enter a valid email above, or clear it to use your PayPal email.")
+          }
 
-          // Telemetry
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: targetEmail,
-              event: "download_oto_checkout_started",
-              guideName
-            })
-          }).catch(() => {})
-
-          return createServerPayPalProductOrder({
-            productId: 'funding-toolkit', 
-            email: targetEmail,
-            name: targetEmail.split('@')[0] || 'Founder',
-            profileData: { province: 'ON', industry: 'other', revenue: 'startup', goal: 'research' },
-            attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
-          })
-        },
-        onApprove: async (data: any) => {
-          try {
-            const res = await finalizeServerPayPalProductOrder(data.orderID || '')
-            const targetEmail = checkoutEmailRef.current || checkoutEmail
-            trackPurchaseConversion({
-              transactionId: data.orderID || '',
-              value: typeof res.amountPaid === 'number' ? res.amountPaid : 29,
-              productId: res.productId || 'guide-oto-upgrade',
-              productName: res.productName || `${guideName} Toolkit`,
-              email: targetEmail,
-            })
-            setIsPurchased(true)
-            
+          if (targetEmail) {
             fetch("/api/subscriber/track-activity", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 email: targetEmail,
-                event: "download_oto_purchase_success",
+                event: "download_oto_checkout_started",
                 guideName
               })
             }).catch(() => {})
+          }
+
+          const checkout = await createServerPayPalProductCheckout({
+            productId: 'funding-toolkit',
+            email: targetEmail,
+            guestCheckout: targetEmail.length === 0,
+            returnPath: window.location.pathname,
+            name: targetEmail ? targetEmail.split('@')[0] : 'Founder',
+            profileData: { province: 'ON', industry: 'other', revenue: 'startup', goal: 'research' },
+            attribution: { landingPage: window.location.pathname, referrer: document.referrer || 'direct' },
+          })
+          return checkout.orderId
+        },
+        onApprove: async (data: any) => {
+          try {
+            const res = await finalizeServerPayPalProductOrder(data.orderID || '')
+            const buyerEmail = res.email || checkoutEmailRef.current.trim()
+            if (buyerEmail) setCheckoutEmail(buyerEmail)
+            if (res.deliveryUrl) setDeliveryUrl(res.deliveryUrl)
+            trackPurchaseConversion({
+              transactionId: data.orderID || '',
+              value: typeof res.amountPaid === 'number' ? res.amountPaid : 29,
+              productId: res.productId || 'funding-toolkit',
+              productName: res.productName || `${guideName} Toolkit`,
+              email: buyerEmail,
+            })
+            setIsPurchased(true)
+            
+            if (buyerEmail) {
+              fetch("/api/subscriber/track-activity", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  email: buyerEmail,
+                  event: "download_oto_purchase_success",
+                  guideName
+                })
+              }).catch(() => {})
+            }
           } catch (e) {
             console.error("OTO Payment capture error:", e)
             setPaymentError("An error occurred during payment capture.")
@@ -136,7 +174,7 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
         },
         onError: (err: any) => {
           console.error("PayPal OTO Error:", err)
-          setPaymentError("Secure checkout closed or encountered an error.")
+          setPaymentError("Popup was blocked or interrupted. Use the direct PayPal & Card button below.")
           buttonsRenderedRef.current = false
         }
       }).render("#oto-paypal-button")
@@ -144,7 +182,7 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
       console.error("PayPal OTO render exception:", e)
       buttonsRenderedRef.current = false
     }
-  }, [isPurchased, isEmailValid, sdkReady, leadSaved, guideName])
+  }, [isPurchased, sdkReady, guideName])
 
   return (
     <Card className="border-2 border-indigo-600 bg-white rounded-2xl shadow-lg overflow-hidden text-left my-8">
@@ -174,11 +212,18 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
             </div>
             <h4 className="text-lg font-bold text-slate-900">Purchase Confirmed!</h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              The Funding Application Toolkit is being sent to <strong className="text-slate-800">{checkoutEmail}</strong>. You can return to exploring funding options.
+              The Funding Application Toolkit is ready{checkoutEmail ? <> and sent to <strong className="text-slate-800">{checkoutEmail}</strong></> : null}.
             </p>
-            <Button className="bg-slate-850 hover:bg-slate-900 text-white font-bold" asChild>
-              <Link href="/grants">Continue to Grant Database</Link>
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {deliveryUrl && (
+                <Button className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold" asChild>
+                  <a href={deliveryUrl}>Download Your 6 Templates &rarr;</a>
+                </Button>
+              )}
+              <Button className="bg-slate-850 hover:bg-slate-900 text-white font-bold" asChild>
+                <Link href="/grants">Continue to Grant Database</Link>
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-6">
@@ -216,47 +261,51 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
                   <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">One-Time Upgrade</span>
                 </div>
 
-                {!leadSaved ? (
-                  <div className="space-y-3">
-                    <Label htmlFor="checkout-email" className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                      Verify Your Email Address
-                    </Label>
-                    <Input
-                      id="checkout-email"
-                      type="email"
-                      placeholder="your@business.com"
-                      value={checkoutEmail}
-                      onChange={(e) => setCheckoutEmail(e.target.value)}
-                      className="bg-white text-xs h-9"
-                    />
-                    <Button 
-                      onClick={() => setLeadSaved(true)} 
-                      disabled={!isEmailValid}
-                      className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs"
-                    >
-                      Continue to Checkout
-                    </Button>
+                <div className="space-y-3 mb-3">
+                  <Label htmlFor="checkout-email" className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    Delivery Email &middot; Optional
+                  </Label>
+                  <Input
+                    id="checkout-email"
+                    type="email"
+                    placeholder="Optional (or use PayPal email)"
+                    value={checkoutEmail}
+                    onChange={(e) => setCheckoutEmail(e.target.value)}
+                    className="bg-white text-xs h-9"
+                  />
+                  {checkoutEmail.trim().length > 0 && !isEmailValid && (
+                    <p className="text-[10px] text-amber-600 font-semibold">
+                      Enter a valid email format, or clear to use your PayPal email.
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  <div className="min-h-[60px]">
+                    {!sdkReady ? (
+                      <div className="flex items-center justify-center py-4 gap-2 text-xs text-slate-400 font-medium">
+                        <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading card &amp; PayPal...
+                      </div>
+                    ) : (
+                      <div id="oto-paypal-button" className="w-full"></div>
+                    )}
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="min-h-[100px]">
-                      {!sdkReady ? (
-                        <div className="flex items-center justify-center py-4 gap-2 text-xs text-slate-400 animate-pulse font-medium">
-                          <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Loading secure transaction...
-                        </div>
-                      ) : (
-                        <div id="oto-paypal-button" className="w-full"></div>
-                      )}
-                      {paymentError && (
-                        <p className="text-[10px] text-red-500 mt-2 font-bold">{paymentError}</p>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-center gap-4 text-[9px] text-slate-400 font-semibold mt-2">
-                      <span className="flex items-center gap-1">🔒 SSL Secured</span>
-                      <span className="flex items-center gap-1">🛡️ 30-Day Guarantee</span>
-                    </div>
+                  <button
+                    type="button"
+                    disabled={redirectingCheckout}
+                    onClick={handleDirectRedirect}
+                    className="w-full rounded-lg bg-[#0070ba] hover:bg-[#003087] text-white font-bold text-xs py-2.5 px-4 transition-colors disabled:opacity-50"
+                  >
+                    {redirectingCheckout ? "Opening PayPal & Card checkout..." : "Pay $29 Directly (Card / PayPal Redirect) →"}
+                  </button>
+                  {paymentError && (
+                    <p className="text-[10px] text-red-500 font-bold">{paymentError}</p>
+                  )}
+                  <div className="flex items-center justify-center gap-4 text-[9px] text-slate-400 font-semibold mt-2">
+                    <span className="flex items-center gap-1">🔒 SSL Secured</span>
+                    <span className="flex items-center gap-1">🛡️ 30-Day Guarantee</span>
                   </div>
-                )}
+                </div>
               </div>
 
               <div className="text-center mt-4 pt-3 border-t border-slate-100">

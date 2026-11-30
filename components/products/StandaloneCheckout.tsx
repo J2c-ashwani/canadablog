@@ -337,6 +337,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
         productId: finalProductId,
         email: targetEmail,
         guestCheckout: targetEmail.length === 0,
+        returnPath: window.location.pathname,
         name: targetName,
         addons,
         profileData: {
@@ -510,6 +511,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
               productId: finalProductId,
               email: targetEmail,
               guestCheckout: targetEmail.length === 0,
+              returnPath: window.location.pathname,
               name: targetName,
               addons,
               profileData: {
@@ -551,7 +553,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
                 value: json.amountPaid ?? finalPrice,
                 productId: json.productId ?? finalProductId,
                 productName: json.productName ?? finalProductName,
-                email: emailRef.current.trim(),
+                email: json.email || emailRef.current.trim(),
               });
               // Redirect to delivery page
               window.location.href = json.deliveryUrl;

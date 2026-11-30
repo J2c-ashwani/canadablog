@@ -5,6 +5,7 @@ export interface ProductCheckoutInput {
   email: string;
   name: string;
   guestCheckout?: boolean;
+  returnPath?: string;
   profileData: Record<string, unknown>;
   addons?: Record<string, boolean>;
   attribution?: Record<string, unknown>;
@@ -57,6 +58,7 @@ export interface FinalizedProductOrder {
   accessToken: string;
   deliveryUrl: string;
   loginToken?: string;
+  email?: string;
   amountPaid?: number;
   productId?: string;
   productName?: string;

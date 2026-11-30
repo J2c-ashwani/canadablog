@@ -19,6 +19,13 @@ import { caseStudiesDatabase } from "@/lib/data/case-studies"
 import { DiyComparisonTable } from "@/components/DiyComparisonTable"
 import { getExperimentVariant, getExperiment } from "@/lib/leads/experiment-helper"
 import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from "@/lib/payments/product-checkout-client"
+import {
+  getPayPalProductSdk,
+  isValidCheckoutEmail,
+  loadPayPalProductSdkScript,
+  PAYPAL_PRODUCT_NAMESPACE,
+  resolveProductPayPalClientId,
+} from "@/lib/payments/paypal-sdk-client"
 import { trackPurchaseConversion } from "@/lib/analytics/conversion-tracker"
 import { EnterpriseReportRenderer } from "@/app/products/report/EnterpriseReportRenderer"
 
@@ -722,9 +729,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         }
     };
 
-    const paypalClientId = process.env.NEXT_PUBLIC_CONSULTATION_PAYPAL_CLIENT_ID
-      || process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID
-      || "ATiNArUnyarxHv-FRUJ7pVi14uHjafO8fEGrRVGBSUBRIrS-Rpx-w8LNEcHyGsF5sExfJjT03aYo_0xq";
+    const paypalClientId = resolveProductPayPalClientId();
 
     // Calculate generic estimate based on inputs
     /**
@@ -885,6 +890,16 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
     // --- Free lead capture (fallback) ---
     const handleSubmitEmail = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
+        if (!isValidCheckoutEmail(data.email || '')) {
+            const err = document.getElementById('email-error');
+            if (err) err.classList.remove('hidden');
+            const el = document.getElementById('calc-email-for-report');
+            if (el) {
+                el.classList.add('ring-2', 'ring-red-500');
+                el.focus();
+            }
+            return;
+        }
         setIsSubmitting(true);
         await saveCalculatorLead(data.email, data.name, true);
         setIsSuccess(true);
@@ -1098,37 +1113,45 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         }
     }, [step, isEmailValid]);
 
-    const PAYPAL_CALCULATOR_NAMESPACE = 'paypalProductCheckout';
-    const getPayPalCalculatorSdk = (): any =>
-      typeof window !== 'undefined' ? (window as any)[PAYPAL_CALCULATOR_NAMESPACE] : undefined;
+    const getPayPalCalculatorSdk = (): any => getPayPalProductSdk();
 
     const handleMobileDirectCheckout = async (productIdOverride?: 'funding-match-report' | 'funding-bundle' | 'funding-roadmap') => {
-      const currentEmail = dataRef.current.email;
+      const currentEmail = (dataRef.current.email || '').trim();
       const targetProductId = productIdOverride || selectedProductIdRef.current;
       const includeToolkit = !productIdOverride && addonToolkitRef.current;
-      if (!currentEmail || !isEmailValid || mobileCheckoutLoading || isMobileRedirecting) return;
+      if (mobileCheckoutLoading || isMobileRedirecting) return;
+      if (currentEmail && !isValidCheckoutEmail(currentEmail)) {
+        const el = document.getElementById('calc-email-for-report');
+        if (el) { el.classList.add('ring-2', 'ring-red-500'); el.focus(); }
+        setPaymentError('Please enter a valid email address above, or clear it to use your PayPal email.');
+        return;
+      }
 
       setMobileCheckoutLoading(true);
       setIsMobileRedirecting(true);
       setPaymentError(null);
       try {
-        fetch("/api/subscriber/track-activity", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          keepalive: true,
-          body: JSON.stringify({
-            email: currentEmail,
-            event: "checkout_started",
-            productId: targetProductId,
-            flow: "mobile_direct_redirect",
-            ...getDeviceMetadata()
-          })
-        }).catch(() => {});
+        if (currentEmail) {
+          fetch("/api/subscriber/track-activity", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({
+              email: currentEmail,
+              event: "checkout_started",
+              productId: targetProductId,
+              flow: "mobile_direct_redirect",
+              ...getDeviceMetadata()
+            })
+          }).catch(() => {});
+        }
 
         const checkout = await createServerPayPalProductCheckout({
           productId: targetProductId,
           email: currentEmail,
-          name: dataRef.current.name,
+          guestCheckout: currentEmail.length === 0,
+          returnPath: window.location.pathname,
+          name: (dataRef.current.name || '').trim() || 'Member',
           addons: productIdOverride ? undefined : {
             toolkit: includeToolkit,
             approvalLibrary: false,
@@ -1152,7 +1175,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         }
         throw new Error('Could not generate a secure PayPal checkout link.');
       } catch (err: any) {
-        console.error('Mobile direct checkout error:', err);
+        console.error('Direct checkout error:', err);
         setPaymentError(err?.message || 'Could not start secure checkout. Please try again or use the PayPal button below.');
         setIsMobileRedirecting(false);
         setMobileCheckoutLoading(false);
@@ -1161,43 +1184,28 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
 
     // --- PayPal SDK Load ---
     useEffect(() => {
-      if (step < 6) return; // Only load when needed
-      if (getPayPalCalculatorSdk()?.Buttons) { setSdkReady(true); return; }
-
-      const existingScript = document.querySelector(
-        `script[data-namespace="${PAYPAL_CALCULATOR_NAMESPACE}"][src*="paypal.com/sdk/js"]`
-      ) as HTMLScriptElement | null;
-      if (existingScript) {
-        const onLoad = () => setSdkReady(true);
-        existingScript.addEventListener('load', onLoad);
-        return () => existingScript.removeEventListener('load', onLoad);
-      }
-
-      const script = document.createElement("script");
-      script.setAttribute("data-namespace", PAYPAL_CALCULATOR_NAMESPACE);
-      script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalClientId)}&currency=USD&intent=capture&components=buttons&enable-funding=card`;
-      script.type = "text/javascript";
-      script.async = true;
-      script.onload = () => setSdkReady(true);
-      script.onerror = () => {
-        console.error("PayPal SDK failed to load.");
-        setPaymentError("Could not load embedded checkout. Please refresh the page or use instant card/PayPal redirect.");
-        
-        const currentEmail = dataRef.current.email;
-        if (currentEmail) {
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: currentEmail,
-              event: "paypal_sdk_load_failed",
-              errorMessage: "PayPal SDK script loader element returned error callback",
-              ...getDeviceMetadata()
-            })
-          }).catch(() => {});
-        }
-      };
-      document.head.appendChild(script);
+      if (step < 6) return;
+      return loadPayPalProductSdkScript({
+        clientId: paypalClientId,
+        onReady: () => setSdkReady(true),
+        onError: () => {
+          console.error("PayPal SDK failed to load.");
+          setPaymentError("Could not load embedded checkout. Please use the direct Card & PayPal button below.");
+          const currentEmail = dataRef.current.email;
+          if (currentEmail) {
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: currentEmail,
+                event: "paypal_sdk_load_failed",
+                errorMessage: "PayPal SDK script loader element returned error callback",
+                ...getDeviceMetadata()
+              })
+            }).catch(() => {});
+          }
+        },
+      });
     }, [step, paypalClientId]);
 
     // Track browser exited during checkout lifecycle
@@ -1220,13 +1228,8 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
       return () => window.removeEventListener("beforeunload", handleUnload);
     }, [step, isPurchased]);
 
-    // --- PayPal Buttons Render ---
+    // --- PayPal Buttons Render (unlocked immediately without requiring email first) ---
     useEffect(() => {
-      if (!isEmailValid) {
-        buttonsRenderedRef.current = false;
-        return;
-      }
-
       const paypalSdk = getPayPalCalculatorSdk();
       if (!sdkReady || !paypalSdk || step !== 6) return;
       
@@ -1429,10 +1432,19 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
               }).catch(() => {});
             }
 
+            const trimmedEmail = (dataRef.current.email || '').trim();
+            if (trimmedEmail && !isValidCheckoutEmail(trimmedEmail)) {
+              const el = document.getElementById('calc-email-for-report');
+              if (el) { el.classList.add('ring-2', 'ring-red-500'); el.focus(); }
+              throw new Error('Enter a valid email above, or clear it to use your PayPal email.');
+            }
+
             const checkout = await createServerPayPalProductCheckout({
               productId: currentProductId,
-              email: currentEmail,
-              name: dataRef.current.name,
+              email: trimmedEmail,
+              guestCheckout: trimmedEmail.length === 0,
+              returnPath: window.location.pathname,
+              name: (dataRef.current.name || '').trim() || 'Member',
               addons: {
                 toolkit: currentAddonToolkit,
                 approvalLibrary: false,
@@ -1489,30 +1501,34 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
               const orderId = _data?.orderID || '';
               if (!orderId) throw new Error('PayPal did not return an order ID.');
 
+              const result = await finalizeServerPayPalProductOrder(orderId);
+              const buyerEmail = result.email || currentEmail;
+              if (!currentEmail && result.email) {
+                updateData('email', result.email);
+              }
+
               // Universal conversion tracking: GA4, Google Ads, Meta Pixel
               trackPurchaseConversion({
                 transactionId: orderId,
-                value: price,
+                value: typeof result.amountPaid === 'number' ? result.amountPaid : price,
                 currency: 'USD',
-                productId: 'funding-match-report',
-                productName: desc,
-                email: currentEmail,
+                productId: result.productId || currentProductId || 'funding-match-report',
+                productName: result.productName || desc,
+                email: buyerEmail,
               });
 
               // Telemetry: payment_capture_success
-              if (currentEmail) {
+              if (buyerEmail) {
                 fetch("/api/subscriber/track-activity", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
-                    email: currentEmail,
+                    email: buyerEmail,
                     event: "payment_capture_success",
                     ...getDeviceMetadata()
                   })
                 }).catch(() => {});
               }
-
-              const result = await finalizeServerPayPalProductOrder(orderId);
 
               if (result.success) {
                 setAccessToken(result.accessToken);
@@ -1523,12 +1539,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                 setStep(8);
 
                 // Telemetry: begin verified report delivery.
-                if (currentEmail) {
+                if (buyerEmail) {
                   fetch("/api/subscriber/track-activity", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                      email: currentEmail,
+                      email: buyerEmail,
                       event: "report_delivery_started",
                       ...getDeviceMetadata()
                     })
@@ -1682,7 +1698,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
           }).catch(() => {});
         }
       }
-    }, [sdkReady, step, isEmailValid]);
+    }, [sdkReady, step]);
 
     // --- PayPal SDK Upgrade Button Render ---
     useEffect(() => {
@@ -1763,10 +1779,13 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                 }).catch(() => {});
               }
             } catch (tErr) {}
+            const upgradeEmail = (data.email || dataRef.current.email || '').trim();
             const checkout = await createServerPayPalProductCheckout({
               productId: 'funding-roadmap',
-              email: data.email,
-              name: data.name,
+              email: upgradeEmail,
+              guestCheckout: upgradeEmail.length === 0,
+              returnPath: window.location.pathname,
+              name: (data.name || dataRef.current.name || '').trim() || 'Member',
               profileData: {
                 province: data.province,
                 industry: data.industry,
@@ -3036,15 +3055,16 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                             </div>
                         </div>
 
-                        {/* 5. EMAIL INPUT & SECURE CHECKOUT BOX */}
+                        {/* 5. OPTIONAL EMAIL INPUT & INSTANT SECURE CHECKOUT BOX */}
                         <div id="secure-checkout-section" className="max-w-md mx-auto bg-gradient-to-br from-slate-50 to-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm text-left">
-                            <h4 className="font-bold text-slate-900 text-sm mb-3.5 text-center">Where should we send your custom strategy?</h4>
+                            <h4 className="font-bold text-slate-900 text-sm mb-1 text-center">Where should we send your backup copy?</h4>
+                            <p className="text-[11px] text-slate-500 mb-3.5 text-center">Optional for instant Card/PayPal checkout (uses your PayPal email if blank).</p>
                             <div className="space-y-4 mb-6">
                                 <div>
                                     <Input 
                                         id="calc-email-for-report" 
                                         type="email" 
-                                        placeholder="jane@yourbusiness.com" 
+                                        placeholder="Optional: jane@yourbusiness.com" 
                                         className="h-12 bg-white text-base" 
                                         value={data.email} 
                                         onChange={(e) => {
@@ -3057,9 +3077,8 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                         onFocus={() => {
                                             trackEvent('calc_email_focused');
                                         }}
-                                        required 
                                     />
-                                    <p className="text-xs text-red-500 mt-1 hidden" id="email-error">Please enter a valid email to proceed.</p>
+                                    <p className="text-xs text-red-500 mt-1 hidden" id="email-error">Please enter a valid email for your free summary.</p>
                                 </div>
                                 <div>
                                     <Input 
@@ -3121,10 +3140,6 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                       <Loader2 className="w-5 h-5 animate-spin text-[#0070ba]" />
                                       <span>Opening secure PayPal &amp; Card checkout...</span>
                                     </div>
-                                ) : !isEmailValid ? (
-                                    <div className="text-center p-6 bg-slate-50 border border-slate-200 border-dashed rounded-xl text-xs font-semibold text-slate-500 animate-pulse">
-                                      Please enter a valid business email address above to enable secure checkout.
-                                    </div>
                                 ) : (
                                     <>
                                         {isMobile && (
@@ -3149,12 +3164,23 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
 
                                         {!sdkReady && !isMobile ? (
                                           <div className="flex items-center justify-center py-4 gap-2 text-sm text-slate-500">
-                                            <Loader2 className="w-4 h-4 animate-spin" /> Loading secure checkout...
+                                            <Loader2 className="w-4 h-4 animate-spin" /> Loading card &amp; PayPal...
                                           </div>
                                         ) : null}
 
                                         {/* Secure PayPal & Debit/Credit Card Smart Buttons Container */}
                                         <div id="calc-paypal-button" className="w-full"></div>
+
+                                        {!isMobile && (
+                                          <button
+                                            type="button"
+                                            disabled={mobileCheckoutLoading}
+                                            onClick={() => handleMobileDirectCheckout()}
+                                            className="w-full rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs py-2.5 px-4 transition-colors disabled:opacity-50"
+                                          >
+                                            Popup blocked or prefer full-page Card / PayPal checkout? Pay directly &rarr;
+                                          </button>
+                                        )}
 
                                         <div className="relative flex py-2 items-center">
                                           <div className="flex-grow border-t border-slate-200"></div>
@@ -3414,7 +3440,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
 
                           {renderB2BMetadataBlock()}
 
-                          {isMobile && isEmailValid && (
+                          {isMobile && (
                             <button
                               type="button"
                               disabled={mobileCheckoutLoading}
@@ -3426,6 +3452,16 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                           )}
 
                           <div id="calc-upgrade-paypal-button" className="min-h-[50px]"></div>
+                          {!isMobile && (
+                            <button
+                              type="button"
+                              disabled={mobileCheckoutLoading}
+                              onClick={() => handleMobileDirectCheckout('funding-roadmap')}
+                              className="w-full rounded-lg border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-xs py-2 px-4 transition-colors disabled:opacity-50"
+                            >
+                              Popup blocked? Pay directly via Card / PayPal &rarr;
+                            </button>
+                          )}
                         </div>
 
                         <div className="text-center pt-2">
@@ -3938,7 +3974,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                       
                                       {renderB2BMetadataBlock()}
 
-                                      {isMobile && isEmailValid && (
+                                      {isMobile && (
                                         <button
                                           type="button"
                                           disabled={mobileCheckoutLoading}
@@ -3950,6 +3986,16 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                       )}
                                       
                                       <div id="calc-dashboard-upgrade-paypal-button" className="min-h-[50px] w-full max-w-xs mx-auto"></div>
+                                      {!isMobile && (
+                                        <button
+                                          type="button"
+                                          disabled={mobileCheckoutLoading}
+                                          onClick={() => handleMobileDirectCheckout('funding-roadmap')}
+                                          className="w-full max-w-xs mx-auto block rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] py-2 px-3 transition-colors disabled:opacity-50"
+                                        >
+                                          Popup blocked? Pay directly via Card / PayPal &rarr;
+                                        </button>
+                                      )}
                                       
                                       <p className="text-[9px] text-slate-400">100% refund guarantee if your eligibility is not confirmed.</p>
                                     </div>
