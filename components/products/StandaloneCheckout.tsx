@@ -292,11 +292,11 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   const handleDirectPayPalCheckout = async (flow: 'mobile_redirect' | 'desktop_redirect_fallback') => {
     setPaymentError(null);
     const targetEmail = emailRef.current.trim();
-    const targetName = nameRef.current.trim() || 'Premium Member';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+    const targetName = nameRef.current.trim() || (targetEmail ? 'Premium Member' : 'Member');
+    if (targetEmail.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
       setEmailPromptHighlight(true);
       emailInputRef.current?.focus();
-      setPaymentError('Enter a valid business email above before opening PayPal.');
+      setPaymentError('Enter a valid email above, or clear it to use your PayPal email.');
       return;
     }
     setCheckoutStarted(true);
@@ -336,6 +336,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
       const result = await createServerPayPalProductCheckout({
         productId: finalProductId,
         email: targetEmail,
+        guestCheckout: targetEmail.length === 0,
         name: targetName,
         addons,
         profileData: {
@@ -380,7 +381,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
       if (!(window as any)[PAYPAL_PRODUCT_NAMESPACE]?.Buttons) {
         setSdkTimedOut(true);
       }
-    }, 4000);
+    }, 3000);
 
     const markReady = () => {
       if ((window as any)[PAYPAL_PRODUCT_NAMESPACE]?.Buttons) {
@@ -405,7 +406,11 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
         eventName: 'paypal_sdk_load_failed',
         productId,
         revenue: price,
-        metadata: { checkoutVersion: 'focused-v2' },
+        metadata: {
+          checkoutVersion: 'focused-v2',
+          online: typeof navigator !== 'undefined' ? navigator.onLine : true,
+          host: typeof window !== 'undefined' ? window.location.host : '',
+        },
       });
     };
 
@@ -436,15 +441,16 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
     };
   }, [paypalClientId, productId, price]);
 
-  // Render/Re-render PayPal buttons dynamically based on price, product, and bump updates (without re-rendering on every keypress)
+  // Render PayPal Smart Buttons immediately once SDK is ready (do not gate behind email entry)
   useEffect(() => {
     const paypal = (window as any)[PAYPAL_PRODUCT_NAMESPACE];
-    if (!sdkReady || !isEmailValid || !paypal) return;
+    if (!sdkReady || isMobile || !paypal) return;
 
     const container = document.getElementById("standalone-paypal-button");
     if (!container) return;
     
     container.innerHTML = "";
+    renderedButtonKeyRef.current = '';
 
     if (typeof paypal.Buttons !== 'function') {
       setPaymentError("Could not load secure checkout. Please refresh.");
@@ -463,16 +469,18 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
         createOrder: async () => {
           setPaymentError(null);
           const targetEmail = emailRef.current.trim();
-          const targetName = nameRef.current.trim() || 'Premium Member';
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
-            throw new Error('Enter a valid business email before opening PayPal.');
+          const targetName = nameRef.current.trim() || (targetEmail ? 'Premium Member' : 'Member');
+          if (targetEmail.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+            setEmailPromptHighlight(true);
+            emailInputRef.current?.focus();
+            throw new Error('Enter a valid email above, or clear it to use your PayPal email.');
           }
           setCheckoutStarted(true);
           trackCheckoutStage({
             eventName: 'paypal_button_clicked',
             productId: finalProductId,
             revenue: finalPrice,
-            metadata: { checkoutVersion: 'focused-v2' },
+            metadata: { checkoutVersion: 'focused-v2', guestCheckout: targetEmail.length === 0 },
           });
           
           // Track event
@@ -501,6 +509,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
             const result = await createServerPayPalProductCheckout({
               productId: finalProductId,
               email: targetEmail,
+              guestCheckout: targetEmail.length === 0,
               name: targetName,
               addons,
               profileData: {
@@ -619,7 +628,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
       console.error("PayPal render error:", err);
       setPaymentError('Could not display secure checkout. Please refresh the page.');
     }
-  }, [sdkReady, isEmailValid, finalProductId, finalPrice, finalProductName, addons, attributionData, personalizedRegion, personalizedIndustry, personalizedRevenue, personalizedGoal, personalizedCompany]);
+  }, [sdkReady, isMobile, finalProductId, finalPrice, finalProductName, addons, attributionData, personalizedRegion, personalizedIndustry, personalizedRevenue, personalizedGoal, personalizedCompany]);
 
   return (
     <div className="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-6 sm:p-8 max-w-md mx-auto text-left relative overflow-hidden backdrop-blur-md shadow-xl shadow-slate-950/20 font-sans">
@@ -683,43 +692,35 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
           </p>
         </div>
 
-        {/* Step 3: Secure Delivery Inputs */}
-        <div className="space-y-3.5 pt-1">
+        {/* Step 3: Optional Delivery Email Override (auto-resolves from PayPal if blank) */}
+        <div className="space-y-3 pt-1">
           <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-indigo-400">Secure Delivery Setup</h4>
+            <h4 className="font-bold text-xs uppercase tracking-wider text-indigo-400">Delivery Email · Optional</h4>
             <p className="text-[10.5px] text-slate-400 mt-1 leading-normal">
-              Enter the email where you want your purchase and secure recovery link delivered.
+              Instant on-screen unlock + receipt sent automatically to your PayPal email (or enter a different work email below).
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-450 tracking-wider mb-1.5">
-                Delivery Email · Required
-              </label>
               <input
                 ref={emailInputRef}
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 disabled={isProcessing || checkoutStarted}
-                placeholder="you@company.com"
+                placeholder="Optional: you@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className={`w-full h-11 bg-slate-900 border rounded-lg px-3.5 text-slate-100 text-sm font-semibold focus:outline-none focus:border-indigo-500 transition-colors disabled:opacity-50 ${
-                  emailPromptHighlight && !isEmailValid
+                  emailPromptHighlight && email.trim().length > 0 && !isEmailValid
                     ? 'border-amber-400 ring-2 ring-amber-400/25'
                     : 'border-slate-700'
                 }`}
               />
-              {email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && (
+              {email.trim().length > 0 && !isEmailValid && (
                 <span className="text-[10px] text-red-400 mt-1.5 block">
-                  Please enter a valid email format.
-                </span>
-              )}
-              {emailPromptHighlight && email.trim().length === 0 && (
-                <span className="text-[10px] text-amber-300 mt-1.5 block">
-                  Enter your email above to receive instant download access &amp; receipt.
+                  Enter a valid email format, or clear this box to use your PayPal email.
                 </span>
               )}
             </div>
@@ -840,23 +841,6 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
               <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
               <span>{isMobileRedirecting ? 'Redirecting to secure PayPal checkout...' : 'Verifying and capturing payment...'}</span>
             </div>
-          ) : !isEmailValid ? (
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setEmailPromptHighlight(true);
-                  emailInputRef.current?.focus();
-                  emailInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }}
-                className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm py-4 px-6 transition-colors shadow-lg shadow-emerald-500/15 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                Continue to Pay ${finalPrice} (PayPal / Card) &rarr;
-              </button>
-              <p className="text-[10.5px] text-center text-slate-400">
-                Enter your email above to unlock instant PayPal &amp; Debit/Credit Card checkout.
-              </p>
-            </div>
           ) : isMobile || (!sdkReady && sdkTimedOut) ? (
             /* ═══════ DIRECT SERVER PAYPAL REDIRECT FLOW (MOBILE OR DESKTOP SDK BLOCKED) ═══════ */
             <div className="space-y-3 animate-in fade-in duration-200">
@@ -867,20 +851,38 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
                 onClick={() => handleDirectPayPalCheckout(isMobile ? 'mobile_redirect' : 'desktop_redirect_fallback')}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797H9.603c-.564 0-1.04.41-1.128.964L7.076 21.337z"/></svg>
-                Pay ${finalPrice} with PayPal / Card
+                Pay ${finalPrice} Now (PayPal / Debit / Credit Card)
               </button>
-              <p className="text-[10px] text-slate-500 text-center">
-                You&apos;ll be securely redirected to PayPal to complete your payment.
+              <p className="text-[10px] text-slate-400 text-center">
+                PayPal, Visa, Mastercard &amp; Amex accepted &middot; Instant download after approval
               </p>
             </div>
           ) : !sdkReady ? (
-            <div className="flex items-center justify-center py-4 gap-2 text-xs text-slate-400">
-              <Loader2 className="w-4 h-4 animate-spin text-indigo-400" /> Loading secure gateway...
+            <div className="space-y-3">
+              <button
+                type="button"
+                disabled={checkoutStarted}
+                className="w-full rounded-xl bg-[#0070ba] hover:bg-[#003087] text-white font-black text-sm py-4 px-6 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                onClick={() => handleDirectPayPalCheckout('desktop_redirect_fallback')}
+              >
+                Pay ${finalPrice} with PayPal / Card &rarr;
+              </button>
+              <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" /> Loading inline card buttons...
+              </div>
             </div>
           ) : (
-            /* ═══════ DESKTOP: Standard PayPal SDK Popup Flow ═══════ */
-            <div className="space-y-3.5 animate-in fade-in duration-200">
+            /* ═══════ DESKTOP: PayPal SDK Smart Buttons + Direct Fallback ═══════ */
+            <div className="space-y-3 animate-in fade-in duration-200">
               <div id="standalone-paypal-button" className="w-full"></div>
+              <button
+                type="button"
+                disabled={checkoutStarted}
+                onClick={() => handleDirectPayPalCheckout('desktop_redirect_fallback')}
+                className="w-full rounded-lg border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-200 font-semibold text-xs py-2.5 px-4 transition-colors cursor-pointer"
+              >
+                Popup blocked or prefer full-page PayPal / Card checkout? Pay directly &rarr;
+              </button>
             </div>
           )}
 

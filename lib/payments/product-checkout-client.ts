@@ -4,6 +4,7 @@ export interface ProductCheckoutInput {
   productId: string;
   email: string;
   name: string;
+  guestCheckout?: boolean;
   profileData: Record<string, unknown>;
   addons?: Record<string, boolean>;
   attribution?: Record<string, unknown>;

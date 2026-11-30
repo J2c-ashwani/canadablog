@@ -117,7 +117,13 @@ export async function GET(request: NextRequest) {
   destination.searchParams.set('utm_campaign', campaign);
   destination.searchParams.set('utm_content', `${contentContext}-${offer}`);
 
-  if (isLikelyAutomatedUserAgent(request.headers.get('user-agent'))) {
+  const isPrefetch =
+    request.headers.get('purpose') === 'prefetch' ||
+    String(request.headers.get('sec-purpose') || '').toLowerCase().includes('prefetch') ||
+    request.headers.has('next-router-prefetch') ||
+    request.headers.get('x-middleware-prefetch') === '1';
+
+  if (isPrefetch || isLikelyAutomatedUserAgent(request.headers.get('user-agent'))) {
     return NextResponse.redirect(destination);
   }
 

@@ -86,9 +86,9 @@ export default function ColoradoTechProgramsPage() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="border-2 border-white bg-transparent text-white hover:bg-white hover:text-blue-700" asChild>
-                  <Link href="/api/growth-os/onsite-click?surface=blog&context=colorado-tech-programs&offer=match-report&experiment=focused-v2">
+                  <a href="/api/growth-os/onsite-click?surface=blog&context=colorado-tech-programs&offer=match-report&experiment=focused-v2">
                     Get My $19 Match Report
-                  </Link>
+                  </a>
                 </Button>
               </div>
             </div>

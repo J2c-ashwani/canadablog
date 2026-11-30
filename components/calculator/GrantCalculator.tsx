@@ -477,6 +477,8 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         setGrantCount(Math.floor(Math.random() * 8) + 7);
     };
 
+    const skipAutoSaveRef = useRef(false);
+
     useEffect(() => {
         if (typeof window === 'undefined') return;
         const params = new URLSearchParams(window.location.search);
@@ -562,8 +564,11 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
 
         const token = params.get('token');
         // ARCHITECTURAL FIX: Explicit URL parameters (step=6 & email) ALWAYS take precedence over session restoration.
-        // If explicit parameters are present, render Step 6 immediately without showing a restoration spinner.
+        // If explicit parameters are present, render Step 6 immediately without showing a restoration spinner
+        // or auto-posting an empty duplicate lead payload back to /api/contact.
         if (stepParam === '6' && emailParam) {
+            skipAutoSaveRef.current = true;
+            setLeadSaved(true);
             setIsRestoring(false);
             return;
         }
@@ -605,6 +610,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                     setData(restoredProfile);
                     calculateEstimateRestored(restoredProfile);
                     setIsRestoredSession(true);
+                    skipAutoSaveRef.current = true;
                     setStep(6); // Show teaser results first — value before ask
                     setLeadSaved(true);
 
@@ -633,10 +639,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         restoreSession();
     }, []);
 
-    // Auto-save lead draft when email becomes valid on Step 6
+    // Auto-save lead draft when email becomes valid on Step 6 for interactive calculator sessions
     const lastSavedEmail = useRef("");
     useEffect(() => {
-        if (step !== 6 || leadSaved) return;
+        if (step !== 6 || leadSaved || skipAutoSaveRef.current) return;
+        const hasCalcContext = Boolean(data.province || data.industry || data.revenue || data.goal);
+        if (!hasCalcContext) return;
         const email = data.email?.trim();
         if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             if (email !== lastSavedEmail.current) {
@@ -647,7 +655,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                 return () => clearTimeout(timer);
             }
         }
-    }, [data.email, step, leadSaved]);
+    }, [data.email, data.province, data.industry, data.revenue, data.goal, data.name, step, leadSaved]);
 
     const [alertsEmail, setAlertsEmail] = useState('');
     const [isAlertsSubscribed, setIsAlertsSubscribed] = useState(false);

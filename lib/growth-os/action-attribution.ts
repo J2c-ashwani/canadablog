@@ -95,9 +95,13 @@ export function isLikelyAutomatedUserAgent(value: unknown) {
   const userAgent = String(value || '').toLowerCase();
   if (!userAgent) return true;
   return [
-    'bot', 'crawler', 'spider', 'slurp', 'headless', 'lighthouse', 'phantomjs',
+    'bot', 'crawler', 'spider', 'slurp', 'headless', 'lightpanda', 'lighthouse', 'phantomjs',
     'selenium', 'playwright', 'puppeteer', 'python-requests', 'python/', 'axios',
-    'curl/', 'wget/', 'go-http-client', 'facebookexternalhit', 'google-inspectiontool',
+    'curl/', 'wget/', 'go-http-client', 'facebookexternalhit', 'meta-externalagent',
+    'meta-externalfetcher', 'bingpreview', 'adsbot', 'mediapartners-google',
+    'google-inspectiontool', 'bytespider', 'gptbot', 'claudebot', 'oai-searchbot',
+    'perplexitybot', 'amazonbot', 'ccbot', 'petalbot', 'ahrefsbot', 'semrushbot',
+    'applebot', 'yandexbot', 'baiduspider', 'dataprovider', 'screaming frog',
   ].some((signal) => userAgent.includes(signal));
 }
 

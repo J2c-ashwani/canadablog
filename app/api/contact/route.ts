@@ -21,6 +21,15 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const requestUa = String(request.headers.get("user-agent") || "").toLowerCase();
+    if (["lightpanda", "meta-externalagent", "facebookexternalhit", "headlesschrome", "bytespider", "gptbot", "claudebot"].some((sig) => requestUa.includes(sig))) {
+      console.warn(`🤖 [Headless Bot Trapped] Filtered automated /api/contact UA: ${requestUa.slice(0, 80)}`);
+      return NextResponse.json({
+        success: true,
+        message: "Thank you for contacting us! We'll respond within 24 hours."
+      });
+    }
+
     const body = await request.json();
     
     // Bot signature & honeypot check

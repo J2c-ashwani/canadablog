@@ -147,11 +147,6 @@ export function evaluateLeadForBotSignatures(lead: {
   const industry = (lead.industry || "").trim().toLowerCase();
   const desc = (lead.businessDescription || "").toLowerCase();
 
-  // 1c. Trap empty calculator forms submitted via direct HTTP POST bypassing the frontend UI
-  if (desc.includes("province: \nindustry: \nrevenue: \ngoal: ") && (name === "founder" || !name)) {
-    return { isBot: true, reason: "Bypassed frontend UI with blank calculation fields" };
-  }
-
   if (!email || !email.includes("@")) {
     return { isBot: false };
   }

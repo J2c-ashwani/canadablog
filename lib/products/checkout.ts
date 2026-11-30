@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { getProduct } from '@/lib/products/catalog';
 import { getPurchasesByEmail } from '@/lib/products/purchase-store';
 import { SubscriberRepository } from '@/lib/leads/SubscriberRepository';
@@ -6,6 +7,7 @@ export interface ProductCheckoutRequest {
   productId: string;
   email: string;
   name: string;
+  guestCheckout?: boolean;
   profileData: Record<string, unknown>;
   addons?: Record<string, unknown>;
   attribution?: Record<string, unknown>;
@@ -29,10 +31,14 @@ export interface ServerCheckoutDetails {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function buildServerCheckout(input: ProductCheckoutRequest): Promise<ServerCheckoutDetails> {
-  const email = String(input.email || '').trim().toLowerCase();
-  const name = String(input.name || '').trim().slice(0, 160);
+  const rawEmail = String(input.email || '').trim().toLowerCase();
+  const isGuestCheckout = input.guestCheckout === true && !rawEmail;
+  const email = isGuestCheckout
+    ? `guest-pending+${crypto.randomUUID().slice(0, 8)}@checkout.fsidigital.ca`
+    : rawEmail;
+  const name = String(input.name || '').trim().slice(0, 160) || (isGuestCheckout ? 'Member' : '');
   const product = getProduct(String(input.productId || ''));
-  if (!product || !EMAIL.test(email) || !name || !input.profileData || typeof input.profileData !== 'object') {
+  if (!product || (!isGuestCheckout && !EMAIL.test(email)) || !name || !input.profileData || typeof input.profileData !== 'object') {
     throw new Error('Invalid checkout details');
   }
   // Funding Watch is a recurring PayPal subscription and must never be sold
@@ -46,11 +52,13 @@ export async function buildServerCheckout(input: ProductCheckoutRequest): Promis
     approvalLibrary: input.addons?.approvalLibrary === true,
   };
 
-  // Calculate verified customer prior purchase credit toward upgrades
-  const [priorPurchases, subscriber] = await Promise.all([
-    getPurchasesByEmail(email).catch(() => []),
-    SubscriberRepository.getSubscriberByEmail(email).catch(() => null),
-  ]);
+  // Calculate verified customer prior purchase credit toward upgrades (deferred for guest PayPal checkouts until capture)
+  const [priorPurchases, subscriber] = isGuestCheckout
+    ? [[], null]
+    : await Promise.all([
+        getPurchasesByEmail(email).catch(() => []),
+        SubscriberRepository.getSubscriberByEmail(email).catch(() => null),
+      ]);
 
   let priorCredit = 0;
 

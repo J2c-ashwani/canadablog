@@ -27,8 +27,10 @@ export function calculateTrafficQuality(): TrafficQualityResult {
 
   // 2. User Agent check
   const botWords = [
-    'headless', 'bot', 'crawler', 'spider', 'lighthouse', 'phantomjs', 'selenium', 
-    'playwright', 'puppeteer', 'python-requests', 'axios', 'curl', 'wget', 'go-http'
+    'headless', 'lightpanda', 'bot', 'crawler', 'spider', 'lighthouse', 'phantomjs', 'selenium', 
+    'playwright', 'puppeteer', 'python-requests', 'axios', 'curl', 'wget', 'go-http',
+    'meta-externalagent', 'facebookexternalhit', 'bingpreview', 'bytespider', 'gptbot', 'claudebot',
+    'applebot', 'ahrefsbot', 'semrushbot'
   ];
   const uaLower = userAgent.toLowerCase();
   const matchesBotWord = botWords.some(word => uaLower.includes(word));

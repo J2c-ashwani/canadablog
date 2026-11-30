@@ -89,9 +89,9 @@ export default function WESBlogPage() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 bg-white/10" asChild>
-                  <Link href="/api/growth-os/onsite-click?surface=blog&context=women-entrepreneurship-strategy-canada&offer=match-report&experiment=focused-v2">
+                  <a href="/api/growth-os/onsite-click?surface=blog&context=women-entrepreneurship-strategy-canada&offer=match-report&experiment=focused-v2">
                     Get My $19 Match Report
-                  </Link>
+                  </a>
                 </Button>
               </div>
             </div>

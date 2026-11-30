@@ -158,8 +158,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Load existing lead for database-level attribution fallback
-    const existing = await SubscriberRepository.getSubscriberByEmail(email);
+    const rawIntentEmail = String(paymentIntent.email || '').trim().toLowerCase();
+    const rawIntentName = String(paymentIntent.name || '').trim();
+    const isPendingGuestEmail = !rawIntentEmail || rawIntentEmail.endsWith('@checkout.fsidigital.ca');
+
+    // Load existing lead for database-level attribution fallback when email is already known
+    const initialExisting = isPendingGuestEmail
+      ? null
+      : await SubscriberRepository.getSubscriberByEmail(rawIntentEmail);
 
     // Dynamic session-level telemetry fallback if direct attribution is missing
     let telemetryFallback: any = {};
@@ -188,17 +194,17 @@ export async function POST(request: NextRequest) {
     }
 
     const resolvedAttribution = {
-      landingPage: stringValue(attribution?.landingPage) || stringValue(telemetryFallback.landingPage) || existing?.pagePath || '',
-      referrer: stringValue(attribution?.referrer) || stringValue(telemetryFallback.referrer) || existing?.referralSource || 'direct',
-      utmSource: stringValue(attribution?.utmSource) || stringValue(telemetryFallback.utmSource) || existing?.utmSource || '',
-      utmMedium: stringValue(attribution?.utmMedium) || stringValue(telemetryFallback.utmMedium) || existing?.utmMedium || '',
-      utmCampaign: stringValue(attribution?.utmCampaign) || stringValue(telemetryFallback.utmCampaign) || existing?.utmCampaign || '',
-      gaClientId: stringValue(attribution?.gaClientId) || existing?.gaClientId || '',
+      landingPage: stringValue(attribution?.landingPage) || stringValue(telemetryFallback.landingPage) || initialExisting?.pagePath || '',
+      referrer: stringValue(attribution?.referrer) || stringValue(telemetryFallback.referrer) || initialExisting?.referralSource || 'direct',
+      utmSource: stringValue(attribution?.utmSource) || stringValue(telemetryFallback.utmSource) || initialExisting?.utmSource || '',
+      utmMedium: stringValue(attribution?.utmMedium) || stringValue(telemetryFallback.utmMedium) || initialExisting?.utmMedium || '',
+      utmCampaign: stringValue(attribution?.utmCampaign) || stringValue(telemetryFallback.utmCampaign) || initialExisting?.utmCampaign || '',
+      gaClientId: stringValue(attribution?.gaClientId) || initialExisting?.gaClientId || '',
       lastTouchPage: stringValue(attribution?.lastTouchPage),
       lastTouchReferrer: stringValue(attribution?.lastTouchReferrer),
       device: stringValue(attribution?.device),
       browser: stringValue(attribution?.browser),
-      country: stringValue(attribution?.country) || existing?.country || '',
+      country: stringValue(attribution?.country) || initialExisting?.country || '',
       actionId: stringValue(attribution?.actionId),
       actionChannel: stringValue(attribution?.actionChannel),
       actionCampaign: stringValue(attribution?.actionCampaign),
@@ -331,8 +337,36 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const verifiedPayerEmail = String(verification.orderData?.payer?.email_address || '').trim().toLowerCase();
+    const verifiedPayerGiven = String(verification.orderData?.payer?.name?.given_name || '').trim();
+    const verifiedPayerSurname = String(verification.orderData?.payer?.name?.surname || '').trim();
+    const verifiedPayerName = [verifiedPayerGiven, verifiedPayerSurname].filter(Boolean).join(' ').trim();
+    const resolvedEmail = isPendingGuestEmail
+      ? (verifiedPayerEmail || rawIntentEmail)
+      : rawIntentEmail;
+    const resolvedName = ((rawIntentName === 'Member' || rawIntentName === 'Premium Member' || !rawIntentName) && verifiedPayerName)
+      ? verifiedPayerName
+      : (rawIntentName || 'Premium Member');
+    if (!resolvedEmail || resolvedEmail.endsWith('@checkout.fsidigital.ca')) {
+      return NextResponse.json(
+        { error: 'PayPal did not return a verified customer email. Contact hello@fsidigital.ca with your PayPal receipt.' },
+        { status: 400 }
+      );
+    }
+
+    const existing = initialExisting || await SubscriberRepository.getSubscriberByEmail(resolvedEmail).catch(() => null);
+    if (!resolvedAttribution.landingPage && existing?.pagePath) resolvedAttribution.landingPage = existing.pagePath;
+    if (resolvedAttribution.referrer === 'direct' && existing?.referralSource) resolvedAttribution.referrer = existing.referralSource;
+    if (!resolvedAttribution.utmSource && existing?.utmSource) resolvedAttribution.utmSource = existing.utmSource;
+    if (!resolvedAttribution.utmMedium && existing?.utmMedium) resolvedAttribution.utmMedium = existing.utmMedium;
+    if (!resolvedAttribution.utmCampaign && existing?.utmCampaign) resolvedAttribution.utmCampaign = existing.utmCampaign;
+    if (!resolvedAttribution.country && existing?.country) resolvedAttribution.country = existing.country;
+
     const paypalCaptureId = 'captureId' in verification ? verification.captureId || '' : '';
-    const capturedIntent = await recordProductPaymentCapture(paymentIntent.intentId, paypalCaptureId);
+    const capturedIntent = await recordProductPaymentCapture(paymentIntent.intentId, paypalCaptureId, {
+      email: resolvedEmail,
+      name: resolvedName,
+    });
     const capturedAction = actionContextFromAttribution(resolvedAttribution);
     if (capturedAction) {
       await recordGrowthActionEvent({
@@ -357,7 +391,7 @@ export async function POST(request: NextRequest) {
       totalAmount: expectedPrice,
       currency: paymentIntent.currency,
       addons,
-      buyerEmail: email,
+      buyerEmail: resolvedEmail,
       providerVerifiedAt: capturedIntent.captureVerifiedAt || new Date().toISOString(),
       attribution: paymentIntent.attribution,
     }).catch((error) => console.error('PayPal affiliate commission could not be recorded; reconciliation is required:', error));
@@ -367,8 +401,8 @@ export async function POST(request: NextRequest) {
       provider: 'paypal',
       providerPaymentId: paypalCaptureId,
       providerEventId: paypalOrderId,
-      buyerEmail: email,
-      buyerName: name,
+      buyerEmail: resolvedEmail,
+      buyerName: resolvedName,
       company: typeof profileData === 'object' && profileData?.company ? String(profileData.company) : undefined,
       amountUSD: paymentIntent.currency.toUpperCase() === 'USD' ? expectedPrice : 0,
       productId,
@@ -377,8 +411,8 @@ export async function POST(request: NextRequest) {
 
     // ── Record main purchase in Google Sheets ──
     const purchase = await recordPurchase({
-      email,
-      name,
+      email: resolvedEmail,
+      name: resolvedName,
       productId,
       amount: netProductPrice.toFixed(2),
       paypalOrderId,
@@ -391,7 +425,7 @@ export async function POST(request: NextRequest) {
     });
     await grantEntitlements({
       purchaseId: purchase.purchaseId,
-      email,
+      email: resolvedEmail,
       productId,
       orderId: paypalOrderId,
     });
@@ -400,8 +434,8 @@ export async function POST(request: NextRequest) {
     if (addons?.toolkit) {
       try {
         const addonPurchase = await recordPurchase({
-          email,
-          name,
+          email: resolvedEmail,
+          name: resolvedName,
           productId: 'funding-toolkit',
           amount: '29.00',
           paypalOrderId,
@@ -414,7 +448,7 @@ export async function POST(request: NextRequest) {
         });
         await grantEntitlements({
           purchaseId: addonPurchase.purchaseId,
-          email,
+          email: resolvedEmail,
           productId: 'funding-toolkit',
           orderId: paypalOrderId,
         });
@@ -427,8 +461,8 @@ export async function POST(request: NextRequest) {
     if (addons?.approvalLibrary) {
       try {
         const addonPurchase = await recordPurchase({
-          email,
-          name,
+          email: resolvedEmail,
+          name: resolvedName,
           productId: 'funding-approval-library',
           amount: '9.00',
           paypalOrderId,
@@ -441,7 +475,7 @@ export async function POST(request: NextRequest) {
         });
         await grantEntitlements({
           purchaseId: addonPurchase.purchaseId,
-          email,
+          email: resolvedEmail,
           productId: 'funding-approval-library',
           orderId: paypalOrderId,
         });
@@ -454,8 +488,8 @@ export async function POST(request: NextRequest) {
     if (addons?.strategySession) {
       try {
         const addonPurchase = await recordPurchase({
-          email,
-          name,
+          email: resolvedEmail,
+          name: resolvedName,
           productId: 'strategy-session',
           amount: '180.00',
           paypalOrderId,
@@ -468,7 +502,7 @@ export async function POST(request: NextRequest) {
         });
         await grantEntitlements({
           purchaseId: addonPurchase.purchaseId,
-          email,
+          email: resolvedEmail,
           productId: 'strategy-session',
           orderId: paypalOrderId,
         });
@@ -646,12 +680,12 @@ export async function POST(request: NextRequest) {
       updates.leadActivity = JSON.stringify(activity);
 
       if (existing) {
-        await SubscriberRepository.updateSubscriberPreferences(email, updates);
+        await SubscriberRepository.updateSubscriberPreferences(resolvedEmail, updates);
         console.log("✅ Main CRM lead updated as buyer");
       } else {
         await SubscriberRepository.saveSubscriber({
-          email,
-          name,
+          email: resolvedEmail,
+          name: resolvedName,
           phone: normalizedProfileData.phone,
           country: 'Canada', // Default fallback country
           region: normalizedProfileData.province,
@@ -662,7 +696,7 @@ export async function POST(request: NextRequest) {
           companyName: '',
           leadActivity: JSON.stringify(activity),
         });
-        await SubscriberRepository.updateSubscriberPreferences(email, updates);
+        await SubscriberRepository.updateSubscriberPreferences(resolvedEmail, updates);
         console.log("✅ Main CRM lead created and marked as buyer");
       }
     } catch (crmErr) {
@@ -671,19 +705,19 @@ export async function POST(request: NextRequest) {
 
     let credentials: Awaited<ReturnType<typeof ensureScopedSubscriberTokens>> = null;
     try {
-      credentials = await ensureScopedSubscriberTokens(email);
+      credentials = await ensureScopedSubscriberTokens(resolvedEmail);
     } catch (credErr) {
       console.error('⚠️ ensureScopedSubscriberTokens failed (non-blocking, purchase already completed):', credErr);
     }
     // If credentials could not be issued, the purchase is still valid — the user can access via accessToken
     if (!credentials) {
-      console.warn(`⚠️ Secure credentials could not be issued for ${email}. Purchase ${purchase.purchaseId} is valid but user will need manual token recovery.`);
+      console.warn(`⚠️ Secure credentials could not be issued for ${resolvedEmail}. Purchase ${purchase.purchaseId} is valid but user will need manual token recovery.`);
     }
 
     // ── Send confirmation email ──
     const emailContent = buildPurchaseEmail({
-      name,
-      email,
+      name: resolvedName,
+      email: resolvedEmail,
       accessToken: purchase.accessToken,
       paypalOrderId,
       productName: product.name + (addons?.toolkit ? ' + Toolkit' : '') + (addons?.approvalLibrary ? ' + Approval Library' : ''),
@@ -691,7 +725,7 @@ export async function POST(request: NextRequest) {
     });
 
     const emailResult = await sendEmail({
-      to: email,
+      to: resolvedEmail,
       subject: emailContent.subject,
       html: emailContent.html,
       text: emailContent.text,
@@ -706,7 +740,7 @@ export async function POST(request: NextRequest) {
     });
 
     console.log(
-      `✅ Product purchase completed: ${product.name} with addons for ${email} (order: ${paypalOrderId})`
+      `✅ Product purchase completed: ${product.name} with addons for ${resolvedEmail} (order: ${paypalOrderId})`
     );
 
     await markProductPaymentIntentFulfilled(

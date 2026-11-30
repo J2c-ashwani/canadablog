@@ -172,7 +172,11 @@ export async function markProductPaymentIntentCompleted(intentId: string) {
 }
 
 /** Persist an independently verified provider capture before any entitlement is created. */
-export async function recordProductPaymentCapture(intentId: string, captureId: string) {
+export async function recordProductPaymentCapture(
+  intentId: string,
+  captureId: string,
+  resolvedCustomer?: { email?: string; name?: string }
+) {
   const found = await findIntent(intentId);
   if (!found) throw new Error('Payment intent not found');
   const normalizedCaptureId = String(captureId || '').trim();
@@ -187,6 +191,20 @@ export async function recordProductPaymentCapture(intentId: string, captureId: s
     throw new Error(`Payment intent is ${found.intent.status}`);
   }
 
+  const nextEmail = String(resolvedCustomer?.email || found.intent.email || '').trim().toLowerCase();
+  const nextName = String(resolvedCustomer?.name || found.intent.name || '').trim();
+  if (
+    (nextEmail && nextEmail !== found.intent.email) ||
+    (nextName && nextName !== found.intent.name)
+  ) {
+    await found.sheets.spreadsheets.values.update({
+      spreadsheetId: found.spreadsheetId,
+      range: `${SHEET_TITLE}!C${found.row}:D${found.row}`,
+      valueInputOption: 'RAW',
+      requestBody: { values: [[nextEmail, nextName]] },
+    });
+  }
+
   const verifiedAt = new Date().toISOString();
   await found.sheets.spreadsheets.values.update({
     spreadsheetId: found.spreadsheetId,
@@ -197,7 +215,16 @@ export async function recordProductPaymentCapture(intentId: string, captureId: s
       found.intent.purchaseId || '', found.intent.entitlementStatus || '', 'pending',
     ]] },
   });
-  return { ...found.intent, status: 'captured' as const, captureId: normalizedCaptureId, captureStatus: 'COMPLETED', captureVerifiedAt: verifiedAt, deliveryStatus: 'pending' };
+  return {
+    ...found.intent,
+    email: nextEmail,
+    name: nextName,
+    status: 'captured' as const,
+    captureId: normalizedCaptureId,
+    captureStatus: 'COMPLETED',
+    captureVerifiedAt: verifiedAt,
+    deliveryStatus: 'pending',
+  };
 }
 
 /** Mark fulfilment only after the ledger row and entitlement have both been written. */
