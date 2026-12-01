@@ -320,18 +320,20 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
         items: [{ item_name: finalProductName, price: finalPrice }],
       });
     }
-    fetch("/api/subscriber/track-activity", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: JSON.stringify({
-        email: targetEmail,
-        event: "standalone_checkout_started",
-        productId: finalProductId,
-        priceShown: finalPrice.toString(),
-        token: new URLSearchParams(window.location.search).get('token') || '',
-      }),
-    }).catch(() => {});
+    if (targetEmail) {
+      fetch("/api/subscriber/track-activity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          email: targetEmail,
+          event: "standalone_checkout_started",
+          productId: finalProductId,
+          priceShown: finalPrice.toString(),
+          token: new URLSearchParams(window.location.search).get('token') || '',
+        }),
+      }).catch(() => {});
+    }
     try {
       const result = await createServerPayPalProductCheckout({
         productId: finalProductId,
@@ -494,17 +496,19 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
           }
 
           // Telemetry
-          fetch("/api/subscriber/track-activity", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: targetEmail,
-              event: "standalone_checkout_started",
-              productId: finalProductId,
-              priceShown: finalPrice.toString(),
-              token: new URLSearchParams(window.location.search).get('token') || '',
-            })
-          }).catch(e => console.error(e));
+          if (targetEmail) {
+            fetch("/api/subscriber/track-activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: targetEmail,
+                event: "standalone_checkout_started",
+                productId: finalProductId,
+                priceShown: finalPrice.toString(),
+                token: new URLSearchParams(window.location.search).get('token') || '',
+              })
+            }).catch(e => console.error(e));
+          }
 
           try {
             const result = await createServerPayPalProductCheckout({

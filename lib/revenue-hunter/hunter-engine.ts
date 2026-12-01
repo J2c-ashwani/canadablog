@@ -6,7 +6,7 @@ import { sendEmail } from '@/lib/emails/mailer'
 import { updateLeadInSheet } from '@/lib/google-sheets'
 import { validateCaslEligibility } from '@/lib/leads/casl-consent'
 import { hasRecentCommercialProviderAcceptance } from '@/lib/leads/commercial-eligibility'
-import { SubscriberRepository } from '@/lib/leads/SubscriberRepository'
+import { SubscriberRepository, ensureScopedSubscriberTokens } from '@/lib/leads/SubscriberRepository'
 import { CommercialActionTracker, generateActionId } from '@/lib/ceo-agent/ledger/action-tracker'
 
 export interface RevenueHunterStatus {
@@ -179,9 +179,19 @@ export class RevenueHunterEngine {
     for (const prospect of cohort) {
       // 4. Intent-First Qualification (Economics as priority guide, NOT barrier)
       const actionId = generateActionId('Sales')
+      const sub = subByEmail.get(prospect.leadEmail.toLowerCase().trim())
+      const scopedTokens = !dryRun
+        ? await ensureScopedSubscriberTokens(prospect.leadEmail).catch(() => null)
+        : null
       const message = SalesSequenceEngine.generateMessageForProspect(
         prospect,
-        isProbeMode ? 'curiosity' : 'standard'
+        isProbeMode ? 'curiosity' : 'standard',
+        {
+          loginToken: scopedTokens?.loginToken || sub?.loginToken,
+          unsubscribeToken: scopedTokens?.unsubscribeToken || sub?.unsubscribeToken,
+          rawRegion: sub?.region,
+          rawIndustry: sub?.industry,
+        }
       )
 
       if (dryRun) {
