@@ -12,6 +12,7 @@ import { isLoginToken, isUnsubscribeToken } from '@/lib/auth/subscriber-tokens';
 import { getLatestOperationalState, readOperationalRows, setOperationalState } from '@/lib/growth-os/operations-store';
 import { sendEmail, escapeHtml } from '@/lib/emails/mailer';
 import { forwardInboundRepliesToFounder } from '@/lib/emails/inbound-forwarder';
+import { isPartnerAutomationPaused } from './partner-broker-agent';
 import {
   hasRecentCommercialProviderAcceptance,
   isTestOrInternalContact,
@@ -49,6 +50,9 @@ export function classifyInboundText(
   }
   if (
     /(not happening|told you what i need|no thanks|not for us|too expensive|too much|can'?t afford|won'?t work|pass on this|pass for now|stop pushing|quit emailing)/i.test(lower) ||
+    /\baged\s*leads?\b/i.test(lower) ||
+    /\bpilot\s*batch\b/i.test(lower) ||
+    /what\s+does\s+that\s+mean/i.test(lower) ||
     /\$\s*\d+(?:\.\d+)?\s*(?:usd|cad)?\s*(?:each|per\s*lead|\/lead|apiece)/i.test(lower) ||
     /\b\d+\b[^.\n]{0,50}(?:aged\s*leads|leads)\b[^.\n]{0,50}\$\s*\d+/i.test(lower) ||
     /\bi(?:'ll| will)\s+(?:buy|but|pay|take|do|offer)\b[^.\n]{0,60}\$\s*\d+/i.test(lower)
@@ -340,6 +344,24 @@ export class ClosedLoopReplyAgent {
       };
 
       const bodyFirstText = reply.snippet?.trim() ? `${reply.snippet}\n${reply.subject}` : reply.subject;
+      if (matchedPartner && isPartnerAutomationPaused(matchedPartner)) {
+        const excerpt = (reply.snippet || reply.subject).slice(0, 140);
+        founderHotAlerts.push(`Paused/Manual partner reply from ${email} forwarded only (auto-reply blocked): "${excerpt}"`);
+        await recordHandledReply('MANUAL_PARTNER_PAUSED', `Auto-reply blocked (${matchedPartner.status}): ${excerpt}`);
+        actions.push({
+          agent: this.AGENT_NAME,
+          recipientKey: email,
+          recipientEmail: email,
+          actionType: 'REPLY_PARTNER_AUTOMATION_PAUSED',
+          targetOffer: 'Founder Manual Handling Only (Auto-Reply Blocked)',
+          expectedValueUSD: 0,
+          status: ctx.mode === 'live' ? 'EXECUTED' : 'PLANNED',
+          consentProof: `Partner paused/manual (${matchedPartner.status} / ${matchedPartner.assignedManager})`,
+        });
+        repliesHandledCount++;
+        continue;
+      }
+
       let intent = classifyInboundText(bodyFirstText);
       if (matchedPartner && intent === 'CALL_OR_QUESTION') intent = 'PARTNER_INTEREST';
       if (matchedProspect && intent === 'CALL_OR_QUESTION') intent = 'SPONSOR_INTEREST';
@@ -429,9 +451,9 @@ export class ClosedLoopReplyAgent {
             </a>
           </p>
           <p>Reply anytime with specific questions or filters you'd like included.</p>
-          <p>Best regards,<br/>Ashwani Kumar · FSI Digital</p>
+          <p>Best regards,<br/>Ashwani K · FSI Digital</p>
         </div>`;
-      const text = `Thank you for your reply. Complete your ${targetOffer} directly here: ${bookUrl}\n\nReply anytime if you need custom details.\n\nAshwani Kumar — FSI Digital`;
+      const text = `Thank you for your reply. Complete your ${targetOffer} directly here: ${bookUrl}\n\nReply anytime if you need custom details.\n\nAshwani K — FSI Digital`;
 
       if (ctx.mode === 'live') {
         const res = await sendEmail({
@@ -516,14 +538,22 @@ export class ClosedLoopReplyAgent {
         score: number;
       }> = [];
 
+      const partnerByEmail = new Map<string, (typeof partnerInquiries)[number]>();
+      for (const pi of partnerInquiries) {
+        const em = String(pi.email || '').toLowerCase().trim();
+        if (em && !partnerByEmail.has(em)) partnerByEmail.set(em, pi);
+      }
+
       for (const eng of recentBuyersOrClickers) {
         if (ctx.bouncedEmails.has(eng.email) || ctx.sameDayClaimedEmails.has(eng.email)) continue;
 
         const sub = subMap.get(eng.email);
         const prospect = prospectByEmail.get(eng.email);
+        const partner = partnerByEmail.get(eng.email);
         const buyerProf = buyerProfileMap.get(eng.email);
         const intentSummary = intentsByEmail.get(eng.email);
 
+        if (partner && isPartnerAutomationPaused(partner)) continue;
         if (isTestOrInternalContact({ email: eng.email, name: sub?.name || buyerProf?.name })) continue;
         if (sub && !sub.isSubscribed) continue;
         if (

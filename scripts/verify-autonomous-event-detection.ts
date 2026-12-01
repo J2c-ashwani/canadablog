@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { classifyInboundText } from '../lib/agents/closed-loop-reply-agent';
+import { isPartnerAutomationPaused } from '../lib/agents/partner-broker-agent';
 import { normalizeBrevoEvent } from '../lib/emails/delivery-events';
 import { isLoopOrBounceSender } from '../lib/emails/inbound-forwarder';
 
@@ -29,6 +30,10 @@ function run() {
   // Inbound reply classification & anti-spam guards
   assert(classifyInboundText('Not happening I told you what i need\nRe: Starter Pilot') === 'COUNTER_OR_OBJECTION', 'Hard pushback classifies as COUNTER_OR_OBJECTION instead of auto-sending canned pilot checkout');
   assert(classifyInboundText("I'll but 300 30 day aged leads for $1 usd each to start.\nRe: Starter Pilot") === 'COUNTER_OR_OBJECTION', 'Counter-offer pricing classifies as COUNTER_OR_OBJECTION for founder escalation');
+  assert(classifyInboundText('Aged leads\nRe: Follow-up') === 'COUNTER_OR_OBJECTION', 'Aged lead inquiries escalate to founder instead of auto-sending Exclusive Pilot');
+  assert(classifyInboundText('What does that mean? initiate the pilot batch') === 'COUNTER_OR_OBJECTION', 'Pilot batch clarification questions escalate to founder instead of auto-sending Exclusive Pilot');
+  assert(isPartnerAutomationPaused({ status: 'Closed - Manual Founder Negotiation (Automation Paused)', assignedManager: 'Founder (Ashwani K)' }), 'Manual/paused partner inquiries block both PartnerBrokerAgent and ClosedLoopReplyAgent');
+  assert(!isPartnerAutomationPaused({ status: 'Pilot Follow-Up 1 (Touch 2)', assignedManager: 'PartnerBrokerAgent' }), 'Active automated partner sequence remains unpaused until manually held');
   assert(closedLoop.includes('inbound_reply_handled_ledger') && closedLoop.includes('matchedPartner?.lastFollowup'), 'Inbound replies across Partners and Leads share a durable dedupe ledger');
   assert(monitorAgent.includes('/emails/receiving/${encodeURIComponent(item.id)}'), 'CampaignMonitor hydrates Resend inbound receiving bodies instead of leaving snippets empty');
 

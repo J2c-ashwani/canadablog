@@ -34,6 +34,31 @@ const CA_PROVS = new Set([
   'BRITISH-COLUMBIA','PRINCE-EDWARD-ISLAND',
 ]);
 
+export function isPartnerAutomationPaused(
+  inquiry?: { status?: string; assignedManager?: string } | null
+): boolean {
+  if (!inquiry) return false;
+  const statusLower = String(inquiry.status || '').toLowerCase();
+  const managerLower = String(inquiry.assignedManager || '').toLowerCase();
+  return (
+    statusLower.includes('closed') ||
+    statusLower.includes('active partner') ||
+    statusLower.includes('won') ||
+    statusLower.includes('sequence complete') ||
+    statusLower.includes('touch 3') ||
+    statusLower.includes('manual') ||
+    statusLower.includes('paused') ||
+    statusLower.includes('hold') ||
+    statusLower.includes('do not email') ||
+    statusLower.includes('negotiat') ||
+    statusLower.includes('lost') ||
+    statusLower.includes('founder') ||
+    managerLower.includes('founder') ||
+    managerLower.includes('manual') ||
+    managerLower.includes('ashwani')
+  );
+}
+
 export class PartnerBrokerAgent {
   static readonly AGENT_NAME = 'PartnerBrokerAgent';
 
@@ -169,17 +194,11 @@ export class PartnerBrokerAgent {
         continue;
       }
 
-      const statusLower = inquiry.status.toLowerCase();
-      if (
-        statusLower.includes('closed') ||
-        statusLower.includes('active partner') ||
-        statusLower.includes('won') ||
-        statusLower.includes('sequence complete') ||
-        statusLower.includes('touch 3')
-      ) {
+      if (isPartnerAutomationPaused(inquiry)) {
         skippedCount++;
         continue;
       }
+      const statusLower = inquiry.status.toLowerCase();
 
       const lastFollowupMs = inquiry.lastFollowup && inquiry.lastFollowup !== 'N/A'
         ? new Date(inquiry.lastFollowup).getTime()
