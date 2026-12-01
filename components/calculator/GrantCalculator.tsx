@@ -570,20 +570,21 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         }
 
         const token = params.get('token');
-        // ARCHITECTURAL FIX: Explicit URL parameters (step=6 & email) ALWAYS take precedence over session restoration.
-        // If explicit parameters are present, render Step 6 immediately without showing a restoration spinner
-        // or auto-posting an empty duplicate lead payload back to /api/contact.
+        const hasExplicitProfileParams = Boolean(provinceParam && industryParam);
+        // Render Step 6 immediately for email clickers; hydrate full company/region/industry from token silently when URL lacks profile params.
         if (stepParam === '6' && emailParam) {
             skipAutoSaveRef.current = true;
             setLeadSaved(true);
             setIsRestoring(false);
-            return;
+            if (!token || hasExplicitProfileParams) {
+                return;
+            }
         }
 
         if (!token) return;
 
         const restoreSession = async () => {
-            setIsRestoring(true);
+            if (stepParam !== '6') setIsRestoring(true);
             setRestorationError(null);
 
             // Hard 3-second safety timeout to guarantee the loading spinner NEVER hangs indefinitely
@@ -1641,11 +1642,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
           },
           onError: (err: any) => {
             console.error("PayPal error:", err);
-            setPaymentError(
-              approveUrlRef.current
-                ? "The checkout popup was interrupted or blocked. Use the direct Card & PayPal link below to complete payment."
-                : "Payment failed. Please try again or use a different payment method."
-            );
+            if (approveUrlRef.current) {
+              setIsMobileRedirecting(true);
+              window.location.href = approveUrlRef.current;
+              return;
+            }
+            setPaymentError("Payment failed. Please try again or use a different payment method.");
             
             const currentEmail = dataRef.current.email;
             if (currentEmail) {

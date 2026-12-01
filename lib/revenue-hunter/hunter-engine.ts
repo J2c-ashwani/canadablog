@@ -204,7 +204,8 @@ export class RevenueHunterEngine {
           html: message.htmlBody,
           text: message.plainTextBody,
           tagType: `revenue-hunter-${message.offerTier.toLowerCase()}`,
-          companyName: prospect.companyName
+          companyName: prospect.companyName,
+          preferProvider: 'brevo',
         })
 
         if (sendResult.success && sendResult.providerMessageId) {

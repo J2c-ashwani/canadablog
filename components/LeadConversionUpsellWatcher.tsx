@@ -209,6 +209,24 @@ export function LeadConversionUpsellWatcher() {
           return response;
         }
 
+        // Persist captured lead context locally so standalone product checkouts pre-attribute the buyer instead of creating anonymous guest-pending intents
+        try {
+          localStorage.setItem('fsi:lead_email', email);
+          localStorage.setItem('fsi:lead_saved_at', String(Date.now()));
+          const leadNameVal = getLeadName(payload);
+          if (leadNameVal) localStorage.setItem('fsi:lead_name', leadNameVal);
+          const leadRegionVal = String(payload.province || payload.state || payload.region || '').trim();
+          if (leadRegionVal) localStorage.setItem('fsi:lead_region', leadRegionVal);
+          const leadIndVal = String(payload.industry || '').trim();
+          if (leadIndVal) localStorage.setItem('fsi:lead_industry', leadIndVal);
+          const leadRevVal = String(payload.revenue || payload.businessStage || '').trim();
+          if (leadRevVal) localStorage.setItem('fsi:lead_revenue', leadRevVal);
+          const leadGoalVal = String(payload.goal || payload.fundingAmount || '').trim();
+          if (leadGoalVal) localStorage.setItem('fsi:lead_goal', leadGoalVal);
+          const leadCompanyVal = String(payload.company || payload.companyName || '').trim();
+          if (leadCompanyVal) localStorage.setItem('fsi:lead_company', leadCompanyVal);
+        } catch {}
+
         const leadSource = getLeadSource(requestPathname, payload);
 
         // Fire GA4 Event (excluding PII email/name)

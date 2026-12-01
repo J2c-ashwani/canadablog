@@ -155,7 +155,7 @@ export async function sendCartRecoveryEmail1({
 
   const text = `Hi ${firstName},\n\nI saw you started checkout for the ${product.name} but didn't reach confirmation. If browser popup blockers interrupted your session, your matches are saved.\n\nResume with one click here:\n${checkoutUrl}\n\nBest regards,\nAshwani K\nFSI Digital`;
 
-  return sendEmail({ to, subject: `Did your checkout freeze? (Holding your ${product.name})`, html, text, tagType: 'cart-recovery-1', companyName: cleanCompany });
+  return sendEmail({ to, subject: `Did your checkout freeze? (Holding your ${product.name})`, html, text, tagType: 'cart-recovery-1', companyName: cleanCompany, preferProvider: 'brevo' });
 }
 
 // ── CART RECOVERY EMAIL 2 (24 hours) ──
@@ -200,7 +200,7 @@ export async function sendCartRecoveryEmail2({
 
   const text = `Hi ${firstName},\n\nMost founders have a capital leakage problem—paying full retail for dev payroll while leaving subsidies on the table. Your ${product.name} gives you the exact formula to reclaim it:\n${checkoutUrl}\n\nBest regards,\nAshwani K\nFSI Digital`;
 
-  return sendEmail({ to, subject: `The $100K mistake: why 84% of founders unknowingly pay retail`, html, text, tagType: 'cart-recovery-2', companyName: cleanCompany });
+  return sendEmail({ to, subject: `The $100K mistake: why 84% of founders unknowingly pay retail`, html, text, tagType: 'cart-recovery-2', companyName: cleanCompany, preferProvider: 'brevo' });
 }
 
 // ── CART RECOVERY EMAIL 3 (72 hours) ──
@@ -242,7 +242,7 @@ export async function sendCartRecoveryEmail3({
 
   const text = `Hi ${firstName},\n\nFinal note before your pending session is archived. Resume your ${product.name} order here before the link expires tonight:\n${checkoutUrl}\n\nBest regards,\nAshwani K\nFSI Digital`;
 
-  return sendEmail({ to, subject: `Archiving your application data (final link for ${cleanCompany || firstName})`, html, text, tagType: 'cart-recovery-3', companyName: cleanCompany });
+  return sendEmail({ to, subject: `Archiving your application data (final link for ${cleanCompany || firstName})`, html, text, tagType: 'cart-recovery-3', companyName: cleanCompany, preferProvider: 'brevo' });
 }
 
 // ── REPORT NOT VIEWED RECOVERY EMAIL (24 hours after purchase) ──

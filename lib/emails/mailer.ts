@@ -44,7 +44,8 @@ const PLACEHOLDERS = new Set([
   'unknown', 'none', 'null', 'undefined', 'n/a province', 'na',
   'other', 'blank', 'not_specified', 'not specified',
   'tbd', 'tba', 'pending', 'your company', 'your enterprise',
-  'your business',
+  'your business', 'industry:', 'revenue:', 'province:', 'country:',
+  'stage:', 'goal:', 'amount:', 'name:', 'email:',
 ]);
 
 /** Returns true when a lead profile value is empty or placeholder text such as "Not provided". */

@@ -593,9 +593,17 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
               errorMessage: String(err?.message || err || 'unknown'),
             },
           });
-          // If we have an approveUrl, the popup was likely blocked — offer direct redirect
+          // If we have an approveUrl, the popup was likely blocked — auto-redirect smoothly to PayPal hosted checkout
           if (approveUrlRef.current) {
-            setPaymentError('Popup was blocked by your browser. Use the direct checkout link below.');
+            setIsMobileRedirecting(true);
+            trackCheckoutStage({
+              eventName: 'paypal_redirect_fallback_clicked',
+              productId: finalProductId,
+              revenue: finalPrice,
+              metadata: { checkoutVersion: 'focused-v2', flow: 'popup_auto_redirect' },
+            });
+            window.location.href = approveUrlRef.current;
+            return;
           } else {
             setPaymentError("Payment failed. Please try again.");
           }
