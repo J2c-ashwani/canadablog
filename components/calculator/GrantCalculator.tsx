@@ -1918,8 +1918,8 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
       const goal = profile.goal?.toLowerCase() || '';
       const rev = profile.revenue?.toLowerCase() || '';
       const isSmall = rev === 'pre-revenue' || rev === 'under-100k' || rev === '100k-500k';
-       const prov = profile.province?.toLowerCase() || 'on';
-      const provLabel = REGION_NAMES[prov] || 'Ontario';
+      const prov = profile.province?.toLowerCase() || '';
+      const provLabel = REGION_NAMES[prov] || (prov && prov !== 'national' ? prov.toUpperCase() : '');
 
       if (goal === 'hiring' || goal === 'training') {
         return [
@@ -1930,9 +1930,9 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
             category: "Wage Subsidies for New Grads & Youth"
           },
           {
-            name: `Canada-${provLabel} Job Grant`,
+            name: provLabel ? `Canada-${provLabel} Job Grant` : "Canada Job Grant",
             range: isSmall ? "$5,000 - $15,000" : "$15,000 - $45,005",
-            justification: `Direct funding to offset costs of training employees in specialized technical skills in ${provLabel}.`,
+            justification: `Direct funding to offset costs of training employees in specialized technical skills${provLabel ? ` in ${provLabel}` : ''}.`,
             category: "Specialized Technical Training Programs"
           },
           {
@@ -2765,8 +2765,8 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                 </span>
                                 <span className="text-[10px] text-slate-400 font-semibold">{data.readinessScore || 85}/100 Internal Assessment</span>
                             </div>
-                            <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto pt-2 border-t border-slate-150 font-medium leading-relaxed">
-                                Your personalized funding strategy has already been prepared. Unlock your report to see exactly how this opportunity was calculated.
+                            <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto pt-2 border-t border-slate-150 font-medium leading-relaxed">
+                                What you unlock immediately after payment: your ranked program shortlist, maximum grant caps, upcoming intake deadlines, document checklist, and official application links (instant on-screen access + downloadable PDF, zero consulting calls required).
                             </p>
                         </div>
 
@@ -2786,7 +2786,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span className="text-emerald-605 font-bold">✓</span>
-                                    <span><strong>Business profile:</strong> {REGION_NAMES[data.province?.toLowerCase()] || data.province || 'Ontario'} {INDUSTRY_NAMES[data.industry?.toLowerCase()] || data.industry || 'Business'} profile</span>
+                                    <span><strong>Business profile:</strong> {REGION_NAMES[data.province?.toLowerCase()] || (data.province && data.province.toLowerCase() !== 'national' ? data.province : 'Canada & US')} {INDUSTRY_NAMES[data.industry?.toLowerCase()] || data.industry || 'Small Business'} profile</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span className="text-emerald-605 font-bold">✓</span>

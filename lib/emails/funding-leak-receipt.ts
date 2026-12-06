@@ -73,6 +73,60 @@ export function resolveRecommendedProduct(lead?: {
   };
 }
 
+const PRODUCT_SLUG_MAP: Record<ProductOfferRecommendation['productId'], string> = {
+  'funding-match-report': 'funding-match-report',
+  'funding-roadmap': 'action-plan',
+  'funding-bundle': 'bundle',
+};
+
+/** Build a direct self-serve checkout link preserving token, email, and profile context. */
+export function buildDirectReactivationCheckoutUrl(input: {
+  productId: ProductOfferRecommendation['productId'];
+  email: string;
+  loginToken?: string;
+  province?: string;
+  industry?: string;
+  utmMedium: string;
+  sourceCampaign: string;
+}): string {
+  const slug = PRODUCT_SLUG_MAP[input.productId] || 'funding-match-report';
+  const params = new URLSearchParams();
+  if (input.loginToken && input.loginToken !== 'N/A') params.set('token', input.loginToken);
+  params.set('email', input.email);
+  if (input.province && input.province !== 'N/A' && input.province.toLowerCase() !== 'national') {
+    params.set('province', input.province);
+  }
+  if (input.industry && input.industry !== 'N/A') {
+    params.set('industry', input.industry);
+  }
+  params.set('utm_source', 'email');
+  params.set('utm_medium', input.utmMedium);
+  params.set('utm_campaign', input.sourceCampaign);
+  return `https://www.fsidigital.ca/products/${slug}?${params.toString()}`;
+}
+
+export function buildReactivationDeliverablesBullets(offer: ProductOfferRecommendation, provLabel: string, indLabel: string): string[] {
+  if (offer.productId === 'funding-bundle') {
+    return [
+      `Ranked ${provLabel} & federal grants/credits open now for ${indLabel}`,
+      'Step-by-step application roadmap, cost-share caps, and stacking order',
+      'Editable budget spreadsheets, proposal framework, and hiring plan templates (.xlsx/.docx/.pdf)',
+    ];
+  }
+  if (offer.productId === 'funding-roadmap') {
+    return [
+      `Ranked ${provLabel} & federal programs matched to your ${indLabel} profile`,
+      'Exact dollar caps, eligibility thresholds, and current intake deadlines',
+      'Priority submission timeline, required documents checklist, and direct official links',
+    ];
+  }
+  return [
+    `Top active ${provLabel} & federal grants matching your ${indLabel} profile`,
+    'Maximum award amounts, match % requirements, and upcoming intake deadlines',
+    'Direct official portal links with instant browser + downloadable PDF delivery',
+  ];
+}
+
 export interface FundingLeakReceiptInput {
   to: string;
   name?: string;
@@ -81,6 +135,7 @@ export interface FundingLeakReceiptInput {
   industry?: string;
   verifiedMatchCount?: number | null;
   loginToken?: string;
+  unsubscribeToken?: string;
   checkoutUrl?: string;
   sourceCampaign?: string;
   productOffer?: ProductOfferRecommendation;
@@ -360,6 +415,7 @@ export async function sendFundingLeakReceiptEmail({
   industry,
   verifiedMatchCount,
   loginToken,
+  unsubscribeToken,
   checkoutUrl,
   sourceCampaign = 'funding_leak_receipt',
   productOffer,
@@ -373,7 +429,6 @@ export async function sendFundingLeakReceiptEmail({
     (name && rawCompany.toLowerCase() === name.toLowerCase())
   ));
   const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : '';
-  const tokenParam = loginToken && loginToken !== 'N/A' ? `token=${loginToken}&` : '';
 
   const resolvedOffer = productOffer || (leadProfile ? resolveRecommendedProduct(leadProfile) : {
     productId: 'funding-match-report' as const,
@@ -383,17 +438,19 @@ export async function sendFundingLeakReceiptEmail({
     ctaText: 'See the Funding Match Report →',
   });
 
-  const packageParam = resolvedOffer.productId === 'funding-bundle'
-    ? 'package=complete-bundle&'
-    : resolvedOffer.productId === 'funding-roadmap'
-      ? 'package=action-plan&'
-      : '';
+  const finalCheckoutUrl = checkoutUrl || buildDirectReactivationCheckoutUrl({
+    productId: resolvedOffer.productId,
+    email: to,
+    loginToken,
+    province,
+    industry,
+    utmMedium: 'receipt',
+    sourceCampaign,
+  });
 
-  const finalCheckoutUrl = checkoutUrl ||
-    `https://www.fsidigital.ca/calculator?${tokenParam}${packageParam}step=6&email=${encodeURIComponent(to)}&utm_source=email&utm_medium=receipt&utm_campaign=${encodeURIComponent(sourceCampaign)}`;
-
-  const unsubscribeUrl = loginToken && loginToken !== 'N/A'
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(loginToken)}`
+  const scopedUnsub = unsubscribeToken && unsubscribeToken !== 'N/A' ? unsubscribeToken : '';
+  const unsubscribeUrl = scopedUnsub
+    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(scopedUnsub)}`
     : 'https://www.fsidigital.ca/subscribe/unsubscribe';
 
   // Deterministic short reference ID for the receipt
@@ -408,9 +465,10 @@ export async function sendFundingLeakReceiptEmail({
     year: 'numeric'
   }).toUpperCase();
 
+  const provLabel = cleanRegionName(province);
   const subject = cleanCompany
-    ? `The Funding Leak Receipt for ${cleanCompany}`
-    : `The Funding Leak Receipt`;
+    ? `${cleanCompany}: your ${provLabel} funding match breakdown`
+    : `Your ${provLabel} business funding match breakdown`;
 
   const html = renderFundingLeakReceiptHtml({
     firstName,

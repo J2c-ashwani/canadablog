@@ -16,8 +16,7 @@
  * 6. ZERO references to "AI", "algorithm", or "engine".
  */
 
-import crypto from 'crypto';
-import { getGoogleSheetsClient } from '../google-sheets';
+import { getCachedSheetValues, getGoogleSheetsClient } from '../google-sheets';
 import { getAllPurchases } from '../products/purchase-store';
 import { generateFundingRecommendationPlatform } from '../products/report-generator';
 import {
@@ -27,6 +26,8 @@ import {
 } from '../emails/funding-leak-receipt';
 import { sendIntakeAllocationNoticeEmail } from '../emails/intake-allocation-notice';
 import { sendAdvisoryCloseoutMemoEmail } from '../emails/advisory-closeout-memo';
+import { ensureScopedSubscriberTokens } from './SubscriberRepository';
+import { isLoginToken } from '../auth/subscriber-tokens';
 import { isTestOrInternalContact } from './commercial-eligibility';
 import { evaluateLeadForBotSignatures } from './bot-detector';
 
@@ -90,12 +91,10 @@ export class MultiTouchReactivationEngine {
     }
 
     const sheets = await getGoogleSheetsClient();
-    const [sheetResponse, allPurchases] = await Promise.all([
-      sheets.spreadsheets.values.get({ spreadsheetId, range: 'Leads!A:AZ' }),
+    const [rows, allPurchases] = await Promise.all([
+      getCachedSheetValues('Leads!A:AZ', 30_000),
       getAllPurchases({ strict: false }).catch(() => []),
     ]);
-
-    const rows = sheetResponse.data.values || [];
     if (rows.length === 0) {
       return {
         success: true,
@@ -314,7 +313,8 @@ export class MultiTouchReactivationEngine {
       const timestampMs = new Date(row[0] || '').getTime() || 0;
       const name = row[nameIndex] || 'Founder';
       const companyName = row[companyNameIndex] || '';
-      const loginToken = row[loginTokenIndex] || crypto.randomBytes(16).toString('hex');
+      const rawLoginToken = String(row[loginTokenIndex] || '');
+      const loginToken = isLoginToken(rawLoginToken, rawLoginToken) ? rawLoginToken : '';
 
       // Genuine matches from frozen engine
       let genuineMatchCount = 0;
@@ -475,6 +475,14 @@ export class MultiTouchReactivationEngine {
 
     for (const c of plannedQueue) {
       try {
+        const creds = await ensureScopedSubscriberTokens(c.email);
+        if (!creds) {
+          errors.push(`Skipped ${c.email}: could not issue scoped credentials`);
+          continue;
+        }
+        const scopedLoginToken = creds.loginToken;
+        const scopedUnsubToken = creds.unsubscribeToken;
+
         let sendResult: { success: boolean; providerMessageId?: string; error?: string } = { success: false };
 
         if (c.stage === 'TOUCH_1') {
@@ -485,7 +493,8 @@ export class MultiTouchReactivationEngine {
             province: c.province,
             industry: c.industry,
             verifiedMatchCount: c.verifiedMatchCount > 0 ? c.verifiedMatchCount : null,
-            loginToken: c.loginToken,
+            loginToken: scopedLoginToken,
+            unsubscribeToken: scopedUnsubToken,
             sourceCampaign: 'reactivation_touch1_receipt',
             productOffer: c.offer,
           });
@@ -498,7 +507,8 @@ export class MultiTouchReactivationEngine {
             province: c.province,
             industry: c.industry,
             verifiedMatchCount: c.verifiedMatchCount > 0 ? c.verifiedMatchCount : null,
-            loginToken: c.loginToken,
+            loginToken: scopedLoginToken,
+            unsubscribeToken: scopedUnsubToken,
             sourceCampaign: 'reactivation_touch2_allocation',
             productOffer: c.offer,
           });
@@ -511,7 +521,8 @@ export class MultiTouchReactivationEngine {
             province: c.province,
             industry: c.industry,
             verifiedMatchCount: c.verifiedMatchCount > 0 ? c.verifiedMatchCount : null,
-            loginToken: c.loginToken,
+            loginToken: scopedLoginToken,
+            unsubscribeToken: scopedUnsubToken,
             sourceCampaign: 'reactivation_touch3_closeout',
             productOffer: c.offer,
           });

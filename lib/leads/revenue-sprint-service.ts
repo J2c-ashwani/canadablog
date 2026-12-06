@@ -19,12 +19,12 @@ import {
   type RevenueSprintOfferId,
 } from '@/lib/emails/revenue-sprint'
 
-export const REVENUE_SPRINT_START_AT = '2026-08-31T00:00:00.000Z'
-export const REVENUE_SPRINT_END_AT = '2026-09-25T23:59:59.000Z'
-export const REVENUE_SPRINT_CAMPAIGN = 'revenue-sprint-september-entry-19'
-const INITIAL_COHORT_CAP = 20
-const CHECKOUT_VALIDATED_CAP = 40
-const PAYMENT_VALIDATED_CAP = 100
+export const REVENUE_SPRINT_START_AT = '2026-12-01T00:00:00.000Z'
+export const REVENUE_SPRINT_END_AT = '2026-12-31T23:59:59.000Z'
+export const REVENUE_SPRINT_CAMPAIGN = 'revenue-sprint-december-entry-19'
+const INITIAL_COHORT_CAP = 50
+const CHECKOUT_VALIDATED_CAP = 100
+const PAYMENT_VALIDATED_CAP = 200
 
 type Candidate = {
   subscriber: SubscriberProfile
@@ -152,7 +152,7 @@ export class RevenueSprintService {
     if (now > new Date(REVENUE_SPRINT_END_AT).getTime()) {
       decision = 'EXPIRED'
       cohortCap = acceptedMessageIds.size
-      reason = 'The time-bounded September revenue sprint has ended; no additional recipients will be contacted.'
+      reason = 'The time-bounded December revenue sprint has ended; no additional recipients will be contacted.'
     } else if (purchases.size > 0) {
       decision = 'SCALE_PAYMENT'
       cohortCap = PAYMENT_VALIDATED_CAP

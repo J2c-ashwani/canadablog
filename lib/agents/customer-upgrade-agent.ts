@@ -3,7 +3,7 @@ import { isLoginToken, isUnsubscribeToken } from '@/lib/auth/subscriber-tokens';
 import { getAllPurchases, type PurchaseRecord } from '@/lib/products/purchase-store';
 import { getAllProductPaymentIntents, type ProductPaymentIntent } from '@/lib/payments/product-payment-intents';
 import { getStrategyRecoveryRecords } from '@/lib/strategy-session/recovery-store';
-import { getGoogleSheetsClient } from '@/lib/google-sheets';
+import { getCachedSheetValues } from '@/lib/google-sheets';
 import { getLatestOperationalState, setOperationalState } from '@/lib/growth-os/operations-store';
 import { PRODUCTS } from '@/lib/products/catalog';
 import { sendEmail, escapeHtml } from '@/lib/emails/mailer';
@@ -92,22 +92,15 @@ export class CustomerUpgradeAgent {
 
   static async run(ctx: SharedAgentContext, maxActions = 8): Promise<AgentRunResult> {
     const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-    const [allSubscribers, allPurchases, paymentIntents, strategyRecoveries, upgradeLedgerRaw, emailEventsRes] = await Promise.all([
+    const [allSubscribers, allPurchases, paymentIntents, strategyRecoveries, upgradeLedgerRaw, emailEventsRows] = await Promise.all([
       SubscriberRepository.getAllSubscribers(true),
       getAllPurchases({ strict: false }),
       getAllProductPaymentIntents(),
       getStrategyRecoveryRecords().catch(() => []),
       getLatestOperationalState<Record<string, string>>('upgrade_outreach_sent_ledger').catch(() => null),
       spreadsheetId
-        ? getGoogleSheetsClient()
-            .then((sheets) =>
-              sheets.spreadsheets.values.get({
-                spreadsheetId,
-                range: "'Email Events'!A2:G",
-              })
-            )
-            .catch(() => null)
-        : Promise.resolve(null),
+        ? getCachedSheetValues("'Email Events'!A2:H", 60_000).catch(() => [] as string[][])
+        : Promise.resolve([] as string[][]),
     ]);
 
     const upgradeLedger: Record<string, string> =
@@ -116,7 +109,7 @@ export class CustomerUpgradeAgent {
     // Also include recent 7d Email Events (Resend + Brevo synced) so direct buyers without a Leads row
     // (such as historical Stripe/PayPal customers) still have an airtight 7-day cooldown.
     const recentEmailEventMs = new Map<string, number>();
-    for (const row of emailEventsRes?.data?.values || []) {
+    for (const row of emailEventsRows) {
       const evType = String(row[3] || '').toLowerCase();
       const addr = String(row[4] || '').toLowerCase().trim();
       const ts = new Date(String(row[5] || row[6] || '')).getTime();
@@ -591,8 +584,8 @@ export class CustomerUpgradeAgent {
       }
 
       const unsubUrl = c.subscriber?.unsubscribeToken
-        ? `${SITE_URL}/api/unsubscribe?token=${encodeURIComponent(c.subscriber.unsubscribeToken)}`
-        : `${SITE_URL}/unsubscribe`;
+        ? `${SITE_URL}/subscribe/unsubscribe?token=${encodeURIComponent(c.subscriber.unsubscribeToken)}`
+        : `${SITE_URL}/subscribe/unsubscribe`;
 
       if (ctx.mode === 'dry-run') {
         ctx.sameDayClaimedEmails.add(c.email);

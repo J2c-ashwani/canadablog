@@ -23,29 +23,28 @@ function UnsubscribeContent() {
   const [errorMsg, setErrorMsg] = useState("")
   const [successMsg, setSuccessMsg] = useState(isSuccess)
 
-  useEffect(() => {
-    // If a token is provided and we haven't already marked it successful, trigger the opt-out automatically
-    if (token && !isSuccess && !successMsg) {
-      const autoOptOut = async () => {
-        setIsLoading(true);
-        setErrorMsg("");
-        try {
-          const res = await fetch(`/api/subscribe/unsubscribe?token=${token}`);
-          if (res.ok) {
-            setSuccessMsg(true);
-          } else {
-            setErrorMsg("We couldn't process the automatic opt-out. Please enter your email manually below.");
-          }
-        } catch (err) {
-          console.error("Auto unsubscribe failed:", err);
-          setErrorMsg("We couldn't process the automatic opt-out. Please enter your email manually below.");
-        } finally {
-          setIsLoading(false);
-        }
-      };
-      autoOptOut();
+  const handleConfirmTokenUnsubscribe = async () => {
+    if (!token) return
+    setIsLoading(true)
+    setErrorMsg("")
+    try {
+      const res = await fetch("/api/subscribe/unsubscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      })
+      if (res.ok) {
+        setSuccessMsg(true)
+      } else {
+        setErrorMsg("This opt-out link has expired or could not be verified. Enter your email below instead.")
+      }
+    } catch (err) {
+      console.error("Token unsubscribe failed:", err)
+      setErrorMsg("We couldn't process that opt-out link. Please enter your email below.")
+    } finally {
+      setIsLoading(false)
     }
-  }, [token, isSuccess, successMsg]);
+  }
 
   const handleManualUnsubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -112,6 +111,32 @@ function UnsubscribeContent() {
                       </Button>
                     </Link>
                   </div>
+                </div>
+              ) : token ? (
+                <div className="space-y-4">
+                  <p className="text-xs text-slate-300 leading-relaxed text-center">
+                    Click below to confirm unsubscribing from all FSI Digital funding notifications.
+                  </p>
+                  {errorMsg && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/25 rounded-lg text-red-400 text-xs font-medium text-center">
+                      {errorMsg}
+                    </div>
+                  )}
+                  <Button
+                    type="button"
+                    onClick={handleConfirmTokenUnsubscribe}
+                    disabled={isLoading}
+                    className="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-6 text-sm flex items-center justify-center gap-2"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Processing Opt-out...
+                      </>
+                    ) : (
+                      "Confirm Unsubscribe"
+                    )}
+                  </Button>
                 </div>
               ) : (
                 <form onSubmit={handleManualUnsubscribe} className="space-y-4">

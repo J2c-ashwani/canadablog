@@ -13,7 +13,7 @@ import { isLoginToken, isUnsubscribeToken } from '@/lib/auth/subscriber-tokens';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
-const CONTROLLED_COHORT_CAP = 20;
+const CONTROLLED_COHORT_CAP = 150;
 
 function getYearWeekString() {
   const now = new Date();
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
       })
       .filter((subscriber) => !hasRecentCommercialProviderAcceptance(subscriber))
       .filter((subscriber) => !recentlyAcceptedRecipientIds.has(buildEmailActionContext(tagType, subscriber.email).recipientId))
-      .slice(0, Math.min(20, remainingCohortCapacity));
+      .slice(0, Math.min(50, remainingCohortCapacity));
     const outcomes: Array<{ recipientId: string; providerAccepted: boolean; crmReceiptPersisted?: boolean; providerMessageId?: string; error?: string }> = [];
 
     for (const subscriber of targets) {

@@ -1,5 +1,5 @@
 import {
-  getGoogleSheetsClient,
+  getCachedSheetValues,
   getPartnerInquiriesFromSheet,
   updatePartnerInquiryStatusInSheet,
   type PartnerInquiryRecord,
@@ -65,15 +65,10 @@ export class PartnerBrokerAgent {
   static async loadVerifiedConsentedPool(): Promise<ConsentedPoolRecord[]> {
     const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
     if (!spreadsheetId) return [];
-    const sheets = await getGoogleSheetsClient();
-
-    const [leadsRes, mcaRes] = await Promise.all([
-      sheets.spreadsheets.values.get({ spreadsheetId, range: 'Leads!A:BW' }),
-      sheets.spreadsheets.values.get({ spreadsheetId, range: "'MCA Applications'!A:Z" }),
+    const [leadsRows, mcaRows] = await Promise.all([
+      getCachedSheetValues('Leads!A:BW', 60_000),
+      getCachedSheetValues("'MCA Applications'!A:Z", 60_000),
     ]);
-
-    const leadsRows = leadsRes.data.values || [];
-    const mcaRows = mcaRes.data.values || [];
 
     const seenEmails = new Set<string>();
     const pool: ConsentedPoolRecord[] = [];

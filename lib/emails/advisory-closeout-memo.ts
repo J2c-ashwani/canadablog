@@ -12,7 +12,12 @@
  */
 
 import { sendEmail, getFirstName, cleanRegionName, cleanIndustryName, cleanCompanyName, escapeHtml } from './mailer';
-import { ProductOfferRecommendation, resolveRecommendedProduct } from './funding-leak-receipt';
+import {
+  ProductOfferRecommendation,
+  resolveRecommendedProduct,
+  buildDirectReactivationCheckoutUrl,
+  buildReactivationDeliverablesBullets,
+} from './funding-leak-receipt';
 
 export interface AdvisoryCloseoutMemoInput {
   to: string;
@@ -22,6 +27,7 @@ export interface AdvisoryCloseoutMemoInput {
   industry?: string;
   verifiedMatchCount?: number | null;
   loginToken?: string;
+  unsubscribeToken?: string;
   checkoutUrl?: string;
   sourceCampaign?: string;
   productOffer?: ProductOfferRecommendation;
@@ -112,9 +118,12 @@ export function renderAdvisoryCloseoutMemoHtml({
             We have held your company's evaluation file active under temporary custody over the past week. However, because our advisory team can only support a limited volume of active applications each intake cycle, we are required to close out unreserved applicant files.
           </p>
 
-          <p style="margin: 0 0 20px 0; font-weight: 700; color: #0f172a;">
-            Your verified ${escapeHtml(offer.productName)} is currently prepared and locked under your profile for ${escapeHtml(offer.price)}.
+          <p style="margin: 0 0 10px 0; font-weight: 700; color: #0f172a;">
+            What's included in your ${escapeHtml(offer.productName)} (${escapeHtml(offer.price)} one-time):
           </p>
+          <ul style="margin: 0 0 20px 0; padding-left: 18px; color: #334155; font-size: 13px; line-height: 1.65;">
+            ${buildReactivationDeliverablesBullets(offer, cleanProv, cleanInd).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+          </ul>
 
           <!-- Action Box -->
           <div style="background-color: #f1f5f9; border-left: 4px solid #0f172a; padding: 18px 20px; margin: 24px 0; border-radius: 4px;">
@@ -234,6 +243,7 @@ export async function sendAdvisoryCloseoutMemoEmail({
   industry,
   verifiedMatchCount,
   loginToken,
+  unsubscribeToken,
   checkoutUrl,
   sourceCampaign = 'advisory_closeout_memo_touch3',
   productOffer,
@@ -247,7 +257,6 @@ export async function sendAdvisoryCloseoutMemoEmail({
     (name && rawCompany.toLowerCase() === name.toLowerCase())
   ));
   const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : '';
-  const tokenParam = loginToken && loginToken !== 'N/A' ? `token=${loginToken}&` : '';
 
   const resolvedOffer = productOffer || (leadProfile ? resolveRecommendedProduct(leadProfile) : {
     productId: 'funding-match-report' as const,
@@ -257,17 +266,19 @@ export async function sendAdvisoryCloseoutMemoEmail({
     ctaText: 'Access Your Verified Audit ($19) →',
   });
 
-  const packageParam = resolvedOffer.productId === 'funding-bundle'
-    ? 'package=complete-bundle&'
-    : resolvedOffer.productId === 'funding-roadmap'
-      ? 'package=action-plan&'
-      : '';
+  const finalCheckoutUrl = checkoutUrl || buildDirectReactivationCheckoutUrl({
+    productId: resolvedOffer.productId,
+    email: to,
+    loginToken,
+    province,
+    industry,
+    utmMedium: 'closeout_memo',
+    sourceCampaign,
+  });
 
-  const finalCheckoutUrl = checkoutUrl ||
-    `https://www.fsidigital.ca/calculator?${tokenParam}${packageParam}step=6&email=${encodeURIComponent(to)}&utm_source=email&utm_medium=closeout_memo&utm_campaign=${encodeURIComponent(sourceCampaign)}`;
-
-  const unsubscribeUrl = loginToken && loginToken !== 'N/A'
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(loginToken)}`
+  const scopedUnsub = unsubscribeToken && unsubscribeToken !== 'N/A' ? unsubscribeToken : '';
+  const unsubscribeUrl = scopedUnsub
+    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(scopedUnsub)}`
     : 'https://www.fsidigital.ca/subscribe/unsubscribe';
 
   // Deterministic short reference ID
@@ -282,9 +293,10 @@ export async function sendAdvisoryCloseoutMemoEmail({
     year: 'numeric'
   }).toUpperCase();
 
+  const provLabel = cleanRegionName(province);
   const subject = cleanCompany
-    ? `Final notice: closing ${cleanCompany}'s funding audit file`
-    : `Final notice: closing your funding audit file`;
+    ? `Quick follow-up: ${cleanCompany}'s ${provLabel} grant summary`
+    : `Quick follow-up on your ${provLabel} grant matches`;
 
   const html = renderAdvisoryCloseoutMemoHtml({
     firstName,

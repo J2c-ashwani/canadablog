@@ -635,7 +635,7 @@ export class ClosedLoopReplyAgent {
           ? `token=${encodeURIComponent(loginToken)}`
           : `email=${encodeURIComponent(eng.email)}`;
         const unsubFooterUrl = unsubscribeToken
-          ? `https://www.fsidigital.ca/api/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
+          ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
           : '';
 
         const plan = buildContextualOpenerFollowUp({

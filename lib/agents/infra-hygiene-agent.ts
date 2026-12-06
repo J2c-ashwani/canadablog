@@ -1,5 +1,5 @@
 import { Redis } from '@upstash/redis';
-import { getGoogleSheetsClient } from '@/lib/google-sheets';
+import { getCachedSheetValues } from '@/lib/google-sheets';
 import { getAllPrograms } from '@/lib/data/programs';
 
 export interface InfraHygieneReport {
@@ -81,12 +81,7 @@ export class InfraHygieneAgent {
     const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
     if (spreadsheetId) {
       try {
-        const sheets = await getGoogleSheetsClient();
-        const res = await sheets.spreadsheets.values.get({
-          spreadsheetId,
-          range: "'Email Events'!A2:H",
-        });
-        const rows = res.data.values || [];
+        const rows = await getCachedSheetValues("'Email Events'!A2:H", 60_000);
         for (const row of rows) {
           const evType = String(row[3] || '').toLowerCase();
           const email = String(row[4] || '').toLowerCase().trim();

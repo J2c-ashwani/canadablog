@@ -137,8 +137,8 @@ export class FundingWatchMRRAgent {
         ? `https://www.fsidigital.ca/membership?token=${encodeURIComponent(loginToken)}&source=funding_watch_agent`
         : `https://www.fsidigital.ca/membership?source=funding_watch_agent`;
       const unsubUrl = unsubscribeToken
-        ? `https://www.fsidigital.ca/api/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
-        : `https://www.fsidigital.ca/contact`;
+        ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
+        : `https://www.fsidigital.ca/subscribe/unsubscribe`;
 
       const subject = c.companyName
         ? `Funding Watch ($29/mo): Weekly open-grant radar for ${c.companyName}`

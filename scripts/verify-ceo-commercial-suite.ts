@@ -117,7 +117,7 @@ async function run() {
   const legacyAlertQueueRoute = fs.readFileSync(path.join(root, 'app/api/cron/process-alert-queue/route.ts'), 'utf8');
   const legacyAlertNurtureRoute = fs.readFileSync(path.join(root, 'app/api/cron/process-alert-nurture/route.ts'), 'utf8');
   const legacyAlertNurtureEngine = fs.readFileSync(path.join(root, 'lib/leads/AlertNurtureEngine.ts'), 'utf8');
-  assert(ceoMemory.includes("ACTIVE_CASH_TARGET_END_AT = '2026-09-25T23:59:59.000Z'"), 'CEO scoreboard is aligned to the approved September 25 cash deadline');
+  assert(ceoMemory.includes("ACTIVE_CASH_TARGET_END_AT = '2026-12-31T23:59:59.000Z'"), 'CEO scoreboard is aligned to the approved December 31 cash deadline');
   const newsletterRoute = fs.readFileSync(path.join(root, 'app/api/cron/process-newsletter/route.ts'), 'utf8');
   const approvedNewsletterCohortRoute = fs.readFileSync(path.join(root, 'app/api/admin/alerts/newsletter/approved-cohort/route.ts'), 'utf8');
   const telemetryRoute = fs.readFileSync(path.join(root, 'app/api/telemetry/route.ts'), 'utf8');
@@ -209,7 +209,7 @@ async function run() {
   const mailer = fs.readFileSync(path.join(root, 'lib/emails/mailer.ts'), 'utf8');
   assert(!calculatorRoute.includes('activity.calculatorCompletedAt || sub.timestamp'), 'Calculator recovery requires explicit calculator completion evidence');
   assert(newsletterRoute.includes('|| !activity.lastNewsletterProviderMessageId'), 'Newsletter retries legacy campaign markers that lack provider acceptance evidence');
-  assert(newsletterRoute.includes('CONTROLLED_COHORT_CAP = 20') && newsletterRoute.includes('remainingCohortCapacity'), 'Newsletter distribution is capped at a 20-contact evidence cohort across repeated scheduler runs');
+  assert(newsletterRoute.includes('CONTROLLED_COHORT_CAP = 150') && newsletterRoute.includes('remainingCohortCapacity'), 'Newsletter distribution scales up to a 150-contact cohort across scheduler runs');
   assert(newsletterRoute.includes('providerAccepted: true') && newsletterRoute.includes('crmReceiptPersisted: saved.success') && newsletterRoute.includes('recentlyAcceptedRecipientIds'), 'A provider-accepted newsletter is suppressed even if CRM receipt persistence failed');
   assert(newsletterRoute.includes('APPROVED_PRODUCT_COHORT_ID') && newsletterRoute.includes('isLoginToken') && newsletterRoute.includes('isUnsubscribeToken'), 'Approved cohort preserves its one-time campaign and requires scoped checkout and unsubscribe credentials');
   assert(newsletterRoute.includes('`newsletter:${config.campaignId}`') && !newsletterRoute.includes('`newsletter:${weekId}`'), 'Newsletter leases are isolated by campaign so an approved cohort cannot collide with the weekly scheduler');
@@ -221,7 +221,7 @@ async function run() {
   assert(activeNewsletterTemplates.includes('data.unsubscribeToken') && !activeNewsletterTemplates.includes('wrapNewsletterTemplate(contentHtml, data.loginToken'), 'Active commercial newsletters use a scoped unsubscribe credential instead of a login credential');
   assert(checkoutProfileRoute.includes('isLoginToken(token, candidate.loginToken)') && standaloneCheckout.includes('/api/products/checkout-profile?token='), 'Opaque subscriber tokens securely prefill the self-serve checkout without email in the campaign URL');
   assert(revenueSprintRoute.includes('isValidCronRequest') && revenueSprintRoute.includes('acquireOperationLease') && revenueSprintRoute.includes('Math.min(20'), 'Revenue sprint is authenticated, leased, and capped at 20 recipients per run');
-  assert(['INITIAL_COHORT_CAP = 20', 'CHECKOUT_VALIDATED_CAP = 40', 'PAYMENT_VALIDATED_CAP = 100', 'PAUSE_NO_CHECKOUT', "REVENUE_SPRINT_END_AT = '2026-09-25", "REVENUE_SPRINT_CAMPAIGN = 'revenue-sprint-september-entry-19'"].every((value) => revenueSprintService.includes(value)), 'September revenue sprint is isolated, scales only from checkout to verified payment, and expires on the target date');
+  assert(['INITIAL_COHORT_CAP = 50', 'CHECKOUT_VALIDATED_CAP = 100', 'PAYMENT_VALIDATED_CAP = 200', 'PAUSE_NO_CHECKOUT', "REVENUE_SPRINT_END_AT = '2026-12-31", "REVENUE_SPRINT_CAMPAIGN = 'revenue-sprint-december-entry-19'"].every((value) => revenueSprintService.includes(value)), 'December revenue sprint is isolated, scales only from checkout to verified payment, and expires on the target date');
   assert(revenueSprintService.includes("offerId: 'funding-match-report' as RevenueSprintOfferId"), 'The fresh evidence cohort tests the lowest-friction existing $19 product after the $79 cohort failed to create a checkout');
   assert(revenueSprintService.includes('isProviderVerifiedPurchase') && revenueSprintService.includes('isTestOrInternalContact') && revenueSprintService.includes('hasRecentCommercialProviderAcceptance') && revenueSprintService.includes('recentlyAcceptedRecipientIds'), 'Revenue sprint excludes buyers, internal contacts, and every recipient contacted in the prior 48 hours');
   assert(['funding-bundle', 'funding-roadmap', 'funding-membership', 'funding-match-report'].every((offer) => revenueSprintEmail.includes(`'${offer}'`)), 'Revenue sprint distributes the complete call-free $79/$49/$29/$19 product ladder');

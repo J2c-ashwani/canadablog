@@ -1,5 +1,5 @@
 import {
-  getGoogleSheetsClient,
+  getCachedSheetValues,
   getOutreachProspectsFromSheet,
   getPartnerInquiriesFromSheet,
   updateOutreachProspectInSheet,
@@ -159,7 +159,7 @@ export class CampaignMonitorAgent {
       }
     };
 
-    const [prospects, partnerInquiries, purchases, pubInquiries, pubOrders, inboundReplies, emailEventsRes] = await Promise.all([
+    const [prospects, partnerInquiries, purchases, pubInquiries, pubOrders, inboundReplies, evRows] = await Promise.all([
       getOutreachProspectsFromSheet({ strict: false }),
       getPartnerInquiriesFromSheet().catch(() => []),
       getAllPurchases({ strict: false }).catch(() => []),
@@ -167,18 +167,9 @@ export class CampaignMonitorAgent {
       readOperationalRows('Publishing Orders', ['Order ID']).catch(() => []),
       fetchResendInboundReplies(),
       spreadsheetId
-        ? getGoogleSheetsClient()
-            .then((sheets) =>
-              sheets.spreadsheets.values.get({
-                spreadsheetId,
-                range: "'Email Events'!A2:H",
-              })
-            )
-            .catch(() => null)
-        : Promise.resolve(null),
+        ? getCachedSheetValues("'Email Events'!A2:H", 60_000).catch(() => [] as string[][])
+        : Promise.resolve([] as string[][]),
     ]);
-
-    const evRows = emailEventsRes?.data?.values || [];
     let delivered = 0;
     let opened = 0;
     let clicked = 0;

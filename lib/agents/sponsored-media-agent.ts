@@ -278,7 +278,7 @@ export class SponsoredMediaAgent {
         : `<p>Because your work at <strong>${escapeHtml(c.companyName)}</strong> serves founders evaluating grants, tax credits, and non-dilutive capital on our calculators and regional guides, we have open Q4 sponsored editorial slots starting at <strong>$100–$225 USD</strong>:</p>`;
 
     const unsubFooter = c.subscriber?.unsubscribeToken
-      ? `https://www.fsidigital.ca/api/unsubscribe?token=${encodeURIComponent(c.subscriber.unsubscribeToken)}`
+      ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(c.subscriber.unsubscribeToken)}`
       : '';
 
     const subject = `Sponsored placement on FSI Digital for ${c.companyName}`;

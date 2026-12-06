@@ -46,7 +46,7 @@ export interface CEODecisionRecord {
 }
 
 const STATE_KEY = 'ceo_goal_state_v3';
-export const ACTIVE_CASH_TARGET_END_AT = '2026-09-25T23:59:59.000Z';
+export const ACTIVE_CASH_TARGET_END_AT = '2026-12-31T23:59:59.000Z';
 const DECISION_HEADERS = [
   'Decision ID', 'Run ID', 'Trigger Source', 'Monthly Target USD', 'Verified MTD USD',
   'Primary Bottleneck', 'Estimated Leakage USD', 'Decision Basis JSON', 'Directives JSON',

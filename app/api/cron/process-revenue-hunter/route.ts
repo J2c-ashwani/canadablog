@@ -13,7 +13,7 @@ export const maxDuration = 180
  * Enforces:
  * 1. Header-only fail-closed cron authentication (RFC 6750 Bearer or x-cron-secret)
  * 2. Strict unit-economics qualification gate per lead
- * 3. Default batch size strictly 3 leads per CEO Directive
+ * 3. Default batch size 25 leads (bounded 1-50) to work through clean lead inventory
  * 4. Reputation circuit breaker protecting domain deliverability
  */
 export async function GET(request: NextRequest) {
@@ -22,9 +22,9 @@ export async function GET(request: NextRequest) {
   }
 
   const dryRun = request.nextUrl.searchParams.get('dry') === 'true'
-  const limitValue = Number.parseInt(request.nextUrl.searchParams.get('limit') || '3', 10)
-  // Strictly bounded to 3-5 leads per CEO directive
-  const limit = Number.isFinite(limitValue) ? Math.max(1, Math.min(5, limitValue)) : 3
+  const defaultLimit = process.env.REVENUE_HUNTER_DAILY_LIMIT || '25'
+  const limitValue = Number.parseInt(request.nextUrl.searchParams.get('limit') || defaultLimit, 10)
+  const limit = Number.isFinite(limitValue) ? Math.max(1, Math.min(50, limitValue)) : 25
   const filterTier = (request.nextUrl.searchParams.get('tier') as ProductOfferTier) || undefined
 
   const lease = await acquireOperationLease(`revenue-hunter:${dryRun ? 'dry' : 'live'}`, 90 * 60 * 1000)

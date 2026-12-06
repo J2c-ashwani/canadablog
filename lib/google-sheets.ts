@@ -64,6 +64,20 @@ export async function getCachedSheetValues(range: string, ttlMs = 30_000): Promi
   }
 }
 
+export function updateCachedSheetRow(range: string, rowIndexZeroBased: number, updatedRow: string[]) {
+  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
+  if (!spreadsheetId) return
+  const key = `${spreadsheetId}:${range}`
+  const existing = sheetValuesCache.get(key)
+  if (!existing || existing.expiresAt <= Date.now()) return
+  existing.promise = existing.promise.then((rows) => {
+    if (rowIndexZeroBased >= 0 && rowIndexZeroBased < rows.length) {
+      rows[rowIndexZeroBased] = [...updatedRow]
+    }
+    return rows
+  })
+}
+
 export function invalidateCachedSheetValues(sheetTitle?: string) {
   if (!sheetTitle) {
     sheetValuesCache.clear()
@@ -363,12 +377,7 @@ export async function updateLeadInSheet(email: string, updates: Partial<LeadCapt
       console.warn("⚠️ [updateLeadInSheet] GOOGLE_SHEET_ID is missing; skipping sheet update.")
       return { success: false, error: "GOOGLE_SHEET_ID missing" }
     }
-    const response = await sheets.spreadsheets.values.get({
-      spreadsheetId,
-      range: "Leads!A:BW",
-    })
-    
-    const rows = response.data.values || []
+    const rows = await getCachedSheetValues("Leads!A:BW", 30_000)
     const emailColIndex = 2 // Leads!C is Column 3 (0-indexed 2)
     
     const normalizedEmail = email.toLowerCase().trim()
@@ -582,29 +591,33 @@ export async function updateLeadInSheet(email: string, updates: Partial<LeadCapt
         targetRow[74] = updates.potentialFundingRange
       }
 
-      await sheets.spreadsheets.values.update({
-        spreadsheetId,
-        range: `Leads!A${sheetRowNumber}:BW${sheetRowNumber}`,
-        valueInputOption: "RAW",
-        requestBody: {
-          values: [targetRow],
-        },
-      })
+      await readWithQuotaRetry(() =>
+        sheets.spreadsheets.values.update({
+          spreadsheetId,
+          range: `Leads!A${sheetRowNumber}:BW${sheetRowNumber}`,
+          valueInputOption: "RAW",
+          requestBody: {
+            values: [targetRow],
+          },
+        })
+      )
 
       // Restore the single server-generated WhatsApp formula. No user-controlled
       // field is ever submitted with USER_ENTERED semantics.
       const waLink = targetRow[26]
       if (typeof waLink === 'string' && waLink.startsWith('=HYPERLINK(')) {
-        await sheets.spreadsheets.values.update({
-          spreadsheetId,
-          range: `Leads!AA${sheetRowNumber}`,
-          valueInputOption: 'USER_ENTERED',
-          requestBody: { values: [[waLink]] },
-        })
+        await readWithQuotaRetry(() =>
+          sheets.spreadsheets.values.update({
+            spreadsheetId,
+            range: `Leads!AA${sheetRowNumber}`,
+            valueInputOption: 'USER_ENTERED',
+            requestBody: { values: [[waLink]] },
+          })
+        )
       }
+      updateCachedSheetRow("Leads!A:BW", rowIndex, targetRow)
       console.log(`✅ Lead record updated at row ${sheetRowNumber}`)
     }
-    invalidateCachedSheetValues("Leads")
     return { success: true }
   } catch (error) {
     console.error("❌ Error updating lead in Google Sheets:", error)

@@ -13,7 +13,12 @@
  */
 
 import { sendEmail, getFirstName, cleanRegionName, cleanIndustryName, cleanCompanyName, escapeHtml } from './mailer';
-import { ProductOfferRecommendation, resolveRecommendedProduct } from './funding-leak-receipt';
+import {
+  ProductOfferRecommendation,
+  resolveRecommendedProduct,
+  buildDirectReactivationCheckoutUrl,
+  buildReactivationDeliverablesBullets,
+} from './funding-leak-receipt';
 
 export interface IntakeAllocationNoticeInput {
   to: string;
@@ -23,6 +28,7 @@ export interface IntakeAllocationNoticeInput {
   industry?: string;
   verifiedMatchCount?: number | null;
   loginToken?: string;
+  unsubscribeToken?: string;
   checkoutUrl?: string;
   sourceCampaign?: string;
   productOffer?: ProductOfferRecommendation;
@@ -158,9 +164,12 @@ export function renderIntakeAllocationNoticeHtml({
             <p style="margin: 0 0 14px 0;">
               Because government non-dilutive programs enforce strict fiscal intake caps and finite budget allocations, eligible capital cannot be reserved indefinitely. Your company's verified application roadmap remains held under temporary custody.
             </p>
-            <p style="margin: 0 0 20px 0; font-weight: 700; color: #0f172a;">
-              Your verified ${escapeHtml(offer.productName)} is prepared and locked under your company profile for ${escapeHtml(offer.price)}.
+            <p style="margin: 0 0 12px 0; font-weight: 700; color: #0f172a;">
+              What you unlock in your ${escapeHtml(offer.productName)} (${escapeHtml(offer.price)} one-time):
             </p>
+            <ul style="margin: 0 0 20px 0; padding-left: 18px; color: #334155; font-size: 13px; line-height: 1.65;">
+              ${buildReactivationDeliverablesBullets(offer, cleanProv, cleanInd).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+            </ul>
 
             <!-- Call to Action Button -->
             <div style="text-align: left; margin: 24px 0;">
@@ -285,6 +294,7 @@ export async function sendIntakeAllocationNoticeEmail({
   industry,
   verifiedMatchCount,
   loginToken,
+  unsubscribeToken,
   checkoutUrl,
   sourceCampaign = 'intake_allocation_notice_touch2',
   productOffer,
@@ -298,7 +308,6 @@ export async function sendIntakeAllocationNoticeEmail({
     (name && rawCompany.toLowerCase() === name.toLowerCase())
   ));
   const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : '';
-  const tokenParam = loginToken && loginToken !== 'N/A' ? `token=${loginToken}&` : '';
 
   const resolvedOffer = productOffer || (leadProfile ? resolveRecommendedProduct(leadProfile) : {
     productId: 'funding-match-report' as const,
@@ -308,17 +317,19 @@ export async function sendIntakeAllocationNoticeEmail({
     ctaText: 'Claim Your Allocation Roadmap ($19) →',
   });
 
-  const packageParam = resolvedOffer.productId === 'funding-bundle'
-    ? 'package=complete-bundle&'
-    : resolvedOffer.productId === 'funding-roadmap'
-      ? 'package=action-plan&'
-      : '';
+  const finalCheckoutUrl = checkoutUrl || buildDirectReactivationCheckoutUrl({
+    productId: resolvedOffer.productId,
+    email: to,
+    loginToken,
+    province,
+    industry,
+    utmMedium: 'courier_slip',
+    sourceCampaign,
+  });
 
-  const finalCheckoutUrl = checkoutUrl ||
-    `https://www.fsidigital.ca/calculator?${tokenParam}${packageParam}step=6&email=${encodeURIComponent(to)}&utm_source=email&utm_medium=courier_slip&utm_campaign=${encodeURIComponent(sourceCampaign)}`;
-
-  const unsubscribeUrl = loginToken && loginToken !== 'N/A'
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(loginToken)}`
+  const scopedUnsub = unsubscribeToken && unsubscribeToken !== 'N/A' ? unsubscribeToken : '';
+  const unsubscribeUrl = scopedUnsub
+    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(scopedUnsub)}`
     : 'https://www.fsidigital.ca/subscribe/unsubscribe';
 
   // Deterministic short reference ID
@@ -333,9 +344,10 @@ export async function sendIntakeAllocationNoticeEmail({
     year: 'numeric'
   }).toUpperCase();
 
+  const provLabel = cleanRegionName(province);
   const subject = cleanCompany
-    ? `ALLOCATION NOTICE: Preliminary capital lock for ${cleanCompany} [File Ref: ${referenceId}]`
-    : `ALLOCATION NOTICE: Preliminary capital lock [File Ref: ${referenceId}]`;
+    ? `What's inside ${cleanCompany}'s ${resolvedOffer.price} funding report (${provLabel})`
+    : `What you get in your ${provLabel} funding report (${resolvedOffer.price})`;
 
   const html = renderIntakeAllocationNoticeHtml({
     firstName,
