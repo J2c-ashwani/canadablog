@@ -1,4 +1,5 @@
 import { SubscriberRepository, type SubscriberProfile } from '@/lib/leads/SubscriberRepository';
+import { isLikelyProxyTimezone } from '@/lib/growth-os/action-attribution';
 import { getAllPurchases, type PurchaseRecord } from '@/lib/products/purchase-store';
 import {
   getAllProductPaymentIntents,
@@ -209,7 +210,10 @@ async function buildGrowthOSEvidence(): Promise<GrowthOSEvidenceSnapshot> {
     && membership.subscriptionId.startsWith('I-')
     && !isTestIdentity(membership.email)
   );
-  const telemetry30d = telemetry.filter((event) => dateValue(event.timestamp) >= thirtyDaysAgo);
+  const telemetry30d = telemetry.filter((event) =>
+    dateValue(event.timestamp) >= thirtyDaysAgo &&
+    !isLikelyProxyTimezone(event.timezone)
+  );
   const checkoutNames = new Set(['checkout_started', 'standalone_checkout_started', 'begin_checkout']);
   const explicitHumanSessions = new Set(telemetry30d
     .filter((event) => event.trafficQualityClassification === 'High Confidence Human'

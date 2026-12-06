@@ -545,6 +545,14 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
             setLeadSaved(true);
         }
 
+        const countryParam = params.get('country');
+        if (
+            countryParam?.toLowerCase() === 'usa' ||
+            (provinceParam && !CANADIAN_PROVS.includes(provinceParam.toLowerCase()))
+        ) {
+            setSelectedCountry('USA');
+        }
+
         const packageParam = params.get('package');
         if (packageParam === 'complete-bundle' || packageParam === 'funding-bundle') {
             setSelectedProductId('funding-bundle');

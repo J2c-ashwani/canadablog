@@ -16,6 +16,7 @@ import RelatedFundingPaths from '@/components/blog/RelatedFundingPaths';
 import TRLDiagnostic from '@/components/blog/TRLDiagnostic';
 import StackingDiagnostic from '@/components/blog/StackingDiagnostic';
 import ChecklistDiagnostic from '@/components/blog/ChecklistDiagnostic';
+import { InlineGrantChecker } from '@/components/blog/InlineGrantChecker';
 
 interface PriorityResearchLandingPageProps {
   profile: PriorityResearchProfile;
@@ -64,6 +65,35 @@ export function PriorityResearchLandingPage({ profile, eyebrow, title }: Priorit
         <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <ShortAnswerBox question={profile.shortAnswerQuestion} content={profile.shortAnswer} />
           <EEATBadge authorName={profile.reviewedBy} authorImage="/author-ashwani.jpg" date={profile.lastVerified} reviewerRole={profile.reviewerRole} />
+
+          {/* Above-the-Fold Interactive Calculator Intake Hook */}
+          <InlineGrantChecker
+            compact
+            defaultProvince={
+              profile.route === '/usa/new-york'
+                ? 'us-ny'
+                : profile.route === '/usa/california'
+                  ? 'us-ca'
+                  : profile.route === '/usa/texas'
+                    ? 'us-tx'
+                    : profile.route === '/usa/florida'
+                      ? 'us-fl'
+                      : 'usa'
+            }
+            defaultProvinceLabel={
+              profile.route === '/usa/new-york'
+                ? 'United States — New York'
+                : profile.route === '/usa/california'
+                  ? 'United States — California'
+                  : profile.route === '/usa/texas'
+                    ? 'United States — Texas'
+                    : profile.route === '/usa/florida'
+                      ? 'United States — Florida'
+                      : 'United States (All 50 States)'
+            }
+            defaultIndustry={profile.route === '/usa/technology-startup-grants' ? 'technology' : undefined}
+            headline="Check Your Funding Eligibility in 60 Seconds"
+          />
 
           {/* Contextual Micro-Quiz based on state route */}
           {(() => {

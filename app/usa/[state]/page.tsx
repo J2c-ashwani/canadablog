@@ -198,6 +198,15 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                             Complete guide to {state.heroStats.totalFunding} in {state.name} business funding across {state.heroStats.programCount} programs
                         </p>
 
+                        {/* Above-the-Fold Calculator Intake Hook */}
+                        <InlineGrantChecker
+                            compact
+                            defaultProvince={`us-${state.slug}`}
+                            defaultProvinceLabel={`United States — ${state.name}`}
+                            headline={`Check Your ${state.name} Grant Eligibility in 60 Seconds`}
+                            description={`Select your funding goal and enter your email to launch the pre-filled ${state.name} & federal grant eligibility assessment.`}
+                        />
+
                         {/* Hero Stats Grid */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-6">
                             <div className="text-center"><div className="text-3xl font-bold text-green-600">{state.heroStats.totalFunding}</div><div className="text-sm text-gray-600">Total Funding</div></div>
@@ -377,20 +386,14 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                     </section>
 
                     {/* Inline CTA */}
-                    {(state.inlineCTA || ['oregon', 'new-york', 'california', 'texas', 'florida'].includes(state.slug)) && (
+                    {state.inlineCTA && (
                         <div className="mb-12">
-                            {['oregon', 'new-york', 'california', 'texas', 'florida'].includes(state.slug) ? (
-                                <InlineGrantChecker />
-                            ) : (
-                                state.inlineCTA && (
-                                    <InlineCTA
-                                        title={state.inlineCTA.title}
-                                        description={state.inlineCTA.description}
-                                        buttonText={state.inlineCTA.buttonText}
-                                        buttonLink={state.inlineCTA.buttonLink}
-                                    />
-                                )
-                            )}
+                            <InlineCTA
+                                title={state.inlineCTA.title}
+                                description={state.inlineCTA.description}
+                                buttonText={state.inlineCTA.buttonText}
+                                buttonLink={state.inlineCTA.buttonLink}
+                            />
                         </div>
                     )}
 

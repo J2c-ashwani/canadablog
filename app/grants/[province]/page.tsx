@@ -5,6 +5,7 @@ import { ArrowRight, Building, MapPin, Search, ShieldCheck } from 'lucide-react'
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Badge } from '@/components/ui/badge';
+import { InlineGrantChecker } from '@/components/blog/InlineGrantChecker';
 import {
   getPseoCitySummaries,
   getPseoProvincePages,
@@ -163,6 +164,21 @@ export default async function ProvinceGrantHubPage({ params }: ProvincePageProps
                 Explore local grant pages for {province.provinceName} businesses, including funding paths for technology,
                 agriculture, manufacturing, healthcare, clean energy, women-owned companies, and more.
               </p>
+
+              {/* Above-the-Fold Interactive Calculator Intake Hook */}
+              {(() => {
+                const slugLower = province.provinceSlug.toLowerCase();
+                const isCanadianHub = ['on', 'bc', 'ab', 'qc', 'ns', 'mb', 'sk', 'nb', 'nl', 'pe', 'territories', 'national'].includes(slugLower);
+                return (
+                  <InlineGrantChecker
+                    compact
+                    defaultProvince={isCanadianHub ? slugLower : `us-${slugLower}`}
+                    defaultProvinceLabel={`${isCanadianHub ? 'Canada' : 'United States'} — ${province.provinceName}`}
+                    headline={`Check Your ${province.provinceName} Grant Eligibility in 60 Seconds`}
+                    description={`Pre-filled for ${province.provinceName}: select your funding priority and get instant grant matches.`}
+                  />
+                );
+              })()}
             </div>
           </div>
         </section>

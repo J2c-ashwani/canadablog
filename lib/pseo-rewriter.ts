@@ -35,45 +35,12 @@ export function createSeededRandom(seedString: string) {
 }
 
 /**
-* Syntactically spins and localizes a generic paragraph by weaving in geographic variables.
-* The output is 100% deterministic per city/industry, ensuring stable SSG builds.
+* Compatibility wrapper that preserves the editorial text without inventing local claims.
 */
-export function spinParagraph(text: string, city: string, province: string, industry: string, blockId: string): string {
-  const rand = createSeededRandom(`${city}-${industry}-${blockId}`);
-  let spunText = text;
-
-  const randScale = rand();
-  
-  // 1. Deterministic Synonym Replacement
-  if (randScale < 0.33) {
-      spunText = spunText.replace(/government funding/gi, 'provincial and federal grants');
-      spunText = spunText.replace(/government grants/gi, 'public funding programs');
-      spunText = spunText.replace(/tax credits/gi, 'tax rebates');
-  } else if (randScale < 0.66) {
-      spunText = spunText.replace(/government funding/gi, 'financial support mechanisms');
-      spunText = spunText.replace(/government grants/gi, 'subsidized capital');
-      spunText = spunText.replace(/tax credits/gi, 'tax incentives');
-  }
-
-  if (rand() > 0.6) {
-      spunText = spunText.replace(/ small/gi, ' SME');
-  }
-
-  // 2. Geographic Weaving (Prefix/Suffix)
-  // We selectively inject the city and province so it feels natural, not robotic.
-  const injectLoc = rand();
-  
-  if (injectLoc < 0.20 && !text.startsWith("For ")) {
-      spunText = `For ${industry} companies operating in ${city}, ` + spunText.charAt(0).toLowerCase() + spunText.slice(1);
-  } else if (injectLoc >= 0.20 && injectLoc < 0.40) {
-      spunText = spunText + ` This funding dynamic profoundly impacts the ${city} economic region within ${province}.`;
-  } else if (injectLoc >= 0.40 && injectLoc < 0.60 && !text.startsWith("Operating")) {
-      spunText = `Operating effectively in ${province}'s market requires deep capital. ` + spunText;
-  } else if (injectLoc >= 0.60 && injectLoc < 0.80) {
-      spunText = spunText + ` Reviewers prioritize ${province}-based applicants demonstrating strong local supply chain linkages.`;
-  }
-
-  return spunText;
+export function spinParagraph(text: string, _city: string, _province: string, _industry: string, _blockId: string): string {
+  // Preserve editorial meaning. Synonym swapping is not local research and can
+  // change financial terms (for example tax credits into tax rebates).
+  return text;
 }
 
 /**

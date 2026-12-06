@@ -4,6 +4,7 @@ import { buildAffiliateActionContext } from '@/lib/affiliates/attribution';
 import { getAffiliatePartnerByCode } from '@/lib/affiliates/store';
 import {
   createTrackedGrowthUrl,
+  isLikelyAutomatedRequest,
   isLikelyAutomatedUserAgent,
 } from '@/lib/growth-os/action-attribution';
 import { resolvePublicOrigin } from '@/lib/http/public-origin';
@@ -32,7 +33,7 @@ export async function GET(
   destination.searchParams.set('utm_campaign', partner.referralCode);
 
   const userAgent = String(request.headers.get('user-agent') || '').slice(0, 240);
-  if (isLikelyAutomatedUserAgent(userAgent)) {
+  if (isLikelyAutomatedUserAgent(userAgent) || isLikelyAutomatedRequest(request).automated) {
     return NextResponse.redirect(destination);
   }
 

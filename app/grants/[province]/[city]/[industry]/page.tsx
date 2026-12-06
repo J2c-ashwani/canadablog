@@ -6,7 +6,6 @@ import { notFound } from 'next/navigation';
 import { getAllPseoPages, getPseoPage, type PseoPage } from '@/lib/pseo-data';
 import { getStateDetailBySlugOrAbbreviation, type StateDetailedGrant } from '@/lib/data/stateDetails';
 import { getAllPrograms } from '@/lib/data/programs';
-import { industryDatabase } from '@/lib/data/industry-pages';
 import { comparisonsDatabase } from '@/lib/data/comparisons';
 import { generatePseoSchema } from '@/lib/seo';
 import { GrantCalculator } from '@/components/calculator/GrantCalculator';
@@ -16,6 +15,7 @@ import { Shield, BookOpen, CheckCircle, Clock, ChevronRight, MapPin, ArrowRight,
 import Link from 'next/link';
 import EEATBadge from '@/components/blog/EEATBadge';
 import ShortAnswerBox from '@/components/blog/ShortAnswerBox';
+import { InlineGrantChecker } from '@/components/blog/InlineGrantChecker';
 import EligibleCheck from '@/components/blog/EligibleCheck';
 import AdSlot from '@/components/blog/AdSlot';
 import { INDUSTRY_DEEP_DIVES } from '@/lib/pseo-content';
@@ -51,6 +51,8 @@ import {
 } from '@/lib/seo/searchDistributionRollout';
 import { getUnindexedRevivalProfile, type LocalRevivalProfile } from '@/lib/pseo-engine/unindexedRevivalCohort';
 import LocalFundingIntelligence from '@/components/pseo/LocalFundingIntelligence';
+import ProgramEvidence from '@/components/pseo/ProgramEvidence';
+import { getPseoProgramEvidence, getPseoResearchFaqs } from '@/lib/pseo-engine/program-evidence';
 
 const CANADIAN_REGION_SLUGS = new Set(['on', 'bc', 'ab', 'qc', 'mb', 'sk', 'ns', 'nl', 'nb', 'pe']);
 
@@ -667,47 +669,6 @@ export async function generateMetadata({ params }: { params: Promise<{ province:
     return generatePseoMetadata(page);
 }
 
-const INDUSTRY_SLUG_TO_DB_KEY: Record<string, string> = {
-    'technology': 'saas-companies',
-    'saas-companies': 'saas-companies',
-    'ai-startups': 'ai-startups',
-    'agriculture': 'agriculture',
-    'manufacturing': 'manufacturers',
-    'healthcare': 'healthcare-medtech',
-    'clean-energy': 'clean-tech',
-    'restaurants-hospitality': 'restaurants-hospitality',
-    'retail': 'retail',
-    'non-profits': 'non-profits',
-    'arts-entertainment': 'media-entertainment',
-    'education': 'education-training',
-    'logistics': 'transportation-logistics',
-    'construction': 'construction',
-    'women-entrepreneurs': 'saas-companies', // default fallback
-    'veterans': 'saas-companies', // default fallback
-    'minority-owned': 'saas-companies', // default fallback
-};
-
-function getProgramIdsForIndustry(industrySlug: string, isCanada: boolean): string[] {
-    const dbKey = INDUSTRY_SLUG_TO_DB_KEY[industrySlug];
-    const profile = dbKey ? industryDatabase[dbKey] : null;
-    if (profile && profile.programIds && profile.programIds.length > 0) {
-        return profile.programIds;
-    }
-    
-    // Fallback lists
-    if (isCanada) {
-        if (industrySlug === 'women-entrepreneurs' || industrySlug === 'minority-owned' || industrySlug === 'veterans') {
-            return ['cdap', 'irap-grant', 'canexport', 'ontario-hiring-grant'];
-        }
-        return ['cdap', 'irap-grant', 'sred-tax-credit'];
-    } else {
-        if (industrySlug === 'women-entrepreneurs' || industrySlug === 'minority-owned' || industrySlug === 'veterans') {
-            return ['sba-7a-loans', 'sba-growth-accelerator', 'nsf-sbir'];
-        }
-        return ['sba-7a-loans', 'nsf-sbir', 'usda-reap'];
-    }
-}
-
 export default async function PseoLandingPage({ params }: { params: Promise<{ province: string, city: string, industry: string }> }) {
     const resolvedParams = await params;
     const page = getPseoPage(resolvedParams.province, resolvedParams.city, resolvedParams.industry);
@@ -724,6 +685,9 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
     const rolloutPath = getPseoSearchDistributionPath(page.provinceSlug, page.citySlug, page.industrySlug);
     const verifiedCohort = isSearchDistributionCohortPath(rolloutPath);
     const unindexedRevivalProfile = getUnindexedRevivalProfile(rolloutPath);
+    const programEvidence = getPseoProgramEvidence(page, getAllPrograms());
+    const researchFaqs = getPseoResearchFaqs(page);
+    const visibleFaqs = unindexedRevivalProfile?.faqs?.length ? unindexedRevivalProfile.faqs : researchFaqs;
 
     const schema = generatePseoSchema(
         page.cityName,
@@ -731,32 +695,15 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
         page.industryName,
         `https://www.fsidigital.ca/grants/${page.provinceSlug}/${page.citySlug}/${page.industrySlug}`,
         page.publishedAt,
-        countryName
+        countryName,
+        visibleFaqs
     );
 
-    // Build the short answer — industry-specific or fall back to generic
-    const canadaShortAnswerFn = verifiedCohort
-        ? (COHORT_CANADA_SHORT_ANSWERS[page.industrySlug] || CANADA_INDUSTRY_SHORT_ANSWERS[page.industrySlug])
-        : CANADA_INDUSTRY_SHORT_ANSWERS[page.industrySlug];
-    const usShortAnswerFn = US_INDUSTRY_SHORT_ANSWERS[page.industrySlug];
-
-    const revivalShortAnswer = unindexedRevivalProfile
-        ? (isCanada
-            ? `Businesses in ${page.cityName} operating in ${page.industryName.toLowerCase()} have access to dedicated ${unindexedRevivalProfile.regionalAgency} regional funding and ${page.provinceName} provincial envelopes in addition to federal programs. ` +
-              `Key verified opportunities include ${unindexedRevivalProfile.programs.slice(0, 2).map(p => `${p.name} (${p.maxAmount})`).join(' and ')}. ` +
-              `Regional capital stacking permits combining federal and provincial support up to 75%–85% of eligible project and payroll expenses.`
-            : `Businesses in ${page.cityName} operating in ${page.industryName.toLowerCase()} have access to dedicated ${unindexedRevivalProfile.regionalAgency} funding and ${page.provinceName} state envelopes in addition to federal awards. ` +
-              `Key verified opportunities include ${unindexedRevivalProfile.programs.slice(0, 2).map(p => `${p.name} (${p.maxAmount})`).join(' and ')}. ` +
-              `Multi-tier capital stacking permits combining federal, state, and local support up to 70%–85% of eligible operational and expansion expenses.`)
-        : null;
-
-    const shortAnswerContent = revivalShortAnswer || (isCanada
-        ? (canadaShortAnswerFn
-            ? canadaShortAnswerFn(page.cityName, page.provinceName)
-            : DEFAULT_CANADA_SHORT_ANSWER(page.industryName, page.cityName, page.provinceName))
-        : (usShortAnswerFn
-            ? usShortAnswerFn(page.cityName, page.provinceName, stateDetail)
-            : DEFAULT_US_SHORT_ANSWER(page.industryName, page.cityName, page.provinceName, stateDetail)));
+    const shortAnswerContent = `Funding for ${page.industryName.toLowerCase()} in ${page.cityName}, ${page.provinceName} depends on your project, legal structure, eligible costs, and the current intake—not your city alone. `
+        + (programEvidence.records.length
+            ? `Our sector research list includes ${programEvidence.records.slice(0, 2).map(p => `${p.name} (${p.fundingType.toLowerCase()}; directory status: ${p.status.toLowerCase()})`).join(' and ')}. `
+            : `Use the regional resources and project checklist below to identify suitable programs. `)
+        + `Check official rules before spending or applying; a loan, tax credit, and grant are different forms of support.`;
 
     // --- PHASE 4 COMPOSER LOGIC ---
     const intents: BlockIntent[] = ['informational', 'transactional', 'comparative'];
@@ -771,36 +718,15 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
         intent: assignedIntent
     });
 
-    // Compute actual program matches count from database
-    const allPrograms = getAllPrograms();
-    const actualMatches = allPrograms.filter(p => {
-        if (p.country !== (isCanada ? 'Canada' : 'USA')) return false;
-        if (verifiedCohort && p.status !== 'Open' && p.status !== 'Upcoming') return false;
-        if (p.region === 'Federal') return true;
-        
-        const regLower = p.region.toLowerCase().trim();
-        const slugLower = page.provinceSlug.toLowerCase().trim();
-        const provLower = page.provinceName.toLowerCase().trim();
-
-        if (regLower === slugLower || regLower === provLower || regLower.includes(provLower)) return true;
-        if (slugLower === 'nl' && regLower.includes('newfoundland')) return true;
-
-        return false;
-    });
-
-    const industryProgIds = getProgramIdsForIndustry(page.industrySlug, isCanada);
-    const matchedPrograms = actualMatches.filter(p => industryProgIds.includes(p.id));
+    const matchedPrograms = [...programEvidence.open, ...programEvidence.upcoming];
     
     // Query comparisons from comparisonsDatabase that involve any of those matched programs
     const matchedProgramIds = matchedPrograms.map(p => p.id);
     const matchedComparisons = comparisonsDatabase.filter(c => {
-        if (verifiedCohort) {
-            return matchedProgramIds.includes(c.prog1Id) && matchedProgramIds.includes(c.prog2Id);
-        }
-        return matchedProgramIds.includes(c.prog1Id) || matchedProgramIds.includes(c.prog2Id);
+        return matchedProgramIds.includes(c.prog1Id) && matchedProgramIds.includes(c.prog2Id);
     });
 
-    const activeProgramsCount = matchedPrograms.length > 0 ? matchedPrograms.length : actualMatches.length;
+    const activeProgramsCount = programEvidence.open.length;
 
     const shortAnswerQuestion = unindexedRevivalProfile
         ? `What government grants and regional funding are available for ${page.industryName.toLowerCase()} in ${page.cityName}, ${page.provinceName}?`
@@ -856,59 +782,52 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                         <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date={new Date(page.publishedAt).toISOString().split('T')[0]} />
                     </div>
 
-                    {/* Above-the-fold Calculator CTA Card */}
-                    <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white rounded-2xl p-6 md:p-8 text-left mb-8 relative overflow-hidden border border-indigo-950/40 shadow-xl mt-6">
-                        <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                            <div className="space-y-2 max-w-xl">
-                                <span className="inline-flex items-center gap-1.5 bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
-                                    Interactive Eligibility Engine
+                    {/* Above-the-fold Interactive Calculator Intake Hook */}
+                    <div className="mt-6 mb-8">
+                        <InlineGrantChecker
+                            compact
+                            badgeText="Interactive Eligibility Engine"
+                            defaultProvince={isCanada ? page.provinceSlug : `us-${page.provinceSlug}`}
+                            defaultProvinceLabel={`${countryName} — ${page.provinceName}`}
+                            defaultIndustry={page.industrySlug}
+                            headline={
+                                unindexedRevivalProfile
+                                    ? `Check ${page.cityName} ${page.industryName} Eligibility (${unindexedRevivalProfile.programs.length} Programs)`
+                                    : verifiedCohort
+                                        ? `Compare Funding Routes for ${page.industryName} in ${page.cityName}`
+                                        : `Match ${page.industryName} Grants in ${page.cityName} (60s)`
+                            }
+                            description={
+                                unindexedRevivalProfile
+                                    ? `Calculate your funding readiness score across ${unindexedRevivalProfile.regionalAgency}, provincial, and federal programs.`
+                                    : verifiedCohort
+                                        ? `Pre-filled for ${page.cityName}, ${page.provinceName}: pick your funding goal to organize federal and ${regionType} paths.`
+                                        : `Pre-filled for ${page.provinceName}: select your funding goal to check matching federal and ${regionType} programs.`
+                            }
+                            anchorHref="#calculator"
+                            anchorLabel="Or complete the embedded 6-step calculator below ↓"
+                        />
+                        {verifiedCohort && (
+                            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-indigo-900/15 bg-indigo-950 px-5 py-3.5 text-white shadow-sm">
+                                <span className="text-xs font-medium text-indigo-100">
+                                    Free assessment or instant self-serve report · No call required
                                 </span>
-                                <h2 className="text-xl md:text-2xl font-extrabold text-white leading-tight">
-                                    {unindexedRevivalProfile
-                                        ? `There are ${unindexedRevivalProfile.programs.length} verified regional programs for ${page.industryName} in ${page.cityName}.`
-                                        : verifiedCohort
-                                        ? `Compare funding routes for ${page.industryName} in ${page.cityName}.`
-                                        : `There are ${activeProgramsCount} active funding programs for ${page.industryName} in ${page.provinceName}.`}
-                                </h2>
-                                <p className="text-sm text-slate-300 leading-relaxed">
-                                    {unindexedRevivalProfile
-                                        ? `Calculate your funding readiness score and see exactly which ${unindexedRevivalProfile.regionalAgency}, provincial, and federal programs your business qualifies for. Takes 60 seconds.`
-                                        : verifiedCohort
-                                        ? `Use the assessment to organize likely federal and ${regionType} paths. Final eligibility comes from each program's current official rules.`
-                                        : 'Calculate your funding readiness score and see exactly which federal and provincial programs your business qualifies for. Takes 60 seconds.'}
-                                </p>
-                            </div>
-                            <div className="shrink-0 flex flex-col items-center justify-center w-full md:w-auto">
                                 <a
-                                    href="#calculator"
-                                    className="bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white font-extrabold text-sm rounded-xl px-6 py-3.5 transition-all shadow-lg shadow-emerald-500/10 text-center block w-full whitespace-nowrap hover:scale-[1.02] active:scale-[0.98] duration-200"
+                                    data-cohort-revenue-cta="hero-match-report"
+                                    href={`/api/growth-os/onsite-click?surface=grants-city-industry&context=${encodeURIComponent(`${getSearchDistributionContext(page.provinceSlug, page.citySlug, page.industrySlug)}-hero`)}&offer=match-report&experiment=focused-v2`}
+                                    className="inline-flex items-center justify-center rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-extrabold text-slate-950 transition-colors whitespace-nowrap"
                                 >
-                                    Start Free Assessment &rarr;
+                                    Get the $19 Match Report &rarr;
                                 </a>
-                                {verifiedCohort && (
-                                    <a
-                                        data-cohort-revenue-cta="hero-match-report"
-                                        href={`/api/growth-os/onsite-click?surface=grants-city-industry&context=${encodeURIComponent(`${getSearchDistributionContext(page.provinceSlug, page.citySlug, page.industrySlug)}-hero`)}&offer=match-report&experiment=focused-v2`}
-                                        className="mt-3 block w-full rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-center text-sm font-extrabold text-white transition-colors hover:bg-white/15"
-                                    >
-                                        Get the $19 Match Report &rarr;
-                                    </a>
-                                )}
-                                <span className="text-[10px] text-slate-400 mt-2 flex items-center gap-1">
-                                    <Clock className="w-3 h-3 text-slate-400" /> {verifiedCohort
-                                        ? 'Free assessment or paid self-serve report · No call required'
-                                        : 'No fee · 100% confidential'}
-                                </span>
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold mb-6">
                         <Shield className="w-4 h-4" />
                         {unindexedRevivalProfile
                             ? `Verified Regional Intelligence — ${unindexedRevivalProfile.regionalAgency} & ${page.provinceName}`
-                            : verifiedCohort ? `Funding Research — ${page.provinceName}` : `Verified Local Programs — ${page.provinceName}`}
+                            : `Funding Research — ${page.provinceName}`}
                     </div>
 
                     {/* SHORT ANSWER — Hero placement, Direct Question as H1 per EEAT Guidelines */}
@@ -951,7 +870,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                                 case 'BestEntryStrategy': return <BestEntryStrategy key={idx} {...block.props} />;
                                 case 'DisqualifiersList': return <DisqualifiersList key={idx} {...block.props} />;
                                 case 'WhoWinsMatrix': return <WhoWinsMatrix key={idx} />;
-                                case 'FundingDensitySnapshot': return <FundingDensitySnapshot key={idx} />;
+                                case 'FundingDensitySnapshot': return <FundingDensitySnapshot key={idx} programs={programEvidence.records} />;
                                 case 'LocalBrokerStrategy': return <LocalBrokerStrategy key={idx} />;
                                 case 'NearbyAlternatives': return <NearbyAlternatives key={idx} {...block.props} />;
                                 case 'FundingDecisionTree': return <FundingDecisionTree key={idx} />;
@@ -999,7 +918,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                 <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-start">
 
                     {/* Left Column: Deep Contextual Content */}
-                    <div className="lg:col-span-7 space-y-12">
+                    <div className="order-2 lg:order-1 lg:col-span-7 space-y-12">
 
                         {/* Deep Contextual Content */}
                         {(() => {
@@ -1201,7 +1120,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     </div>
 
                     {/* Right Column: Sticky Calculator Sidebar */}
-                    <div className="lg:col-span-5 relative" id="calculator">
+                    <div className="order-1 lg:order-2 lg:col-span-5 relative" id="calculator">
                         <div className="lg:sticky lg:top-24 mt-8 lg:mt-0">
                             <GrantCalculator 
                                 defaultProvince={page.provinceSlug} 
@@ -1230,6 +1149,8 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
                 </div>
             </section>
+
+            <ProgramEvidence page={page} records={programEvidence.records} audienceNeedsSector={programEvidence.audienceNeedsSector} />
 
             {/* Matched Programs & Stacking Comparisons Mesh Section */}
             {matchedPrograms.length > 0 && (
@@ -1326,54 +1247,12 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     </div>
 
                     <div className="space-y-4">
-                        {unindexedRevivalProfile ? (
-                            unindexedRevivalProfile.faqs.map((faq, fIdx) => (
-                                <div key={fIdx} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
-                                    <h4 className="font-bold text-base sm:text-lg text-slate-900 mb-2">
-                                        {faq.question}
-                                    </h4>
-                                    <p className="text-sm text-slate-600 leading-relaxed">
-                                        {faq.answer}
-                                    </p>
-                                </div>
-                            ))
-                        ) : (
-                            <>
-                                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
-                                    <h4 className="font-bold text-base sm:text-lg text-slate-900 mb-2">
-                                        Which {page.provinceName} programs fund {page.industryName.toLowerCase()} businesses in {page.cityName}?
-                                    </h4>
-                                    <p className="text-sm text-slate-600 leading-relaxed">
-                                        {matchedPrograms.length > 0
-                                            ? `Active tracks for ${page.cityName} ${page.industryName.toLowerCase()} firms include ${matchedPrograms.slice(0, 3).map(p => `${p.name} (${p.fundingAmount})`).join(', ')}, alongside ${page.provinceName} regional incentives (${activeProgramsCount} database programs matched).`
-                                            : `${page.cityName} ${page.industryName.toLowerCase()} companies typically combine federal ${isCanada ? 'IRAP, SR&ED, and CanExport' : 'SBIR/STTR, SBA, and USDA'} programs with ${stateDetail?.topPrograms?.[0]?.name || `${page.provinceName} economic development`} grants (${activeProgramsCount} active regional matches).`}
-                                    </p>
-                                </div>
-
-                                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
-                                    <h4 className="font-bold text-base sm:text-lg text-slate-900 mb-2">
-                                        What expenses qualify for {page.industryName.toLowerCase()} grants in {page.cityName}, {page.provinceName}?
-                                    </h4>
-                                    <p className="text-sm text-slate-600 leading-relaxed">
-                                        {page.industrySlug === 'technology' || page.industrySlug === 'healthcare'
-                                            ? `Priority reimbursement in ${page.cityName} covers R&D engineering payroll, IP validation, clinical/regulatory milestones, and prototype commercialization.`
-                                            : page.industrySlug === 'manufacturing' || page.industrySlug === 'agriculture' || page.industrySlug === 'clean-energy'
-                                                ? `Most ${page.provinceName} industrial grants fund productivity equipment, facility retrofits, automation capex, and clean-energy upgrades approved prior to purchase orders.`
-                                                : `Typical eligible budgets in ${page.cityName} cover workforce upskilling wages, digital adoption software/equipment, export market entry, and commercial facility upgrades.`}{' '}
-                                        Non-dilutive awards require no equity surrender.
-                                    </p>
-                                </div>
-
-                                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
-                                    <h4 className="font-bold text-base sm:text-lg text-slate-900 mb-2">
-                                        Can {page.cityName} {page.industryName.toLowerCase()} companies stack federal and {page.provinceName} incentives?
-                                    </h4>
-                                    <p className="text-sm text-slate-600 leading-relaxed">
-                                        Yes — {page.provinceName} stacking rules generally cap combined public assistance at 50%–75% of project costs (higher for non-profits and training subsidies).{stateDetail?.topPrograms?.[0] ? ` For example, ${stateDetail.topPrograms[0].name} (${stateDetail.topPrograms[0].fundingAmount}) can often pair with federal R&D or SBA/export awards when distinct expense lines are documented.` : ` Documenting separate payroll, equipment, and contractor line items keeps multi-program stacks compliant.`}
-                                    </p>
-                                </div>
-                            </>
-                        )}
+                        {visibleFaqs.map(faq => (
+                            <div key={faq.question} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
+                                <h4 className="font-bold text-base sm:text-lg text-slate-900 mb-2">{faq.question}</h4>
+                                <p className="text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { recordTelemetryEvent } from '@/lib/telemetry/telemetry-store';
 import {
+  isLikelyAutomatedRequest,
   isLikelyAutomatedUserAgent,
   parseTrackedGrowthToken,
   recordGrowthActionEvent,
@@ -57,15 +58,22 @@ export async function POST(request: NextRequest) {
       'Likely Bot',
     ]);
     const requestUserAgent = request.headers.get('user-agent') || '';
-    const verifiedQualityClassification = isLikelyAutomatedUserAgent(requestUserAgent)
+    const serverBotCheck = isLikelyAutomatedRequest(request, {
+      classification: trafficQualityClassification,
+    });
+    const verifiedQualityClassification = (serverBotCheck.automated || isLikelyAutomatedUserAgent(requestUserAgent))
       ? 'Likely Bot'
       : allowedQualityClassifications.has(String(trafficQualityClassification || ''))
         ? String(trafficQualityClassification)
         : 'Medium Confidence';
 
-    // Suppress telemetry writes for automated crawlers and bots to prevent quota exhaustion
-    if (verifiedQualityClassification === 'Likely Bot') {
-      return NextResponse.json({ success: true, filtered: 'bot_ignored' });
+    // Suppress telemetry writes for automated crawlers, cloud proxies, and suspicious proxy timezones
+    if (verifiedQualityClassification === 'Likely Bot' || verifiedQualityClassification === 'Suspicious') {
+      return NextResponse.json({
+        success: true,
+        filtered: 'bot_ignored',
+        reason: serverBotCheck.reason,
+      });
     }
 
     await recordTelemetryEvent({

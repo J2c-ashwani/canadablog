@@ -91,6 +91,28 @@ function slug(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'unknown';
 }
 
+const PROXY_OR_BOT_TIMEZONES = new Set([
+  'Asia/Singapore',
+  'Asia/Shanghai',
+  'Asia/Chongqing',
+  'Asia/Hong_Kong',
+  'Asia/Ho_Chi_Minh',
+  'Asia/Saigon',
+  'Asia/Jakarta',
+  'Asia/Bangkok',
+  'Asia/Manila',
+  'Europe/Moscow',
+  'UTC',
+  'Etc/UTC',
+  'Etc/GMT',
+]);
+
+const AUTOMATED_COUNTRY_CODES = new Set([
+  'SG', 'CN', 'HK', 'VN', 'ID', 'TH', 'KZ', 'UZ', 'RU', 'BY',
+]);
+
+const AUTOMATED_IP_PREFIX_RE = /^(?:4\.204\.|8\.(?:20[89]|21\d|22[0-3])\.|43\.17[0-5]\.|47\.(?:5\d|7[4-9]|[89]\d|1[01]\d|2[3-5]\d)\.|101\.(?:3[2-9]|4\d)\.|114\.119\.|119\.2[89]\.|129\.226\.|150\.(?:5|109)\.|159\.75\.|178\.90\.|213\.230\.|2a03:2880:)/i;
+
 export function isLikelyAutomatedUserAgent(value: unknown) {
   const userAgent = String(value || '').toLowerCase();
   if (!userAgent) return true;
@@ -102,7 +124,86 @@ export function isLikelyAutomatedUserAgent(value: unknown) {
     'google-inspectiontool', 'bytespider', 'gptbot', 'claudebot', 'oai-searchbot',
     'perplexitybot', 'amazonbot', 'ccbot', 'petalbot', 'ahrefsbot', 'semrushbot',
     'applebot', 'yandexbot', 'baiduspider', 'dataprovider', 'screaming frog',
+    'safelinks', 'mimecast', 'proofpoint', 'urlscan', 'virustotal', 'slackbot',
+    'discordbot', 'whatsapp', 'linkedinbot', 'twitterbot', 'micromessenger',
+    'undici', 'node-fetch', 'okhttp', 'postmanruntime',
   ].some((signal) => userAgent.includes(signal));
+}
+
+export function isLikelyProxyTimezone(value: unknown) {
+  const tz = String(value || '').trim();
+  return Boolean(tz && PROXY_OR_BOT_TIMEZONES.has(tz));
+}
+
+export function isLikelyProxyOrCrawlerIp(value: unknown) {
+  const raw = String(value || '').trim();
+  if (!raw) return false;
+  const normalized = raw.replace(/^::ffff:/i, '');
+  if (normalized === '127.0.0.1' || normalized === '::1') return false;
+  return AUTOMATED_IP_PREFIX_RE.test(normalized);
+}
+
+export function extractRequestIpCandidates(headers: Pick<Headers, 'get'>) {
+  const candidates: string[] = [];
+  const cfIp = headers.get('cf-connecting-ip');
+  if (cfIp) candidates.push(cfIp.trim());
+  const forwarded = headers.get('x-forwarded-for') || '';
+  for (const part of forwarded.split(',')) {
+    const trimmed = part.trim();
+    if (trimmed && !candidates.includes(trimmed)) {
+      candidates.push(trimmed);
+    }
+  }
+  const realIp = headers.get('x-real-ip');
+  if (realIp && !candidates.includes(realIp.trim())) {
+    candidates.push(realIp.trim());
+  }
+  return candidates;
+}
+
+export function isLikelyAutomatedRequest(
+  request: { headers: Pick<Headers, 'get'> },
+  options?: { timezone?: unknown; classification?: unknown },
+) {
+  const userAgent = request.headers.get('user-agent') || '';
+  if (isLikelyAutomatedUserAgent(userAgent)) {
+    return { automated: true, reason: 'ua_bot' } as const;
+  }
+
+  const purpose = (
+    request.headers.get('sec-purpose') ||
+    request.headers.get('purpose') ||
+    ''
+  ).toLowerCase();
+  if (purpose.includes('prefetch') || purpose.includes('preview')) {
+    return { automated: true, reason: 'prefetch' } as const;
+  }
+
+  const ips = extractRequestIpCandidates(request.headers);
+  if (ips.some((ip) => isLikelyProxyOrCrawlerIp(ip))) {
+    return { automated: true, reason: 'proxy_or_cloud_ip' } as const;
+  }
+
+  const country = (
+    request.headers.get('cf-ipcountry') ||
+    request.headers.get('x-appengine-country') ||
+    request.headers.get('x-vercel-ip-country') ||
+    ''
+  ).trim().toUpperCase();
+  if (country && AUTOMATED_COUNTRY_CODES.has(country)) {
+    return { automated: true, reason: 'automated_proxy_geo' } as const;
+  }
+
+  if (options?.timezone && isLikelyProxyTimezone(options.timezone)) {
+    return { automated: true, reason: 'proxy_timezone' } as const;
+  }
+
+  const quality = String(options?.classification || '').trim();
+  if (quality === 'Likely Bot' || quality === 'Suspicious') {
+    return { automated: true, reason: 'suspicious_quality' } as const;
+  }
+
+  return { automated: false, reason: 'clean' } as const;
 }
 
 function isAllowedTarget(value: string) {

@@ -1,4 +1,9 @@
-import { getGrowthActionEvents, isLikelyAutomatedUserAgent } from '@/lib/growth-os/action-attribution';
+import {
+  getGrowthActionEvents,
+  isLikelyAutomatedUserAgent,
+  isLikelyProxyOrCrawlerIp,
+  isLikelyProxyTimezone,
+} from '@/lib/growth-os/action-attribution';
 import { readOperationalRows } from '@/lib/growth-os/operations-store';
 import { getLatestMembershipSubscriptions, getMembershipPayments } from '@/lib/membership/membership-store';
 import { getAllPurchases, type PurchaseRecord } from '@/lib/products/purchase-store';
@@ -91,15 +96,17 @@ export async function getActionPerformanceScorecard(windowDays = 30): Promise<Ac
   const cutoff = Date.now() - windowDays * 24 * 60 * 60 * 1000;
   const recentEvents = events.filter((event) => dateValue(event.occurredAt) >= cutoff);
   const checkoutEventNames = new Set(['checkout_started', 'standalone_checkout_started', 'begin_checkout']);
-  const explicitHumanSessions = new Set(telemetry
-    .filter((event) => dateValue(event.timestamp) >= cutoff)
+  const cleanTelemetry = telemetry.filter((event) =>
+    dateValue(event.timestamp) >= cutoff &&
+    !isLikelyProxyTimezone(event.timezone)
+  );
+  const explicitHumanSessions = new Set(cleanTelemetry
     .filter((event) => event.trafficQualityClassification === 'High Confidence Human'
       || checkoutEventNames.has(event.eventName)
       || event.eventName === 'purchase_completed')
     .map((event) => event.sessionId)
     .filter(Boolean));
-  const humanTelemetry = telemetry
-    .filter((event) => dateValue(event.timestamp) >= cutoff)
+  const humanTelemetry = cleanTelemetry
     .filter((event) => explicitHumanSessions.has(event.sessionId))
     .filter((event) => !['Likely Bot', 'Suspicious'].includes(event.trafficQualityClassification || ''));
   const verifiedPageViewKeys = new Set(humanTelemetry
@@ -108,6 +115,7 @@ export async function getActionPerformanceScorecard(windowDays = 30): Promise<Ac
   const isVerifiedBrowserClick = (event: (typeof recentEvents)[number]) =>
     event.eventType === 'click'
     && !isLikelyAutomatedUserAgent(event.metadata?.userAgent)
+    && !isLikelyProxyOrCrawlerIp(event.metadata?.ip)
     && verifiedPageViewKeys.has(`${event.actionId}:${event.recipientId}`);
   const actionIds = new Set(recentEvents.map((event) => event.actionId).filter(Boolean));
   purchases.filter((purchase) => dateValue(purchase.createdAt) >= cutoff && purchase.actionId).forEach((purchase) => actionIds.add(purchase.actionId!));

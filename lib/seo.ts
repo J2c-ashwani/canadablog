@@ -362,7 +362,8 @@ export function generatePseoSchema(
   industryName: string,
   url: string,
   publishedAt: string,
-  countryName?: string
+  countryName?: string,
+  visibleFaqs?: Array<{ question: string; answer: string }>
 ) {
   const isUS = countryName === "United States";
   const parentHubUrl = isUS ? "https://www.fsidigital.ca/usa" : "https://www.fsidigital.ca/canada";
@@ -378,8 +379,9 @@ export function generatePseoSchema(
     // Fall back to default schema if URL parsing fails
   }
 
-  const faqItems = revivalProfile && revivalProfile.faqs?.length > 0
-    ? revivalProfile.faqs.map(faq => ({
+  const sourceFaqs = visibleFaqs || revivalProfile?.faqs;
+  const faqItems = sourceFaqs && sourceFaqs.length > 0
+    ? sourceFaqs.map(faq => ({
         "@type": "Question",
         "name": faq.question,
         "acceptedAnswer": {

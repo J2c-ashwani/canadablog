@@ -27,10 +27,12 @@ export function calculateTrafficQuality(): TrafficQualityResult {
 
   // 2. User Agent check
   const botWords = [
-    'headless', 'lightpanda', 'bot', 'crawler', 'spider', 'lighthouse', 'phantomjs', 'selenium', 
-    'playwright', 'puppeteer', 'python-requests', 'axios', 'curl', 'wget', 'go-http',
-    'meta-externalagent', 'facebookexternalhit', 'bingpreview', 'bytespider', 'gptbot', 'claudebot',
-    'applebot', 'ahrefsbot', 'semrushbot'
+    'headless', 'lightpanda', 'bot', 'crawler', 'spider', 'slurp', 'lighthouse', 'phantomjs', 'selenium', 
+    'playwright', 'puppeteer', 'python-requests', 'python/', 'axios', 'curl', 'wget', 'go-http',
+    'meta-externalagent', 'meta-externalfetcher', 'facebookexternalhit', 'bingpreview', 'bytespider', 'gptbot', 'claudebot',
+    'applebot', 'ahrefsbot', 'semrushbot', 'oai-searchbot', 'perplexitybot', 'amazonbot', 'petalbot',
+    'yandexbot', 'baiduspider', 'safelinks', 'mimecast', 'proofpoint', 'urlscan', 'slackbot',
+    'linkedinbot', 'whatsapp', 'undici', 'node-fetch', 'okhttp', 'java/'
   ];
   const uaLower = userAgent.toLowerCase();
   const matchesBotWord = botWords.some(word => uaLower.includes(word));
@@ -40,9 +42,25 @@ export function calculateTrafficQuality(): TrafficQualityResult {
   }
 
   // 3. Timezone checks
-  if (timezone === 'Asia/Singapore') {
+  const proxyOrBotTimezones = new Set([
+    'Asia/Singapore',
+    'Asia/Shanghai',
+    'Asia/Chongqing',
+    'Asia/Hong_Kong',
+    'Asia/Ho_Chi_Minh',
+    'Asia/Saigon',
+    'Asia/Jakarta',
+    'Asia/Bangkok',
+    'Asia/Manila',
+    'Europe/Moscow',
+    'UTC',
+    'Etc/UTC',
+    'Etc/GMT',
+  ]);
+  const isProxyTimezone = proxyOrBotTimezones.has(timezone);
+  if (isProxyTimezone) {
     botSignals += 1;
-    score -= 20;
+    score -= 30;
   } else if (
     timezone.startsWith('America/') || 
     timezone.startsWith('Pacific/Honolulu') || 
@@ -76,11 +94,11 @@ export function calculateTrafficQuality(): TrafficQualityResult {
 
   // Classification logic
   let classification: 'High Confidence Human' | 'Medium Confidence' | 'Suspicious' | 'Likely Bot' = 'Medium Confidence';
-  if (isWebdriver || matchesBotWord || score < 30) {
+  if (isWebdriver || matchesBotWord || score < 35) {
     classification = 'Likely Bot';
-  } else if (score < 50 || timezone === 'Asia/Singapore') {
+  } else if (score < 55 || isProxyTimezone) {
     classification = 'Suspicious';
-  } else if (score >= 80 || hasInteraction) {
+  } else if (score >= 80 || (hasInteraction && score >= 60)) {
     classification = 'High Confidence Human';
   }
 

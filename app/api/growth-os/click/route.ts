@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import {
+  isLikelyAutomatedRequest,
   isLikelyAutomatedUserAgent,
   parseTrackedGrowthToken,
   recordGrowthActionEvent,
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
   if (!destination.searchParams.has('utm_campaign')) destination.searchParams.set('utm_campaign', payload.campaign);
 
   const userAgent = String(request.headers.get('user-agent') || '').slice(0, 240);
-  if (!isLikelyAutomatedUserAgent(userAgent)) {
+  if (!isLikelyAutomatedUserAgent(userAgent) && !isLikelyAutomatedRequest(request).automated) {
     await recordGrowthActionEvent({
       eventId: `click:${payload.actionId}:${payload.recipientId}`,
       actionId: payload.actionId,

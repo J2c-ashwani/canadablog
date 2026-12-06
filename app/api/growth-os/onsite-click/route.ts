@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { type NextRequest, NextResponse } from 'next/server';
 import {
   createTrackedGrowthUrl,
+  isLikelyAutomatedRequest,
   isLikelyAutomatedUserAgent,
   type GrowthActionContext,
 } from '@/lib/growth-os/action-attribution';
@@ -123,7 +124,7 @@ export async function GET(request: NextRequest) {
     request.headers.has('next-router-prefetch') ||
     request.headers.get('x-middleware-prefetch') === '1';
 
-  if (isPrefetch || isLikelyAutomatedUserAgent(request.headers.get('user-agent'))) {
+  if (isPrefetch || isLikelyAutomatedUserAgent(request.headers.get('user-agent')) || isLikelyAutomatedRequest(request).automated) {
     return NextResponse.redirect(destination);
   }
 
