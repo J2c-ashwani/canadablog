@@ -243,7 +243,7 @@ export default function EditorialGuidelinesPage() {
                       <strong>Unpaid Inquiries (/advertise/contact):</strong> No payment is taken upfront. If a proposal cannot be accepted, the submitter is notified within 1 business day with zero fee or obligation.
                     </li>
                     <li>
-                      <strong>Paid Orders Rejected Prior to Drafting:</strong> If an advertiser purchases the $225 Done-for-You package and submits a brief that cannot be harmonized with our publishing guidelines or promotes non-compliant niches, a <strong>100% full refund ($225.00 USD)</strong> is returned to the original PayPal payment method within 3 to 5 business days before drafting starts.
+                      <strong>Paid Orders Rejected Prior to Drafting:</strong> If an advertiser purchases the $349 Done-for-You package and submits a brief that cannot be harmonized with our publishing guidelines or promotes non-compliant niches, a <strong>100% full refund ($349.00 USD)</strong> is returned to the original PayPal payment method within 3 to 5 business days before drafting starts.
                     </li>
                     <li>
                       <strong>Cancellation After Drafting Commences:</strong> Because professional research and editorial labor have been expended once drafting begins, orders canceled after initial draft delivery are eligible for a <strong>50% partial refund</strong>, provided live publication has not been authorized.
@@ -267,7 +267,7 @@ export default function EditorialGuidelinesPage() {
                   href="/advertise/order/done-for-you"
                   className="w-full sm:w-auto inline-flex items-center justify-center rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white hover:bg-indigo-500 transition-colors shadow-md"
                 >
-                  Order Done-for-You Article ($225 USD)
+                  Order Done-for-You Article ($349 USD)
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
                 <Link

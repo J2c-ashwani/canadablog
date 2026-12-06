@@ -119,15 +119,15 @@ export default function AdvertiseContactPage() {
                   Looking for our full-service research and writing package? Bypass the proposal phase and purchase directly with server-verified PayPal checkout.
                 </p>
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-slate-900">$225</span>
-                  <span className="text-xs font-semibold text-slate-500">USD one-time</span>
+                  <span className="text-3xl font-extrabold text-slate-900">$349</span>
+                  <span className="text-xs font-semibold text-slate-500">USD (100% advance via PayPal)</span>
                 </div>
                 <div className="mt-5">
                   <Link
                     href="/advertise/order/done-for-you"
                     className="w-full inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-indigo-500 transition-colors"
                   >
-                    Order Done-for-You Article
+                    Order Done-for-You Article ($349)
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </div>

@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
 
     // Server-side cryptographic payment verification against PayPal REST API
     const verification = await verifyPayPalOrder(orderId, PUBLISHING_STANDARDS.dfyAmountUsd, {
+      referenceId: 'done-for-you',
       currency: PUBLISHING_STANDARDS.billingCurrency,
     });
 

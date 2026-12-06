@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
       email: email.trim().toLowerCase(),
       companyName: companyName.trim(),
       website: website.trim(),
-      packageInterest: packageInterest || 'Done-for-You Sponsored Article ($225 USD)',
+      packageInterest: packageInterest || 'Done-for-You Sponsored Article ($349 USD)',
       targetAudience: targetAudience ? targetAudience.trim() : undefined,
       topicAngle: topicAngle.trim(),
       destinationUrl: destinationUrl ? destinationUrl.trim() : undefined,

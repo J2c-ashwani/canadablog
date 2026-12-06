@@ -18,13 +18,13 @@ function FormInner() {
   const searchParams = useSearchParams();
   const preselectedPackage = searchParams.get('package');
 
-  let defaultPackage = 'Done-for-You Sponsored Article ($225 USD)';
+  let defaultPackage = 'Done-for-You Sponsored Article ($349 USD)';
   if (preselectedPackage === 'client-supplied') {
-    defaultPackage = 'Client-Supplied Sponsored Article (Starting at $125 USD)';
+    defaultPackage = 'Client-Supplied Sponsored Article ($199 USD)';
   } else if (preselectedPackage === 'resource-insertion') {
-    defaultPackage = 'Sponsored Resource Mention ($100–$150 USD)';
+    defaultPackage = 'Sponsored Resource Mention ($149–$199 USD)';
   } else if (preselectedPackage === 'agency-bulk') {
-    defaultPackage = 'Agency & Multi-Article Publishing (Custom Quote)';
+    defaultPackage = 'Agency & Reseller Publishing (Custom Quotation)';
   }
 
   const [formData, setFormData] = useState({
@@ -105,7 +105,7 @@ function FormInner() {
             href="/advertise/order/done-for-you"
             className="text-sm font-semibold text-indigo-600 hover:text-indigo-500 inline-flex items-center gap-1"
           >
-            Prefer instant checkout? Order Done-for-You ($225) <ArrowRight className="h-3.5 w-3.5" />
+            Prefer instant checkout? Order Done-for-You ($349) <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
@@ -207,17 +207,17 @@ function FormInner() {
             onChange={(e) => setFormData({ ...formData, packageInterest: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-900 bg-white focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
           >
-            <option value="Done-for-You Sponsored Article ($225 USD)">
-              Done-for-You Sponsored Article ($225 USD)
+            <option value="Done-for-You Sponsored Article ($349 USD)">
+              Done-for-You Sponsored Article ($349 USD)
             </option>
-            <option value="Client-Supplied Sponsored Article (Starting at $125 USD)">
-              Client-Supplied Sponsored Article (Starting at $125 USD)
+            <option value="Client-Supplied Sponsored Article ($199 USD)">
+              Client-Supplied Sponsored Article ($199 USD)
             </option>
-            <option value="Sponsored Resource Mention ($100–$150 USD)">
-              Sponsored Resource Mention ($100–$150 USD)
+            <option value="Sponsored Resource Mention ($149–$199 USD)">
+              Sponsored Resource Mention ($149–$199 USD)
             </option>
-            <option value="Agency & Multi-Article Publishing (Custom Quote)">
-              Agency &amp; Multi-Article Publishing (Custom Quote)
+            <option value="Agency & Reseller Publishing (Custom Quotation)">
+              Agency &amp; Reseller Publishing (Custom Quotation)
             </option>
             <option value="Bespoke Content Campaign / Other">
               Bespoke Content Campaign / Other
@@ -330,7 +330,7 @@ function FormInner() {
           )}
         </button>
         <p className="mt-2 text-center text-xs text-slate-500">
-          No upfront payment required for inquiries. An editor will reply within 1 business day.
+          No upfront charge at inquiry stage. Approved placements require 100% advance payment via PayPal.
         </p>
       </div>
     </form>

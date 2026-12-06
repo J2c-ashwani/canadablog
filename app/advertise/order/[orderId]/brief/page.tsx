@@ -126,7 +126,7 @@ export default async function OrderBriefPage({
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Payment Confirmed ($225 USD)
+                  Payment Confirmed (${Number(order.amountUsd || 349)} USD)
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
                   Submit Your Editorial Brief

@@ -17,8 +17,21 @@ export async function POST(request: NextRequest) {
     }
 
     const intentId = `adv_dfy_${Date.now()}`;
-    const amount = PUBLISHING_STANDARDS.dfyAmountUsd; // '225.00'
+    const amount = PUBLISHING_STANDARDS.dfyAmountUsd; // '349.00'
     const currency = PUBLISHING_STANDARDS.billingCurrency; // 'USD'
+
+    // Reject stale client pricing or outdated cached checkout requests
+    const clientSubmittedAmount = body.expectedAmount ?? body.amount ?? body.priceUsd ?? body.price;
+    if (clientSubmittedAmount !== undefined && clientSubmittedAmount !== null && String(clientSubmittedAmount).trim() !== '') {
+      const parsedSubmitted = Number(clientSubmittedAmount);
+      const parsedExpected = Number(amount);
+      if (!Number.isFinite(parsedSubmitted) || Math.abs(parsedSubmitted - parsedExpected) > 0.01) {
+        return NextResponse.json(
+          { error: `Stale or invalid checkout amount. Done-for-You Sponsored Article pricing is $${amount} ${currency} (100% advance via PayPal). Please refresh the page.` },
+          { status: 400 }
+        );
+      }
+    }
 
     const order = await createProductPayPalOrder({
       intentId,
@@ -31,6 +44,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       id: order.id,
       status: order.status,
+      amount,
+      currency,
     });
   } catch (error) {
     console.error('Failed to create PayPal order for advertising:', error);

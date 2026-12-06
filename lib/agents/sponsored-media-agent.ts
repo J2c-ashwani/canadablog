@@ -220,7 +220,7 @@ export class SponsoredMediaAgent {
 
   private static buildCampaignCopy(c: SponsorCandidate) {
     const pkg = ADVERTISING_PACKAGES[c.recommendedPkgKey] || ADVERTISING_PACKAGES['done-for-you'];
-    const priceUsd = pkg.priceUsd || 225;
+    const priceUsd = pkg.priceUsd || 349;
     const recipientName =
       c.prospect?.name && c.prospect.name !== 'Team'
         ? c.prospect.name
@@ -237,10 +237,10 @@ export class SponsoredMediaAgent {
           <p>Hi ${escapeHtml(recipientName)},</p>
           <p>Quick follow-up on our Q4 editorial slots at <strong>FSI Digital</strong> (<a href="https://www.fsidigital.ca/advertise">fsidigital.ca/advertise</a>).</p>
           <p>We currently track <strong>127 government funding programs across Canada &amp; all 50 US states</strong> across ~2,717 indexed pages where founders are actively checking SR&amp;ED, IRAP, SBIR, and SBA capital eligibility.</p>
-          <p>For <strong>${escapeHtml(c.companyName)}</strong>, we can publish within 24–48 business hours under our transparent flat-rate packages:</p>
+          <p>For <strong>${escapeHtml(c.companyName)}</strong>, we can publish within 2–3 business days under our transparent flat-rate packages (100% advance payment via PayPal):</p>
           <ul>
             <li><strong>${escapeHtml(pkg.name)} ($${priceUsd} USD):</strong> Full placement with contextual <code>rel="sponsored"</code> link hosted 12+ months.</li>
-            <li><strong>Or Resource Insertion ($100 USD):</strong> Direct recommendation placement inside an existing high-intent regional/program guide.</li>
+            <li><strong>Or Resource Mention ($149–$199 USD):</strong> Direct recommendation placement inside an existing high-intent regional/program guide.</li>
           </ul>
           <p style="margin: 22px 0;">
             <a href="${orderUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Reserve Q4 Placement ($${priceUsd} USD) &rarr;</a>
@@ -248,34 +248,34 @@ export class SponsoredMediaAgent {
           <p style="font-size:13px;color:#475569;">Reply "stop" if you'd prefer no follow-up on sponsorships.</p>
           <p>Best regards,<br/>Ashwani K.<br/>FSI Digital Partnerships · Toronto, ON</p>
         </div>`;
-      const text = `Hi ${recipientName},\n\nQuick follow-up on FSI Digital Q4 sponsor placements for ${c.companyName}. Founders actively use our 127-program database & calculators across Canada/US.\n\nDirect booking ($${priceUsd} USD ${pkg.name} or $100 Resource Insertion): ${orderUrl}\n\nReply "stop" anytime to opt out.\n\nAshwani K., FSI Digital`;
+      const text = `Hi ${recipientName},\n\nQuick follow-up on FSI Digital Q4 sponsor placements for ${c.companyName}. Founders actively use our 127-program database & calculators across Canada/US.\n\nDirect booking ($${priceUsd} USD ${pkg.name} or $149-$199 Resource Mention): ${orderUrl}\n\nReply "stop" anytime to opt out.\n\nAshwani K., FSI Digital`;
       return { subject, html, text, advertiseUrl, pkg, priceUsd };
     }
 
     if (c.touchStage === 'SPONSOR_TOUCH_3') {
       const resourcePkg = ADVERTISING_PACKAGES['resource-insertion'];
-      const resourcePrice = resourcePkg.priceUsd || 100;
+      const resourcePrice = resourcePkg.priceUsd || 149;
       const resourceUrl = `https://www.fsidigital.ca/advertise/contact?package=resource-insertion&utm_source=sponsor_campaign_t3`;
-      const subject = `Final Q4 check-in: $100 contextual guide slot for ${c.companyName}`;
+      const subject = `Final Q4 check-in: $149–$199 contextual guide slot for ${c.companyName}`;
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
           <p>Hi ${escapeHtml(recipientName)},</p>
-          <p>Last quick check-in before we lock next week's editorial updates — if a full sponsored article ($225) isn't on the roadmap this month, we also open <strong>$100 USD Resource Insertion</strong> links directly inside our Canadian &amp; US grant/lending guides.</p>
+          <p>Last quick check-in before we lock next week's editorial updates — if a full sponsored article ($349 Done-for-You / $199 Client-Supplied) isn't on the roadmap this month, we also open <strong>$149–$199 USD Sponsored Resource Mentions</strong> directly inside our Canadian &amp; US grant/lending guides.</p>
           <p style="margin: 20px 0;">
-            <a href="${resourceUrl}" style="background:#1d4ed8;color:#ffffff;padding:10px 20px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">View $100 Resource Insertion Booking &rarr;</a>
+            <a href="${resourceUrl}" style="background:#1d4ed8;color:#ffffff;padding:10px 20px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Request Resource Mention ($149–$199) &rarr;</a>
           </p>
           <p>Either way, no further automated follow-ups after this note. Wishing the ${escapeHtml(c.companyName)} team a great quarter.</p>
           <p>Best regards,<br/>Ashwani K.<br/>FSI Digital</p>
         </div>`;
-      const text = `Hi ${recipientName},\n\nFinal Q4 note — if a $225 sponsored feature isn't needed this month, we have $100 Resource Insertion placements inside our high-intent US/Canada grant guides: ${resourceUrl}\n\nNo more automated follow-ups after this.\n\nBest,\nAshwani K., FSI Digital`;
+      const text = `Hi ${recipientName},\n\nFinal Q4 note — if a $349/$199 sponsored feature isn't needed this month, we have $149-$199 Sponsored Resource Mention placements inside our high-intent US/Canada grant guides: ${resourceUrl}\n\nNo more automated follow-ups after this.\n\nBest,\nAshwani K., FSI Digital`;
       return { subject, html, text, advertiseUrl: resourceUrl, pkg: resourcePkg, priceUsd: resourcePrice };
     }
 
     // SPONSOR_TOUCH_1 (Day 0)
     const internalNote =
       c.sourceType === 'internal_crm_lead'
-        ? `<p>Since your team at <strong>${escapeHtml(c.companyName)}</strong> is active in the funding ecosystem and connected with FSI Digital alerts, we wanted to share our open Q4 sponsored editorial inventory starting at <strong>$100–$225 USD</strong>:</p>`
-        : `<p>Because your work at <strong>${escapeHtml(c.companyName)}</strong> serves founders evaluating grants, tax credits, and non-dilutive capital on our calculators and regional guides, we have open Q4 sponsored editorial slots starting at <strong>$100–$225 USD</strong>:</p>`;
+        ? `<p>Since your team at <strong>${escapeHtml(c.companyName)}</strong> is active in the funding ecosystem and connected with FSI Digital alerts, we wanted to share our open Q4 sponsored editorial inventory starting at <strong>$149–$349 USD</strong>:</p>`
+        : `<p>Because your work at <strong>${escapeHtml(c.companyName)}</strong> serves founders evaluating grants, tax credits, and non-dilutive capital on our calculators and regional guides, we have open Q4 sponsored editorial slots starting at <strong>$149–$349 USD</strong>:</p>`;
 
     const unsubFooter = c.subscriber?.unsubscribeToken
       ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(c.subscriber.unsubscribeToken)}`
@@ -288,9 +288,9 @@ export class SponsoredMediaAgent {
         <p>I'm reaching out from <strong>FSI Digital</strong> (<a href="https://www.fsidigital.ca">fsidigital.ca</a>), a commercial funding intelligence platform covering 127 tracked Canadian &amp; US grant, R&amp;D tax credit, and lending programs across ~2,717 indexed guides.</p>
         ${internalNote}
         <ul>
-          <li><strong>Done-for-You Sponsored Article ($225 USD):</strong> 1,200–1,500 word original feature, 2 contextual <code>rel="sponsored"</code> links, hosted 12+ months.</li>
-          <li><strong>Client-Supplied Sponsored Article ($125 USD):</strong> Rapid editorial review &amp; publishing within 24–48 business hours.</li>
-          <li><strong>Sponsored Resource Insertion ($100 USD):</strong> Contextual placement inside high-intent US/Canada grant guides.</li>
+          <li><strong>Done-for-You Sponsored Article ($349 USD):</strong> 1,200–1,500 word original feature, 2 contextual <code>rel="sponsored"</code> links, hosted 12+ months.</li>
+          <li><strong>Client-Supplied Sponsored Article ($199 USD):</strong> Rapid editorial review &amp; publishing within 2–3 business days.</li>
+          <li><strong>Sponsored Resource Mention ($149–$199 USD):</strong> Contextual placement inside high-intent US/Canada grant guides.</li>
         </ul>
         <p style="margin: 22px 0;">
           <a href="${advertiseUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">View Packages &amp; Direct Booking &rarr;</a>
@@ -298,7 +298,7 @@ export class SponsoredMediaAgent {
         <p style="font-size:13px;color:#475569;">${unsubFooter ? `<a href="${unsubFooter}" style="color:#475569;">Unsubscribe</a> or reply "stop" anytime.` : `Reply "unsubscribe" anytime to opt out of sponsorship updates.`}</p>
         <p>Best regards,<br/>Ashwani K.<br/>FSI Digital Media Partnerships<br/>100 King Street West, Suite 5600, Toronto, ON</p>
       </div>`;
-    const text = `Hi ${recipientName},\n\nReaching out from FSI Digital (fsidigital.ca). We cover 127 Canadian & US funding programs across ~2,717 indexed pages and open Q4 sponsored editorial slots ($100-$225 USD):\n- Done-for-You Sponsored Article ($225 USD)\n- Client-Supplied Sponsored Article ($125 USD)\n- Sponsored Resource Insertion ($100 USD)\n\nView packages & direct booking: ${advertiseUrl}\n\n${unsubFooter ? `Unsubscribe: ${unsubFooter}` : 'Reply "unsubscribe" anytime to opt out.'}\n\nBest regards,\nAshwani K., FSI Digital`;
+    const text = `Hi ${recipientName},\n\nReaching out from FSI Digital (fsidigital.ca). We cover 127 Canadian & US funding programs across ~2,717 indexed pages and open Q4 sponsored editorial slots ($149-$349 USD, 100% advance via PayPal):\n- Done-for-You Sponsored Article ($349 USD)\n- Client-Supplied Sponsored Article ($199 USD)\n- Sponsored Resource Mention ($149-$199 USD)\n\nView packages & direct booking: ${advertiseUrl}\n\n${unsubFooter ? `Unsubscribe: ${unsubFooter}` : 'Reply "unsubscribe" anytime to opt out.'}\n\nBest regards,\nAshwani K., FSI Digital`;
 
     return { subject, html, text, advertiseUrl, pkg, priceUsd };
   }

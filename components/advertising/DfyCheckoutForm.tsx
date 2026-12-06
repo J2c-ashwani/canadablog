@@ -110,7 +110,10 @@ export function DfyCheckoutForm({
           const response = await fetch('/api/advertise/checkout/create-order', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ packageId: 'done-for-you' }),
+            body: JSON.stringify({
+              packageId: 'done-for-you',
+              expectedAmount: PUBLISHING_STANDARDS.dfyAmountUsd,
+            }),
           });
           const data = await response.json();
           if (!response.ok || !data.id) {
@@ -202,10 +205,12 @@ export function DfyCheckoutForm({
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
             Done-for-You Sponsored Article
           </h2>
-          <span className="text-2xl font-extrabold text-slate-900">$225 USD</span>
+          <span className="text-2xl font-extrabold text-slate-900">
+            ${Number(PUBLISHING_STANDARDS.dfyAmountUsd)} USD
+          </span>
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Fixed fee • Full research, writing, revisions, and guaranteed active hosting for at least 12 months.
+          100% advance payment via PayPal • Full research, writing, revisions, and guaranteed active hosting for at least 12 months.
         </p>
       </div>
 

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Done-for-You Sponsored Article ($225 USD) | FSI Digital Checkout",
+  title: "Done-for-You Sponsored Article ($349 USD) | FSI Digital Checkout",
   description:
     "Secure checkout for our Done-for-You Sponsored Article package. Full research, expert writing, 1 revision round, and active hosting guaranteed for at least 12 months on FSI Digital.",
   robots: { index: false, follow: false },
@@ -66,7 +66,7 @@ export default function DfyOrderPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
                 <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
                   <Layers className="h-5 w-5 text-indigo-600" />
-                  Everything Included in Your $225 USD Package:
+                  Everything Included in Your ${pkg.priceUsd} USD Package:
                 </h2>
                 <div className="space-y-3.5">
                   {pkg.inclusions.map((item, idx) => (

@@ -437,9 +437,9 @@ export class ClosedLoopReplyAgent {
         intent === 'PARTNER_INTEREST'
           ? 'Exclusive Lead Pilot ($750)'
           : intent === 'SPONSOR_INTEREST'
-            ? 'Done-for-You Sponsored Article ($225)'
+            ? 'Done-for-You Sponsored Article ($349)'
             : 'Complete Funding Blueprint ($79)';
-      const valueUsd = intent === 'PARTNER_INTEREST' ? 750 : intent === 'SPONSOR_INTEREST' ? 225 : 79;
+      const valueUsd = intent === 'PARTNER_INTEREST' ? 750 : intent === 'SPONSOR_INTEREST' ? 349 : 79;
       const subject = `Re: ${reply.subject || 'FSI Digital Follow-Up'}`;
       const html = `
         <div style="font-family: Arial, sans-serif; color: #1e293b; max-width: 600px; line-height: 1.6;">
@@ -828,21 +828,21 @@ function buildContextualOpenerFollowUp(params: {
         <p>Following up quickly on our note about a Q4 sponsored placement for <strong>${escapeHtml(sponsorName)}</strong>.</p>
         <p>If you want fast turnaround before next week&apos;s editorial schedule locks, both self-serve booking options are live right here:</p>
         <ul>
-          <li><strong>Done-for-You Sponsored Article ($225 USD):</strong> Our editorial team writes &amp; publishes a 1,200–1,500 word original feature with 2 contextual <code>rel=&quot;sponsored&quot;</code> links hosted 12+ months.</li>
-          <li><strong>Client-Supplied Article ($125 USD)</strong> or <strong>Resource Guide Insertion ($100 USD)</strong> directly inside our US/Canada grant guides.</li>
+          <li><strong>Done-for-You Sponsored Article ($349 USD):</strong> Our editorial team writes &amp; publishes a 1,200–1,500 word original feature with 2 contextual <code>rel=&quot;sponsored&quot;</code> links hosted 12+ months.</li>
+          <li><strong>Client-Supplied Article ($199 USD)</strong> or <strong>Sponsored Resource Mention ($149–$199 USD)</strong> directly inside our US/Canada grant guides.</li>
         </ul>
         <p style="margin:22px 0;">
-          <a href="${doneForYouUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Book Done-for-You Placement ($225) &rarr;</a>
+          <a href="${doneForYouUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Book Done-for-You Placement ($349) &rarr;</a>
         </p>
-        <p style="font-size:13px;color:#334155;">Prefer starting smaller? <a href="${resourceUrl}" style="color:#1d4ed8;font-weight:600;">Reserve a $100 Resource Insertion slot here &rarr;</a></p>
+        <p style="font-size:13px;color:#334155;">Prefer starting smaller? <a href="${resourceUrl}" style="color:#1d4ed8;font-weight:600;">Request a $149–$199 Resource Mention slot here &rarr;</a></p>
         <p>Best regards,<br/>Ashwani K.<br/>FSI Digital Media Partnerships</p>
         ${footerHtml}
       </div>`;
-    const text = `Hi ${firstName},\n\nFollowing up quickly on our Q4 sponsored placement note for ${sponsorName}.\n\n- Done-for-You Sponsored Article ($225 USD): ${doneForYouUrl}\n- Resource Insertion inside US/Canada grant guides ($100 USD): ${resourceUrl}\n\nReply "stop" anytime to opt out.\nAshwani K., FSI Digital`;
+    const text = `Hi ${firstName},\n\nFollowing up quickly on our Q4 sponsored placement note for ${sponsorName} (100% advance payment via PayPal).\n\n- Done-for-You Sponsored Article ($349 USD): ${doneForYouUrl}\n- Resource Mention inside US/Canada grant guides ($149-$199 USD): ${resourceUrl}\n\nReply "stop" anytime to opt out.\nAshwani K., FSI Digital`;
     return {
       actionType: 'ENGAGED_SPONSOR_FOLLOWUP',
-      targetOffer: 'Done-for-You Sponsored Article ($225) / Resource Insertion ($100)',
-      expectedValueUSD: 225,
+      targetOffer: 'Done-for-You Sponsored Article ($349) / Resource Mention ($149–$199)',
+      expectedValueUSD: 349,
       subject,
       checkoutUrl: doneForYouUrl,
       tagType: 'closed-loop-sponsor-followup',

@@ -36,11 +36,11 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "What does sponsored article publishing cost?",
-    a: "We offer transparent, fixed pricing across three formats: Done-for-You Sponsored Articles cost $225 USD (covering full research, writing, revisions, and publication); Client-Supplied Sponsored Articles start at $125 USD (covering editorial review, fact-checking, and publication of your draft); and Sponsored Resource Mentions in established guides range from $100 to $150 USD. Agency volume pricing is available upon inquiry.",
+    a: "We offer transparent pricing across three formats: Done-for-You Sponsored Articles cost $349 USD (covering full research, writing, revisions, and publication); Client-Supplied Sponsored Articles cost $199 USD (covering editorial review, fact-checking, and publication of your draft); and Sponsored Resource Mentions in established guides range from $149 to $199 USD. Agency and reseller placements are available by custom quotation. All confirmed bookings require 100% advance payment via PayPal.",
   },
   {
     q: "Can I submit my own pre-written article?",
-    a: "Yes. Through our Client-Supplied package (starting at $125 USD), you can submit an original draft of 1,000 to 2,000 words. Our editors evaluate the draft for factual accuracy, analytical depth, and audience relevance before scheduling publication.",
+    a: "Yes. Through our Client-Supplied package ($199 USD), you can submit an original draft of 1,000 to 2,000 words. Our editors evaluate the draft for factual accuracy, analytical depth, and audience relevance prior to PayPal invoicing and publication.",
   },
   {
     q: "Does FSI Digital sell dofollow backlinks?",
@@ -52,15 +52,15 @@ const FAQS = [
   },
   {
     q: "What happens if an article or brief is rejected?",
-    a: "For unpaid inquiries (/advertise/contact), no fee is charged and we notify you within 1 business day if a proposal cannot be accepted. For paid Done-for-You orders ($225 USD), if a submitted brief cannot meet our editorial guidelines prior to the start of drafting, we issue a 100% full refund to your original PayPal method within 3 to 5 business days. Once drafting has commenced, cancellations are eligible for a 50% partial refund to cover writing labor, provided live publication has not been authorized.",
+    a: "For unpaid inquiries (/advertise/contact), no fee is charged and we notify you within 1 business day if a proposal cannot be accepted. For paid Done-for-You orders ($349 USD), if a submitted brief cannot meet our editorial guidelines prior to the start of drafting, we issue a 100% full refund to your original PayPal method within 3 to 5 business days. Once drafting has commenced, cancellations are eligible for a 50% partial refund to cover writing labor, provided live publication has not been authorized.",
   },
   {
     q: "Does publication guarantee Google indexing or search rankings?",
     a: "No. We never guarantee Google search rankings, indexing speeds, or organic traffic volumes. Articles are indexed naturally by search engines based on their relevance and quality. Our value is professional content creation, expert editorial review, and published placement on a specialized business funding and growth platform.",
   },
   {
-    q: "What is included in the $225 Done-for-You package?",
-    a: "The $225 USD Done-for-You package includes complete topic research, 1,200 to 1,500 words of original writing by our business editorial team, up to two rel=\"sponsored\" outbound links, custom header graphics, one structured revision round, an initial draft delivered in 3 to 5 business days, and active hosting guaranteed for at least 12 months.",
+    q: "What is included in the $349 Done-for-You package?",
+    a: "The $349 USD Done-for-You package includes complete topic research, 1,200 to 1,500 words of original writing by our business editorial team, up to two rel=\"sponsored\" outbound links, custom header graphics, one structured revision round, an initial draft delivered in 3 to 5 business days, and active hosting guaranteed for at least 12 months.",
   },
 ];
 
@@ -120,23 +120,23 @@ const jsonLd = {
           {
             "@type": "Offer",
             "name": "Done-for-You Sponsored Article",
-            "price": "225.00",
+            "price": "349.00",
             "priceCurrency": "USD",
             "description": "Full research, 1,200–1,500 word writing, 1 revision round, and active hosting for at least 12 months."
           },
           {
             "@type": "Offer",
             "name": "Client-Supplied Sponsored Article",
-            "price": "125.00",
+            "price": "199.00",
             "priceCurrency": "USD",
             "description": "Editorial fact-check, copyedit, and publication of client-supplied 1,000–2,000 word draft."
           },
           {
             "@type": "Offer",
             "name": "Sponsored Resource Mention",
-            "price": "100.00",
+            "price": "149.00",
             "priceCurrency": "USD",
-            "description": "Contextual resource mention in an existing topically aligned guide (from $100 USD, up to $150 USD depending on article placement context)."
+            "description": "Contextual resource mention in an existing topically aligned guide ($149 USD to $199 USD depending on article placement context)."
           }
         ]
       }
@@ -188,7 +188,7 @@ export default function AdvertisePage() {
                 href="/advertise/order/done-for-you"
                 className="w-full sm:w-auto inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900/80 px-7 py-4 text-base font-semibold text-slate-200 hover:bg-slate-800 hover:text-white transition-all duration-200"
               >
-                Done-for-You Article — $225 USD
+                Done-for-You Article — $349 USD
               </Link>
             </div>
 
@@ -249,7 +249,7 @@ export default function AdvertisePage() {
 
                   <div className="mt-6 flex items-baseline gap-2">
                     <span className="text-4xl font-extrabold tracking-tight text-slate-900">
-                      $225
+                      $349
                     </span>
                     <span className="text-sm font-semibold text-slate-500">USD one-time</span>
                   </div>
@@ -269,11 +269,11 @@ export default function AdvertisePage() {
                     href="/advertise/order/done-for-you"
                     className="w-full inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-500 transition-colors"
                   >
-                    Purchase Article Package ($225)
+                    Purchase Article Package ($349)
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                   <p className="mt-2 text-center text-[11px] text-slate-500">
-                    Server-verified PayPal checkout. Unlock brief instantly.
+                    100% advance PayPal checkout. Unlock brief instantly.
                   </p>
                 </div>
               </div>
@@ -293,9 +293,9 @@ export default function AdvertisePage() {
 
                   <div className="mt-6 flex items-baseline gap-2">
                     <span className="text-4xl font-extrabold tracking-tight text-slate-900">
-                      $125
+                      $199
                     </span>
-                    <span className="text-sm font-semibold text-slate-500">USD starting</span>
+                    <span className="text-sm font-semibold text-slate-500">USD one-time</span>
                   </div>
 
                   <div className="mt-6 pt-6 border-t border-slate-100 space-y-3">
@@ -313,10 +313,10 @@ export default function AdvertisePage() {
                     href="/advertise/contact?package=client-supplied"
                     className="w-full inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50 transition-colors"
                   >
-                    Submit Draft for Review
+                    Submit Draft for Review ($199)
                   </Link>
                   <p className="mt-2 text-center text-[11px] text-slate-500">
-                    Inquiry required. Editorial review prior to billing.
+                    Editorial review required. 100% advance PayPal payment on approval.
                   </p>
                 </div>
               </div>
@@ -336,7 +336,7 @@ export default function AdvertisePage() {
 
                   <div className="mt-6 flex items-baseline gap-2">
                     <span className="text-3xl font-extrabold tracking-tight text-slate-900">
-                      $100 – $150
+                      $149 – $199
                     </span>
                     <span className="text-sm font-semibold text-slate-500">USD</span>
                   </div>
@@ -356,10 +356,10 @@ export default function AdvertisePage() {
                     href="/advertise/contact?package=resource-insertion"
                     className="w-full inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50 transition-colors"
                   >
-                    Request Article Placement
+                    Request Placement ($149–$199)
                   </Link>
                   <p className="mt-2 text-center text-[11px] text-slate-500">
-                    Contextual fit evaluation within 24 hours.
+                    Contextual fit evaluation in 24h. 100% advance PayPal payment.
                   </p>
                 </div>
               </div>
@@ -376,14 +376,14 @@ export default function AdvertisePage() {
                   Managing multiple client placements or looking for monthly retainer volume?
                 </h4>
                 <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-                  We offer dedicated editorial support, custom publishing calendars, priority SLAs, and tiered volume discounts for agency partners.
+                  We offer dedicated editorial support, custom publishing calendars, priority SLAs, and custom quotation pricing for agency and reseller partners.
                 </p>
               </div>
               <Link
                 href="/advertise/contact?package=agency-bulk"
                 className="shrink-0 inline-flex items-center justify-center rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
               >
-                Inquire for Agency Rates
+                Request Custom Quotation
               </Link>
             </div>
           </div>
@@ -486,7 +486,7 @@ export default function AdvertisePage() {
                 {
                   step: "01",
                   title: "Select Package or Submit Inquiry",
-                  desc: "Choose the Done-for-You package ($225 USD) for instant checkout, or submit an inquiry with your topic angle for client-supplied or custom campaigns.",
+                  desc: "Choose the Done-for-You package ($349 USD) for instant 100% advance PayPal checkout, or submit an inquiry with your topic angle for Client-Supplied ($199), Resource Mention ($149–$199), or agency custom quotation campaigns.",
                 },
                 {
                   step: "02",
@@ -621,7 +621,7 @@ export default function AdvertisePage() {
                 href="/advertise/order/done-for-you"
                 className="w-full sm:w-auto inline-flex items-center justify-center rounded-lg bg-indigo-500 px-8 py-4 text-base font-bold text-white shadow-lg hover:bg-indigo-400 transition-colors"
               >
-                Order Done-for-You Article ($225 USD)
+                Order Done-for-You Article ($349 USD)
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
               <Link

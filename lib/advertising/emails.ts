@@ -186,7 +186,7 @@ export async function sendPublishingOrderConfirmation(order: PublishingOrder, br
 export async function sendPublishingOrderAdminAlert(order: PublishingOrder): Promise<void> {
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; padding: 20px; background-color: #f0fdf4; border: 1px solid #86efac; border-radius: 8px;">
-      <h2 style="color: #15803d; margin-top: 0;">💰 Paid Publishing Order Received ($225 USD)</h2>
+      <h2 style="color: #15803d; margin-top: 0;">💰 Paid Publishing Order Received ($${escapeHtml(order.amountUsd)} USD)</h2>
       <p style="font-size: 14px; color: #166534;">PayPal order payment verified and captured successfully.</p>
       
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border-radius: 6px; padding: 12px; border: 1px solid #bbf7d0;">
@@ -207,9 +207,9 @@ export async function sendPublishingOrderAdminAlert(order: PublishingOrder): Pro
 
   await sendEmail({
     to: ADMIN_EMAIL,
-    subject: `💰 [New Order: $225 USD] ${order.companyName} (${order.buyerName})`,
+    subject: `💰 [New Order: $${order.amountUsd} USD] ${order.companyName} (${order.buyerName})`,
     html,
-    text: `New paid publishing order ($225 USD) from ${order.buyerName} (${order.companyName}). Order ID: ${order.orderId}`,
+    text: `New paid publishing order ($${order.amountUsd} USD) from ${order.buyerName} (${order.companyName}). Order ID: ${order.orderId}`,
     tagType: 'advertising-order-admin-alert',
     companyName: order.companyName,
   });
