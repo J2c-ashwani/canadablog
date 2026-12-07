@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ExternalLink, CheckCircle, Clock, FileText, Users, MessageCircle, MapPin, Target, DollarSign, AlertTriangle, Shield, HelpCircle, ArrowRight, BookOpen } from "lucide-react"
 import Link from "next/link"
 import type { Metadata } from "next"
+import { guidesDatabase } from "@/lib/data/guides"
 
 import ShortAnswerBox from '@/components/blog/ShortAnswerBox';
 import EEATBadge from '@/components/blog/EEATBadge';
@@ -16,21 +17,22 @@ import AutoLink from '@/components/seo/AutoLink';
 import AdSlot from '@/components/blog/AdSlot';
 
 export const metadata: Metadata = {
-  title: "California Small Business Loan Guarantee 2026 | IBank Guide",
-  description: "Official guide to the California Small Business Loan Guarantee Program (SSBCI). How to get state-backed loans up to $2.5 million if you lack collateral.",
-  keywords: "California small business loan guarantee, IBank loan guarantee, California SSBCI, state backed business loans, FDC loan guarantee, california loan guarantee guide application checklist 2026, california loan guarantee guide requirements and documents needed, california loan guarantee guide approval timeline, california loan guarantee guide application tips, best grants for small business USA 2026, am I eligible for california loan guarantee guide",
+  title: "California Small Business Loan Guarantee 2026 | IBank & CalCAP",
+  description: "Authoritative guide to the California IBank Small Business Loan Guarantee Program (loans up to $20M, up to 80% / $5M guarantee) and CPCFA CalCAP SSBCI Collateral Support.",
+  keywords: "California small business loan guarantee, IBank loan guarantee, SBLGP $20M, CalCAP SSBCI Collateral Support, FDC loan guarantee California, california loan guarantee guide 2026",
   alternates: {
     canonical: "https://www.fsidigital.ca/guides/california-loan-guarantee-guide",
   },
   openGraph: {
-    title: "California Small Business Loan Guarantee Guide 2026",
-    description: "Get approved for a business loan even if you lack collateral. The state of California will guarantee up to 95% of your loan.",
+    title: "California Small Business Loan Guarantee Guide 2026 | IBank SBLGP",
+    description: "Access California state guarantees up to 80% ($5M max guarantee on loans up to $20M) and CalCAP SSBCI collateral support via partner CDFIs and FDCs.",
     url: "https://www.fsidigital.ca/guides/california-loan-guarantee-guide",
     images: ["/og-image.png"],
   },
 }
 
 export default function CaliforniaLoanGuaranteeGuide() {
+  const guide = guidesDatabase.find((g) => g.slug === "california-loan-guarantee-guide")
   return (
     <>
       <Header />
@@ -51,11 +53,11 @@ export default function CaliforniaLoanGuaranteeGuide() {
               </h1>
               
               <div className="text-left mb-6 max-w-4xl mx-auto shadow-sm mt-6 relative z-20">
-                 <ShortAnswerBox content="California Small Business Loan Guarantee Program Guide — Complete guide to accessing California state loan guarantees for small businesses." />
+                 <ShortAnswerBox content={guide?.shortAnswer || "The California IBank Small Business Loan Guarantee Program (SBLGP) guarantees up to 80% (capped at $5M) on bank and CDFI loans up to $20M, paired with CPCFA's CalCAP SSBCI Collateral Support."} />
               </div>
               <div className="flex justify-center mb-8 relative z-20">
                  <div className="inline-block text-left bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 shadow-xl overflow-hidden">
-                    <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-02-25" />
+                    <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-07-01" />
                  </div>
               </div>
 
@@ -66,8 +68,8 @@ export default function CaliforniaLoanGuaranteeGuide() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="bg-orange-800/50 border-amber-200/30 text-amber-50 hover:bg-orange-800/80 backdrop-blur-sm" asChild>
-                  <Link href="/guides/california-loan-guarantee-guide">
-                    Download Checklist
+                  <Link href="/calculator">
+                    Check Funding Match
                   </Link>
                 </Button>
               </div>
@@ -105,12 +107,12 @@ export default function CaliforniaLoanGuaranteeGuide() {
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-4 gap-8 text-center divide-x divide-orange-50">
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-orange-600 mb-2">$2.5M</div>
-                  <div className="text-orange-900 text-sm font-medium uppercase tracking-wide">Max Guarantee</div>
+                  <div className="text-3xl font-bold text-orange-600 mb-2">Up to $5M</div>
+                  <div className="text-orange-900 text-sm font-medium uppercase tracking-wide">Max Guarantee ($20M Loan)</div>
                 </div>
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-blue-600 mb-2">95%</div>
-                  <div className="text-orange-900 text-sm font-medium uppercase tracking-wide">Coverage</div>
+                  <div className="text-3xl font-bold text-blue-600 mb-2">Up to 80%</div>
+                  <div className="text-orange-900 text-sm font-medium uppercase tracking-wide">Principal Coverage</div>
                 </div>
                 <div className="p-4">
                   <div className="text-3xl font-bold text-purple-600 mb-2">7 Years</div>
@@ -143,7 +145,7 @@ export default function CaliforniaLoanGuaranteeGuide() {
                   </p>
                   <div className="bg-orange-50 border-l-4 border-orange-500 p-4">
                     <p className="text-orange-900 font-medium">
-                      <strong>The Solution:</strong> The State of California steps in and says, "We will cover 80-95% of the loss if this business defaults." The bank now feels safe to lend to you.
+                      <strong>The Solution:</strong> Through IBank SBLGP, the State of California backs up to 80% of principal loss (up to a $5M guarantee cap on loans up to $20M), or pledges cash reserves under CPCFA CalCAP SSBCI Collateral Support so the lender can approve the deal.
                     </p>
                   </div>
                 </div>
@@ -234,7 +236,7 @@ export default function CaliforniaLoanGuaranteeGuide() {
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">1. Is the guarantee a direct loan from the state?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    No. The state (via IBank) does not lend you money directly. You still borrow from a commercial bank or credit union. The state simply signs a contract with the bank promising to repay up to 95% of the loan if you fail to do so. This typically lowers the interest rate you are offered.
+                    No. The state (via IBank) does not lend you money directly. You borrow from a participating commercial bank or mission-driven CDFI, and IBank issues a credit guarantee covering up to 80% of principal loss (up to $5M maximum guarantee on loans up to $20M), or CalCAP deposits pledged collateral support under SSBCI.
                   </p>
                 </div>
 
@@ -277,6 +279,15 @@ export default function CaliforniaLoanGuaranteeGuide() {
           </div>
         </section>
 
+        {/* Deep Practitioner Guide */}
+        {guide?.content && (
+          <section className="py-16 bg-white border-t border-slate-200">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-4xl mx-auto prose prose-lg prose-slate max-w-none" dangerouslySetInnerHTML={{ __html: guide.content }} />
+            </div>
+          </section>
+        )}
+
         {/* Neural Network: Related Guides */}
         <section className="py-16 bg-slate-50 border-t border-slate-200">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -299,12 +310,12 @@ export default function CaliforniaLoanGuaranteeGuide() {
                     <div className="mt-3 text-xs text-green-600 font-medium flex items-center">Read Guide <ArrowRight className="w-3 h-3 ml-1" /></div>
                   </div>
                 </Link>
-                <Link href="/guides/apply-csbfp-loans" className="group block h-full">
-                  <div className="bg-white border hover:border-red-300 rounded-lg p-4 transition-all hover:shadow-md h-full flex flex-col">
-                    <div className="text-sm text-red-600 font-semibold mb-2">Canada</div>
-                    <h4 className="font-bold text-slate-900 group-hover:text-red-700 mb-2">CSBFP Guide</h4>
-                    <p className="text-sm text-slate-500 flex-grow">Canada's equivalent program.</p>
-                    <div className="mt-3 text-xs text-red-600 font-medium flex items-center">Read Guide <ArrowRight className="w-3 h-3 ml-1" /></div>
+                <Link href="/programs/ca-clean-energy" className="group block h-full">
+                  <div className="bg-white border hover:border-emerald-300 rounded-lg p-4 transition-all hover:shadow-md h-full flex flex-col">
+                    <div className="text-sm text-emerald-600 font-semibold mb-2">California</div>
+                    <h4 className="font-bold text-slate-900 group-hover:text-emerald-700 mb-2">California Clean Energy</h4>
+                    <p className="text-sm text-slate-500 flex-grow">CEC CalSEED, FPIP, &amp; IBank Climate Catalyst.</p>
+                    <div className="mt-3 text-xs text-emerald-600 font-medium flex items-center">Explore Program <ArrowRight className="w-3 h-3 ml-1" /></div>
                   </div>
                 </Link>
               </div>

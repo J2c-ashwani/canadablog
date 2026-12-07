@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CheckCircle, Clock, FileText, DollarSign, Target, AlertCircle, Download, Building, Users, Zap, Star, TrendingUp, HelpCircle, ArrowRight, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import type { Metadata } from "next"
+import { guidesDatabase } from "@/lib/data/guides"
 
 import ShortAnswerBox from '@/components/blog/ShortAnswerBox';
 import EEATBadge from '@/components/blog/EEATBadge';
@@ -16,21 +17,22 @@ import AutoLink from '@/components/seo/AutoLink';
 import AdSlot from '@/components/blog/AdSlot';
 
 export const metadata: Metadata = {
-  title: "Youth Entrepreneurship Funding Guide 2026 | Futurpreneur & Grants",
-  description: "Complete guide to Futurpreneur Canada loans, youth business grants, and startup funding for ages 18-39. Get application templates and mentor matching tips.",
-  keywords: "Futurpreneur Canada, youth business grants, young entrepreneur loans, CYBF application, under 40 business funding, student business grants Ontario, youth entrepreneurship funding application checklist 2026, youth entrepreneurship funding requirements and documents needed, youth entrepreneurship funding approval timeline, youth entrepreneurship funding application tips, Futurpreneur application step by step guide, Futurpreneur eligibility checker, best grants for small business Canada 2026, am I eligible for youth entrepreneurship funding",
+  title: "Youth Entrepreneurship Funding Guide 2026 | Futurpreneur $75K",
+  description: "Updated 2026 guide to Futurpreneur Canada startup financing (up to $75,000 combined: $25K Futurpreneur + $50K BDC), ages 18-39, 2-year mentorship, and specialized streams.",
+  keywords: "Futurpreneur Canada, youth business grants, young entrepreneur loans, under 40 business funding, student business grants Ontario, Futurpreneur $75000, BDC co-financing, youth entrepreneurship funding application checklist 2026, Black Entrepreneur Startup Program, Indigenous Entrepreneur Startup Program",
   alternates: {
     canonical: "https://www.fsidigital.ca/guides/apply-youth-entrepreneurship-funding",
   },
   openGraph: {
-    title: "Youth Entrepreneurship Funding Guide 2026",
-    description: "Launch your business with Futurpreneur and youth grants. Step-by-step guide for Canadian founders aged 18-39.",
+    title: "Youth Entrepreneurship Funding Guide 2026 ($75K Futurpreneur + BDC)",
+    description: "Launch or acquire a Canadian business with up to $75,000 in collateral-free Futurpreneur + BDC financing and 2 years of mentorship for ages 18-39.",
     url: "https://www.fsidigital.ca/guides/apply-youth-entrepreneurship-funding",
     images: ["/og-image.png"],
   },
 }
 
 export default function YouthEntrepreneurshipFundingGuide() {
+  const guide = guidesDatabase.find((g) => g.slug === "apply-youth-entrepreneurship-funding")
   return (
     <>
       <Header />
@@ -51,11 +53,11 @@ export default function YouthEntrepreneurshipFundingGuide() {
               </h1>
               
               <div className="text-left mb-6 max-w-4xl mx-auto shadow-sm mt-6 relative z-20">
-                 <ShortAnswerBox content="Youth Entrepreneurship Funding Application Guide — How young entrepreneurs can access government funding programs in Canada." />
+                 <ShortAnswerBox content={guide?.shortAnswer || "Futurpreneur Canada provides entrepreneurs aged 18-39 up to $75,000 in collateral-free startup financing ($25K Futurpreneur + $50K BDC) plus 24 months of 1:1 mentorship."} />
               </div>
               <div className="flex justify-center mb-8 relative z-20">
                  <div className="inline-block text-left bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 shadow-xl overflow-hidden">
-                    <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-02-25" />
+                    <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-07-01" />
                  </div>
               </div>
 
@@ -66,8 +68,8 @@ export default function YouthEntrepreneurshipFundingGuide() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="bg-blue-800/50 border-blue-400/30 text-blue-100 hover:bg-blue-800/80 backdrop-blur-sm" asChild>
-                  <Link href="/guides/apply-youth-entrepreneurship-funding">
-                    Download Template
+                  <Link href="/calculator">
+                    Check Funding Match
                   </Link>
                 </Button>
               </div>
@@ -105,7 +107,7 @@ export default function YouthEntrepreneurshipFundingGuide() {
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-4 gap-8 text-center divide-x divide-blue-50">
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-blue-600 mb-2">$60K</div>
+                  <div className="text-3xl font-bold text-blue-600 mb-2">Up to $75K</div>
                   <div className="text-blue-900 text-sm font-medium uppercase tracking-wide">Max Startup Loan</div>
                 </div>
                 <div className="p-4">
@@ -146,12 +148,12 @@ export default function YouthEntrepreneurshipFundingGuide() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-slate-600 mb-4">
-                      The gold standard for Canadian youth startups. Offers up to $60,000 in financing (collateral-free) + a hand-picked mentor for 2 years.
+                      The gold standard for Canadian youth startups. Offers up to $75,000 in financing (collateral-free) + a hand-matched mentor for 2 years, plus dedicated Black Entrepreneur and Indigenous Entrepreneur startup streams.
                     </p>
                     <div className="bg-white border border-blue-100 p-4 rounded-lg">
                       <div className="grid md:grid-cols-2 gap-4 text-sm text-slate-700">
-                        <div className="font-semibold text-center bg-blue-50 p-2 rounded">Includes: $20K from Futurpreneur</div>
-                        <div className="font-semibold text-center bg-blue-50 p-2 rounded">Includes: $40K from BDC</div>
+                        <div className="font-semibold text-center bg-blue-50 p-2 rounded">Includes: Up to $25K from Futurpreneur</div>
+                        <div className="font-semibold text-center bg-blue-50 p-2 rounded">Includes: Up to $50K from BDC</div>
                       </div>
                     </div>
                   </CardContent>
@@ -267,9 +269,9 @@ export default function YouthEntrepreneurshipFundingGuide() {
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-3">3. Can I apply if I am a full-time student?</h3>
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">3. Can I apply if I am a full-time student or working part-time?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    Generally, no. Futurpreneur requires you to be working full-time on your business. If you are a student, you should look at the Summer Company program or student venture funds offered by your university.
+                    Core $75,000 Futurpreneur startup loans require full-time founder commitment and under 24 months of commercial operation. However, Futurpreneur also offers a dedicated Side Hustle financing stream for founders launching while maintaining day employment, alongside student programs like Ontario Summer Company and campus incubators.
                   </p>
                 </div>
 
@@ -297,6 +299,15 @@ export default function YouthEntrepreneurshipFundingGuide() {
             </div>
           </div>
         </section>
+
+        {/* Deep Practitioner Guide */}
+        {guide?.content && (
+          <section className="py-16 bg-white border-t border-slate-200">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-4xl mx-auto prose prose-lg prose-slate max-w-none" dangerouslySetInnerHTML={{ __html: guide.content }} />
+            </div>
+          </section>
+        )}
 
         {/* Neural Network: Related Guides */}
         <section className="py-16 bg-slate-50 border-t border-slate-200">

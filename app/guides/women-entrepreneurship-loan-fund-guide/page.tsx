@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ExternalLink, CheckCircle, Clock, FileText, Users, MessageCircle, Lightbulb, Target, DollarSign, AlertTriangle, Download, Shield, Heart, Sparkles, Building, HelpCircle, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import type { Metadata } from "next"
+import { guidesDatabase } from "@/lib/data/guides"
 
 import ShortAnswerBox from '@/components/blog/ShortAnswerBox';
 import EEATBadge from '@/components/blog/EEATBadge';
@@ -16,21 +17,22 @@ import AutoLink from '@/components/seo/AutoLink';
 import AdSlot from '@/components/blog/AdSlot';
 
 export const metadata: Metadata = {
-  title: "Women Entrepreneurship Loan Fund (WELF) 2026 | $50K Loans",
-  description: "Official guide to the Women Entrepreneurship Loan Fund (WELF). Apply for up to $50,000 in microloans through WEOC, NACCA, and other partners.",
-  keywords: "Women Entrepreneurship Loan Fund, WELF loan, women business loans Canada, WEOC loans, NACCA women funding, women entrepreneurship loan fund guide application checklist 2026, women entrepreneurship loan fund guide requirements and documents needed, women entrepreneurship loan fund guide approval timeline, women entrepreneurship loan fund guide application tips, WELF application step by step guide, WELF eligibility checker, best grants for small business Canada 2026, am I eligible for women entrepreneurship loan fund guide",
+  title: "Women Entrepreneurship Loan Fund (WELF) 2026 | $50K & $200K WEGF",
+  description: "Authoritative guide to the WEOC Women Entrepreneurship Loan Fund (up to $50,000 term loans at max Prime + 4%) and Women Entrepreneur Growth Financing ($200K combined with BDC).",
+  keywords: "Women Entrepreneurship Loan Fund, WELF loan, WEOC National Loan Program, WEGF BDC, women business loans Canada, NACCA women funding, women entrepreneurship loan fund guide 2026",
   alternates: {
     canonical: "https://www.fsidigital.ca/guides/women-entrepreneurship-loan-fund-guide",
   },
   openGraph: {
-    title: "Women Entrepreneurship Loan Fund 2026 | $50K Microloans",
-    description: "Step-by-step application guide for WELF microloans via WEOC, NACCA, and Coralus.",
+    title: "Women Entrepreneurship Loan Fund 2026 | Up to $50K & $200K WEGF",
+    description: "Step-by-step application guide for WELF loans via WEOC partners, WEGF BDC co-lending, NACCA, and Evol.",
     url: "https://www.fsidigital.ca/guides/women-entrepreneurship-loan-fund-guide",
     images: ["/og-image.png"],
   },
 }
 
 export default function WomenEntrepreneurshipLoanFundApplicationGuide() {
+  const guide = guidesDatabase.find((g) => g.slug === "women-entrepreneurship-loan-fund-guide")
   return (
     <>
       <Header />
@@ -51,11 +53,11 @@ export default function WomenEntrepreneurshipLoanFundApplicationGuide() {
               </h1>
               
               <div className="text-left mb-6 max-w-4xl mx-auto shadow-sm mt-6 relative z-20">
-                 <ShortAnswerBox content="Women Entrepreneurship Loan Fund Guide — Access low-interest loans through the Women Entrepreneurship Loan Fund program." />
+                 <ShortAnswerBox content={guide?.shortAnswer || "The WEOC National Loan Program backed by Canada's Women Entrepreneurship Loan Fund (WELF) provides loans up to $50,000 (or up to $200,000 combined under WEGF with BDC) for >50% women/non-binary owned firms."} />
               </div>
               <div className="flex justify-center mb-8 relative z-20">
                  <div className="inline-block text-left bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 shadow-xl overflow-hidden">
-                    <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-02-25" />
+                    <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-07-01" />
                  </div>
               </div>
 
@@ -66,8 +68,8 @@ export default function WomenEntrepreneurshipLoanFundApplicationGuide() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="bg-pink-800/50 border-pink-400/30 text-pink-100 hover:bg-pink-800/80 backdrop-blur-sm" asChild>
-                  <Link href="/guides/women-entrepreneurship-loan-fund-guide">
-                    See Requirements
+                  <Link href="/calculator">
+                    Check Funding Match
                   </Link>
                 </Button>
               </div>
@@ -348,6 +350,15 @@ export default function WomenEntrepreneurshipLoanFundApplicationGuide() {
             </div>
           </div>
         </section>
+
+        {/* Deep Practitioner Guide */}
+        {guide?.content && (
+          <section className="py-16 bg-white border-t border-slate-200">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-4xl mx-auto prose prose-lg prose-slate max-w-none" dangerouslySetInnerHTML={{ __html: guide.content }} />
+            </div>
+          </section>
+        )}
 
         {/* Neural Network: Related Guides */}
         <section className="py-16 bg-slate-50 border-t border-slate-200">
