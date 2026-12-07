@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProgramBySlug, getAllPrograms } from '@/lib/data/programs';
+import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
 import { ProgramClientWrapper } from './ProgramClientWrapper';
 
 type ProgramPageProps = {
@@ -69,7 +70,12 @@ export default async function ProgramPage({ params, searchParams }: ProgramPageP
     notFound();
   }
 
+  const safeProgram = {
+    ...program,
+    officialWebsite: resolveOfficialProgramUrl(program),
+  };
+
   return (
-    <ProgramClientWrapper program={program} initialSearch={resolvedSearch} />
+    <ProgramClientWrapper program={safeProgram} initialSearch={resolvedSearch} />
   );
 }
