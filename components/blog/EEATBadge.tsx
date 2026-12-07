@@ -6,9 +6,10 @@ interface EEATBadgeProps {
     authorImage: string;
     date: string;
     reviewerRole?: string;
+    hideDate?: boolean;
 }
 
-export default function EEATBadge({ authorName, authorImage, date, reviewerRole = 'FSI Digital Funding Research' }: EEATBadgeProps) {
+export default function EEATBadge({ authorName, authorImage, date, reviewerRole = 'FSI Digital Funding Research', hideDate = false }: EEATBadgeProps) {
     // Format the date
     const formattedDate = new Date(date).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -60,7 +61,7 @@ export default function EEATBadge({ authorName, authorImage, date, reviewerRole 
                     </span>
                 </div>
                 <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    {reviewerRole} • Reviewed {formattedDate}
+                    {hideDate ? reviewerRole : `${reviewerRole} • Reviewed ${formattedDate}`}
                 </span>
             </div>
         </div>

@@ -5,6 +5,7 @@ import { getStateDetailBySlugOrAbbreviation } from '@/lib/data/stateDetails';
 import { getPseoProgramEvidence } from '@/lib/pseo-engine/program-evidence';
 import { buildCityFundingBrief } from '@/lib/pseo-engine/local-city-context';
 import { getLocalIndexingGuide } from '@/lib/pseo-engine/local-indexing-pilot';
+import { getPhase1DeepGuide } from '@/lib/pseo-engine/phase1-deep-guides';
 import { verifiedDateDefects } from '@/lib/pseo-engine/editorial-dates';
 
 const CANADIAN_REGION_SLUGS = new Set(['on', 'bc', 'ab', 'qc', 'mb', 'sk', 'ns', 'nl', 'nb', 'pe']);
@@ -14,6 +15,7 @@ const FUTURE_DATE_CUTOFF_MS = Date.parse('2026-12-07T23:59:59Z');
 export function generatePseoMetadata(page: PseoPage): Metadata {
     const title = `${page.industryName} Grants in ${page.cityName}, ${page.provinceName} (2026)`;
     const path = `/grants/${page.provinceSlug}/${page.citySlug}/${page.industrySlug}`;
+    const phase1Guide = getPhase1DeepGuide(path);
     const guide = getLocalIndexingGuide(path);
     const isCanada = CANADIAN_REGION_SLUGS.has(page.provinceSlug.toLowerCase());
     const stateDetail = isCanada ? undefined : getStateDetailBySlugOrAbbreviation(page.provinceSlug);
@@ -27,17 +29,21 @@ export function generatePseoMetadata(page: PseoPage): Metadata {
 
     const leadProg = leadPrograms[0];
     const agencyLabel = brief.regionalAgencyName.split('·')[0].trim();
-    const rawDescription = guide
-        ? guide.answer.split(/(?<=\.)\s/)[0]
-        : leadProg
-            ? `${page.cityName}, ${page.provinceName} ${page.industryName.toLowerCase()} funding: review ${leadProg} and ${agencyLabel} rules before applying.`
-            : `${page.cityName}, ${page.provinceName} ${page.industryName.toLowerCase()} funding via ${agencyLabel}. Compare grants, credits, and loan rules.`;
+    const rawDescription = phase1Guide
+        ? `${page.cityName}, ${page.provinceName} ${page.industryName.toLowerCase()} funding guide: compare ${phase1Guide.programDeepDives.slice(0, 2).map((p) => p.name).join(' and ')} rules, caps, and traps.`
+        : guide
+            ? guide.answer.split(/(?<=\.)\s/)[0]
+            : leadProg
+                ? `${page.cityName}, ${page.provinceName} ${page.industryName.toLowerCase()} funding: review ${leadProg} and ${agencyLabel} rules before applying.`
+                : `${page.cityName}, ${page.provinceName} ${page.industryName.toLowerCase()} funding via ${agencyLabel}. Compare grants, credits, and loan rules.`;
 
-    const description = rawDescription.length <= 158
-        ? rawDescription
-        : `${rawDescription.slice(0, 155).replace(/\s+\S*$/, '')}.`;
+    const safeRawDescription = rawDescription.replace(/\$\S*/g, 'funding');
+    const description = safeRawDescription.length <= 158
+        ? safeRawDescription
+        : `${safeRawDescription.slice(0, 155).replace(/\s+\S*$/, '')}.`;
 
     const suppressDate = Boolean(guide)
+        || Boolean(phase1Guide)
         || verifiedDateDefects.has(path)
         || (page.publishedAt ? Date.parse(page.publishedAt) > FUTURE_DATE_CUTOFF_MS : true);
 

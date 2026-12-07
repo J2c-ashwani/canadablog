@@ -233,6 +233,8 @@ const nextConfig = {
       { source: '/usa/mississippi/starkville-/-columbus', destination: '/usa/mississippi/starkville-columbus', permanent: true },
       { source: '/usa/kansas/manhattan-/-junction-city', destination: '/usa/kansas/manhattan-junction-city', permanent: true },
       { source: '/grants/bc/richmond', destination: '/grants/bc/richmond-bc', permanent: true },
+      { source: '/grants/dc/washington', destination: '/grants/dc/washington-dc', permanent: true },
+      { source: '/grants/dc/washington/:industry', destination: '/grants/dc/washington-dc/:industry', permanent: true },
     ]
   },
   async headers() {

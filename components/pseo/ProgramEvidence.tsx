@@ -1,6 +1,7 @@
 import React from 'react';
 import type { PseoPage } from '@/lib/pseo-data';
 import type { ProgramDetails } from '@/lib/data/programs';
+import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
 import { PSEO_PROJECT_CHECKS } from '@/lib/pseo-engine/program-evidence';
 
 const CA_PROVINCE_AUDIENCE_ROUTES: Record<string, { women: { name: string; url: string }; minority: { name: string; url: string } }> = {
@@ -97,7 +98,7 @@ export default function ProgramEvidence({ page, records, audienceNeedsSector }: 
         <p className="mt-1 text-sm text-slate-700">{program.agency} · {program.region} · {program.fundingType}</p>
         <ul className="list-disc pl-5 mt-2 text-sm text-slate-700">{program.eligibility.slice(0, 2).map(item => <li key={item}>{item}</li>)}</ul>
         <div className="mt-3 flex flex-wrap gap-4 text-sm">
-          <a href={program.officialWebsite} className="underline text-emerald-800" rel="noopener noreferrer" target="_blank">Official rules</a>
+          <a href={resolveOfficialProgramUrl(program)} className="underline text-emerald-800" rel="noopener noreferrer" target="_blank">Official rules</a>
           <a href={`/programs/${program.slug}`} className="underline text-emerald-800">FSI guide</a>
         </div>
       </article>)}</div>

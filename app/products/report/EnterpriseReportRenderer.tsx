@@ -14,6 +14,7 @@ import {
   ExternalLink, Star, BarChart3, ListChecks, AlertCircle, Info, Lock
 } from "lucide-react"
 import { useState } from "react"
+import { resolveOfficialProgramUrl } from "@/lib/programs/officialPortalResolver"
 import { getTierCapabilities } from "@/lib/products/tier-capabilities"
 
 // ═══════════════════════════════════════════════════════════════════
@@ -426,7 +427,7 @@ function RecommendationCard({ rec, rank }: { rec: EvaluatedRecommendation; rank:
           {/* Official Website */}
           {rec.officialWebsite && (
             <a
-              href={rec.officialWebsite}
+              href={resolveOfficialProgramUrl({ id: rec.programId, officialWebsite: rec.officialWebsite })}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors pt-1"

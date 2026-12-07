@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAllPrograms } from '@/lib/data/programs';
+import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
 import { getAllBlogPosts, slugToPath } from '@/lib/data/blogPosts';
 import { PRODUCTS } from '@/lib/products/catalog';
 import { PARTNER_PACKAGES } from '@/lib/partners/packages';
@@ -60,7 +61,7 @@ ${p.features.map((f) => `  - ${f}`).join('\n')}`;
         return `- **${p.name}** (\`${p.slug}\`) — Agency: ${p.agency} | Region: ${p.region} | Status: ${p.status} | Type: ${p.fundingType} | Amount: ${p.fundingAmount} | Intake: ${p.deadlineType}
   - Summary: ${p.description}
   - Key Eligibility: ${elig}
-  - Official Source: ${p.officialWebsite}`;
+  - Official Source: ${resolveOfficialProgramUrl(p)}`;
       })
       .join('\n');
 

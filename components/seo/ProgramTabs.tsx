@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Info, CheckCircle2, Layers, AlertTriangle, ExternalLink, Award, Calendar, HelpCircle, ArrowRight } from 'lucide-react';
 import { ProgramDetails } from '@/lib/data/programs';
+import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
 import Link from 'next/link';
 
 interface ProgramTabsProps {
@@ -200,7 +201,7 @@ export function ProgramTabs({ program }: ProgramTabsProps) {
                       <td className="py-2.5 font-medium text-slate-500">Official Portal</td>
                       <td className="py-2.5 text-right">
                         <a
-                          href={program.officialWebsite}
+                          href={resolveOfficialProgramUrl(program)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-bold dark:text-emerald-400 dark:hover:text-emerald-300"

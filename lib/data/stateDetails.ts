@@ -176,10 +176,10 @@ export const stateDetails: StateDetailedGrant[] = [
             title: "Top California Business Grants Compared",
             description: "A quick comparison of the highest-value funding programs in California.",
             programs: [
-                { program: "CalSEED", amount: "Up to K", equity: "0%", bestFor: "Clean energy prototypes", timeline: "4-6 months" },
+                { program: "CalSEED", amount: "Up to $150K (Concept) / $450K (Prototype)", equity: "0%", bestFor: "Clean energy prototypes", timeline: "4-6 months" },
                 { program: "California Competes", amount: "Variable Tax Credit", equity: "None", bestFor: "Companies expanding & hiring", timeline: "60-90 days" },
                 { program: "IBank Loan Guarantees", amount: "Up to 80% of loan", equity: "None", bestFor: "Accessing capital without high credit", timeline: "30-60 days" },
-                { program: "STEP Grant", amount: "Up to K", equity: "0%", bestFor: "Exporting & international expansion", timeline: "30-45 days" }
+                { program: "STEP Grant", amount: "Up to $10K", equity: "0%", bestFor: "Exporting & international expansion", timeline: "30-45 days" }
             ]
         },
         shortAnswer: "California has $8.5B+ in active funding across 150+ programs — but most small businesses only access 1-2 of them. The highest-value, least-competitive programs are CalSEED ($150K-$450K, no equity), IBank Loan Guarantees, and the California Competes Tax Credit. Processing takes 60-120 days.",
@@ -657,10 +657,10 @@ export const stateDetails: StateDetailedGrant[] = [
         comparisonTable: {
             title: "Top Texas Business Grants Compared",
             programs: [
-                { program: "Texas Enterprise Fund", amount: "Up to M", equity: "0%", bestFor: "Major job creation & relocation", timeline: "60-120 days" },
-                { program: "Skills Development Fund", amount: "Up to K", equity: "0%", bestFor: "Custom workforce training", timeline: "45-90 days" },
-                { program: "CPRIT Grants", amount: "Up to M", equity: "Revenue sharing", bestFor: "Life sciences & cancer research", timeline: "6-9 months" },
-                { program: "Texas STEP", amount: "Up to K", equity: "0%", bestFor: "Exporting to international markets", timeline: "30-45 days" }
+                { program: "Texas Enterprise Fund", amount: "Up to $100M (Discretionary)", equity: "0%", bestFor: "Major job creation & relocation", timeline: "60-120 days" },
+                { program: "Skills Development Fund", amount: "Up to $500K", equity: "0%", bestFor: "Custom workforce training", timeline: "45-90 days" },
+                { program: "CPRIT Grants", amount: "Up to $20M", equity: "Revenue sharing", bestFor: "Life sciences & cancer research", timeline: "6-9 months" },
+                { program: "Texas STEP", amount: "Up to $20K", equity: "0%", bestFor: "Exporting to international markets", timeline: "30-45 days" }
             ]
         },
         shortAnswer: "Texas businesses access $5.2B+ through the Texas Enterprise Fund (up to $100M for job creators), Skills Development Fund ($500K workforce grants), and CPRIT ($20M for life sciences). Most programs have no equity requirement. Processing: 45-90 days.",
@@ -1168,8 +1168,8 @@ export const stateDetails: StateDetailedGrant[] = [
             programs: [
                 { program: "Excelsior Jobs Program", amount: "Up to 6.85% tax credit", equity: "0%", bestFor: "Targeted industry job creation", timeline: "60-90 days" },
                 { program: "ESD Grant Funds", amount: "Up to 20% of project cost", equity: "0%", bestFor: "Capital expansion & machinery", timeline: "90-120 days" },
-                { program: "NYS Innovation VC Fund", amount: "Up to M", equity: "Yes (Direct Equity)", bestFor: "High-growth tech startups", timeline: "3-6 months" },
-                { program: "Global NY Grant", amount: "Up to K", equity: "0%", bestFor: "Export trade missions & marketing", timeline: "45-60 days" }
+                { program: "NYS Innovation VC Fund", amount: "Up to $5M (Co-Invest)", equity: "Yes (Direct Equity)", bestFor: "High-growth tech startups", timeline: "3-6 months" },
+                { program: "Global NY Grant", amount: "Up to $25K (For-Profit) / $100K (Non-Profit)", equity: "0%", bestFor: "Export trade missions & marketing", timeline: "45-60 days" }
             ]
         },
         shortAnswer: "New York offers $7.1B+ via the Excelsior Jobs Program (tax credits up to 6.85%), Regional Economic Development Councils, and ESD grants. NYC businesses also access dedicated city programs. Start with Empire State Development (ESD). Processing: 60-90 days.",

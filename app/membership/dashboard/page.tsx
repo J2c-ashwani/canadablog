@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { AlertCircle, Calendar, Download, ExternalLink, FileText, Loader2, Settings, ShieldCheck } from 'lucide-react';
+import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
 
 type Tab = 'matches' | 'briefings' | 'resources' | 'settings';
 
@@ -113,7 +114,7 @@ export default function MemberDashboardPage() {
             <h2 className="text-lg font-bold">Programs marked open and matched to this profile</h2>
             <p className="text-xs text-slate-400 mt-1 mb-5">Status comes from the FSI database. Confirm current intake, deadlines, and full eligibility on the official source before spending or applying.</p>
             {matches.length === 0 ? <p className="rounded-xl bg-slate-950 p-4 text-sm text-slate-400">No open profile-level matches are currently recorded. Your next weekly radar will rerun the database.</p> : <div className="space-y-3">{matches.map((match: any) => <article key={match.slug} className="rounded-xl border border-slate-800 bg-slate-950 p-5">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3"><div><div className="flex gap-2 mb-2"><span className="rounded bg-emerald-950 px-2 py-1 text-[10px] font-bold text-emerald-300">{match.fitBand} profile match</span><span className="rounded bg-slate-800 px-2 py-1 text-[10px] text-slate-300">Database: {match.status}</span></div><h3 className="font-bold">{match.name}</h3><p className="text-xs text-slate-400 mt-1">{match.fundingType} · {match.fundingAmount} · {match.deadlineType}</p><p className="text-xs text-slate-500 mt-2">{match.explanation}</p></div><a href={match.officialWebsite} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-sky-400">Official source <ExternalLink className="w-3 h-3" /></a></div>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3"><div><div className="flex gap-2 mb-2"><span className="rounded bg-emerald-950 px-2 py-1 text-[10px] font-bold text-emerald-300">{match.fitBand} profile match</span><span className="rounded bg-slate-800 px-2 py-1 text-[10px] text-slate-300">Database: {match.status}</span></div><h3 className="font-bold">{match.name}</h3><p className="text-xs text-slate-400 mt-1">{match.fundingType} · {match.fundingAmount} · {match.deadlineType}</p><p className="text-xs text-slate-500 mt-2">{match.explanation}</p></div><a href={resolveOfficialProgramUrl(match)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-sky-400">Official source <ExternalLink className="w-3 h-3" /></a></div>
             </article>)}</div>}
           </div>
         </section>}

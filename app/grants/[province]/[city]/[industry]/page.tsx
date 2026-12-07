@@ -41,6 +41,8 @@ import { getUnindexedRevivalProfile, type LocalRevivalProfile } from '@/lib/pseo
 import LocalFundingIntelligence from '@/components/pseo/LocalFundingIntelligence';
 import ProgramEvidence from '@/components/pseo/ProgramEvidence';
 import { getLocalIndexingGuide } from '@/lib/pseo-engine/local-indexing-pilot';
+import { getPhase1DeepGuide } from '@/lib/pseo-engine/phase1-deep-guides';
+import Phase1AuthoritativeGuide from '@/components/pseo/Phase1AuthoritativeGuide';
 import { verifiedDateDefects } from '@/lib/pseo-engine/editorial-dates';
 import { getPseoProgramEvidence, getPseoResearchFaqs } from '@/lib/pseo-engine/program-evidence';
 
@@ -636,16 +638,8 @@ export async function generateMetadata({ params }: { params: Promise<{ province:
     const resolvedParams = await params;
     const page = getPseoPage(resolvedParams.province, resolvedParams.city, resolvedParams.industry);
 
-    if (!page) {
-        return { title: 'Grants Not Found' };
-    }
-
-    // Gatekeeper: If the page isn't published yet, block indexation
-    if (!page.isPublished) {
-        return {
-            title: `Coming Soon: ${page.industryName} Grants in ${page.cityName}`,
-            robots: { index: false, follow: false }
-        };
+    if (!page || !page.isPublished) {
+        notFound();
     }
 
     return generatePseoMetadata(page);
@@ -665,24 +659,28 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
     const countryName = getCountryName(page.provinceSlug);
     const stateDetail = isCanada ? undefined : getStateDetailBySlugOrAbbreviation(page.provinceSlug);
     const rolloutPath = getPseoSearchDistributionPath(page.provinceSlug, page.citySlug, page.industrySlug);
-    const localGuide = getLocalIndexingGuide(rolloutPath);
+    const phase1Guide = getPhase1DeepGuide(rolloutPath);
+    const localGuide = phase1Guide ? undefined : getLocalIndexingGuide(rolloutPath);
     const suppressScheduledDate = Boolean(localGuide)
+        || Boolean(phase1Guide)
         || verifiedDateDefects.has(rolloutPath)
         || (page.publishedAt ? Date.parse(page.publishedAt) > Date.parse('2026-12-07T23:59:59Z') : true);
     const verifiedCohort = isSearchDistributionCohortPath(rolloutPath);
-    const unindexedRevivalProfile = getUnindexedRevivalProfile(rolloutPath);
+    const unindexedRevivalProfile = phase1Guide ? undefined : getUnindexedRevivalProfile(rolloutPath);
     const programEvidence = getPseoProgramEvidence(page, getAllPrograms());
     const cityBrief = buildCityFundingBrief(page, stateDetail);
     const researchFaqs = getPseoResearchFaqs(page);
-    const visibleFaqs = unindexedRevivalProfile?.faqs?.length
-        ? unindexedRevivalProfile.faqs
-        : !isCanada && stateDetail?.faqs?.length
-            ? [
-                researchFaqs[0],
-                researchFaqs[1],
-                ...stateDetail.faqs.slice(0, 2).map((f) => ({ question: f.question, answer: f.answer })),
-              ].filter(Boolean)
-            : researchFaqs.slice(0, 3);
+    const visibleFaqs = phase1Guide?.faqs?.length
+        ? phase1Guide.faqs
+        : unindexedRevivalProfile?.faqs?.length
+            ? unindexedRevivalProfile.faqs
+            : !isCanada && stateDetail?.faqs?.length
+                ? [
+                    researchFaqs[0],
+                    researchFaqs[1],
+                    ...stateDetail.faqs.slice(0, 2).map((f) => ({ question: f.question, answer: f.answer })),
+                  ].filter(Boolean)
+                : researchFaqs.slice(0, 3);
 
     const schema = generatePseoSchema(
         page.cityName,
@@ -767,9 +765,11 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
                     {/* Author Badge */}
                     <div className="mb-4">
-                        {suppressScheduledDate
-                            ? <span className="text-sm text-slate-600">FSI Digital funding research</span>
-                            : <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date={new Date(page.publishedAt).toISOString().split('T')[0]} />}
+                        {phase1Guide
+                            ? <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date={phase1Guide.reviewedDate} reviewerRole="FSI Digital Principal Funding Researcher" hideDate={true} />
+                            : suppressScheduledDate
+                                ? <span className="text-sm text-slate-600">FSI Digital funding research</span>
+                                : <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date={new Date(page.publishedAt).toISOString().split('T')[0]} />}
                     </div>
 
                     {/* Above-the-fold Interactive Calculator Intake Hook */}
@@ -781,18 +781,22 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                             defaultProvinceLabel={`${countryName} — ${page.provinceName}`}
                             defaultIndustry={page.industrySlug}
                             headline={
-                                localGuide ? `Check project fit in ${page.cityName}` : unindexedRevivalProfile
-                                    ? `Check ${page.cityName} ${page.industryName} Eligibility (${unindexedRevivalProfile.programs.length} Programs)`
-                                    : verifiedCohort
-                                        ? `Compare Funding Routes for ${page.industryName} in ${page.cityName}`
-                                        : `Match ${page.industryName} Grants in ${page.cityName} (60s)`
+                                phase1Guide
+                                    ? phase1Guide.calculatorHeadline
+                                    : localGuide ? `Check project fit in ${page.cityName}` : unindexedRevivalProfile
+                                        ? `Check ${page.cityName} ${page.industryName} Eligibility (${unindexedRevivalProfile.programs.length} Programs)`
+                                        : verifiedCohort
+                                            ? `Compare Funding Routes for ${page.industryName} in ${page.cityName}`
+                                            : `Match ${page.industryName} Grants in ${page.cityName} (60s)`
                             }
                             description={
-                                localGuide ? 'Select your project goal to continue to the free assessment.' : unindexedRevivalProfile
-                                    ? `Calculate your funding readiness score across ${unindexedRevivalProfile.regionalAgency}, provincial, and federal programs.`
-                                    : verifiedCohort
-                                        ? `Pre-filled for ${page.cityName}, ${page.provinceName}: pick your funding goal to organize federal and ${regionType} paths.`
-                                        : `Pre-filled for ${page.provinceName}: select your funding goal to check matching federal and ${regionType} programs.`
+                                phase1Guide
+                                    ? phase1Guide.calculatorDescription
+                                    : localGuide ? 'Select your project goal to continue to the free assessment.' : unindexedRevivalProfile
+                                        ? `Calculate your funding readiness score across ${unindexedRevivalProfile.regionalAgency}, provincial, and federal programs.`
+                                        : verifiedCohort
+                                            ? `Pre-filled for ${page.cityName}, ${page.provinceName}: pick your funding goal to organize federal and ${regionType} paths.`
+                                            : `Pre-filled for ${page.provinceName}: select your funding goal to check matching federal and ${regionType} programs.`
                             }
                             anchorHref="#calculator"
                             anchorLabel="Or complete the embedded 6-step calculator below ↓"
@@ -815,21 +819,23 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold mb-6">
                         <Shield className="w-4 h-4" />
-                        {unindexedRevivalProfile
-                            ? `Verified Regional Intelligence — ${unindexedRevivalProfile.regionalAgency} & ${page.provinceName}`
-                            : `Funding Research — ${page.provinceName}`}
+                        {phase1Guide
+                            ? phase1Guide.badgeText
+                            : unindexedRevivalProfile
+                                ? `Verified Regional Intelligence — ${unindexedRevivalProfile.regionalAgency} & ${page.provinceName}`
+                                : `Funding Research — ${page.provinceName}`}
                     </div>
 
                     {/* SHORT ANSWER — Hero placement, Direct Question as H1 per EEAT Guidelines */}
                     <div className="mt-8 mb-8">
                         <ShortAnswerBox
-                            question={localGuide?.question ?? shortAnswerQuestion}
-                            content={localGuide?.answer ?? shortAnswerContent}
+                            question={phase1Guide?.h1Question ?? localGuide?.question ?? shortAnswerQuestion}
+                            content={phase1Guide?.shortAnswer ?? localGuide?.answer ?? shortAnswerContent}
                             isH1={true}
                         />
                     </div>
 
-                        {localGuide ? null : verifiedCohort ? (
+                        {phase1Guide || localGuide ? null : verifiedCohort ? (
                             <CohortResourceHub
                                 cityName={page.cityName}
                                 provinceName={page.provinceName}
@@ -842,7 +848,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     
                     {/* Factual Research Context & Regional Navigation */}
                     <div className="mt-10 mb-8 space-y-6">
-                        {!localGuide && (
+                        {!localGuide && !phase1Guide && (
                             <>
                                 <FundingDensitySnapshot programs={programEvidence.records} />
                                 <InsiderInsightQuotes />
@@ -873,7 +879,15 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     <nav aria-label="Table of contents">
                         <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-gray-600">
                             <li className="text-gray-400 font-semibold text-xs uppercase tracking-wide">Jump to:</li>
-                            {localGuide ? <>
+                            {phase1Guide ? <>
+                                <li><a href="#author-verdict" className="hover:text-green-600 transition-colors">Field Briefing</a></li>
+                                <li><a href="#reality-matrix" className="hover:text-green-600 transition-colors">Grants vs Loans</a></li>
+                                <li><a href="#local-options" className="hover:text-green-600 transition-colors">Official Options</a></li>
+                                <li><a href="#capital-stacking" className="hover:text-green-600 transition-colors">Capital Stacking</a></li>
+                                <li><a href="#disqualifiers" className="hover:text-green-600 transition-colors">Disqualifiers</a></li>
+                                <li><a href="#checklist" className="hover:text-green-600 transition-colors">Checklist</a></li>
+                                <li><a href="#faq" className="hover:text-green-600 transition-colors">FAQ</a></li>
+                            </> : localGuide ? <>
                                 <li><a href="#local-options">Official options</a></li>
                                 <li><a href="#local-checklist">What to prepare</a></li>
                             </> : <>
@@ -898,6 +912,12 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
                         {/* Deep Contextual Content */}
                         {(() => {
+                            if (phase1Guide) return <>
+                                <Phase1AuthoritativeGuide guide={phase1Guide} />
+                                <OrganicProductLadder surface="grants-city-industry" context={getSearchDistributionContext(page.provinceSlug, page.citySlug, page.industrySlug)} />
+                                <AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_IN_CONTENT_HORIZONTAL!} adFormat="horizontal" style={{ minHeight: '120px', width: '100%' }} />
+                                <EligibleCheck jurisdiction={isCanada ? 'CA' : 'US'} />
+                            </>;
                             if (localGuide) return <>
                                 <section id="local-options" className="space-y-6">
                                     <h2 className="text-2xl font-bold">Where to start in {page.cityName}</h2>
@@ -1073,9 +1093,9 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                 </div>
             </section>
 
-            <ProgramEvidence page={page} records={programEvidence.records} audienceNeedsSector={programEvidence.audienceNeedsSector} />
+            {!phase1Guide && <ProgramEvidence page={page} records={programEvidence.records} audienceNeedsSector={programEvidence.audienceNeedsSector} />}
 
-            {!localGuide && matchedComparisons.length > 0 && (
+            {!localGuide && !phase1Guide && matchedComparisons.length > 0 && (
                 <section className="bg-slate-50 border-t border-b border-gray-200 py-8 px-4">
                     <div className="max-w-5xl mx-auto">
                         <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2 mb-4">

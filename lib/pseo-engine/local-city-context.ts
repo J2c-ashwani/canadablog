@@ -216,128 +216,165 @@ const INDUSTRY_KEYWORDS: Record<string, string[]> = {
   construction: ['construction', 'infrastructure', 'manufacturing', 'clean', 'trades', 'workforce', 'training'],
 };
 
-const INDUSTRY_PROJECT_CHECKLISTS: Record<string, { focus: string; rules: string[] }> = {
-  technology: {
-    focus: 'technical uncertainty resolution, domestic R&D payroll, and commercialization milestones',
-    rules: [
-      'Separate routine maintenance from experimental software or hardware R&D in engineering logs.',
-      'Confirm whether employee wages must be paid via T4/W-2 payroll rather than overseas contractors.',
-      'Obtain proactive ITA or grant approval before signing project vendor commitments.',
-    ],
-  },
-  agriculture: {
-    focus: 'environmental farm plans, renewable energy payback, and cold-chain/processing modernization',
-    rules: [
-      'Verify rural census eligibility or provincial Environmental Farm Plan prerequisites before applying.',
-      'Collect at least two arm’s-length vendor quotes for automated machinery or solar arrays.',
-      'Never commit deposits or pour concrete before signed grant confirmation unless explicitly permitted.',
-    ],
-  },
-  manufacturing: {
-    focus: 'CNC/robotics automation, ISO/lean upskilling, export tooling, and plant expansion',
-    rules: [
-      'Split machinery hardware capital from third-party operator training costs so training grants can reimburse tuition separately.',
-      'Prepare proof of commercial facility zoning, utility capacity, and net-new skilled hires.',
-      'Check domestic content rules before seeking trade-expansion or export reimbursement.',
-    ],
-  },
-  healthcare: {
-    focus: 'clinical validation, regulatory compliance (FDA/Health Canada), and academic lab partnerships',
-    rules: [
-      'Document patient-safety protocols and institutional IRB or ethics readiness for clinical pilots.',
-      'Pair university research partnerships (STTR or Mitacs) to stretch early clinical validation budgets.',
-      'Verify federal SBIR/IRAP citizenship, domestic ownership, and IP-retention clauses.',
-    ],
-  },
-  'clean-energy': {
-    focus: 'verified GHG abatement metrics, commercial retrofits, and clean-tech pilot deployments',
-    rules: [
-      'Complete a certified energy audit prior to equipment purchase on commercial efficiency programs.',
-      'Quantify baseline vs post-retrofit kWh or emissions savings in your project budget.',
-      'Check how investment tax credits reduce the depreciable capital base of subsidized equipment.',
-    ],
-  },
-  'women-entrepreneurs': {
-    focus: 'verified 51%+ ownership/control documentation alongside sector-aligned capital and supplier-diversity procurement',
-    rules: [
-      'Confirm share registry, voting rights, and operational control meet the 51% women-owned threshold.',
-      'Pair certification/lending channels (WOSB, WBC, WES, WeBC/WECM/AWE) with sector-specific project grants.',
-      'Prepare 12–24 month cash-flow projections separating non-repayable support from term financing.',
-    ],
-  },
-  'restaurants-hospitality': {
-    focus: 'commercial kitchen equipment financing, workforce safety/upskilling, patio/façade improvements, and utility rebates',
-    rules: [
-      'Confirm municipal BIA/CIP district boundaries before committing to exterior signage or patio construction.',
-      'Use equipment guarantees (CSBFP or SBA 7(a)/504) alongside utility efficiency rebates rather than waiting on scarce pure cash grants.',
-      'Submit workforce training approvals before scheduling external hospitality certification courses.',
-    ],
-  },
-  retail: {
-    focus: 'storefront revitalization, POS/ERP digitization, inventory financing, and cross-border e-commerce export',
-    rules: [
-      'Separate physical leaseholder improvements from digital localization or trade-show budgets.',
-      'Keep paid zero-balance invoices and dated work-order contracts for storefront or export reimbursements.',
-      'Verify whether municipal façade incentives require property-owner written consent.',
-    ],
-  },
-  'non-profits': {
-    focus: 'charitable/non-profit good standing, measurable community outcomes, board resolution, and matching partner funds',
-    rules: [
-      'Attach registered charitable or incorporated non-profit status certificates and recent audited financials.',
-      'Check whether capital projects require municipal matching endorsements or multi-partner letters.',
-      'Confirm allowable overhead vs direct program-delivery expense caps before submitting budgets.',
-    ],
-  },
-  veterans: {
-    focus: 'official veteran/service-disabled ownership verification paired with commercial sector grants and federal contracting',
-    rules: [
-      'Gather DD-214 / VA or CAF service documentation for SBA VetCert or Canadian veteran transition programs.',
-      'Register in federal procurement portals (SAM.gov / Buyandsell) alongside commercial sector financing.',
-      'Review local VBOC or Futurpreneur lender-readiness checklists before applying for bank credit guarantees.',
-    ],
-  },
-  'minority-owned': {
-    focus: 'disadvantaged/minority certification, MBDA/BEP readiness programs, commercial corridor grants, and SBA/BDC capital',
-    rules: [
-      'Verify minimum 51% ownership and full-time day-to-day operational control required for SBA 8(a) or BEP tracks.',
-      'Combine ecosystem technical-assistance centers with state/provincial commercial expansion incentives.',
-      'Prepare tax filings, vendor quotes, and lease commitments cleanly for underwriting review.',
-    ],
-  },
-  'arts-entertainment': {
-    focus: 'cultural project grants, interactive/media tax credits, venue upgrades, and touring/market-access support',
-    rules: [
-      'Separate artistic cultural council grants from commercial interactive media or tourism infrastructure incentives.',
-      'Verify regional labor-spend thresholds before estimating film, music, or interactive digital credits.',
-      'Document venue safety, licensing, and public cultural impact metrics.',
-    ],
-  },
-  education: {
-    focus: 'employer-sponsored workforce training consortia, EdTech R&D, student privacy compliance, and pilot school letters',
-    rules: [
-      'Confirm employer co-signers or trade-association partners for workforce upskilling grants.',
-      'Document FERPA/PIPEDA data-security compliance and academic efficacy metrics for EdTech pilots.',
-      'Verify eligible third-party instructional delivery credentials before invoicing training hours.',
-    ],
-  },
-  logistics: {
-    focus: 'zero-emission commercial fleet rebates, warehouse automation, driver safety/licensing upskilling, and freight routing tech',
-    rules: [
-      'Check approved vehicle eligibility lists and scrappage/telemetry clauses before ordering clean commercial vehicles.',
-      'Separate rolling-stock asset financing from driver-training subsidies and facility energy upgrades.',
-      'Maintain commercial carrier authority, DOT/NSC safety ratings, and route-mileage logs.',
-    ],
-  },
-  construction: {
-    focus: 'registered apprenticeship incentives, heavy machinery financing, BIM/scheduling software adoption, and net-zero building rebates',
-    rules: [
-      'Verify registered apprentice indentures and journeyman ratios to claim trades hiring/training incentives.',
-      'Check prevailing-wage, bonding, and municipal zoning clearances before public procurement or facility grants.',
-      'Never sign binding equipment purchase orders ahead of pre-approval where inducement rules apply.',
-    ],
-  },
-};
+function getIndustrySectorMeta(industrySlug: string, isCanada: boolean): { focus: string; rules: string[] } {
+  const checklists: Record<string, { focus: string; rules: string[] }> = {
+    technology: {
+      focus: 'technical uncertainty resolution, domestic R&D payroll, and commercialization milestones',
+      rules: [
+        'Separate routine maintenance from experimental software or hardware R&D in engineering logs.',
+        isCanada
+          ? 'Confirm whether employee wages must be paid via Canadian T4 payroll rather than overseas contractors.'
+          : 'Confirm whether employee wages must be paid via US W-2 payroll rather than overseas contractors.',
+        isCanada
+          ? 'Obtain proactive NRC-IRAP ITA or granting-agency approval before signing project vendor commitments.'
+          : 'Obtain formal Notice of Award (SBIR/STTR or state grant) before incurring restricted project costs.',
+      ],
+    },
+    agriculture: {
+      focus: 'environmental farm plans, renewable energy payback, and cold-chain/processing modernization',
+      rules: [
+        isCanada
+          ? 'Verify provincial Environmental Farm Plan prerequisites and census eligibility before applying.'
+          : 'Verify USDA rural census tract eligibility and conservation plan prerequisites before applying.',
+        'Collect at least two arm’s-length vendor quotes for automated machinery or solar arrays.',
+        'Never commit deposits or pour concrete before signed grant confirmation unless explicitly permitted.',
+      ],
+    },
+    manufacturing: {
+      focus: 'CNC/robotics automation, ISO/lean upskilling, export tooling, and plant expansion',
+      rules: [
+        'Split machinery hardware capital from third-party operator training costs so training grants can reimburse tuition separately.',
+        'Prepare proof of commercial facility zoning, utility capacity, and net-new skilled hires.',
+        'Check domestic content rules before seeking trade-expansion or export reimbursement.',
+      ],
+    },
+    healthcare: {
+      focus: isCanada
+        ? 'clinical validation, Health Canada regulatory readiness, and academic lab partnerships'
+        : 'clinical validation, FDA regulatory readiness, and academic lab partnerships',
+      rules: [
+        'Document patient-safety protocols and institutional IRB or ethics readiness for clinical pilots.',
+        isCanada
+          ? 'Pair Canadian university research partnerships (Mitacs / NSERC) to stretch early clinical validation budgets.'
+          : 'Pair US research-institution partnerships (STTR) to stretch early clinical validation budgets.',
+        isCanada
+          ? 'Verify NRC-IRAP / SR&ED domestic R&D incorporation, ownership, and Canadian IP-retention clauses.'
+          : 'Verify federal SBIR domestic ownership, Principal Investigator employment, and SBA size clauses.',
+      ],
+    },
+    'clean-energy': {
+      focus: 'verified GHG abatement metrics, commercial retrofits, and clean-tech pilot deployments',
+      rules: [
+        'Complete a certified energy audit prior to equipment purchase on commercial efficiency programs.',
+        'Quantify baseline vs post-retrofit kWh or emissions savings in your project budget.',
+        'Check how investment tax credits reduce the depreciable capital base of subsidized equipment.',
+      ],
+    },
+    'women-entrepreneurs': {
+      focus: 'verified 51%+ ownership/control documentation alongside sector-aligned capital and supplier-diversity procurement',
+      rules: [
+        'Confirm share registry, voting rights, and operational control meet the 51% women-owned threshold.',
+        isCanada
+          ? 'Pair Women Entrepreneurship Strategy (WES) lending partners (WeBC, WECM, AWE, Evol, NLOWE) with sector-specific project grants.'
+          : 'Pair SBA WOSB/EDWOSB certification and Women’s Business Centers (WBC) with sector-specific state or federal tracks.',
+        'Prepare 12–24 month cash-flow projections separating non-repayable support from term financing.',
+      ],
+    },
+    'restaurants-hospitality': {
+      focus: 'commercial kitchen equipment financing, workforce safety/upskilling, patio/façade improvements, and utility rebates',
+      rules: [
+        isCanada
+          ? 'Confirm municipal BIA or Community Improvement Plan (CIP) boundaries before committing to exterior signage or patio construction.'
+          : 'Confirm municipal downtown facade or commercial corridor boundaries before committing to exterior signage or patio construction.',
+        isCanada
+          ? 'Use CSBFP equipment/leasehold guarantees and BDC term loans alongside utility efficiency rebates rather than waiting on scarce pure cash grants.'
+          : 'Use SBA 7(a)/504 commercial real-estate or equipment financing alongside utility efficiency rebates rather than waiting on scarce pure cash grants.',
+        'Submit workforce training approvals before scheduling external hospitality certification courses.',
+      ],
+    },
+    retail: {
+      focus: 'storefront revitalization, POS/ERP digitization, inventory financing, and cross-border e-commerce export',
+      rules: [
+        'Separate physical leaseholder improvements from digital localization or trade-show budgets.',
+        'Keep paid zero-balance invoices and dated work-order contracts for storefront or export reimbursements.',
+        'Verify whether municipal façade incentives require property-owner written consent.',
+      ],
+    },
+    'non-profits': {
+      focus: 'charitable/non-profit good standing, measurable community outcomes, board resolution, and matching partner funds',
+      rules: [
+        'Attach registered charitable or incorporated non-profit status certificates and recent audited financials.',
+        'Check whether capital projects require municipal matching endorsements or multi-partner letters.',
+        'Confirm allowable overhead vs direct program-delivery expense caps before submitting budgets.',
+      ],
+    },
+    veterans: {
+      focus: 'official veteran/service-disabled ownership verification paired with commercial sector grants and federal contracting',
+      rules: [
+        isCanada
+          ? 'Gather Canadian Armed Forces (CAF) service release documentation for Veterans Affairs Canada or Futurpreneur / Prince’s Trust Canada entrepreneurship tracks.'
+          : 'Gather DD-214 / VA service documentation for SBA VetCert veteran-owned small business certification.',
+        isCanada
+          ? 'Register in CanadaBuys (federal procurement) and provincial vendor portals alongside commercial sector financing.'
+          : 'Register in SAM.gov and state procurement portals alongside commercial sector financing.',
+        isCanada
+          ? 'Review Futurpreneur and BDC lender-readiness checklists before applying for bank credit guarantees.'
+          : 'Review local Veterans Business Outreach Center (VBOC) checklists before applying for SBA guaranteed financing.',
+      ],
+    },
+    'minority-owned': {
+      focus: isCanada
+        ? 'verified ownership documentation, Black Entrepreneurship Program (BEP) / community lending readiness, and BDC capital'
+        : 'disadvantaged/minority certification, MBDA/SBA 8(a) readiness programs, commercial corridor grants, and SBA capital',
+      rules: [
+        isCanada
+          ? 'Verify ownership and operational control documentation required by Black Entrepreneurship Loan Fund or regional ecosystem partners.'
+          : 'Verify minimum 51% ownership and full-time day-to-day operational control required for SBA 8(a) or state MBE certification tracks.',
+        isCanada
+          ? 'Combine Regional Development Agency ecosystem centers with provincial commercial expansion incentives.'
+          : 'Combine MBDA business centers with state commercial expansion incentives.',
+        'Prepare tax filings, vendor quotes, and lease commitments cleanly for underwriting review.',
+      ],
+    },
+    'arts-entertainment': {
+      focus: 'cultural project grants, interactive/media tax credits, venue upgrades, and touring/market-access support',
+      rules: [
+        'Separate artistic cultural council grants from commercial interactive media or tourism infrastructure incentives.',
+        'Verify regional labor-spend thresholds before estimating film, music, or interactive digital credits.',
+        'Document venue safety, licensing, and public cultural impact metrics.',
+      ],
+    },
+    education: {
+      focus: 'employer-sponsored workforce training consortia, EdTech R&D, student privacy compliance, and pilot school letters',
+      rules: [
+        'Confirm employer co-signers or trade-association partners for workforce upskilling grants.',
+        isCanada
+          ? 'Document PIPEDA and provincial privacy compliance plus academic efficacy metrics for EdTech pilots.'
+          : 'Document FERPA student data-security compliance and academic efficacy metrics for EdTech pilots.',
+        'Verify eligible third-party instructional delivery credentials before invoicing training hours.',
+      ],
+    },
+    logistics: {
+      focus: 'zero-emission commercial fleet rebates, warehouse automation, driver safety/licensing upskilling, and freight routing tech',
+      rules: [
+        'Check approved vehicle eligibility lists and scrappage/telemetry clauses before ordering clean commercial vehicles.',
+        'Separate rolling-stock asset financing from driver-training subsidies and facility energy upgrades.',
+        isCanada
+          ? 'Maintain commercial carrier authority, National Safety Code (NSC) safety ratings, and route-mileage logs.'
+          : 'Maintain US DOT carrier authority, FMCSA safety ratings, and route-mileage logs.',
+      ],
+    },
+    construction: {
+      focus: 'registered apprenticeship incentives, heavy machinery financing, BIM/scheduling software adoption, and net-zero building rebates',
+      rules: [
+        'Verify registered apprentice indentures and journeyman ratios to claim trades hiring/training incentives.',
+        'Check prevailing-wage, bonding, and municipal zoning clearances before public procurement or facility grants.',
+        'Never sign binding equipment purchase orders ahead of pre-approval where inducement rules apply.',
+      ],
+    },
+  };
+  return checklists[industrySlug] || checklists.retail;
+}
 
 function normalizeCityKey(cityName: string): string {
   return cityName.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -346,7 +383,7 @@ function normalizeCityKey(cityName: string): string {
 export function buildCityFundingBrief(page: PseoPage, stateDetail?: StateDetailedGrant): CityFundingBrief {
   const slugLower = page.provinceSlug.toLowerCase();
   const isCanada = CANADIAN_REGION_SLUGS.has(slugLower);
-  const sectorMeta = INDUSTRY_PROJECT_CHECKLISTS[page.industrySlug] || INDUSTRY_PROJECT_CHECKLISTS.retail;
+  const sectorMeta = getIndustrySectorMeta(page.industrySlug, isCanada);
 
   const marketTierLabel = page.tier === 'A'
     ? `Major ${page.provinceName} Commercial Metro`

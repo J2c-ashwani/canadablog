@@ -781,10 +781,10 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                                             </h4>
                                         </Link>
                                         <hr className="border-gray-100" />
-                                        <Link href="/blog/sred-tax-credits-vs-cdap-canadian-founders" className="block group">
-                                            <p className="text-xs font-semibold text-red-500 uppercase mb-1">Tech Startups</p>
-                                            <h4 className="text-gray-900 font-bold group-hover:text-red-500 transition-colors line-clamp-2 text-sm leading-tight">
-                                                SR&ED Tax Credits vs. CDAP: Complete Comparison for Canadian Founders
+                                        <Link href="/blog/sbir-sttr-complete-guide" className="block group">
+                                            <p className="text-xs font-semibold text-blue-600 uppercase mb-1">Federal R&amp;D</p>
+                                            <h4 className="text-gray-900 font-bold group-hover:text-blue-600 transition-colors line-clamp-2 text-sm leading-tight">
+                                                SBIR &amp; STTR Grants Complete Guide 2026: Federal Non-Dilutive R&amp;D Funding
                                             </h4>
                                         </Link>
                                         <hr className="border-gray-100" />
@@ -828,11 +828,11 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                                             </Link>
                                         </li>
                                         <li>
-                                            <Link href="/blog/10-easy-to-win-local-grants-canadian-retail-stores" className="block p-4 hover:bg-gray-50 transition-colors group">
+                                            <Link href="/blog/sba-7a-loans-complete-guide" className="block p-4 hover:bg-gray-50 transition-colors group">
                                                 <h4 className="text-gray-900 font-semibold group-hover:text-blue-600 text-sm leading-tight mb-2">
-                                                    10 Easy-to-Win Local Grants for Canadian Retail Stores
+                                                    SBA 7(a) Loans Complete Guide 2026: Terms, Eligibility &amp; Caps
                                                 </h4>
-                                                <p className="text-xs text-gray-500 line-clamp-2">Highly accessible localized municipal beautification and CDAP e-commerce funds for brick-and-mortar.</p>
+                                                <p className="text-xs text-gray-500 line-clamp-2">Learn eligibility requirements, lender terms, and how to secure up to $5M in SBA-backed capital.</p>
                                             </Link>
                                         </li>
                                     </ul>

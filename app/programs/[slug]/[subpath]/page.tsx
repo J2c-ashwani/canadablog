@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { getProgramBySlug, getAllPrograms } from '@/lib/data/programs';
+import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
 import { FundingEstimator } from '@/components/seo/FundingEstimator';
 import EEATBadge from '@/components/blog/EEATBadge';
 
@@ -279,7 +280,7 @@ export default async function ProgramSubpathPage({ params }: SubpathPageProps) {
                     <ArrowLeft className="w-3.5 h-3.5" /> Back to full program overview
                   </Link>
                   <a
-                    href={program.officialWebsite}
+                    href={resolveOfficialProgramUrl(program)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-700"

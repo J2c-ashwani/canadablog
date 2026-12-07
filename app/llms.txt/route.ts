@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAllPrograms } from '@/lib/data/programs';
+import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
 import { PRODUCTS } from '@/lib/products/catalog';
 import { PARTNER_PACKAGES } from '@/lib/partners/packages';
 import { ADVERTISING_PACKAGES } from '@/lib/advertising/config';
@@ -65,7 +66,7 @@ export async function GET() {
 
   const topPrograms = openPrograms
     .slice(0, 12)
-    .map((p) => `- [${p.name} (${p.country} — ${p.region})](${p.officialWebsite}): ${p.fundingType} (${p.fundingAmount}). ${p.description}`)
+    .map((p) => `- [${p.name} (${p.country} — ${p.region})](${resolveOfficialProgramUrl(p)}): ${p.fundingType} (${p.fundingAmount}). ${p.description}`)
     .join('\n');
 
   const body = `# FSI Digital
