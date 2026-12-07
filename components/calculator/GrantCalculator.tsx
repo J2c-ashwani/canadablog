@@ -968,12 +968,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                     fetch('/api/telemetry', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
+                        body: JSON.stringify(decorateTelemetryPayload({
                             eventName: 'calculator_viewed',
                             sessionId: sessId,
                             pagePath: window.location.pathname,
                             referrer: document.referrer || 'direct'
-                        })
+                        }, 'grant_calculator'))
                     }).then((res) => {
                         if (res.ok) sessionStorage.setItem(viewKey, 'true');
                     }).catch(() => {});
@@ -988,12 +988,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                     fetch('/api/telemetry', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
+                        body: JSON.stringify(decorateTelemetryPayload({
                             eventName: 'calculator_started',
                             sessionId: sessId,
                             pagePath: window.location.pathname,
                             referrer: document.referrer || 'direct'
-                        })
+                        }, 'grant_calculator'))
                     }).then((res) => {
                         if (res.ok) sessionStorage.setItem(startKey, 'true');
                     }).catch(() => {});
@@ -1010,12 +1010,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                 fetch('/api/telemetry', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                    body: JSON.stringify(decorateTelemetryPayload({
                         eventName,
                         sessionId: sessId,
                         pagePath: window.location.pathname,
                         referrer: document.referrer || 'direct'
-                    })
+                    }, 'grant_calculator'))
                 }).then((res) => {
                     if (res.ok) sessionStorage.setItem(stepKey, 'true');
                 }).catch(err => console.error(`Failed to log telemetry ${eventName}:`, err));

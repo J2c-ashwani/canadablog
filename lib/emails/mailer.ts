@@ -3,6 +3,7 @@ import {
   recordGrowthActionEvent,
   type GrowthActionContext,
 } from '@/lib/growth-os/action-attribution';
+import { isSandboxEmailAllowed } from '@/lib/payments/sandbox-isolation';
 
 export function escapeHtml(value: string) {
   if (!value) return '';
@@ -371,6 +372,11 @@ export async function sendEmail({
 }): Promise<{ success: boolean; error?: string; skipped?: boolean; provider?: string; providerMessageId?: string; actionId?: string }> {
   // Transport-level permanent suppression guard
   const targetEmail = extractEmailAddress(to) || to.toLowerCase().trim();
+  if (!isSandboxEmailAllowed(targetEmail)) {
+    const error = `[Sandbox Isolation] Blocked outbound email to non-test recipient "${targetEmail}" [tag:${tagType}] while PAYPAL_ENV=sandbox.`;
+    console.warn(`🛑 ${error}`);
+    return { success: false, skipped: true, error };
+  }
   if (isPermanentlySuppressed(targetEmail)) {
     console.warn(`🛑 [SUPPRESSION] Permanently blocked outbound email to ${targetEmail} [tag:${tagType}]`);
     return { success: false, skipped: true, error: 'Recipient is permanently suppressed (DO NOT CONTACT).' };

@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { PUBLISHING_STANDARDS } from '@/lib/advertising/config';
 
+const PAYPAL_DFY_NAMESPACE = 'paypalAdvertisingCheckout';
+
 declare global {
   interface Window {
     paypal?: {
@@ -63,11 +65,23 @@ export function DfyCheckoutForm({
   }, [buyerInfo]);
 
   useEffect(() => {
-    if (!scriptReady || !containerRef.current || buttonsRenderedRef.current || !window.paypal) {
+    const paypalSdk = (
+      window as unknown as Record<
+        string,
+        | {
+            Buttons: (options: Record<string, unknown>) => {
+              render: (element: HTMLElement) => Promise<void> | void;
+              close?: () => Promise<void> | void;
+            };
+          }
+        | undefined
+      >
+    )[PAYPAL_DFY_NAMESPACE];
+    if (!scriptReady || !containerRef.current || buttonsRenderedRef.current || !paypalSdk) {
       return;
     }
 
-    const buttons = window.paypal.Buttons({
+    const buttons = paypalSdk.Buttons({
       style: {
         layout: 'vertical',
         color: 'gold',
@@ -188,7 +202,15 @@ export function DfyCheckoutForm({
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-      <Script src={sdkUrl} strategy="afterInteractive" onLoad={() => setScriptReady(true)} />
+      <Script
+        src={sdkUrl}
+        data-namespace={PAYPAL_DFY_NAMESPACE}
+        strategy="afterInteractive"
+        onLoad={() => setScriptReady(true)}
+        onError={() => {
+          setErrorMessage('Unable to load PayPal checkout script. Please disable strict content blockers or refresh and try again.');
+        }}
+      />
 
       {/* Header */}
       <div className="border-b border-slate-100 pb-5 mb-6">

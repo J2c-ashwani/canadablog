@@ -1,5 +1,7 @@
 'use client';
 
+import { calculateTrafficQuality } from '@/lib/telemetry/traffic-quality';
+
 /**
  * Generates a persistent journey ID for tracking commercial lifecycles.
  */
@@ -36,9 +38,14 @@ export function getOrCreateFunnelId(defaultFunnel = 'general'): string {
  * Decorates telemetry payloads with Journey and Funnel IDs.
  */
 export function decorateTelemetryPayload(payload: Record<string, any>, defaultFunnel = 'general'): Record<string, any> {
+  const q = calculateTrafficQuality();
   return {
     ...payload,
-    journeyId: getOrCreateJourneyId(),
-    funnelId: getOrCreateFunnelId(defaultFunnel),
+    journeyId: payload.journeyId || getOrCreateJourneyId(),
+    funnelId: payload.funnelId || getOrCreateFunnelId(defaultFunnel),
+    trafficQualityScore: payload.trafficQualityScore ?? q.score,
+    trafficQualityClassification: payload.trafficQualityClassification ?? q.classification,
+    timezone: payload.timezone ?? q.timezone,
+    language: payload.language ?? q.language,
   };
 }

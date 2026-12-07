@@ -4,6 +4,7 @@
 
 import { google } from 'googleapis';
 import crypto from 'crypto';
+import { resolveIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 import { MCAApplication, MCAPriorityOrder, MCAActivityLog, DuplicateCheckResult } from './types';
 
 // Tab names — must match exactly what is created in the Google Sheet
@@ -28,9 +29,7 @@ async function getSheetsClient() {
 }
 
 function getSpreadsheetId(): string {
-  const id = process.env.GOOGLE_SHEET_ID;
-  if (!id) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
-  return id;
+  return resolveIsolatedSpreadsheetId();
 }
 
 // ─── Application Tab ─────────────────────────────────────────────────────────

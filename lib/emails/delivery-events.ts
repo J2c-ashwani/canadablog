@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { getGoogleSheetsClient } from '@/lib/google-sheets';
+import { resolveIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 
 const SHEET_TITLE = 'Email Events';
 const HEADERS = [
@@ -103,8 +104,7 @@ export async function persistDeliveryEvent(event: DeliveryEvent): Promise<void> 
 /** Persists a provider-authenticated batch with one dedupe read and one append. */
 export async function persistDeliveryEvents(events: DeliveryEvent[]): Promise<number> {
   if (events.length === 0) return 0;
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
   const sheets = await getGoogleSheetsClient();
   await ensureEmailEventsSheet(sheets, spreadsheetId);
 

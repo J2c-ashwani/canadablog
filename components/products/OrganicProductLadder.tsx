@@ -110,6 +110,7 @@ export function OrganicProductLadder({ surface, context }: OrganicProductLadderP
             </div>
             <a
               href={trackedHref(surface, context, recommended.id)}
+              rel="nofollow"
               data-organic-offer={recommended.id}
               className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-500 px-4 py-3 text-xs font-extrabold text-slate-950 transition-colors hover:bg-emerald-400"
             >
@@ -126,6 +127,7 @@ export function OrganicProductLadder({ surface, context }: OrganicProductLadderP
             <a
               key={offer.id}
               href={trackedHref(surface, context, offer.id)}
+              rel="nofollow"
               data-organic-offer={offer.id}
               className="font-bold text-indigo-300 hover:text-indigo-200"
             >

@@ -2,7 +2,8 @@ import { Metadata } from 'next';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { GrantCalculator } from '@/components/calculator/GrantCalculator';
-import { Shield, Users, Clock } from 'lucide-react';
+import { OrganicProductLadderImpression } from '@/components/products/OrganicProductLadderImpression';
+import { Shield, Users, Clock, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
     title: 'Canada Grant Eligibility Calculator | Estimate Your Funding',
@@ -87,6 +88,44 @@ export default function CalculatorPage() {
                         </div>
                         <h4 className="font-semibold text-base sm:text-lg text-slate-900">Private Information Handling</h4>
                         <p className="text-gray-500 text-xs sm:text-sm leading-relaxed">We do not sell, rent, or share your business data or questionnaire responses with third parties.</p>
+                    </div>
+                </div>
+
+                {/* Self-Serve Exit-Traffic Monetization Handoff */}
+                <div className="mt-12 max-w-4xl mx-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+                    <OrganicProductLadderImpression
+                        surface="calculator-result"
+                        context="calculator-page-exit"
+                        offerId="match-report"
+                    />
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                                Prefer instant self-serve documents?
+                            </p>
+                            <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
+                                Download Your Personalized Funding Match Report ($19) or Activate Funding Watch ($29/month)
+                            </h2>
+                            <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                                Skip manual research with downloadable PDF checklists, or monitor rolling provincial and federal deadlines automatically.
+                            </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                            <a
+                                href="/api/growth-os/onsite-click?surface=calculator-result&context=calculator-page-exit&offer=match-report&experiment=focused-v2"
+                                rel="nofollow"
+                                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+                            >
+                                Get $19 Match Report <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+                            </a>
+                            <a
+                                href="/api/growth-os/onsite-click?surface=calculator-result&context=calculator-page-exit&offer=membership&experiment=focused-v2"
+                                rel="nofollow"
+                                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-slate-50 px-5 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                            >
+                                Funding Watch ($29/mo)
+                            </a>
+                        </div>
                     </div>
                 </div>
 

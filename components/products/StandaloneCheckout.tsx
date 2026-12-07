@@ -51,6 +51,8 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [checkoutStarted, setCheckoutStarted] = useState(false);
   const emailReadyTrackedRef = useRef(false);
+  const checkoutViewedTrackedRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const renderedButtonKeyRef = useRef('');
   
   // Order bump state
@@ -254,12 +256,39 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   }, [email]);
 
   useEffect(() => {
-    trackCheckoutStage({
-      eventName: 'product_checkout_viewed',
-      productId,
-      revenue: price,
-      metadata: { checkoutVersion: 'focused-v2' },
-    });
+    const quality = calculateTrafficQuality();
+    if (quality.classification === 'Likely Bot' || quality.classification === 'Suspicious') {
+      return;
+    }
+
+    const fireViewed = () => {
+      if (checkoutViewedTrackedRef.current) return;
+      checkoutViewedTrackedRef.current = true;
+      trackCheckoutStage({
+        eventName: 'product_checkout_viewed',
+        productId,
+        revenue: price,
+        metadata: { checkoutVersion: 'focused-v2', visibilityGated: true },
+      });
+    };
+
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      fireViewed();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          fireViewed();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [productId, price]);
 
   useEffect(() => {
@@ -372,8 +401,11 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
     }
   };
 
-  // Load PayPal SDK on mount
+  // Load PayPal SDK on mount (skip injecting third-party SDK for high-certainty bots)
   useEffect(() => {
+    if (calculateTrafficQuality().classification === 'Likely Bot') {
+      return;
+    }
     if ((window as any)[PAYPAL_PRODUCT_NAMESPACE]?.Buttons) {
       setSdkReady(true);
       return;
@@ -405,12 +437,17 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
     const markFailed = () => {
       window.clearTimeout(sdkTimer);
       setSdkTimedOut(true);
+      const deviceMeta = getDeviceMetadata();
       trackCheckoutStage({
         eventName: 'paypal_sdk_load_failed',
         productId,
         revenue: price,
         metadata: {
           checkoutVersion: 'focused-v2',
+          errorMessage: 'PayPal SDK script failed to load or Buttons unavailable',
+          device: deviceMeta.device,
+          browser: deviceMeta.browser,
+          os: deviceMeta.os,
           online: typeof navigator !== 'undefined' ? navigator.onLine : true,
           host: typeof window !== 'undefined' ? window.location.host : '',
         },
@@ -631,11 +668,19 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
       }).catch((renderError: unknown) => {
         console.error('PayPal render error:', renderError);
         setPaymentError('Could not display secure checkout. Please refresh the page.');
+        const deviceMeta = getDeviceMetadata();
         trackCheckoutStage({
           eventName: 'paypal_buttons_render_failed',
           productId: finalProductId,
           revenue: finalPrice,
-          metadata: { checkoutVersion: 'focused-v2' },
+          metadata: {
+            checkoutVersion: 'focused-v2',
+            errorMessage: renderError instanceof Error ? renderError.message : String(renderError || 'render_rejected'),
+            hasButtonsFn: typeof paypal.Buttons === 'function',
+            device: deviceMeta.device,
+            browser: deviceMeta.browser,
+            os: deviceMeta.os,
+          },
         });
       });
     } catch (err) {
@@ -645,7 +690,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   }, [sdkReady, isMobile, finalProductId, finalPrice, finalProductName, addons, attributionData, personalizedRegion, personalizedIndustry, personalizedRevenue, personalizedGoal, personalizedCompany]);
 
   return (
-    <div className="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-6 sm:p-8 max-w-md mx-auto text-left relative overflow-hidden backdrop-blur-md shadow-xl shadow-slate-950/20 font-sans">
+    <div ref={containerRef} className="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-6 sm:p-8 max-w-md mx-auto text-left relative overflow-hidden backdrop-blur-md shadow-xl shadow-slate-950/20 font-sans">
       <div className="absolute top-0 right-0 bg-indigo-650 text-white text-[9px] font-bold px-3.5 py-1 uppercase tracking-wider rounded-bl-lg">
         Secure Checkout
       </div>

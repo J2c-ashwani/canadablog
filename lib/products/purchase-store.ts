@@ -4,6 +4,7 @@ import {
   getGoogleSheetsClient,
   invalidateCachedSheetValues,
 } from '@/lib/google-sheets';
+import { resolveIsolatedSpreadsheetId, resolveOptionalIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 
 export interface PurchaseRecord {
   purchaseId: string;
@@ -157,8 +158,7 @@ export async function recordPurchase(data: {
   deliveryStatus?: string;
   deliveryProviderMessageId?: string;
 }): Promise<PurchaseRecord> {
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
 
   const purchaseId = randomUUID();
   const accessToken = randomUUID();
@@ -254,11 +254,7 @@ export async function recordPurchase(data: {
 }
 
 export async function getAllPurchases(options?: { strict?: boolean }): Promise<PurchaseRecord[]> {
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-
-  if (!spreadsheetId) {
-    throw new Error('GOOGLE_SHEET_ID environment variable is missing');
-  }
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
 
   try {
     const rows = await getCachedSheetValues(`${SHEET_TITLE}!A:AC`);
@@ -284,8 +280,7 @@ export async function updatePurchaseDeliveryStatus(
   providerMessageId = ''
 ): Promise<void> {
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
 
   await ensurePurchaseSheet(sheets, spreadsheetId);
   const response = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${SHEET_TITLE}!A2:AC` });
@@ -308,8 +303,7 @@ export async function updatePurchaseDeliveryFromProviderEvent(
 ) {
   if (!providerMessageId) return { updated: false };
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
   await ensurePurchaseSheet(sheets, spreadsheetId);
   const response = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${SHEET_TITLE}!A2:AC` });
   const rows = response.data.values || [];
@@ -337,7 +331,7 @@ export async function getPurchaseByToken(token: string): Promise<PurchaseRecord 
 
   // 1. Check Google Sheets 'Product Purchases' table
   try {
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
+    const spreadsheetId = resolveOptionalIsolatedSpreadsheetId();
 
     if (spreadsheetId) {
       const rows = await getCachedSheetValues(`${SHEET_TITLE}!A:AC`);
@@ -356,11 +350,7 @@ export async function getPurchaseByToken(token: string): Promise<PurchaseRecord 
 }
 
 export async function getPurchasesByEmail(email: string): Promise<PurchaseRecord[]> {
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-
-  if (!spreadsheetId) {
-    throw new Error('GOOGLE_SHEET_ID environment variable is missing');
-  }
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
 
   try {
     const rows = await getCachedSheetValues(`${SHEET_TITLE}!A:AC`);
@@ -384,8 +374,7 @@ export async function getPurchasesByEmail(email: string): Promise<PurchaseRecord
 /** Revokes product access before an external refund is initiated. */
 export async function updatePurchaseStatusByOrder(orderId: string, status: string) {
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
 
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId,
@@ -411,8 +400,7 @@ export async function updatePurchaseStatusByOrder(orderId: string, status: strin
 /** Updates every ledger line tied to the same provider capture/payment intent. */
 export async function updatePurchaseStatusByProviderCapture(captureId: string, status: string) {
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
   const normalizedCaptureId = String(captureId || '').trim();
   if (!normalizedCaptureId) return [];
 

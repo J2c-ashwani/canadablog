@@ -5,7 +5,7 @@ import {
   PublishingOrder,
   generateOrderAccessToken,
 } from '@/lib/advertising/config';
-import { savePublishingOrder } from '@/lib/advertising/store';
+import { getPublishingOrder, savePublishingOrder } from '@/lib/advertising/store';
 import {
   sendPublishingOrderConfirmation,
   sendPublishingOrderAdminAlert,
@@ -21,6 +21,18 @@ export async function POST(request: NextRequest) {
 
     if (!orderId || typeof orderId !== 'string') {
       return NextResponse.json({ error: 'Valid PayPal order ID is required.' }, { status: 400 });
+    }
+
+    const existingOrder = await getPublishingOrder(orderId);
+    if (existingOrder && ['paid', 'brief_submitted', 'draft_in_review', 'approved', 'published'].includes(existingOrder.status)) {
+      const existingToken = existingOrder.token || generateOrderAccessToken(existingOrder.orderId, existingOrder.buyerEmail);
+      return NextResponse.json({
+        success: true,
+        duplicate: true,
+        orderId: existingOrder.orderId,
+        token: existingToken,
+        redirectUrl: `/advertise/order/${existingOrder.orderId}/brief?token=${encodeURIComponent(existingToken)}`,
+      });
     }
 
     if (!buyerName || !buyerName.trim()) {

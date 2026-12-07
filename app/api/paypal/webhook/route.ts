@@ -1,5 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 import {
+  isPayPalSandboxMode,
+  resolvePayPalServerCredentials,
+  resolvePayPalWebhookId,
+} from "@/lib/payments/sandbox-isolation"
+import {
   getAllPurchases,
   recordPurchase,
   updatePurchaseDeliveryStatus,
@@ -305,7 +310,13 @@ async function handleMembershipWebhook(event: any): Promise<boolean> {
 }
 
 async function verifyPayPalWebhookSignature(request: NextRequest, body: string): Promise<boolean> {
-  const webhookId = process.env.PAYPAL_WEBHOOK_ID
+  let webhookId = ""
+  try {
+    webhookId = resolvePayPalWebhookId()
+  } catch (err) {
+    console.error("[PayPal Webhook] Sandbox webhook isolation failure:", err)
+    return false
+  }
   if (!webhookId) {
     console.error("[PayPal Webhook] PAYPAL_WEBHOOK_ID not configured")
     return false
@@ -327,15 +338,17 @@ async function verifyPayPalWebhookSignature(request: NextRequest, body: string):
     return false
   }
   
-  const baseUrl = process.env.PAYPAL_ENV === "live" 
+  const baseUrl = !isPayPalSandboxMode() && process.env.PAYPAL_ENV === "live" 
     ? "https://api-m.paypal.com" 
     : "https://api-m.sandbox.paypal.com"
   
+  const { clientId, clientSecret } = resolvePayPalServerCredentials()
+
   // Get PayPal auth token
   const authResponse = await fetch(`${baseUrl}/v1/oauth2/token`, {
     method: "POST",
     headers: {
-      "Authorization": `Basic ${Buffer.from(`${process.env.PAYPAL_CLIENT_ID || process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID}:${process.env.PAYPAL_CLIENT_SECRET}`).toString("base64")}`,
+      "Authorization": `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: "grant_type=client_credentials",

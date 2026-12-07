@@ -1,6 +1,7 @@
 import { getGoogleSheetsClient } from '@/lib/google-sheets';
 import type { ProductId } from '@/lib/products/catalog';
 import { randomUUID } from 'crypto';
+import { resolveIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 
 // ═══════════════════════════════════════════════════════════════════
 // MACHINE-READABLE TIER CAPABILITY CONFIGURATION
@@ -85,8 +86,7 @@ function parseRow(row: string[]): EntitlementRecord {
 
 async function getSheetContext() {
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
   return { sheets, spreadsheetId };
 }
 

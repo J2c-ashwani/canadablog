@@ -306,27 +306,27 @@ export function Footer() {
               
               <li className="text-gray-300 font-bold text-[10px] uppercase tracking-wider mt-3 mb-1">Paid Products</li>
               <li>
-                <a href={footerOfferHref('match-report')} className="text-gray-400 hover:text-white text-sm">
+                <a href={footerOfferHref('match-report')} rel="nofollow" className="text-gray-400 hover:text-white text-sm">
                   Funding Match Report ($19)
                 </a>
               </li>
               <li>
-                <a href={footerOfferHref('action-plan')} className="text-gray-400 hover:text-white text-sm">
+                <a href={footerOfferHref('action-plan')} rel="nofollow" className="text-gray-400 hover:text-white text-sm">
                   Funding Action Plan ($49)
                 </a>
               </li>
               <li>
-                <a href={footerOfferHref('toolkit')} className="text-gray-400 hover:text-white text-sm">
+                <a href={footerOfferHref('toolkit')} rel="nofollow" className="text-gray-400 hover:text-white text-sm">
                   Application Toolkit ($29)
                 </a>
               </li>
               <li>
-                <a href={footerOfferHref('bundle')} className="text-gray-400 hover:text-white text-sm">
+                <a href={footerOfferHref('bundle')} rel="nofollow" className="text-gray-400 hover:text-white text-sm">
                   Complete Funding Blueprint ($79)
                 </a>
               </li>
               <li>
-                <a href={footerOfferHref('membership')} className="text-emerald-400 hover:text-emerald-300 font-bold text-sm">
+                <a href={footerOfferHref('membership')} rel="nofollow" className="text-emerald-400 hover:text-emerald-300 font-bold text-sm">
                   Funding Watch ($29/month)
                 </a>
               </li>

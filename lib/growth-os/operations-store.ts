@@ -4,6 +4,7 @@ import {
   getGoogleSheetsClient,
   invalidateCachedSheetValues,
 } from '@/lib/google-sheets';
+import { resolveIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 import {
   acquireRedisOperationLease,
   finishRedisOperationLease,
@@ -38,8 +39,7 @@ function quoteSheetTitle(title: string) {
 }
 
 async function getContext(): Promise<SheetContext> {
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
   return { sheets: await getGoogleSheetsClient(), spreadsheetId };
 }
 

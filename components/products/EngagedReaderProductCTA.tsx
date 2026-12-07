@@ -140,6 +140,7 @@ export function EngagedReaderProductCTA() {
       <div className="mt-4 flex flex-col gap-2">
         <a
           href={`/api/growth-os/onsite-click?${params.toString()}`}
+          rel="nofollow"
           data-organic-offer={offer.id}
           onClick={() => sessionStorage.setItem(CLICK_KEY, '1')}
           className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-4 py-3 text-center text-xs font-black text-slate-950 transition hover:bg-emerald-400"

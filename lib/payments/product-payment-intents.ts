@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { getGoogleSheetsClient } from '@/lib/google-sheets';
 import { readWithQuotaRetry } from '@/lib/sheets-read-retry';
+import { resolveIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 
 export type PaymentIntentStatus = 'created' | 'captured' | 'completed' | 'refunded' | 'failed';
 
@@ -66,8 +67,7 @@ function parseRow(row: string[]): ProductPaymentIntent {
 
 async function getSheetContext() {
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
   return { sheets, spreadsheetId };
 }
 

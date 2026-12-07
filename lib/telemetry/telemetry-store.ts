@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { getGoogleSheetsClient } from '@/lib/google-sheets';
+import { resolveIsolatedSpreadsheetId, resolveOptionalIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 import {
   getRedisTelemetryEvents,
   hasOperationalRedis,
@@ -277,7 +278,7 @@ export async function recordTelemetryEvent(data: {
     }
   }
 
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
+  const spreadsheetId = resolveOptionalIsolatedSpreadsheetId();
   if (!spreadsheetId) {
     console.warn('⚠️ GOOGLE_SHEET_ID environment variable is missing; skipping telemetry persistence.');
     return { persisted: false, buffered: false, queueDepth: retryQueue.length };
@@ -505,11 +506,7 @@ async function drainRetryQueue(): Promise<void> {
 
 export async function getTelemetryEvents(options?: { strict?: boolean }): Promise<TelemetryEvent[]> {
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-
-  if (!spreadsheetId) {
-    throw new Error('GOOGLE_SHEET_ID environment variable is missing');
-  }
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
 
   try {
     const response = await sheets.spreadsheets.values.get({

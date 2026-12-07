@@ -1,12 +1,13 @@
 import { createHash } from 'crypto';
 import { Redis } from '@upstash/redis';
+import { getIsolatedRedisKeyPrefix } from '@/lib/payments/sandbox-isolation';
 
-const PREFIX = 'fsi:growthos:v1';
-const RUN_INDEX_KEY = `${PREFIX}:runs`;
-const EVENT_INDEX_KEY = `${PREFIX}:events`;
-const CRITICAL_EVENT_INDEX_KEY = `${PREFIX}:events:critical`;
-const TELEMETRY_INDEX_KEY = `${PREFIX}:telemetry`;
-const CRITICAL_TELEMETRY_INDEX_KEY = `${PREFIX}:telemetry:critical`;
+const getPrefix = () => getIsolatedRedisKeyPrefix('fsi:growthos:v1');
+const RUN_INDEX_KEY = () => `${getPrefix()}:runs`;
+const EVENT_INDEX_KEY = () => `${getPrefix()}:events`;
+const CRITICAL_EVENT_INDEX_KEY = () => `${getPrefix()}:events:critical`;
+const TELEMETRY_INDEX_KEY = () => `${getPrefix()}:telemetry`;
+const CRITICAL_TELEMETRY_INDEX_KEY = () => `${getPrefix()}:telemetry:critical`;
 const RETENTION_SECONDS = 30 * 24 * 60 * 60;
 const EVENT_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
 const TELEMETRY_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
@@ -67,20 +68,20 @@ function redis() {
 
 function operationKey(operation: string) {
   const digest = createHash('sha256').update(operation).digest('hex').slice(0, 32);
-  return `${PREFIX}:lease:${digest}`;
+  return `${getPrefix()}:lease:${digest}`;
 }
 
 function runKey(attemptId: string) {
-  return `${PREFIX}:run:${attemptId}`;
+  return `${getPrefix()}:run:${attemptId}`;
 }
 
 function eventKey(eventId: string) {
   const digest = createHash('sha256').update(eventId).digest('hex');
-  return `${PREFIX}:event:${digest}`;
+  return `${getPrefix()}:event:${digest}`;
 }
 
 function telemetryKey(eventId: string) {
-  return `${PREFIX}:telemetry-event:${eventId}`;
+  return `${getPrefix()}:telemetry-event:${eventId}`;
 }
 
 async function chunkedMget<T>(client: Redis, keys: string[]): Promise<Array<T | null>> {
@@ -110,8 +111,8 @@ async function persistRun(run: RedisOperationRun) {
   if (!client) throw new Error('Operational Redis is not configured.');
   await Promise.all([
     client.set(runKey(run.attemptId), run, { ex: RETENTION_SECONDS }),
-    client.zadd(RUN_INDEX_KEY, { score: new Date(run.startedAt).getTime(), member: run.attemptId }),
-    client.expire(RUN_INDEX_KEY, RETENTION_SECONDS),
+    client.zadd(RUN_INDEX_KEY(), { score: new Date(run.startedAt).getTime(), member: run.attemptId }),
+    client.expire(RUN_INDEX_KEY(), RETENTION_SECONDS),
   ]);
 }
 
@@ -139,7 +140,7 @@ export async function acquireRedisOperationLease(input: {
     completedAt,
     summary: acquired ? '' : `Lease already owned by ${owner}`,
   });
-  await client.zremrangebyscore(RUN_INDEX_KEY, 0, Date.now() - RUN_RETENTION_MS);
+  await client.zremrangebyscore(RUN_INDEX_KEY(), 0, Date.now() - RUN_RETENTION_MS);
   return { acquired, owner };
 }
 
@@ -169,7 +170,7 @@ export async function finishRedisOperationLease(input: {
 export async function getRedisOperationRunRows(): Promise<string[][]> {
   const client = redis();
   if (!client) return [];
-  const attemptIds = await getNewestIndexMembers(client, RUN_INDEX_KEY, MAX_OPERATION_RUNS_READ);
+  const attemptIds = await getNewestIndexMembers(client, RUN_INDEX_KEY(), MAX_OPERATION_RUNS_READ);
   if (!attemptIds.length) return [];
   const runs = await chunkedMget<RedisOperationRun>(client, attemptIds.map((attemptId) => runKey(String(attemptId))));
   return runs
@@ -199,14 +200,14 @@ export async function persistRedisGrowthActionEvent<T extends {
   });
   const durableEvent = stored === 'OK' ? event : ((await client.get<T>(key)) || event);
   const indexWrites: Array<Promise<unknown>> = [
-    client.zadd(EVENT_INDEX_KEY, {
+    client.zadd(EVENT_INDEX_KEY(), {
       score: new Date(durableEvent.occurredAt).getTime(),
       member: durableEvent.eventId,
     }),
   ];
   if (durableEvent.eventType && durableEvent.eventType !== 'click') {
     indexWrites.push(
-      client.zadd(CRITICAL_EVENT_INDEX_KEY, {
+      client.zadd(CRITICAL_EVENT_INDEX_KEY(), {
         score: new Date(durableEvent.occurredAt).getTime(),
         member: durableEvent.eventId,
       }),
@@ -215,13 +216,13 @@ export async function persistRedisGrowthActionEvent<T extends {
   // Lazy index pruning to prevent quota burnout
   if (Math.random() < 0.02) {
     indexWrites.push(
-      client.expire(EVENT_INDEX_KEY, Math.ceil(EVENT_RETENTION_MS / 1000)),
-      client.zremrangebyscore(EVENT_INDEX_KEY, 0, Date.now() - EVENT_RETENTION_MS),
+      client.expire(EVENT_INDEX_KEY(), Math.ceil(EVENT_RETENTION_MS / 1000)),
+      client.zremrangebyscore(EVENT_INDEX_KEY(), 0, Date.now() - EVENT_RETENTION_MS),
     );
     if (durableEvent.eventType && durableEvent.eventType !== 'click') {
       indexWrites.push(
-        client.expire(CRITICAL_EVENT_INDEX_KEY, Math.ceil(EVENT_RETENTION_MS / 1000)),
-        client.zremrangebyscore(CRITICAL_EVENT_INDEX_KEY, 0, Date.now() - EVENT_RETENTION_MS),
+        client.expire(CRITICAL_EVENT_INDEX_KEY(), Math.ceil(EVENT_RETENTION_MS / 1000)),
+        client.zremrangebyscore(CRITICAL_EVENT_INDEX_KEY(), 0, Date.now() - EVENT_RETENTION_MS),
       );
     }
   }
@@ -233,8 +234,8 @@ export async function getRedisGrowthActionEvents<T extends { eventId: string }>(
   const client = redis();
   if (!client) return [];
   const [generalEventIds, criticalEventIds] = await Promise.all([
-    getNewestIndexMembers(client, EVENT_INDEX_KEY, MAX_GENERAL_ACTION_EVENTS_READ),
-    getNewestIndexMembers(client, CRITICAL_EVENT_INDEX_KEY, MAX_CRITICAL_ACTION_EVENTS_READ),
+    getNewestIndexMembers(client, EVENT_INDEX_KEY(), MAX_GENERAL_ACTION_EVENTS_READ),
+    getNewestIndexMembers(client, CRITICAL_EVENT_INDEX_KEY(), MAX_CRITICAL_ACTION_EVENTS_READ),
   ]);
   const eventIds = [...new Set([...generalEventIds, ...criticalEventIds])];
   if (!eventIds.length) return [];
@@ -255,26 +256,26 @@ export async function persistRedisTelemetryEvent<T extends {
       nx: true,
       ex: Math.ceil(TELEMETRY_RETENTION_MS / 1000),
     }),
-    client.zadd(TELEMETRY_INDEX_KEY, { score, member: eventId }),
+    client.zadd(TELEMETRY_INDEX_KEY(), { score, member: eventId }),
   ];
   const eventName = String(event.eventName || '');
   const isCritical = event.trafficQualityClassification === 'High Confidence Human'
     || /(?:checkout|purchase|payment|paypal|subscription)/i.test(eventName);
   if (isCritical) {
     indexWrites.push(
-      client.zadd(CRITICAL_TELEMETRY_INDEX_KEY, { score, member: eventId }),
+      client.zadd(CRITICAL_TELEMETRY_INDEX_KEY(), { score, member: eventId }),
     );
   }
   // Lazy index pruning (approx. 1% of writes) to eliminate command bloat
   if (Math.random() < 0.01) {
     indexWrites.push(
-      client.expire(TELEMETRY_INDEX_KEY, Math.ceil(TELEMETRY_RETENTION_MS / 1000)),
-      client.zremrangebyscore(TELEMETRY_INDEX_KEY, 0, Date.now() - TELEMETRY_RETENTION_MS),
+      client.expire(TELEMETRY_INDEX_KEY(), Math.ceil(TELEMETRY_RETENTION_MS / 1000)),
+      client.zremrangebyscore(TELEMETRY_INDEX_KEY(), 0, Date.now() - TELEMETRY_RETENTION_MS),
     );
     if (isCritical) {
       indexWrites.push(
-        client.expire(CRITICAL_TELEMETRY_INDEX_KEY, Math.ceil(TELEMETRY_RETENTION_MS / 1000)),
-        client.zremrangebyscore(CRITICAL_TELEMETRY_INDEX_KEY, 0, Date.now() - TELEMETRY_RETENTION_MS),
+        client.expire(CRITICAL_TELEMETRY_INDEX_KEY(), Math.ceil(TELEMETRY_RETENTION_MS / 1000)),
+        client.zremrangebyscore(CRITICAL_TELEMETRY_INDEX_KEY(), 0, Date.now() - TELEMETRY_RETENTION_MS),
       );
     }
   }
@@ -285,8 +286,8 @@ export async function getRedisTelemetryEvents<T>(): Promise<T[]> {
   const client = redis();
   if (!client) return [];
   const [generalEventIds, criticalEventIds] = await Promise.all([
-    getNewestIndexMembers(client, TELEMETRY_INDEX_KEY, MAX_GENERAL_TELEMETRY_EVENTS_READ),
-    getNewestIndexMembers(client, CRITICAL_TELEMETRY_INDEX_KEY, MAX_CRITICAL_TELEMETRY_EVENTS_READ),
+    getNewestIndexMembers(client, TELEMETRY_INDEX_KEY(), MAX_GENERAL_TELEMETRY_EVENTS_READ),
+    getNewestIndexMembers(client, CRITICAL_TELEMETRY_INDEX_KEY(), MAX_CRITICAL_TELEMETRY_EVENTS_READ),
   ]);
   const eventIds = [...new Set([...generalEventIds, ...criticalEventIds])];
   if (!eventIds.length) return [];
@@ -294,10 +295,8 @@ export async function getRedisTelemetryEvents<T>(): Promise<T[]> {
   return events.filter((event): event is T => Boolean(event));
 }
 
-const STATE_PREFIX = `${PREFIX}:state`;
-
 function stateKey(key: string) {
-  return `${STATE_PREFIX}:${key}`;
+  return `${getPrefix()}:state:${key}`;
 }
 
 export async function persistRedisOperationalState(key: string, value: unknown) {

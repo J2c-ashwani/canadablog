@@ -30,6 +30,7 @@ import InsiderInsightQuotes from '@/components/pseo/blocks/InsiderInsightQuotes'
 import LocalCityFundingBrief from '@/components/pseo/LocalCityFundingBrief';
 import { buildCityFundingBrief } from '@/lib/pseo-engine/local-city-context';
 import { OrganicProductLadder } from '@/components/products/OrganicProductLadder';
+import { getSingleCalculatorPilotCohort } from '@/lib/pseo-engine/single-calculator-pilot';
 import { CohortApplicationPlaybook, CohortResourceHub, CohortTrustBlocks } from '@/components/pseo/SearchDistributionCohort';
 import {
     getPseoSearchDistributionPath,
@@ -734,10 +735,27 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
 
 
+    const pilotCohort = getSingleCalculatorPilotCohort(page.provinceSlug, page.citySlug, page.industrySlug);
+    const heroCheckerHeadline = phase1Guide
+        ? phase1Guide.calculatorHeadline
+        : localGuide ? `Check project fit in ${page.cityName}` : unindexedRevivalProfile
+            ? `Check ${page.cityName} ${page.industryName} Eligibility (${unindexedRevivalProfile.programs.length} Programs)`
+            : verifiedCohort
+                ? `Compare Funding Routes for ${page.industryName} in ${page.cityName}`
+                : `Check Your ${page.cityName} ${page.industryName} Funding Eligibility`;
+    const heroCheckerDescription = phase1Guide
+        ? phase1Guide.calculatorDescription
+        : localGuide ? 'Select your project goal to continue to the free assessment.' : unindexedRevivalProfile
+            ? `Calculate your funding readiness score across ${unindexedRevivalProfile.regionalAgency}, provincial, and federal programs.`
+            : verifiedCohort
+                ? `Pre-filled for ${page.cityName}, ${page.provinceName}: pick your funding goal to organize federal and ${regionType} paths.`
+                : `Pre-filled for ${page.provinceName}: select your funding goal to check matching federal and ${regionType} programs.`;
+
     return (
         <div
             className="min-h-screen bg-white"
             data-search-distribution-cohort={verifiedCohort ? SEARCH_DISTRIBUTION_ROLLOUT_ID : undefined}
+            data-single-calculator-pilot={pilotCohort ?? undefined}
         >
             <Header />
             {/* Header Ad */}
@@ -773,34 +791,44 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     </div>
 
                     {/* Above-the-fold Interactive Calculator Intake Hook */}
-                    <div className="mt-6 mb-8">
-                        <InlineGrantChecker
-                            compact
-                            badgeText="Free Funding Eligibility Check"
-                            defaultProvince={isCanada ? page.provinceSlug : `us-${page.provinceSlug}`}
-                            defaultProvinceLabel={`${countryName} — ${page.provinceName}`}
-                            defaultIndustry={page.industrySlug}
-                            headline={
-                                phase1Guide
-                                    ? phase1Guide.calculatorHeadline
-                                    : localGuide ? `Check project fit in ${page.cityName}` : unindexedRevivalProfile
-                                        ? `Check ${page.cityName} ${page.industryName} Eligibility (${unindexedRevivalProfile.programs.length} Programs)`
-                                        : verifiedCohort
-                                            ? `Compare Funding Routes for ${page.industryName} in ${page.cityName}`
-                                            : `Check Your ${page.cityName} ${page.industryName} Funding Eligibility`
-                            }
-                            description={
-                                phase1Guide
-                                    ? phase1Guide.calculatorDescription
-                                    : localGuide ? 'Select your project goal to continue to the free assessment.' : unindexedRevivalProfile
-                                        ? `Calculate your funding readiness score across ${unindexedRevivalProfile.regionalAgency}, provincial, and federal programs.`
-                                        : verifiedCohort
-                                            ? `Pre-filled for ${page.cityName}, ${page.provinceName}: pick your funding goal to organize federal and ${regionType} paths.`
-                                            : `Pre-filled for ${page.provinceName}: select your funding goal to check matching federal and ${regionType} programs.`
-                            }
-                            anchorHref="#calculator"
-                            anchorLabel="Check Your Funding Eligibility ↓"
-                        />
+                    <div className="mt-6 mb-8" data-pilot-cohort={pilotCohort ?? undefined}>
+                        {pilotCohort === 'treatment' ? (
+                            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50/60 p-5 sm:p-6 shadow-sm">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                                    Free Funding Eligibility Check
+                                </span>
+                                <h2 className="mt-3 text-lg sm:text-xl font-extrabold text-slate-900">
+                                    {heroCheckerHeadline}
+                                </h2>
+                                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                                    {heroCheckerDescription}
+                                </p>
+                                <div className="mt-4 flex flex-wrap items-center gap-3">
+                                    <a
+                                        href="#calculator"
+                                        data-pilot-single-calculator-cta="true"
+                                        className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-slate-800 transition-colors"
+                                    >
+                                        Check Your Funding Eligibility ↓
+                                    </a>
+                                    <span className="text-xs font-medium text-slate-600">
+                                        Pre-filled for {page.cityName} · {page.industryName}
+                                    </span>
+                                </div>
+                            </div>
+                        ) : (
+                            <InlineGrantChecker
+                                compact
+                                badgeText="Free Funding Eligibility Check"
+                                defaultProvince={isCanada ? page.provinceSlug : `us-${page.provinceSlug}`}
+                                defaultProvinceLabel={`${countryName} — ${page.provinceName}`}
+                                defaultIndustry={page.industrySlug}
+                                headline={heroCheckerHeadline}
+                                description={heroCheckerDescription}
+                                anchorHref="#calculator"
+                                anchorLabel="Check Your Funding Eligibility ↓"
+                            />
+                        )}
                         {verifiedCohort && (
                             <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-indigo-900/15 bg-indigo-950 px-5 py-3.5 text-white shadow-sm">
                                 <span className="text-xs font-medium text-indigo-100">
@@ -808,6 +836,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                                 </span>
                                 <a
                                     data-cohort-revenue-cta="hero-match-report"
+                                    rel="nofollow"
                                     href={`/api/growth-os/onsite-click?surface=grants-city-industry&context=${encodeURIComponent(`${getSearchDistributionContext(page.provinceSlug, page.citySlug, page.industrySlug)}-hero`)}&offer=match-report&experiment=focused-v2`}
                                     className="inline-flex items-center justify-center rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-extrabold text-slate-950 transition-colors whitespace-nowrap"
                                 >
@@ -1063,7 +1092,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     </div>
 
                     {/* Right Column: Sticky Calculator Sidebar */}
-                    <div className="order-1 lg:order-2 lg:col-span-5 relative" id="calculator">
+                    <div className="order-1 lg:order-2 lg:col-span-5 relative scroll-mt-24" id="calculator">
                         <div className="lg:sticky lg:top-24 mt-8 lg:mt-0">
                             <GrantCalculator 
                                 defaultProvince={page.provinceSlug} 

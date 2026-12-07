@@ -6,6 +6,7 @@
 
 import { DomainEvent, EventHandler } from "../types"
 import { appendOperationalRow, readOperationalRows, updateOperationalRow } from '@/lib/growth-os/operations-store'
+import { resolveOptionalIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation'
 
 const EVENT_HEADERS = ['Event ID', 'Event Name', 'Occurred At', 'Payload JSON', 'Status']
 
@@ -19,7 +20,11 @@ export interface QueuedGrowthOSEvent {
 }
 
 export async function getQueuedGrowthOSEvents(limit = 50): Promise<QueuedGrowthOSEvent[]> {
-  if (!process.env.GOOGLE_SHEET_ID && !process.env.GOOGLE_SHEETS_SPREADSHEET_ID) return []
+  try {
+    if (!resolveOptionalIsolatedSpreadsheetId()) return []
+  } catch {
+    return []
+  }
   const rows = await readOperationalRows('GrowthOS Events', EVENT_HEADERS)
   return rows.map((row, index) => {
     let payload: Record<string, unknown> = {}
@@ -91,7 +96,7 @@ class EventBus {
   }
 
   private async persistCEOSignal(event: DomainEvent<any>): Promise<void> {
-    if (!process.env.GOOGLE_SHEET_ID && !process.env.GOOGLE_SHEETS_SPREADSHEET_ID) return
+    if (!resolveOptionalIsolatedSpreadsheetId()) return
     await appendOperationalRow('GrowthOS Events', EVENT_HEADERS, [
       event.id,
       event.name,

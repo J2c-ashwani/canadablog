@@ -1,4 +1,5 @@
 import { getGoogleSheetsClient } from '@/lib/google-sheets';
+import { resolveIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation';
 
 export type StrategyRecoveryStatus = 'shown' | 'abandoned' | 'paid' | 'unsubscribed';
 export type StrategyRecoveryEvent = 'shown' | 'abandoned' | 'paid';
@@ -133,7 +134,7 @@ function rowToRecord(row: string[], index: number): StrategyRecoveryRecord {
 
 async function ensureRecoverySheet() {
   const sheets = await getGoogleSheetsClient();
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+  const spreadsheetId = resolveIsolatedSpreadsheetId();
 
   const spreadsheet = await sheets.spreadsheets.get({
     spreadsheetId,

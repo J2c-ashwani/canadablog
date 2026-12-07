@@ -1,6 +1,7 @@
 import { google } from "googleapis"
 import { randomUUID } from "crypto"
 import { readWithQuotaRetry } from '@/lib/sheets-read-retry'
+import { resolveIsolatedSpreadsheetId, resolveOptionalIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation'
 import {
   calculateLeadIntelligence,
   LEAD_CONSENT_TEXT,
@@ -40,8 +41,7 @@ const sheetValuesCache = new Map<string, CachedSheetValues>()
  * without weakening payment or delivery verification.
  */
 export async function getCachedSheetValues(range: string, ttlMs = 30_000): Promise<string[][]> {
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
-  if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID environment variable is missing")
+  const spreadsheetId = resolveIsolatedSpreadsheetId()
 
   const key = `${spreadsheetId}:${range}`
   const existing = sheetValuesCache.get(key)
@@ -65,7 +65,7 @@ export async function getCachedSheetValues(range: string, ttlMs = 30_000): Promi
 }
 
 export function updateCachedSheetRow(range: string, rowIndexZeroBased: number, updatedRow: string[]) {
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
+  const spreadsheetId = resolveOptionalIsolatedSpreadsheetId()
   if (!spreadsheetId) return
   const key = `${spreadsheetId}:${range}`
   const existing = sheetValuesCache.get(key)
@@ -95,7 +95,7 @@ export function invalidateCachedSheetValues(sheetTitle?: string) {
 export async function appendLeadToSheet(data: LeadCaptureData) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
     const hasExplicitConsent = data.consentToPartnerContact === true || data.isSubscribed === true
     const consentVersion = hasExplicitConsent ? (data.consentVersion || LEAD_CONSENT_VERSION) : ''
     const consentText = hasExplicitConsent ? (data.consentText || LEAD_CONSENT_TEXT) : ''
@@ -372,7 +372,7 @@ export async function getLeadsFromSheet(limit = 500) {
 export async function updateLeadInSheet(email: string, updates: Partial<LeadCaptureData>) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
+    const spreadsheetId = resolveOptionalIsolatedSpreadsheetId()
     if (!spreadsheetId) {
       console.warn("⚠️ [updateLeadInSheet] GOOGLE_SHEET_ID is missing; skipping sheet update.")
       return { success: false, error: "GOOGLE_SHEET_ID missing" }
@@ -649,7 +649,7 @@ export type PartnerPaymentData = {
 export async function appendPartnerPaymentToSheet(data: PartnerPaymentData) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
 
     await sheets.spreadsheets.values.append({
       spreadsheetId,
@@ -717,7 +717,7 @@ export async function captureEmailLead(
 export async function getPartnerPaymentsFromSheet() {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId,
       range: "'Partner Payments'!A:Q",
@@ -830,7 +830,7 @@ export async function ensurePartnerInquirySheet(sheets: any, spreadsheetId: stri
 export async function appendPartnerInquiryToSheet(data: PartnerInquirySheetData, score: number) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
     if (!spreadsheetId) {
       throw new Error("GOOGLE_SHEET_ID environment variable is missing")
     }
@@ -912,8 +912,7 @@ export interface PartnerInquiryRecord {
 
 export async function getPartnerInquiriesFromSheet(): Promise<PartnerInquiryRecord[]> {
   const sheets = await getGoogleSheetsClient()
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
-  if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID environment variable is missing")
+  const spreadsheetId = resolveIsolatedSpreadsheetId()
 
   await ensurePartnerInquirySheet(sheets, spreadsheetId)
   const response = await sheets.spreadsheets.values.get({
@@ -952,8 +951,7 @@ export async function updatePartnerInquiryStatusInSheet(
 ) {
   if (sheetRow < 2) throw new Error('Invalid Partner Inquiries row number.')
   const sheets = await getGoogleSheetsClient()
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
-  if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID environment variable is missing")
+  const spreadsheetId = resolveIsolatedSpreadsheetId()
 
   const existing = await sheets.spreadsheets.values.get({
     spreadsheetId,
@@ -1049,7 +1047,7 @@ export async function ensureMatchLogsSheet(sheets: any, spreadsheetId: string) {
 export async function appendMatchEvaluationToSheet(data: MatchEvaluationLog) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
     if (!spreadsheetId) {
       throw new Error("GOOGLE_SHEET_ID environment variable is missing")
     }
@@ -1099,8 +1097,7 @@ export interface AlertJob {
 export async function queueAlertJob(programSlug: string, severity: "minor" | "major" | "critical") {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing")
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
 
     const meta = await sheets.spreadsheets.get({ spreadsheetId })
     const sheetExists = meta.data.sheets?.some(s => s.properties?.title === "AlertJobsQueue")
@@ -1157,8 +1154,7 @@ export async function queueAlertJob(programSlug: string, severity: "minor" | "ma
 export async function getPendingAlertJobs(): Promise<AlertJob[]> {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing")
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId,
@@ -1192,8 +1188,7 @@ export async function getPendingAlertJobs(): Promise<AlertJob[]> {
 export async function updateAlertJobStatus(rowIndex: number, status: string, processedCount: number) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing")
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
     const sheetRowNumber = rowIndex + 1
 
     await sheets.spreadsheets.values.update({
@@ -1268,7 +1263,7 @@ export async function ensureAlertsLeadsSheet(sheets: any, spreadsheetId: string)
 export async function appendAlertLeadToSheet(data: Omit<AlertLeadData, 'timestamp'>) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
     if (!spreadsheetId) {
       throw new Error("GOOGLE_SHEET_ID environment variable is missing")
     }
@@ -1383,7 +1378,7 @@ export async function ensureOutreachSentLeadsSheet(sheets: any, spreadsheetId: s
 export async function appendOutreachSentLeadToSheet(data: OutreachSentLeadData) {
   try {
     const sheets = await getGoogleSheetsClient()
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
     if (!spreadsheetId) {
       throw new Error("GOOGLE_SHEET_ID environment variable is missing")
     }
@@ -1432,8 +1427,7 @@ export async function updateOutreachSentLeadFromDeliveryEvent(
 ) {
   if (!providerMessageId) return { updated: false }
   const sheets = await getGoogleSheetsClient()
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing')
+  const spreadsheetId = resolveIsolatedSpreadsheetId()
   await ensureOutreachSentLeadsSheet(sheets, spreadsheetId)
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId,
@@ -1464,10 +1458,7 @@ export async function getOutreachSentLeadHistory(): Promise<
   Map<string, { count: number; stages: Set<string>; latestSentMs: number }>
 > {
   const sheets = await getGoogleSheetsClient()
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
-  if (!spreadsheetId) {
-    throw new Error('GOOGLE_SHEET_ID environment variable is missing')
-  }
+  const spreadsheetId = resolveIsolatedSpreadsheetId()
   await ensureOutreachSentLeadsSheet(sheets, spreadsheetId)
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId,
@@ -1597,8 +1588,7 @@ export async function ensureOutreachProspectsSheet(sheets: any, spreadsheetId: s
 export async function getOutreachProspectsFromSheet(options?: { strict?: boolean }): Promise<OutreachProspect[]> {
   try {
     const sheets = await getGoogleSheetsClient();
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing");
+    const spreadsheetId = resolveIsolatedSpreadsheetId();
 
     await ensureOutreachProspectsSheet(sheets, spreadsheetId);
 
@@ -1650,8 +1640,7 @@ export async function updateOutreachProspectInSheet(
 ) {
   try {
     const sheets = await getGoogleSheetsClient();
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing");
+    const spreadsheetId = resolveIsolatedSpreadsheetId();
 
     // Row index is 0-based data row. Sheet row = data index + 2 (account for 1-based index and header row).
     const sheetRowNumber = rowIndex + 2;
@@ -1731,8 +1720,7 @@ export async function updateOutreachProspectInSheet(
 export async function seedOutreachProspects(prospects: Omit<OutreachProspect, "rowIndex">[]) {
   try {
     const sheets = await getGoogleSheetsClient();
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing");
+    const spreadsheetId = resolveIsolatedSpreadsheetId();
 
     await ensureOutreachProspectsSheet(sheets, spreadsheetId);
 
@@ -1895,8 +1883,7 @@ export async function ensureAuthorityExceptionsSheet(sheets: any, spreadsheetId:
 export async function appendAuthorityException(data: AuthorityExceptionRecord): Promise<{ success: boolean; error?: any }> {
   try {
     const sheets = await getGoogleSheetsClient();
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing");
+    const spreadsheetId = resolveIsolatedSpreadsheetId();
 
     await ensureAuthorityExceptionsSheet(sheets, spreadsheetId);
 
@@ -1930,8 +1917,7 @@ export async function appendAuthorityException(data: AuthorityExceptionRecord): 
 export async function getAuthorityExceptions(): Promise<AuthorityExceptionRecord[]> {
   try {
     const sheets = await getGoogleSheetsClient();
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing");
+    const spreadsheetId = resolveIsolatedSpreadsheetId();
 
     await ensureAuthorityExceptionsSheet(sheets, spreadsheetId);
 
@@ -1972,8 +1958,7 @@ export async function updateAuthorityException(
 ): Promise<{ success: boolean; error?: any }> {
   try {
     const sheets = await getGoogleSheetsClient();
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-    if (!spreadsheetId) throw new Error("GOOGLE_SHEET_ID missing");
+    const spreadsheetId = resolveIsolatedSpreadsheetId();
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId,
@@ -2097,7 +2082,7 @@ export async function ensureCallLogsSheet(sheets: any, spreadsheetId: string) {
 export async function appendCallLogToSheet(data: CallLogEntry): Promise<{ success: boolean; error?: any }> {
   try {
     const sheets = await getGoogleSheetsClient();
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
+    const spreadsheetId = resolveOptionalIsolatedSpreadsheetId();
     if (!spreadsheetId) {
       console.warn("⚠️ [appendCallLogToSheet] GOOGLE_SHEET_ID is missing; skipping call log append.");
       return { success: false, error: "GOOGLE_SHEET_ID missing" };

@@ -263,6 +263,7 @@ export function Header() {
                     <div className="bg-white rounded-lg shadow-lg border">
                       <a
                         href={productHref('match-report')}
+                        rel="nofollow"
                         className="block px-4 py-2.5 text-xs text-gray-700 hover:bg-gray-50 rounded-t-lg font-medium"
                         onClick={closeDropdowns}
                       >
@@ -271,6 +272,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('toolkit')}
+                        rel="nofollow"
                         className="block px-4 py-2.5 text-xs text-gray-700 hover:bg-gray-50 font-medium"
                         onClick={closeDropdowns}
                       >
@@ -279,6 +281,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('action-plan')}
+                        rel="nofollow"
                         className="block px-4 py-2.5 text-xs text-gray-700 hover:bg-gray-50 font-medium"
                         onClick={closeDropdowns}
                       >
@@ -287,6 +290,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('bundle')}
+                        rel="nofollow"
                         className="block px-4 py-2.5 text-xs text-gray-700 hover:bg-gray-50 font-medium border-t"
                         onClick={closeDropdowns}
                       >
@@ -295,6 +299,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('membership')}
+                        rel="nofollow"
                         className="block px-4 py-2.5 text-xs text-gray-700 hover:bg-gray-50 rounded-b-lg font-medium"
                         onClick={closeDropdowns}
                       >
@@ -400,7 +405,7 @@ export function Header() {
                 size="sm"
                 asChild
               >
-                <a href={productHref('match-report')}>Match Report ($19)</a>
+                <a href={productHref('match-report')} rel="nofollow">Match Report ($19)</a>
               </Button>
               <Button
                 variant="outline"
@@ -598,6 +603,7 @@ export function Header() {
                     <div className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-3">
                       <a
                         href={productHref('match-report')}
+                        rel="nofollow"
                         className="block text-sm text-gray-600 hover:text-primary py-2 font-medium"
                         onClick={() => {
                           setIsMenuOpen(false);
@@ -608,6 +614,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('toolkit')}
+                        rel="nofollow"
                         className="block text-sm text-gray-600 hover:text-primary py-2 font-medium"
                         onClick={() => {
                           setIsMenuOpen(false);
@@ -618,6 +625,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('action-plan')}
+                        rel="nofollow"
                         className="block text-sm text-gray-600 hover:text-primary py-2 font-medium"
                         onClick={() => {
                           setIsMenuOpen(false);
@@ -628,6 +636,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('bundle')}
+                        rel="nofollow"
                         className="block text-sm text-blue-600 hover:text-blue-700 py-2 font-bold border-t mt-1 pt-2"
                         onClick={() => {
                           setIsMenuOpen(false);
@@ -638,6 +647,7 @@ export function Header() {
                       </a>
                       <a
                         href={productHref('membership')}
+                        rel="nofollow"
                         className="block text-sm text-gray-600 hover:text-primary py-2 font-medium"
                         onClick={() => {
                           setIsMenuOpen(false);

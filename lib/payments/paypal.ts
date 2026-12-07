@@ -1,4 +1,8 @@
 import { type PartnerPackage } from '@/lib/partners/packages';
+import {
+  isPayPalSandboxMode,
+  resolvePayPalServerCredentials,
+} from '@/lib/payments/sandbox-isolation';
 
 type PayPalAccessTokenResponse = {
   access_token?: string;
@@ -61,20 +65,13 @@ export interface ProductPayPalOrderInput {
 }
 
 function getPayPalBaseUrl() {
-  return process.env.PAYPAL_ENV === 'live'
+  return !isPayPalSandboxMode() && process.env.PAYPAL_ENV === 'live'
     ? 'https://api-m.paypal.com'
     : 'https://api-m.sandbox.paypal.com';
 }
 
 function getPayPalCredentials() {
-  const clientId = process.env.PAYPAL_CLIENT_ID || process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
-  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
-
-  if (!clientId || !clientSecret) {
-    throw new Error('PayPal checkout is not available right now.');
-  }
-
-  return { clientId, clientSecret };
+  return resolvePayPalServerCredentials();
 }
 
 async function getPayPalAccessToken() {
@@ -252,7 +249,8 @@ export async function verifyPayPalOrder(orderId: string, expectedAmount: string,
   currency?: string;
   payerEmail?: string;
 }) {
-  const isProduction = process.env.NODE_ENV === 'production' || process.env.PAYPAL_ENV === 'live';
+  const sandboxMode = isPayPalSandboxMode();
+  const isProduction = sandboxMode || process.env.NODE_ENV === 'production' || process.env.PAYPAL_ENV === 'live';
 
   if (orderId.startsWith('BOGUS-') || orderId.startsWith('HACKER-') || orderId.startsWith('FAKE-') || orderId.startsWith('SPOOF-')) {
     console.error(`❌ Security rejection: Invalid/fake PayPal Order ID detected: ${orderId}`);
@@ -451,7 +449,8 @@ export async function verifyPayPalSubscription(
   subscriptionId: string,
   expectations?: { email?: string; planId?: string; requireActive?: boolean }
 ) {
-  const isProduction = process.env.NODE_ENV === 'production' || process.env.PAYPAL_ENV === 'live';
+  const sandboxMode = isPayPalSandboxMode();
+  const isProduction = sandboxMode || process.env.NODE_ENV === 'production' || process.env.PAYPAL_ENV === 'live';
 
   if (!isProduction && (!subscriptionId || subscriptionId === 'N/A' || subscriptionId.startsWith('TEST-'))) {
     return { verified: true, bypass: true, message: "Bypassed dummy test subscription in non-production" };
