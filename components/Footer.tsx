@@ -474,20 +474,22 @@ export function Footer() {
         </div>
 
         <div className="border-t border-gray-800 mt-8 pt-8">
-          <div className="text-gray-500 text-xs mb-6 max-w-4xl leading-relaxed">
-            Disclaimer: FSI Digital is an independent private consultancy. We are not affiliated with, endorsed by, or associated with the Government of Canada, the Government of the United States, or any official federal, provincial, or state funding agency.
+          <div className="text-gray-500 text-xs mb-6 max-w-4xl leading-relaxed space-y-2">
+            <p>
+              Disclaimer: FSI Digital is an independent private consultancy. We are not affiliated with, endorsed by, or associated with the Government of Canada, the Government of the United States, or any official federal, provincial, or state funding agency.
+            </p>
+            <p className="text-gray-400">
+              Funding information is periodically reviewed. Program availability, eligibility and application deadlines are subject to change. Always confirm details with the official funding provider.
+            </p>
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="mb-4 md:mb-0">
-              <p className="text-gray-400 text-sm">© 2026 FSI Digital. All rights reserved.</p>
+              <p suppressHydrationWarning className="text-gray-400 text-sm">© {new Date().getFullYear()} FSI Digital. All rights reserved.</p>
               <p className="text-gray-500 text-xs mt-1">
                 🔒 Secure payments via PayPal | SSL encrypted website | Privacy-first data handling
               </p>
             </div>
             <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-4 mt-2 md:mt-0">
-              <p className="text-gray-400 text-sm">
-                Last reviewed: June 2026
-              </p>
               <div className="flex items-center space-x-4">
                 <Link href="/privacy" className="text-gray-400 hover:text-white text-xs">
                   Privacy
