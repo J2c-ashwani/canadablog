@@ -278,6 +278,27 @@ export function PriorityResearchLandingPage({ profile, eyebrow, title }: Priorit
               </div>
             )}
 
+            {profile.route.startsWith('/usa/') && (() => {
+              const stateToAbbr: Record<string, string> = {
+                '/usa/california': 'ca',
+                '/usa/new-york': 'ny',
+                '/usa/texas': 'tx',
+                '/usa/florida': 'fl',
+              };
+              const abbr = stateToAbbr[profile.route];
+              return abbr ? (
+                <div className="my-8 rounded-xl border border-slate-200 bg-slate-50 p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">Explore {profile.route.replace('/usa/', '').replace('-', ' ')} grants by city and sector</p>
+                    <p className="text-xs text-slate-600 mt-0.5">Browse local industry hubs and commercial corridors across this state.</p>
+                  </div>
+                  <Link href={`/grants/${abbr}`} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors">
+                    Open City &amp; Sector Directory <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              ) : null;
+            })()}
+
             <div className="mt-8 flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
               <CalendarCheck2 className="mt-0.5 h-5 w-5 shrink-0 text-slate-700" />
               <p>Program terms, budgets, and intake windows can change. Confirm the current rules at the cited official source before making a financial or application decision.</p>

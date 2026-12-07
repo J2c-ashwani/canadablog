@@ -700,6 +700,9 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                         <div className="mt-8 p-6 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl">
                             <h3 className="font-bold text-lg mb-4">🔗 {state.name} Funding Cluster</h3>
                             <div className="flex flex-wrap gap-4 mb-6">
+                                <Link href={`/grants/${state.abbreviation.toLowerCase()}`} className="inline-flex items-center text-green-700 hover:underline text-sm font-bold">
+                                    <MapPin className="w-4 h-4 mr-1" /> {state.name} City &amp; Sector Directory
+                                </Link>
                                 <Link href="/usa" className="inline-flex items-center text-green-600 hover:underline text-sm font-semibold">
                                     <MapPin className="w-4 h-4 mr-1" /> All USA State Grants
                                 </Link>

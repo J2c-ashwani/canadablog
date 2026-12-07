@@ -361,7 +361,7 @@ export function generatePseoSchema(
   provinceName: string,
   industryName: string,
   url: string,
-  publishedAt: string,
+  publishedAt: string | undefined,
   countryName?: string,
   visibleFaqs?: Array<{ question: string; answer: string }>
 ) {
@@ -425,8 +425,7 @@ export function generatePseoSchema(
       "description": revivalProfile
         ? `Verified 2026 ${industryName} funding guides for ${cityName}, ${provinceName}. Access ${revivalProfile.regionalAgency} capital, provincial envelopes, and non-dilutive grant stacking.`
         : `Discover active ${industryName} government grants, loans, and non-dilutive financial assistance for businesses in ${cityName}, ${provinceName}.`,
-      "datePublished": publishedAt,
-      "dateModified": publishedAt,
+      ...(publishedAt ? { datePublished: publishedAt, dateModified: publishedAt } : {}),
       "publisher": {
         "@type": "Organization",
         "name": "FSI Digital",

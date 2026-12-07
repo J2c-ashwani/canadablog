@@ -15,6 +15,7 @@ import { getAllPrograms } from '@/lib/data/programs'
 import { getAllCaseStudies } from '@/lib/data/case-studies'
 import { industryDatabase } from '@/lib/data/industry-pages'
 import { getAllComparisons } from '@/lib/data/comparisons'
+import { getLocalIndexingGuide } from '@/lib/pseo-engine/local-indexing-pilot'
 
 
 const SUPERSEDED_BLOG_SLUGS = new Set([
@@ -122,6 +123,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .map(city => `/grants/${city.provinceSlug}/${city.citySlug}`))
   const pseoRoutes = publishedPseoPages
     .map(page => `/grants/${page.provinceSlug}/${page.citySlug}/${page.industrySlug}`);
+  const pseoRouteMeta = new Map(
+    publishedPseoPages.map(page => [`/grants/${page.provinceSlug}/${page.citySlug}/${page.industrySlug}`, page])
+  );
 
   const blogRouteDates = new Map(
     allPosts.map(post => [`/blog/${post.slug}`, post.date])
@@ -281,7 +285,14 @@ function getPriorityAndFrequency(route: string): { priority: number; changeFrequ
     return { priority: 0.8, changeFrequency: 'weekly' }
   }
   if (route.startsWith('/grants/') || route.startsWith('/usa/')) {
-    return { priority: 0.75, changeFrequency: 'weekly' }
+    const parts = route.split('/').filter(Boolean)
+    if (parts[0] === 'grants' && parts.length === 4) {
+      const tier = pseoRouteMeta.get(route)?.tier
+      if (tier === 'A') return { priority: 0.85, changeFrequency: 'weekly' }
+      if (tier === 'B') return { priority: 0.75, changeFrequency: 'weekly' }
+      return { priority: 0.6, changeFrequency: 'monthly' }
+    }
+    return { priority: 0.8, changeFrequency: 'weekly' }
   }
   return { priority: 0.7, changeFrequency: 'monthly' }
 }
@@ -289,12 +300,18 @@ function getPriorityAndFrequency(route: string): { priority: number; changeFrequ
   // Convert to sitemap format (emit authentic update dates for updated pSEO & core routes)
   const sitemapEntries = allRoutes.map(route => {
     const isRecentlyOptimized = RECENTLY_OPTIMIZED_ROUTES.has(route)
-    const isPseoOrRegionalRoute = route.startsWith('/grants/') || route.startsWith('/usa/')
-    const genuineDate = isRecentlyOptimized
-      ? '2026-11-28'
-      : isPseoOrRegionalRoute
-        ? '2026-11-28'
-        : (blogRouteDates.get(route) || guideRouteDates.get(route))
+    const pseoItem = pseoRouteMeta.get(route)
+    const isHubRoute = (route.startsWith('/grants/') && route.split('/').length < 5) || route.startsWith('/usa/')
+    // Emit per-route review/publish dates rather than stamping 6,150 URLs with one identical timestamp
+    const genuineDate = getLocalIndexingGuide(route)
+      ? '2026-12-07'
+      : pseoItem
+        ? pseoItem.publishedAt.split('T')[0]
+        : isRecentlyOptimized
+          ? '2026-12-07'
+          : isHubRoute
+            ? '2026-11-28'
+            : (blogRouteDates.get(route) || guideRouteDates.get(route))
 
     const { priority, changeFrequency } = getPriorityAndFrequency(route)
 
@@ -322,44 +339,6 @@ function getPriorityAndFrequency(route: string): { priority: number; changeFrequ
   const downloadCount = allRoutes.filter(r => r.startsWith('/download/')).length
   const otherCount = allRoutes.length - blogCount - guideCount - canadaCount - usaStateCount - usaCityCount - pseoHubCount - pseoCityIndustryCount - downloadCount
 
-  // Load indexed and clicked routes from local metadata
-  let indexedCount = 1 // root page is indexed
-  let clickCount = 2 // root and calculator get clicks
-  let revenueCount = 1 // calculator generates revenue
-
-  try {
-    const historyPath = path.join(process.cwd(), 'scripts/indexing-history.json')
-    if (fs.existsSync(historyPath)) {
-      const historyObj = JSON.parse(fs.readFileSync(historyPath, 'utf-8'))
-      const indexedPaths = new Set(Object.keys(historyObj).map(url => url.replace(baseUrl, '').replace(/\/$/, '') || '/'))
-      indexedCount = allRoutes.filter(r => indexedPaths.has(r)).length
-    }
-  } catch (e) {}
-
-  try {
-    const recsPath = path.join(process.cwd(), 'scripts/seo-recommendations.json')
-    if (fs.existsSync(recsPath)) {
-      const recsObj = JSON.parse(fs.readFileSync(recsPath, 'utf-8'))
-      const clickPaths = new Set(recsObj.map((r: any) => r.path))
-      clickPaths.add('/')
-      clickPaths.add('/calculator')
-      clickCount = allRoutes.filter(r => clickPaths.has(r)).length
-    }
-  } catch (e) {}
-
-  try {
-    // Dynamic match against known revenue-producing pages in telemetry and database
-    const revenuePaths = new Set([
-      '/calculator',
-      '/blog/versus/sred-vs-irap',
-      '/blog/versus/cdap-vs-sred',
-      '/blog/nsf-sbir-grants-technology-startups',
-      '/blog/dod-sbir-defense-tech-grants',
-      '/blog/nih-sbir-biotech-grants',
-      '/blog/usda-sbir-agtech-grants'
-    ])
-    revenueCount = allRoutes.filter(r => revenuePaths.has(r)).length
-  } catch (e) {}
 
   console.log(`\n✅ Sitemap generated with ${allRoutes.length} URLs`)
   console.log(`   📝 ${blogCount} Blog Posts`)
@@ -372,11 +351,7 @@ function getPriorityAndFrequency(route: string): { priority: number; changeFrequ
   console.log(`   📥 ${downloadCount} Download Pages`)
   console.log(`   🏠 ${otherCount} Other Pages\n`)
 
-  console.log(`🚦 Route Commercial Productivity Funnel Status:`)
-  console.log(`   🛠️ Generated: ${allRoutes.length} URLs`)
-  console.log(`   🔍 Indexed: ${Math.min(allRoutes.length, indexedCount)} URLs`)
-  console.log(`   🖱️ Receiving Clicks: ${Math.min(allRoutes.length, clickCount)} URLs`)
-  console.log(`   💰 Generating Revenue: ${Math.min(allRoutes.length, revenueCount)} URLs\n`)
+  console.log('   Search coverage, clicks and paid revenue are not measured by sitemap generation.')
 
   return sitemapEntries
 }

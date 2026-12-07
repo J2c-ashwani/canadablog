@@ -374,31 +374,51 @@ export default function LocalResourceHub({
   // 3. Resolve Industry specific typical categories
   const getIndustryCategories = () => {
     const categories: Record<string, string[]> = {
-      technology: ['R&D and Product Prototyping', 'Engineering Payroll Wage Subsidies', 'Intellectual Property Commercialization', 'Advanced Cybersecurity & SOC2 Readiness'],
-      agriculture: ['Farm Infrastructure & Equipment Modernization', 'AgTech Research & Demonstrations', 'Sustainable/Energy Cost-Shared Improvements', 'Export and New Market Access'],
-      manufacturing: ['Advanced Automation & Robotic Systems', 'Clean Production & Carbon Offsets', 'Industrial Facility Upgrades', 'Skilled Labor Recruitment & Training'],
-      healthcare: ['Clinical Trials & Patient Safety Research', 'Medical Device Prototyping', 'Digital EMR Integration', 'Biotech Patent/Regulatory Compliance'],
-      'clean-energy': ['Clean Technology Demonstrations', 'Decarbonization Infrastructure', 'Renewable Energy Capital Offsets', 'Carbon Capture Research'],
-      'women-entrepreneurs': ['General Startup Working Capital', 'SME Capacity Expansion', 'Leadership & Specialized Advisory Support', 'Export Market Test Audits'],
+      technology: ['R&D and Product Prototyping', 'Engineering Payroll Wage Subsidies', 'Intellectual Property Commercialization', 'Security & AI Compute Readiness'],
+      agriculture: ['Farm Infrastructure & Equipment Modernization', 'AgTech Research & Demonstrations', 'Renewable Energy Cost-Shared Upgrades', 'Export and New Market Access'],
+      manufacturing: ['Advanced Automation & Robotic Systems', 'Clean Production & Energy Efficiency', 'Industrial Facility Upgrades', 'Skilled Labor Recruitment & Training'],
+      healthcare: ['Clinical Trials & Patient Safety Research', 'Medical Device Prototyping', 'Digital Health Integration', 'Biotech Patent/Regulatory Compliance'],
+      'clean-energy': ['Clean Technology Demonstrations', 'Decarbonization Infrastructure', 'Renewable Energy Capital Offsets', 'Grid & Storage Research'],
+      'women-entrepreneurs': ['Women Entrepreneurship Readiness & Lending', 'WOSB / Supplier-Diversity Contracting', 'Sector Project Grants & Wage Support', 'Export & Market Expansion'],
+      'restaurants-hospitality': ['Commercial Kitchen & Facility Financing', 'Culinary & Hospitality Staff Training', 'Patio, Accessibility & Utility Rebates', 'Tourism & POS Modernization'],
+      retail: ['Storefront & Leasehold Improvements', 'POS, ERP & E-Commerce Modernization', 'Inventory & Working Capital Guarantees', 'Cross-Border Export Market Entry'],
+      'non-profits': ['Community Infrastructure & Capacity Building', 'Academic Research Intern Co-Funding', 'Social Enterprise Growth Accelerators', 'Workforce & Skills Programming'],
+      veterans: ['Veteran Ownership Certification (VetCert)', 'Entrepreneurship Bootcamps & Mentorship', 'Federal Procurement Set-Asides', 'Commercial Sector Equipment & Working Capital'],
+      'minority-owned': ['Supplier-Diversity & 8(a) / BEP Tracks', 'Commercial Corridor Tenant Improvements', 'Advisory & Capital-Readiness Centers', 'Regional Small Business Financing'],
+      'arts-entertainment': ['Creative Production & Cultural Council Grants', 'Interactive Media & Film Tax Incentives', 'Venue Accessibility & Energy Upgrades', 'International Touring & Trade Support'],
+      education: ['Employer-Led Workforce Training Funds', 'EdTech R&D & Academic Pilots', 'Learning System Security Compliance', 'Instructional Staff Upskilling'],
+      logistics: ['Zero-Emission Commercial Fleet Rebates', 'Warehouse Automation & Cold Storage', 'Commercial Driver Safety & Licensing', 'Supply-Chain Routing Optimization'],
+      construction: ['Registered Apprenticeship Tax & Wage Credits', 'Heavy Machinery & Safety Financing', 'BIM & Project-Scheduling Adoption', 'Net-Zero Building Retrofits'],
     };
     return categories[industrySlug] || ['General Working Capital Support', 'Hiring & Workforce Upskilling', 'Digital System Adoption', 'Market Expansion Initiatives'];
   };
 
   // 4. Resolve Industry specific eligibility requirements
   const getEligibilityChecklist = () => {
+    const empLabel = isCanada ? 'T4 employee' : 'W-2 employee';
+    const regLabel = isCanada ? 'provincial/federal corporate registry' : 'state business registry';
     const checks: Record<string, string[]> = {
-      technology: ['Registered operating address in the local region', 'Active proprietary product development (Software or Hardware)', 'At least 1 full-time T4/W2 employee (excluding owners)', 'Sufficient cash flow to float R&D costs before reimbursement'],
-      agriculture: ['Registered farm or agribusiness license', 'Owned or leased local agricultural property', 'Commitment to conservation or yield improvements', 'Proactive project budget ready before application'],
-      manufacturing: ['Operating manufacturing/processing facility in the area', 'Purchase quotes for eligible advanced equipment', 'Minimum of 5-10 local payroll staff', 'Detailed project timeline showing job retention/creation'],
-      healthcare: ['Certified laboratory, clinic, or health startup status', 'Compliance with local health board regulatory guidelines', 'Qualified scientific or medical research team', 'IP ownership plan with commercialization goals'],
-      'clean-energy': ['Incorporated entity focused on clean tech or decarbonization', 'Measurable greenhouse gas (GHG) reduction projections', 'Working prototype at Technology Readiness Level (TRL) 4-7', 'Cost-sharing matching funds ready'],
-      'women-entrepreneurs': ['Minimum 51% female ownership and operational control', 'Registered operating entity in good standing', 'Under 500 employees (SME threshold)', 'Clear use of funds proposal (no passive investment)'],
+      technology: [`Registered operating address in ${provinceName}`, 'Active proprietary product development (Software or Hardware)', `At least 1 full-time ${empLabel} (or verifiable R&D payroll)`, 'Working capital to bridge costs prior to reimbursement'],
+      agriculture: ['Registered farm or agribusiness license', 'Owned or leased local agricultural property', 'Environmental Farm Plan / energy audit readiness', 'Project quotes collected prior to application'],
+      manufacturing: [`Active processing or industrial facility in ${provinceName}`, 'Arm’s-length quotes for advanced machinery or robotics', 'Documented skilled workforce or training plan', 'Measurable output, productivity, or export timeline'],
+      healthcare: ['Registered clinic, biotech, or MedTech entity', 'Regulatory compliance roadmap (FDA / Health Canada)', 'Qualified scientific or clinical research lead', 'IP ownership and commercialization documentation'],
+      'clean-energy': ['Incorporated clean-tech or commercial facility operator', 'Measured GHG reduction or energy audit baseline', 'Commercial readiness or TRL project milestone plan', 'Confirmed matching funds before equipment ordering'],
+      'women-entrepreneurs': ['Minimum 51% female ownership and operational control', `Active entity in good standing with ${regLabel}`, 'Clear project-based use of funds (separate from grants vs loans)', 'Financial statements covering 12–24 months of cash flow'],
+      'restaurants-hospitality': [`Commercial food-service or lodging license in ${cityName}`, 'Lease agreement and municipal zoning/health clearance', 'Unstarted patio, equipment, or training invoice dates', 'Matching capital for CSBFP/SBA guaranteed credit'],
+      retail: [`Registered brick-and-mortar or omni-channel store in ${cityName}`, 'Arm’s-length vendor quotes for POS, ERP, or storefront work', 'Written landlord consent for leasehold renovations', 'Export traction prior to trade-expansion reimbursement'],
+      'non-profits': [`Incorporated non-profit or charitable registration in ${provinceName}`, 'Board resolution and recent financial statements', 'Defined community outcome metrics and partner match', 'Pre-approved eligible operational expense categories'],
+      veterans: [isCanada ? 'CAF veteran service verification for transition entrepreneurship tracks' : 'DD-214 / VA service record for SBA VetCert eligibility', '51%+ veteran ownership and daily management control', 'Active business registration in good standing', 'Sector-specific budget separating loans and project grants'],
+      'minority-owned': ['51%+ minority ownership and operational control', `Registered business operating inside ${cityName}, ${provinceName}`, 'Complete tax filings and commercial credit readiness', 'Paired sector project scope for regional incentive review'],
+      'arts-entertainment': ['Incorporated arts organization, studio, or cultural enterprise', 'Completed project budget with confirmed domestic labor spend', 'Municipal event, safety, or venue permits in place', 'Clear cultural or interactive-media commercialization plan'],
+      education: ['Registered EdTech developer, college, or training provider', 'Employer co-signers or trade-association training partners', 'Student privacy (PIPEDA / FERPA) and curriculum standards', 'Defined pilot outcomes and instructor credentials'],
+      logistics: ['Active commercial carrier authority and safety compliance', 'Eligible zero-emission vehicle or warehouse equipment specs', 'Pre-order approval before dealer purchase commitments', 'Training curriculum for driver safety or routing systems'],
+      construction: ['Registered contractor license, insurance, and bonding', 'Active journeyman ratios for registered apprentice claims', 'Municipal zoning clearances and prevailing-wage compliance', 'Quotes prepared prior to signing equipment financing'],
     };
     return checks[industrySlug] || [
-      'Registered local business entity with active tax account',
-      'Operating physical address within state/provincial boundaries',
-      'Project must not be started prior to approval',
-      'Good standing with local tax and business registry agencies',
+      `Registered local business entity in good standing with ${regLabel}`,
+      `Operating physical address within ${provinceName}`,
+      'Project expenses must not be committed prior to approval',
+      'Matching funds and itemized quotes ready before filing',
     ];
   };
 

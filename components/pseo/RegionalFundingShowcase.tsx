@@ -1,13 +1,15 @@
 import React from 'react';
-import { Building2, DollarSign, CheckCircle2, Clock, ShieldCheck, Award, FileText } from 'lucide-react';
-import type { StateDetailedGrant } from '@/lib/data/stateDetails';
+import { Building2, DollarSign, CheckCircle2, Clock, ShieldCheck, Award } from 'lucide-react';
+import type { StateDetailedGrant, StateProgram } from '@/lib/data/stateDetails';
 import { getAllPrograms, type ProgramDetails } from '@/lib/data/programs';
+import { CANADA_PROVINCIAL_PROGRAMS } from '@/lib/pseo-engine/local-city-context';
 
 interface RegionalFundingShowcaseProps {
   cityName: string;
   provinceName: string;
   provinceSlug: string;
   industryName: string;
+  industrySlug?: string;
   isCanada: boolean;
   stateDetail?: StateDetailedGrant;
 }
@@ -22,57 +24,102 @@ interface StandardizedRegionalProgram {
   eligibility: string[];
 }
 
+const INDUSTRY_SEARCH_TERMS: Record<string, string[]> = {
+  technology: ['tech', 'r&d', 'software', 'ai', 'innovation', 'research', 'digital', 'startup', 'cyber'],
+  agriculture: ['agri', 'farm', 'food', 'rural', 'bio', 'clean', 'energy'],
+  manufacturing: ['manufacturing', 'industrial', 'equipment', 'automation', 'production', 'supply', 'workforce', 'training'],
+  healthcare: ['health', 'biotech', 'med', 'life sciences', 'clinical', 'pharma', 'research'],
+  'clean-energy': ['clean', 'energy', 'green', 'solar', 'climate', 'ev', 'battery', 'carbon'],
+  'women-entrepreneurs': ['small business', 'all', 'growth', 'entrepreneur', 'capital', 'training', 'export'],
+  'restaurants-hospitality': ['small business', 'hospitality', 'tourism', 'food', 'retail', 'workforce', 'training', 'all'],
+  retail: ['small business', 'retail', 'export', 'trade', 'digital', 'downtown', 'all'],
+  'non-profits': ['community', 'non-profit', 'all', 'workforce', 'education', 'incubator'],
+  veterans: ['small business', 'all', 'workforce', 'contract', 'manufacturing', 'service'],
+  'minority-owned': ['small business', 'all', 'urban', 'entrepreneur', 'capital', 'growth'],
+  'arts-entertainment': ['film', 'media', 'arts', 'culture', 'creative', 'digital', 'tourism'],
+  education: ['education', 'training', 'workforce', 'tech', 'research', 'skills'],
+  logistics: ['logistics', 'distribution', 'transport', 'supply', 'warehousing', 'goods', 'manufacturing'],
+  construction: ['construction', 'infrastructure', 'manufacturing', 'clean', 'trades', 'workforce', 'training'],
+};
+
+function rankStateProgramsByIndustry(programs: StateProgram[], industrySlug?: string): StateProgram[] {
+  const terms = (industrySlug && INDUSTRY_SEARCH_TERMS[industrySlug]) || ['small business', 'all'];
+  return [...programs].sort((a, b) => {
+    const score = (prog: StateProgram) => {
+      const hay = `${prog.industries?.join(' ') || ''} ${prog.name} ${prog.description}`.toLowerCase();
+      return terms.reduce((acc, term) => (hay.includes(term) ? acc + 1 : acc), 0);
+    };
+    return score(b) - score(a);
+  });
+}
+
 export default function RegionalFundingShowcase({
   cityName,
   provinceName,
   provinceSlug,
   industryName,
+  industrySlug,
   isCanada,
   stateDetail,
 }: RegionalFundingShowcaseProps) {
-  // Resolve regional programs based on whether this is US or Canada
   const regionalPrograms: StandardizedRegionalProgram[] = React.useMemo(() => {
     if (isCanada) {
-      // Pull from Canadian provincial programs in programsDatabase
-      const all = getAllPrograms();
-      const matched = all.filter((p: ProgramDetails) => 
-        p.region?.toLowerCase() === provinceName.toLowerCase() ||
-        p.region?.toLowerCase().includes(provinceName.toLowerCase())
+      const curated = getAllPrograms().filter(
+        (p: ProgramDetails) =>
+          !p.officialWebsite?.includes('gov.example') &&
+          (p.region?.toLowerCase() === provinceName.toLowerCase() ||
+            p.region?.toLowerCase().includes(provinceName.toLowerCase()))
       );
 
-      if (matched.length > 0) {
-        return matched.slice(0, 4).map((p) => ({
-          name: p.name,
-          agency: `${provinceName} Ministry / Regional Development Agency`,
-          fundingAmount: p.fundingAmount,
-          fundingType: p.category || 'Grant',
-          deadline: p.deadlineType || 'Quarterly review cycles',
-          description: p.description || `Provincial support dedicated to ${provinceName}-based enterprises.`,
-          eligibility: [
-            `Must be an active, registered business operating in ${provinceName}`,
-            `Eligible for ${industryName.toLowerCase()} and commercial expansion projects`,
-            `Demonstrated operational presence in ${cityName} or surrounding region`,
-          ],
-        }));
-      }
+      const provFallbacks = (CANADA_PROVINCIAL_PROGRAMS[provinceSlug.toLowerCase()] || []).map((p) => ({
+        name: p.name,
+        agency: `${provinceName} / Regional Agency`,
+        fundingAmount: p.fundingAmount,
+        fundingType: 'Regional Program',
+        deadline: 'Check agency cycle',
+        description: `${provinceName} business and regional development pathway serving ${cityName} ${industryName.toLowerCase()} projects.`,
+        eligibility: [
+          `Registered enterprise in ${cityName}, ${provinceName}`,
+          `${industryName} commercial or training project scope`,
+        ],
+      }));
+
+      const curatedCards = curated.map((p) => ({
+        name: p.name,
+        agency: p.agency,
+        fundingAmount: p.fundingAmount,
+        fundingType: p.fundingType || p.category || 'Grant',
+        deadline: p.deadlineType || 'Check current intake',
+        description: `${p.region} program covering ${cityName} ${industryName.toLowerCase()} businesses (${p.fundingType.toLowerCase()}).`,
+        eligibility: p.eligibility?.slice(0, 2) || [
+          `Active business in ${provinceName}`,
+          `Operations inside ${cityName}`,
+        ],
+      }));
+
+      const seenNames = new Set(curatedCards.map((c) => c.name.toLowerCase()));
+      const merged = [
+        ...curatedCards,
+        ...provFallbacks.filter((f) => !seenNames.has(f.name.toLowerCase())),
+      ];
+      return merged.slice(0, 3);
     } else if (stateDetail?.topPrograms && stateDetail.topPrograms.length > 0) {
-      // Pull from US stateDetails topPrograms
-      return stateDetail.topPrograms.slice(0, 4).map((p) => ({
+      const ranked = rankStateProgramsByIndustry(stateDetail.topPrograms, industrySlug);
+      return ranked.slice(0, 3).map((p) => ({
         name: p.name,
         agency: p.agency,
         fundingAmount: p.fundingAmount,
         fundingType: p.fundingType,
         deadline: p.deadline,
         description: p.description,
-        eligibility: p.eligibility?.slice(0, 3) || [
-          `Commercial operations in ${stateDetail.name}`,
-          `Projects located within ${cityName} jurisdiction`,
+        eligibility: p.eligibility?.slice(0, 1) || [
+          `Active commercial operations in ${cityName}, ${stateDetail.name}`,
         ],
       }));
     }
 
     return [];
-  }, [isCanada, provinceName, cityName, industryName, stateDetail]);
+  }, [isCanada, provinceName, provinceSlug, cityName, industryName, industrySlug, stateDetail]);
 
   if (regionalPrograms.length === 0) {
     return null;
@@ -83,9 +130,9 @@ export default function RegionalFundingShowcase({
       <div className="flex items-center gap-3 mb-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
           <ShieldCheck className="w-3.5 h-3.5" />
-          Verified Local Directives
+          Regional Program Directory
         </span>
-        <span className="text-xs text-slate-500 font-medium">Updated for 2026 Fiscal Year</span>
+        <span className="text-xs text-slate-500 font-medium">{provinceName} Focus · 2026 Research</span>
       </div>
 
       <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">

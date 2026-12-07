@@ -12,8 +12,16 @@ import { spinParagraph } from '../lib/pseo-rewriter';
 import FundingDensitySnapshot from '../components/pseo/blocks/FundingDensitySnapshot';
 import InsiderInsightQuotes from '../components/pseo/blocks/InsiderInsightQuotes';
 import ProgramEvidence from '../components/pseo/ProgramEvidence';
+import { getLocalIndexingGuide } from '../lib/pseo-engine/local-indexing-pilot';
 
 const pages=getAllPseoPages();
+const expectedLocalGuides=['/grants/ak/anchorage/retail','/grants/nl/mount-pearl/women-entrepreneurs','/grants/ns/halifax/veterans','/grants/on/thunder-bay/retail','/grants/wa/tacoma/veterans'];
+const localGuidePaths=pages.map(p=>`/grants/${p.provinceSlug}/${p.citySlug}/${p.industrySlug}`).filter(path=>getLocalIndexingGuide(path));
+assert.deepEqual(localGuidePaths.sort(),expectedLocalGuides,'Local indexing pilot must not change neighboring pages');
+for(const path of localGuidePaths) {
+  const guide=getLocalIndexingGuide(path)!;
+  assert.ok(guide.routes.length>=2 && guide.routes.every(route=>new URL(route.url).protocol==='https:'));
+}
 const programs=getAllPrograms();
 const canada=new Set(['on','bc','ab','qc','mb','sk','ns','nl','nb','pe']);
 let withInactive=0, audiencePages=0;

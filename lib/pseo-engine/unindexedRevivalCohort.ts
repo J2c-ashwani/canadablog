@@ -161,99 +161,25 @@ export const UNINDEXED_REVIVAL_COHORT: Record<string, LocalRevivalProfile> = {
   },
 
   '/grants/on/thunder-bay/retail': {
-    path: '/grants/on/thunder-bay/retail',
-    cityName: 'Thunder Bay',
-    provinceName: 'Ontario',
-    provinceSlug: 'on',
-    industryName: 'Retail & Storefront Commerce',
-    industrySlug: 'retail',
-    regionalAgency: 'FedNor & NOHFC',
-    regionalAgencyFullName: 'Federal Economic Development Initiative for Northern Ontario & Northern Ontario Heritage Fund',
-    regionalAgencyUrl: 'https://fednor.canada.ca',
-    economicContext: 'Thunder Bay serves as the central commercial hub for Northwestern Ontario. Unlike Southern Ontario, businesses in Thunder Bay access dedicated Northern Ontario funding envelopes—specifically NOHFC and FedNor—which offer higher non-repayable cost-share ratios for capital equipment, leasehold modernization, and digital storefront adoption.',
+    path: '/grants/on/thunder-bay/retail', cityName: 'Thunder Bay', provinceName: 'Ontario', provinceSlug: 'on',
+    industryName: 'Retail & Storefront Commerce', industrySlug: 'retail',
+    regionalAgency: 'City Planning Services and the Entrepreneur Centre',
+    regionalAgencyFullName: 'Thunder Bay Planning Services and the Thunder Bay & District Entrepreneur Centre',
+    regionalAgencyUrl: 'https://www.thunderbay.ca/city-hall/grants-incentives-and-funding-programs/downtown-core-area-improvement-grants/',
+    economicContext: 'A storefront renovation, a change of building use and starting a retail business are three separate funding decisions. The property address and the proposed work determine whether the City’s core-area incentives apply; a Thunder Bay mailing address alone is not enough.',
     programs: [
-      {
-        name: 'NOHFC Invest North Program',
-        agency: 'Northern Ontario Heritage Fund Corporation',
-        maxAmount: 'Up to $400,000',
-        type: 'Grant',
-        coverage: 'Up to 50% conditional grant',
-        eligibleCosts: ['Leasehold improvements', 'Point-of-sale inventory infrastructure', 'Building expansion', 'Commercial equipment'],
-        intakeStatus: 'Continuous',
-        localRelevance: 'Specifically designated for Northern Ontario municipalities including Thunder Bay.',
-        sourceUrl: 'https://nohfc.ca/en/pages/programs/invest-north-program',
-        verifiedDate: '2026-10'
-      },
-      {
-        name: 'FedNor Northern Ontario Development Program (NODP)',
-        agency: 'FedNor (Federal)',
-        maxAmount: 'Up to $250,000',
-        type: 'Grant',
-        coverage: 'Up to 50% contribution',
-        eligibleCosts: ['E-commerce supply chain adaptation', 'Digital inventory systems', 'Regional retail distribution'],
-        intakeStatus: 'Continuous',
-        localRelevance: 'Federal economic initiative exclusive to Northern Ontario businesses.',
-        sourceUrl: 'https://fednor.canada.ca/en/northern-ontario-development-program',
-        verifiedDate: '2026-10'
-      },
-      {
-        name: 'Thunder Bay CEDC Business Growth Assistance & Façade Grant',
-        agency: 'Thunder Bay Community Economic Development Commission',
-        maxAmount: 'Up to $10,000',
-        type: 'Grant',
-        coverage: '50% matching grant',
-        eligibleCosts: ['Local façade improvement', 'Storefront signage', 'Energy-efficient retail upgrades'],
-        intakeStatus: 'Continuous',
-        localRelevance: 'Administered directly by Thunder Bay CEDC for local business districts (Waterfront & Fort William BIA).',
-        sourceUrl: 'https://gotothunderbay.ca/business/business-incentives/',
-        verifiedDate: '2026-10'
-      },
-      {
-        name: 'Starter Company Plus (Thunder Bay Hub)',
-        agency: 'Ontario Ministry of Economic Development / Thunder Bay CEDC',
-        maxAmount: 'Up to $5,000',
-        type: 'Grant',
-        coverage: '100% micro-grant following 15 hours training & mentorship',
-        eligibleCosts: ['Equipment purchase', 'Marketing assets', 'Inventory initial purchase'],
-        intakeStatus: 'Periodic',
-        localRelevance: 'Delivered in seasonal cohorts through the Thunder Bay Community Economic Development Commission.',
-        sourceUrl: 'https://gotothunderbay.ca/business/small-business-centre/starter-company-plus/',
-        verifiedDate: '2026-10'
-      }
+      {name:'Commercial Façade Improvement Grant', agency:'City of Thunder Bay Planning Services', type:'Grant', maxAmount:'Up to CAD $10,000', coverage:'50% of eligible façade improvement costs', eligibleCosts:['Eligible exterior work on commercial storefronts','Façade restoration in designated areas'], intakeStatus:'Open', localRelevance:'Ask Planning Services to check the property on its core-area map. Submit existing-condition photos, drawings and two estimates. Obtain approval before starting work.', sourceUrl:'https://www.thunderbay.ca/city-hall/grants-incentives-and-funding-programs/downtown-core-area-improvement-grants/', verifiedDate:'2026-12'},
+      {name:'Main-floor Commercial Conversion Grant', agency:'City of Thunder Bay Planning Services', type:'Grant', maxAmount:'Up to CAD $10,000', coverage:'50% of eligible conversion costs', eligibleCosts:['Main-floor renovations for residential-to-commercial conversion','Conversion work within eligible core areas'], intakeStatus:'Open', localRelevance:'This route is for changing the use of a ground floor, not restocking an existing shop. Confirm the address and building use with Planning Services before signing for work.', sourceUrl:'https://www.thunderbay.ca/city-hall/grants-incentives-and-funding-programs/downtown-core-area-improvement-grants/', verifiedDate:'2026-12'},
+      {name:'Starter Company Plus', agency:'Thunder Bay & District Entrepreneur Centre', type:'Grant', maxAmount:'Up to CAD $5,000, competitively awarded', coverage:'Award considered after business planning and a pitch', eligibleCosts:['Business start-up project subject to approval','Expansion or acquisition project subject to approval'], intakeStatus:'Closed', localRelevance:'The provider lists its 2026 application round as closed and announces January 2027 for the next opening. Confirm the new intake directly before budgeting for an award.', sourceUrl:'https://gotothunderbay.ca/supportprograms/starter-company-program/', verifiedDate:'2026-12'}
     ],
-    localContacts: [
-      {
-        name: 'Thunder Bay CEDC / Small Business Centre',
-        role: 'Municipal Economic Development & Intake Point',
-        url: 'https://gotothunderbay.ca',
-        addressOrRegion: 'Suite 201, 34 Cumberland St N, Thunder Bay, ON'
-      },
-      {
-        name: 'NOHFC Regional Office',
-        role: 'Northern Ontario Heritage Fund Administering Agency',
-        url: 'https://nohfc.ca',
-        addressOrRegion: 'Northwestern Regional Service Centre, Thunder Bay'
-      },
-      {
-        name: 'FedNor Thunder Bay Regional Service Point',
-        role: 'Federal Economic Development Initiative',
-        url: 'https://fednor.canada.ca',
-        addressOrRegion: 'Northwestern Ontario Office'
-      }
+    localContacts:[
+      {name:'City of Thunder Bay Planning Services',role:'Check the core-area map and submit a property grant application',url:'https://www.thunderbay.ca/city-hall/grants-incentives-and-funding-programs/downtown-core-area-improvement-grants/',addressOrRegion:'Thunder Bay, Ontario'},
+      {name:'Thunder Bay & District Entrepreneur Centre',role:'Startup program intake and business planning',url:'https://gotothunderbay.ca/supportprograms/starter-company-program/',addressOrRegion:'Thunder Bay and district'}
     ],
-    faqs: [
-      {
-        question: 'What special grants are available to retail businesses in Thunder Bay compared to Toronto?',
-        answer: 'Retailers in Thunder Bay qualify for Northern Ontario-exclusive funding envelopes that Southern Ontario cannot access, primarily the NOHFC Invest North stream (up to $400,000 for capital and leasehold improvements) and FedNor regional growth assistance, both offering up to 50% non-repayable cost-shares.'
-      },
-      {
-        question: 'Does the Thunder Bay CEDC provide direct grants for storefront enhancements?',
-        answer: 'Yes. The Thunder Bay Community Economic Development Commission (CEDC) and local Business Improvement Areas (BIAs in Downtown Fort William and Waterfront) administer façade improvement matching grants covering 50% of storefront renovation and digital integration costs.'
-      },
-      {
-        question: 'Can a Thunder Bay retail shop receive funding for e-commerce and point-of-sale upgrades?',
-        answer: 'Yes. Eligible retailers can access the Canada Small Business Financing Program (CSBFP) for up to $150,000 in software and digital lines of credit, stacked with FedNor assistance for supply chain digitizing.'
-      }
+    faqs:[
+      {question:'Can an ordinary retail shop rely on NOHFC Invest North to buy inventory?',answer:'No. The Launch stream excludes retail businesses and inventory. The Grow stream also lists consumer-facing retail among its exclusions. A Northern Ontario address is not sufficient.'},
+      {question:'Can I start my storefront renovation before the City approves it?',answer:'No. For the core-area façade grant the City requires prior approval. Ask Planning Services to confirm the address and submit photos, drawings and two cost estimates first.'},
+      {question:'Is Starter Company Plus a guaranteed payment?',answer:'No. The local centre evaluates a business plan and pitch. Its 2026 application round is closed; check the provider for the next intake.'}
     ]
   },
 

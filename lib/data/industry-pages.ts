@@ -33,8 +33,10 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "sred-tax-credit",
       "irap-grant",
       "cdap",
+      "canexport",
       "mitacs-accelerate",
       "nsf-sbir",
+      "us-step-grant",
       "california-competes-tax-credit",
       "new-york-step",
       "ohio-tech-cred",
@@ -135,9 +137,17 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "ontario-hiring-grant",
       "alberta-innovation-grant",
+      "irap-grant",
       "sred-tax-credit",
+      "csbfp",
+      "bdc-growth-loan",
+      "canexport",
       "cdap",
       "sif",
+      "sba-504",
+      "sba-7a-loans",
+      "us-step-grant",
+      "usda-reap",
       "texas-enterprise-fund",
       "california-competes-tax-credit",
       "ohio-tech-cred",
@@ -186,9 +196,12 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Decarbonize farming operations and adopt smart sensors by stacking provincial CAP streams and federal clean-tech funding.",
     "programIds": [
       "sustainable-cap",
+      "canexport",
+      "bdc-growth-loan",
       "usda-reap",
       "mitacs-accelerate",
       "nsf-sbir",
+      "sba-7a-loans",
       "alberta-innovation-grant"
     ],
     "quickFacts": {
@@ -237,6 +250,9 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "nsf-sbir",
       "sred-tax-credit",
       "mitacs-accelerate",
+      "csbfp",
+      "bdc-growth-loan",
+      "sba-7a-loans",
       "quebec-innovation-tax-credit",
       "alberta-innovation-grant"
     ],
@@ -285,9 +301,12 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "doe-clean-energy",
       "usda-reap",
       "nsf-sbir",
+      "sba-504",
       "sustainable-cap",
       "sred-tax-credit",
+      "irap-grant",
       "mitacs-accelerate",
+      "csbfp",
       "sif"
     ],
     "quickFacts": {
@@ -332,8 +351,13 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Explore regional small business incentives, point-of-sale digitization grants, and kitchen worker retraining subsidies.",
     "subtext": "Deploy advanced digital inventory systems and train chefs with local regional support.",
     "programIds": [
+      "csbfp",
+      "bdc-growth-loan",
       "cdap",
       "ontario-hiring-grant",
+      "sba-7a-loans",
+      "sba-504",
+      "usda-reap",
       "new-york-step",
       "ohio-tech-cred"
     ],
@@ -378,8 +402,14 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Promote international web expansion, localized advertising, and ecommerce logistics integration using government grants.",
     "subtext": "Expand sales globally by claiming international translation fees and online ad spend matching.",
     "programIds": [
-      "cdap",
+      "csbfp",
+      "bdc-growth-loan",
       "canexport",
+      "cdap",
+      "sba-7a-loans",
+      "sba-504",
+      "us-step-grant",
+      "usda-reap",
       "new-york-step",
       "ontario-hiring-grant",
       "ohio-tech-cred"
@@ -472,6 +502,12 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Adopt advanced building information modeling (BIM) software and subsidize apprentice training costs.",
     "programIds": [
       "ontario-hiring-grant",
+      "csbfp",
+      "bdc-growth-loan",
+      "sred-tax-credit",
+      "irap-grant",
+      "sba-504",
+      "sba-7a-loans",
       "ohio-tech-cred",
       "cdap",
       "sif",
@@ -522,8 +558,14 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "irap-grant",
+      "csbfp",
+      "bdc-growth-loan",
       "cdap",
-      "canexport"
+      "canexport",
+      "sba-7a-loans",
+      "sba-504",
+      "us-step-grant",
+      "doe-clean-energy"
     ],
     "quickFacts": {
       "fundingRange": "$20,000 – $350,000",
@@ -756,8 +798,13 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Fund game engine development, music recording, and digital effects with specialized tax credits.",
     "programIds": [
       "sred-tax-credit",
+      "csbfp",
+      "bdc-growth-loan",
+      "mitacs-accelerate",
       "cdap",
-      "canexport"
+      "canexport",
+      "sba-7a-loans",
+      "us-step-grant"
     ],
     "quickFacts": {
       "fundingRange": "$25,000 – $1,000,000+",
@@ -803,8 +850,13 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "irap-grant",
+      "ontario-hiring-grant",
+      "csbfp",
       "cdap",
-      "mitacs-accelerate"
+      "mitacs-accelerate",
+      "nsf-sbir",
+      "sba-growth-accelerator",
+      "sba-7a-loans"
     ],
     "quickFacts": {
       "fundingRange": "$15,000 – $300,000",
@@ -1452,8 +1504,13 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Subsidize factory modernization and green fuel upgrades with BC provincial clean-tech allocations.",
     "programIds": [
       "sred-tax-credit",
+      "csbfp",
+      "bdc-growth-loan",
+      "mitacs-accelerate",
       "cdap",
-      "canexport"
+      "canexport",
+      "sba-7a-loans",
+      "us-step-grant"
     ],
     "quickFacts": {
       "fundingRange": "$30,000 – $300,000",

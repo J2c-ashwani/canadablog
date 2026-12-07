@@ -1,8 +1,9 @@
 import { format, addDays } from "date-fns";
 
-// Base start date for the pSEO drip campaign (March 5, 2026)
+// Base start date for the pSEO drip campaign (March 5, 2026, completed through November 28, 2026)
 const DRIP_START_DATE = new Date("2026-03-05T00:00:00Z");
-const PAGES_PER_DAY = 20;
+const PAGES_PER_DAY = 24;
+const MAX_DRIP_DATE = new Date("2026-11-28T00:00:00Z");
 
 export type PseoPage = {
     provinceSlug: string;
@@ -2535,8 +2536,9 @@ export function getAllPseoPages(): PseoPage[] {
         for (const industry of INDUSTRIES) {
 
 
-            // Calculate pub date based on counter
-            const itemPubDate = addDays(DRIP_START_DATE, dayOffset);
+            // Calculate pub date based on counter, never exceeding completed rollout date
+            const rawPubDate = addDays(DRIP_START_DATE, dayOffset);
+            const itemPubDate = rawPubDate > MAX_DRIP_DATE ? MAX_DRIP_DATE : rawPubDate;
             const isPublished = itemPubDate <= now;
 
             pages.push({

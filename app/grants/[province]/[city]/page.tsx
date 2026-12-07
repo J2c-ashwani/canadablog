@@ -103,7 +103,7 @@ export default async function CityGrantHubPage({ params }: CityPageProps) {
                   {city.pageCount} industry grant pages
                 </Badge>
                 <span className="text-[10px] text-gray-500 font-bold bg-gray-150 px-2.5 py-1 rounded border border-gray-250 uppercase tracking-wider">
-                  Last Reviewed: July 2026
+                  Updated: December 2026
                 </span>
               </div>
               <h1 className="max-w-4xl text-4xl font-bold tracking-normal text-gray-950 md:text-5xl">
@@ -144,9 +144,11 @@ export default async function CityGrantHubPage({ params }: CityPageProps) {
           <section className="py-12 bg-white border-b border-gray-100">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-5xl">
-                <h2 className="text-2xl font-bold text-gray-950 mb-3">Provincial Programs Available in {city.cityName}</h2>
+                <h2 className="text-2xl font-bold text-gray-950 mb-3">
+                  {['on','bc','ab','qc','mb','sk','ns','nl','nb','pe'].includes(province.provinceSlug.toLowerCase()) ? 'Provincial' : 'State'} Programs Available in {city.cityName}
+                </h2>
                 <p className="text-sm text-gray-600 mb-6 leading-relaxed">
-                  These state-level and provincial grant programs are active and open to qualified businesses operating in the {city.cityName} area:
+                  These {['on','bc','ab','qc','mb','sk','ns','nl','nb','pe'].includes(province.provinceSlug.toLowerCase()) ? 'provincial' : 'state-level'} grant and financing programs are active for qualified businesses operating in the {city.cityName} area:
                 </p>
                 <div className="grid gap-6 md:grid-cols-3">
                   {topPrograms.map((prog, idx) => (

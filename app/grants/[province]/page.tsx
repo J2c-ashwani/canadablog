@@ -154,7 +154,7 @@ export default async function ProvinceGrantHubPage({ params }: ProvincePageProps
                   {province.cityCount} cities and {province.pageCount} grant pages
                 </Badge>
                 <span className="text-[10px] text-gray-500 font-bold bg-gray-150 px-2.5 py-1 rounded border border-gray-250 uppercase tracking-wider">
-                  Last Reviewed: July 2026 | Updated Monthly
+                  Updated: December 2026
                 </span>
               </div>
               <h1 className="max-w-4xl text-4xl font-bold tracking-normal text-gray-950 md:text-5xl">

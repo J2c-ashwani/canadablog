@@ -11,7 +11,7 @@ import { generatePseoSchema } from '@/lib/seo';
 import { GrantCalculator } from '@/components/calculator/GrantCalculator';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { Shield, BookOpen, CheckCircle, Clock, ChevronRight, MapPin, ArrowRight, Layers } from 'lucide-react';
+import { Shield, BookOpen, CheckCircle, ChevronRight, MapPin, ArrowRight, Layers } from 'lucide-react';
 import Link from 'next/link';
 import EEATBadge from '@/components/blog/EEATBadge';
 import ShortAnswerBox from '@/components/blog/ShortAnswerBox';
@@ -23,24 +23,12 @@ import { CURATED_CANADA_DEEP_DIVES } from '@/lib/pseo-curated-content';
 import { spinParagraph, shuffleArray } from '@/lib/pseo-rewriter';
 import { generatePseoMetadata } from '@/lib/seo/pseo-metadata';
 import RegionalFundingShowcase from '@/components/pseo/RegionalFundingShowcase';
-import PseoMasterclass from '@/components/pseo/PseoMasterclass';
 import RelatedPseoLinks from '@/components/pseo/RelatedPseoLinks';
-import { composePseoBlocks, BlockIntent } from '@/lib/pseo-engine/composer';
-import AnchorBlock from '@/components/pseo/blocks/AnchorBlock';
-import FundingRealityCheck from '@/components/pseo/blocks/FundingRealityCheck';
-import BestEntryStrategy from '@/components/pseo/blocks/BestEntryStrategy';
-import DisqualifiersList from '@/components/pseo/blocks/DisqualifiersList';
-import WhoWinsMatrix from '@/components/pseo/blocks/WhoWinsMatrix';
 import FundingDensitySnapshot from '@/components/pseo/blocks/FundingDensitySnapshot';
-import LocalBrokerStrategy from '@/components/pseo/blocks/LocalBrokerStrategy';
 import NearbyAlternatives from '@/components/pseo/blocks/NearbyAlternatives';
-import FundingDecisionTree from '@/components/pseo/blocks/FundingDecisionTree';
-import LocalAdvantageHack from '@/components/pseo/blocks/LocalAdvantageHack';
-import WhoShouldLeave from '@/components/pseo/blocks/WhoShouldLeave';
-import KeyLocalInstitutions from '@/components/pseo/blocks/KeyLocalInstitutions';
 import InsiderInsightQuotes from '@/components/pseo/blocks/InsiderInsightQuotes';
-import MicroFAQ from '@/components/pseo/blocks/MicroFAQ';
-import LocalResourceHub from '@/components/pseo/LocalResourceHub';
+import LocalCityFundingBrief from '@/components/pseo/LocalCityFundingBrief';
+import { buildCityFundingBrief } from '@/lib/pseo-engine/local-city-context';
 import { OrganicProductLadder } from '@/components/products/OrganicProductLadder';
 import { CohortApplicationPlaybook, CohortResourceHub, CohortTrustBlocks } from '@/components/pseo/SearchDistributionCohort';
 import {
@@ -52,6 +40,8 @@ import {
 import { getUnindexedRevivalProfile, type LocalRevivalProfile } from '@/lib/pseo-engine/unindexedRevivalCohort';
 import LocalFundingIntelligence from '@/components/pseo/LocalFundingIntelligence';
 import ProgramEvidence from '@/components/pseo/ProgramEvidence';
+import { getLocalIndexingGuide } from '@/lib/pseo-engine/local-indexing-pilot';
+import { verifiedDateDefects } from '@/lib/pseo-engine/editorial-dates';
 import { getPseoProgramEvidence, getPseoResearchFaqs } from '@/lib/pseo-engine/program-evidence';
 
 const CANADIAN_REGION_SLUGS = new Set(['on', 'bc', 'ab', 'qc', 'mb', 'sk', 'ns', 'nl', 'nb', 'pe']);
@@ -619,15 +609,7 @@ function UsPseoGrantContent({
                     regionType={regionType}
                     isCanada={false}
                 />
-            ) : (
-                <PseoMasterclass
-                    industryName={page.industryName}
-                    cityName={page.cityName}
-                    provinceName={page.provinceName}
-                    regionType={regionType}
-                    countryName={countryName}
-                />
-            )}
+            ) : null}
 
             <div className="mt-16">
                 <EligibleCheck jurisdiction="US" />
@@ -683,40 +665,46 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
     const countryName = getCountryName(page.provinceSlug);
     const stateDetail = isCanada ? undefined : getStateDetailBySlugOrAbbreviation(page.provinceSlug);
     const rolloutPath = getPseoSearchDistributionPath(page.provinceSlug, page.citySlug, page.industrySlug);
+    const localGuide = getLocalIndexingGuide(rolloutPath);
+    const suppressScheduledDate = Boolean(localGuide)
+        || verifiedDateDefects.has(rolloutPath)
+        || (page.publishedAt ? Date.parse(page.publishedAt) > Date.parse('2026-12-07T23:59:59Z') : true);
     const verifiedCohort = isSearchDistributionCohortPath(rolloutPath);
     const unindexedRevivalProfile = getUnindexedRevivalProfile(rolloutPath);
     const programEvidence = getPseoProgramEvidence(page, getAllPrograms());
+    const cityBrief = buildCityFundingBrief(page, stateDetail);
     const researchFaqs = getPseoResearchFaqs(page);
-    const visibleFaqs = unindexedRevivalProfile?.faqs?.length ? unindexedRevivalProfile.faqs : researchFaqs;
+    const visibleFaqs = unindexedRevivalProfile?.faqs?.length
+        ? unindexedRevivalProfile.faqs
+        : !isCanada && stateDetail?.faqs?.length
+            ? [
+                researchFaqs[0],
+                researchFaqs[1],
+                ...stateDetail.faqs.slice(0, 2).map((f) => ({ question: f.question, answer: f.answer })),
+              ].filter(Boolean)
+            : researchFaqs.slice(0, 3);
 
     const schema = generatePseoSchema(
         page.cityName,
         page.provinceName,
         page.industryName,
         `https://www.fsidigital.ca/grants/${page.provinceSlug}/${page.citySlug}/${page.industrySlug}`,
-        page.publishedAt,
+        suppressScheduledDate ? undefined : page.publishedAt,
         countryName,
         visibleFaqs
     );
 
-    const shortAnswerContent = `Funding for ${page.industryName.toLowerCase()} in ${page.cityName}, ${page.provinceName} depends on your project, legal structure, eligible costs, and the current intake—not your city alone. `
-        + (programEvidence.records.length
-            ? `Our sector research list includes ${programEvidence.records.slice(0, 2).map(p => `${p.name} (${p.fundingType.toLowerCase()}; directory status: ${p.status.toLowerCase()})`).join(' and ')}. `
-            : `Use the regional resources and project checklist below to identify suitable programs. `)
-        + `Check official rules before spending or applying; a loan, tax credit, and grant are different forms of support.`;
+    const shortLeadPrograms = programEvidence.records.length
+        ? programEvidence.records.slice(0, 2).map(p => `${p.name} (${p.fundingType.toLowerCase()}; ${p.status.toLowerCase()})`).join(' and ')
+        : cityBrief.industryLocalPrograms.length
+            ? cityBrief.industryLocalPrograms.slice(0, 2).map(p => `${p.name} (${p.fundingType.toLowerCase()})`).join(' and ')
+            : '';
 
-    // --- PHASE 4 COMPOSER LOGIC ---
-    const intents: BlockIntent[] = ['informational', 'transactional', 'comparative'];
-    const assignedIntent = intents[(page.citySlug.length + page.provinceSlug.length + page.industrySlug.length) % 3];
-
-    const blocksData = composePseoBlocks({
-        tier: (page.tier as any) || 'C',
-        industrySlug: page.industrySlug,
-        citySlug: page.citySlug,
-        cityName: page.cityName,
-        stateSlug: page.provinceSlug,
-        intent: assignedIntent
-    });
+    const shortAnswerContent = `${page.industryName} businesses operating in ${page.cityName}, ${page.provinceName} can evaluate funding across ${cityBrief.regionalAgencyName}, ${cityBrief.primaryAuthorityName}, and federal channels. `
+        + (shortLeadPrograms
+            ? `Priority programs to review first include ${shortLeadPrograms}. `
+            : `${cityBrief.cityProfileSummary} `)
+        + `Confirm whether support is a non-repayable grant, tax credit, or guaranteed loan before incurring project costs.`;
 
     const matchedPrograms = [...programEvidence.open, ...programEvidence.upcoming];
     
@@ -779,7 +767,9 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
                     {/* Author Badge */}
                     <div className="mb-4">
-                        <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date={new Date(page.publishedAt).toISOString().split('T')[0]} />
+                        {suppressScheduledDate
+                            ? <span className="text-sm text-slate-600">FSI Digital funding research</span>
+                            : <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date={new Date(page.publishedAt).toISOString().split('T')[0]} />}
                     </div>
 
                     {/* Above-the-fold Interactive Calculator Intake Hook */}
@@ -791,14 +781,14 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                             defaultProvinceLabel={`${countryName} — ${page.provinceName}`}
                             defaultIndustry={page.industrySlug}
                             headline={
-                                unindexedRevivalProfile
+                                localGuide ? `Check project fit in ${page.cityName}` : unindexedRevivalProfile
                                     ? `Check ${page.cityName} ${page.industryName} Eligibility (${unindexedRevivalProfile.programs.length} Programs)`
                                     : verifiedCohort
                                         ? `Compare Funding Routes for ${page.industryName} in ${page.cityName}`
                                         : `Match ${page.industryName} Grants in ${page.cityName} (60s)`
                             }
                             description={
-                                unindexedRevivalProfile
+                                localGuide ? 'Select your project goal to continue to the free assessment.' : unindexedRevivalProfile
                                     ? `Calculate your funding readiness score across ${unindexedRevivalProfile.regionalAgency}, provincial, and federal programs.`
                                     : verifiedCohort
                                         ? `Pre-filled for ${page.cityName}, ${page.provinceName}: pick your funding goal to organize federal and ${regionType} paths.`
@@ -833,55 +823,37 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     {/* SHORT ANSWER — Hero placement, Direct Question as H1 per EEAT Guidelines */}
                     <div className="mt-8 mb-8">
                         <ShortAnswerBox
-                            question={shortAnswerQuestion}
-                            content={shortAnswerContent}
+                            question={localGuide?.question ?? shortAnswerQuestion}
+                            content={localGuide?.answer ?? shortAnswerContent}
                             isH1={true}
                         />
                     </div>
 
-                    {/* Local Resource Hub — Authentic Local Data and Support Channels */}
-                    {verifiedCohort ? (
-                        <CohortResourceHub
-                            cityName={page.cityName}
-                            provinceName={page.provinceName}
-                            industryName={page.industryName}
-                            regionType={regionType}
-                            isCanada={isCanada}
-                            researchRouteCount={activeProgramsCount}
-                        />
-                    ) : (
-                        <LocalResourceHub
-                            cityName={page.cityName}
-                            provinceName={page.provinceName}
-                            provinceSlug={page.provinceSlug}
-                            industryName={page.industryName}
-                            industrySlug={page.industrySlug}
-                            isCanada={isCanada}
-                            activeProgramsCount={activeProgramsCount}
-                        />
-                    )}
+                        {localGuide ? null : verifiedCohort ? (
+                            <CohortResourceHub
+                                cityName={page.cityName}
+                                provinceName={page.provinceName}
+                                industryName={page.industryName}
+                                regionType={regionType}
+                                isCanada={isCanada}
+                                researchRouteCount={activeProgramsCount}
+                            />
+                        ) : null}
                     
-                    {/* PHASE 4: Dynamic Composed Blocks Render Output */}
-                    <div className="mt-12 mb-8">
-                        {blocksData.map((block, idx) => {
-                            switch (block.type) {
-                                case 'AnchorBlock': return <AnchorBlock key={idx} {...block.props} />;
-                                case 'FundingRealityCheck': return <FundingRealityCheck key={idx} {...block.props} />;
-                                case 'BestEntryStrategy': return <BestEntryStrategy key={idx} {...block.props} />;
-                                case 'DisqualifiersList': return <DisqualifiersList key={idx} {...block.props} />;
-                                case 'WhoWinsMatrix': return <WhoWinsMatrix key={idx} />;
-                                case 'FundingDensitySnapshot': return <FundingDensitySnapshot key={idx} programs={programEvidence.records} />;
-                                case 'LocalBrokerStrategy': return <LocalBrokerStrategy key={idx} />;
-                                case 'NearbyAlternatives': return <NearbyAlternatives key={idx} {...block.props} />;
-                                case 'FundingDecisionTree': return <FundingDecisionTree key={idx} />;
-                                case 'LocalAdvantageHack': return <LocalAdvantageHack key={idx} />;
-                                case 'WhoShouldLeave': return <WhoShouldLeave key={idx} />;
-                                case 'KeyLocalInstitutions': return <KeyLocalInstitutions key={idx} />;
-                                case 'InsiderInsightQuotes': return <InsiderInsightQuotes key={idx} />;
-                                case 'MicroFAQ': return <MicroFAQ key={idx} {...block.props} />;
-                                default: return null;
-                            }
-                        })}
+                    {/* Factual Research Context & Regional Navigation */}
+                    <div className="mt-10 mb-8 space-y-6">
+                        {!localGuide && (
+                            <>
+                                <FundingDensitySnapshot programs={programEvidence.records} />
+                                <InsiderInsightQuotes />
+                                <NearbyAlternatives
+                                    currentTier={(page.tier as any) || 'C'}
+                                    stateSlug={page.provinceSlug}
+                                    industrySlug={page.industrySlug}
+                                    currentCitySlug={page.citySlug}
+                                />
+                            </>
+                        )}
                         {verifiedCohort && (
                             <CohortTrustBlocks
                                 cityName={page.cityName}
@@ -901,12 +873,16 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     <nav aria-label="Table of contents">
                         <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-gray-600">
                             <li className="text-gray-400 font-semibold text-xs uppercase tracking-wide">Jump to:</li>
-                            <li><a href="#landscape" className="hover:text-green-600 transition-colors">Landscape</a></li>
-                            <li><a href="#top-programs" className="hover:text-green-600 transition-colors">Top Programs</a></li>
+                            {localGuide ? <>
+                                <li><a href="#local-options">Official options</a></li>
+                                <li><a href="#local-checklist">What to prepare</a></li>
+                            </> : <>
+                            <li><a href="#landscape" className="hover:text-green-600 transition-colors">Local Strategy</a></li>
+                            <li><a href="#program-evidence" className="hover:text-green-600 transition-colors">Matched Programs</a></li>
                             <li><a href="#capital-stacking" className="hover:text-green-600 transition-colors">Capital Stacking</a></li>
                             <li><a href="#tax-implications" className="hover:text-green-600 transition-colors">Tax Strategy</a></li>
-                            <li><a href="#expert-framework" className="hover:text-green-600 transition-colors">Application Framework</a></li>
-                            <li><a href="#disqualifiers" className="hover:text-green-600 transition-colors">Disqualifiers</a></li>
+                            <li><a href="#disqualifiers" className="hover:text-green-600 transition-colors">Readiness Rules</a></li>
+                            </>}
                             <li><a href="#calculator" className="hover:text-green-600 transition-colors">Calculator</a></li>
                         </ul>
                     </nav>
@@ -922,89 +898,119 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
                         {/* Deep Contextual Content */}
                         {(() => {
+                            if (localGuide) return <>
+                                <section id="local-options" className="space-y-6">
+                                    <h2 className="text-2xl font-bold">Where to start in {page.cityName}</h2>
+                                    {localGuide.routes.map(route => <article key={route.name} className="space-y-2">
+                                        <h3 className="text-xl font-semibold">{route.name}</h3>
+                                        <p>{route.detail}</p>
+                                        <a className="text-emerald-800 underline" href={route.url}>{route.source}</a>
+                                    </article>)}
+                                </section>
+                                <section id="local-checklist" className="space-y-2">
+                                    <h2 className="text-2xl font-bold">What to prepare before you apply</h2>
+                                    <p>{localGuide.checklist}</p>
+                                </section>
+                                <OrganicProductLadder surface="grants-city-industry" context={getSearchDistributionContext(page.provinceSlug, page.citySlug, page.industrySlug)} />
+                                <AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_IN_CONTENT_HORIZONTAL!} adFormat="horizontal" style={{ minHeight: '120px', width: '100%' }} />
+                                <EligibleCheck jurisdiction={isCanada ? 'CA' : 'US'} />
+                            </>;
                             if (!isCanada) {
+                                const sectorStrategy = US_INDUSTRY_SHORT_ANSWERS[page.industrySlug]?.(page.cityName, page.provinceName, stateDetail);
                                 return (
-                                    <UsPseoGrantContent
-                                        page={page}
-                                        stateDetail={stateDetail}
-                                        regionType={regionType}
-                                        countryName={countryName}
-                                        verifiedCohort={verifiedCohort}
-                                        cohortProfile={unindexedRevivalProfile}
-                                    />
+                                    <>
+                                        {unindexedRevivalProfile && (
+                                            <LocalFundingIntelligence profile={unindexedRevivalProfile} />
+                                        )}
+
+                                        <LocalCityFundingBrief
+                                            cityName={page.cityName}
+                                            provinceName={page.provinceName}
+                                            industryName={page.industryName}
+                                            brief={cityBrief}
+                                        />
+
+                                        {sectorStrategy && (
+                                            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+                                                <h2 className="text-xl font-bold text-slate-900 mb-3">
+                                                    Federal &amp; Sector Strategy for {page.cityName} {page.industryName}
+                                                </h2>
+                                                <p className="text-slate-700 leading-relaxed">{sectorStrategy}</p>
+                                            </div>
+                                        )}
+
+                                        <RegionalFundingShowcase
+                                            cityName={page.cityName}
+                                            provinceName={page.provinceName}
+                                            provinceSlug={page.provinceSlug}
+                                            industryName={page.industryName}
+                                            industrySlug={page.industrySlug}
+                                            isCanada={false}
+                                            stateDetail={stateDetail}
+                                        />
+
+                                        <OrganicProductLadder
+                                            surface="grants-city-industry"
+                                            context={getSearchDistributionContext(page.provinceSlug, page.citySlug, page.industrySlug)}
+                                        />
+
+                                        <div className="my-8">
+                                            <AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_IN_CONTENT_HORIZONTAL!} adFormat="horizontal" style={{ minHeight: '120px', width: '100%' }} />
+                                        </div>
+
+                                        {verifiedCohort && (
+                                            <CohortApplicationPlaybook
+                                                industryName={page.industryName}
+                                                cityName={page.cityName}
+                                                provinceName={page.provinceName}
+                                                regionType={regionType}
+                                                isCanada={false}
+                                            />
+                                        )}
+
+                                        <div className="mt-12">
+                                            <EligibleCheck jurisdiction="US" />
+                                        </div>
+                                    </>
                                 );
                             }
-
-                            const isCohortPage = Boolean(unindexedRevivalProfile);
-                            const renderCaParagraph = (text: string, blockId: string) => {
-                                if (isCohortPage) return text;
-                                return spinParagraph(text, page.cityName, page.provinceName, page.industryName, blockId);
-                            };
 
                             const deepDive = verifiedCohort
                                 ? (CURATED_CANADA_DEEP_DIVES[page.industrySlug] || INDUSTRY_DEEP_DIVES[page.industrySlug])
                                 : INDUSTRY_DEEP_DIVES[page.industrySlug];
-                            // Graceful fallback for undiscovered slugs
                             if (!deepDive) return <div className="text-red-500 font-bold p-8">Error: Deep dive content not found for industry slug: {page.industrySlug}</div>;
 
                             return (
                                 <>
-                                    {/* If Unindexed Revival Cohort, Inject Local Funding Intelligence Module First */}
                                     {unindexedRevivalProfile && (
                                         <LocalFundingIntelligence profile={unindexedRevivalProfile} />
                                     )}
 
-                                    {/* Landscape */}
-                                    <div id="landscape" className="prose prose-lg text-gray-700 max-w-none">
-                                        <h2 className="text-3xl font-bold text-gray-900 mb-6">{deepDive.landscape.title}</h2>
-                                        {deepDive.landscape.content.map((p, i) => {
-                                            const spunP = renderCaParagraph(p, `landscape-${i}`);
-                                            return <p key={i} className={i === 0 ? "lead text-xl text-gray-800" : ""}>{spunP}</p>;
-                                        })}
-                                    </div>
+                                    <LocalCityFundingBrief
+                                        cityName={page.cityName}
+                                        provinceName={page.provinceName}
+                                        industryName={page.industryName}
+                                        brief={cityBrief}
+                                    />
 
-                                    {/* Anatomy of Top Programs */}
-                                    <div id="top-programs" className="mt-12">
-                                        <h2 className="text-3xl font-bold text-gray-900 mb-4">{deepDive.anatomy.title}</h2>
-                                        <p className="text-xl text-gray-700 mb-8">{renderCaParagraph(deepDive.anatomy.introduction, 'anatomy-intro')}</p>
-                                        <div className="space-y-6">
-                                            {shuffleArray(deepDive.anatomy.programs, `programs-${page.cityName}`).map((prog, idx) => (
-                                                <div key={idx} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                                                    <div className="flex items-start">
-                                                        <div className="bg-blue-100 p-3 rounded-lg mr-4 mt-1">
-                                                            <BookOpen className="w-6 h-6 text-blue-600" />
-                                                        </div>
-                                                        <div>
-                                                            <h3 className="text-2xl font-bold text-gray-900 mb-3">{prog.name}</h3>
-                                                            <p className="text-gray-700 leading-relaxed text-lg mb-6">{renderCaParagraph(prog.description, `prog-desc-${idx}`)}</p>
-                                                            
-                                                            <div className="bg-red-50 border-l-4 border-red-500 p-5 mb-5 rounded-r-md">
-                                                                <h4 className="font-bold text-red-900 mb-3 flex items-center gap-2">
-                                                                    <Shield className="w-5 h-5" /> Critical Disqualifiers
-                                                                </h4>
-                                                                <ul className="list-disc pl-5 text-red-800 space-y-2">
-                                                                    {shuffleArray(prog.disqualifiers, `dq-${page.cityName}-${idx}`).map((dq, dIdx) => (
-                                                                        <li key={dIdx}>{dq}</li>
-                                                                    ))}
-                                                                </ul>
-                                                            </div>
-                                                            <div className="bg-yellow-50 border border-yellow-300 p-5 rounded-md shadow-sm">
-                                                                <p className="text-yellow-900"><strong>💡 Insider Tip:</strong> {renderCaParagraph(prog.insiderTip, `tip-${idx}`)}</p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                    <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+                                        <h2 className="text-xl font-bold text-slate-900 mb-3">
+                                            Sector Disqualifiers &amp; Audit Notes for {page.cityName} {page.industryName}
+                                        </h2>
+                                        <ul className="list-disc pl-5 text-sm text-slate-700 space-y-2">
+                                            {deepDive.commonDisqualifiers.list.slice(0, 4).map((dq, idx) => (
+                                                <li key={idx}>{dq}</li>
                                             ))}
-                                        </div>
+                                        </ul>
                                     </div>
 
-                                    {/* Regional State / Provincial Funding Showcase for Local Differentiation */}
                                     <RegionalFundingShowcase
                                         cityName={page.cityName}
                                         provinceName={page.provinceName}
                                         provinceSlug={page.provinceSlug}
                                         industryName={page.industryName}
-                                        isCanada={isCanada}
+                                        industrySlug={page.industrySlug}
+                                        isCanada={true}
                                         stateDetail={stateDetail}
                                     />
 
@@ -1013,85 +1019,11 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                                         context={getSearchDistributionContext(page.provinceSlug, page.citySlug, page.industrySlug)}
                                     />
 
-                                    {/* In-Content Horizontal Ad */}
                                     <div className="my-8">
                                         <AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_IN_CONTENT_HORIZONTAL!} adFormat="horizontal" style={{ minHeight: '120px', width: '100%' }} />
                                     </div>
 
-                                    {/* Capital Stacking */}
-                                    <div id="capital-stacking" className="bg-gradient-to-br from-green-50 to-blue-50 border border-green-200 rounded-xl p-10 mt-12 shadow-sm">
-                                        <h2 className="text-3xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-                                            <span className="text-4xl">📚</span> {deepDive.stackingPlaybook.title}
-                                        </h2>
-                                        <div className="space-y-4 text-gray-800 text-lg leading-relaxed">
-                                            {deepDive.stackingPlaybook.content.map((p, i) => (
-                                                <p key={i}>{renderCaParagraph(p, `stack-${i}`)}</p>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Tax Implications */}
-                                    <div id="tax-implications" className="prose prose-lg text-gray-700 max-w-none mt-12 bg-white border border-gray-200 p-8 rounded-xl shadow-sm">
-                                        <h2 className="text-3xl font-bold text-gray-900 mb-6 border-b pb-4">{deepDive.taxImplications.title}</h2>
-                                        <div className="space-y-4">
-                                            {deepDive.taxImplications.content.map((p, i) => (
-                                                <p key={i} className="leading-relaxed">{renderCaParagraph(p, `tax-${i}`)}</p>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Expert Application Framework */}
-                                    <div id="expert-framework" className="mt-16">
-                                        <h2 className="text-4xl font-extrabold text-gray-900 mb-10">{deepDive.expertFramework.title}</h2>
-                                        <div className="space-y-10">
-                                            {deepDive.expertFramework.steps.map((step, idx) => (
-                                                <div key={idx} className="relative pl-12 border-l-4 border-primary pb-4">
-                                                    <div className="absolute -left-5 top-0 bg-primary text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-md ring-4 ring-white">
-                                                        {idx + 1}
-                                                    </div>
-                                                    <h3 className="text-2xl font-bold text-gray-900 mb-3 mt-1">{step.phase}</h3>
-                                                    <p className="text-gray-700 text-lg leading-relaxed">{renderCaParagraph(step.details, `framework-${idx}`)}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Disqualifiers */}
-                                    <div id="disqualifiers" className="bg-gray-50 border border-gray-200 rounded-xl p-10 mt-16 shadow-inner">
-                                        <h2 className="text-3xl font-bold text-gray-900 mb-8 flex items-center gap-3">
-                                            <Shield className="w-8 h-8 text-red-600" /> {deepDive.commonDisqualifiers.title}
-                                        </h2>
-                                        <ul className="space-y-4">
-                                            {shuffleArray(deepDive.commonDisqualifiers.list, `disq-${page.cityName}`).map((dq, idx) => (
-                                                <li key={idx} className="flex items-start gap-4">
-                                                    <div className="bg-red-100 p-1.5 rounded-full mt-1 shrink-0">
-                                                        <ChevronRight className="w-5 h-5 text-red-600" />
-                                                    </div>
-                                                    <span className="text-gray-800 text-lg font-medium">{dq}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    {/* Geographic Resources Hub */}
-                                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-8 mt-16 shadow-sm">
-                                        <h2 className="text-2xl font-bold text-blue-900 mb-4">{page.provinceName} Local Ecosystem Resources</h2>
-                                        <p className="text-blue-800 mb-6 font-medium">Local support centers and navigation agencies based near {page.cityName}:</p>
-                                        <div className="grid sm:grid-cols-2 gap-4">
-                                            {PROVINCE_RESOURCES[page.provinceSlug]?.map((res, i) => (
-                                                <a key={i} href={res.url} target="_blank" rel="noopener noreferrer" className="block bg-white p-4 rounded border border-blue-100 hover:border-blue-400 hover:shadow-md transition-all group">
-                                                    <h4 className="font-bold text-gray-900 group-hover:text-blue-700 mb-2">{res.name}</h4>
-                                                    <p className="text-sm text-gray-600">{res.description}</p>
-                                                </a>
-                                            )) || (
-                                                <p className="text-gray-600 italic">Central federal hubs coordinate funding navigation for the {page.provinceName} region.</p>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    
-                                    {/* SEO Word Count Expansion Module (Interaction Safe) */}
-                                    {verifiedCohort ? (
+                                    {verifiedCohort && (
                                         <CohortApplicationPlaybook
                                             industryName={page.industryName}
                                             cityName={page.cityName}
@@ -1099,18 +1031,9 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                                             regionType={regionType}
                                             isCanada={true}
                                         />
-                                    ) : (
-                                        <PseoMasterclass
-                                            industryName={page.industryName}
-                                            cityName={page.cityName}
-                                            provinceName={page.provinceName}
-                                            regionType={regionType}
-                                            countryName={countryName}
-                                        />
                                     )}
-                                    
-                                    {/* Eligibility Check Widget */}
-                                    <div className="mt-16">
+
+                                    <div className="mt-12">
                                         <EligibleCheck jurisdiction="CA" />
                                     </div>
                                 </>
@@ -1152,84 +1075,26 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
             <ProgramEvidence page={page} records={programEvidence.records} audienceNeedsSector={programEvidence.audienceNeedsSector} />
 
-            {/* Matched Programs & Stacking Comparisons Mesh Section */}
-            {matchedPrograms.length > 0 && (
-                <section className="bg-slate-50 border-t border-b border-gray-200 py-12 px-4">
-                    <div className="max-w-7xl mx-auto">
-                        <div className="text-center max-w-3xl mx-auto mb-10">
-                            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
-                                Matched Programs & Stacking Comparisons for {page.cityName} {page.industryName}
-                            </h3>
-                            <p className="text-slate-600 text-sm sm:text-base">
-                                {verifiedCohort
-                                    ? `Research currently open or upcoming database programs for ${page.industryName.toLowerCase()} in ${page.cityName}, and confirm availability on the official program page before applying.`
-                                    : `Explore detailed guides and side-by-side comparisons of the top government funding options available to ${page.industryName.toLowerCase()} in ${page.cityName}, ${page.provinceName}.`}
-                            </p>
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-8">
-                            {/* Matched Programs Card/List */}
-                            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-6">
-                                <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b pb-3">
-                                    <BookOpen className="w-5 h-5 text-emerald-600" />
-                                    Top Funding Program Guides
-                                </h4>
-                                <div className="space-y-4">
-                                    {matchedPrograms.slice(0, 4).map((prog) => (
-                                        <div key={prog.id} className="group relative p-4 rounded-xl border border-gray-100 bg-slate-50/50 hover:bg-slate-50 hover:border-emerald-300 transition-all">
-                                            <div className="flex justify-between items-start mb-1">
-                                                <h5 className="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 transition-colors">
-                                                    {prog.name}
-                                                </h5>
-                                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-white border px-2 py-0.5 rounded-full shrink-0 ml-2">
-                                                    {prog.fundingType}
-                                                </span>
-                                            </div>
-                                            <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-3">
-                                                {prog.description}
-                                            </p>
-                                            <Link 
-                                                href={`/programs/${prog.slug}`}
-                                                className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800"
-                                            >
-                                                Read Program Guide <ArrowRight className="w-3.5 h-3.5" />
-                                            </Link>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Stacking Comparisons Card/List */}
-                            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-6">
-                                <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b pb-3">
-                                    <Layers className="w-5 h-5 text-emerald-600" />
-                                    Side-by-Side Stacking Comparisons
-                                </h4>
-                                {matchedComparisons.length > 0 ? (
-                                    <div className="space-y-4">
-                                        {matchedComparisons.slice(0, 4).map((comp) => (
-                                            <div key={comp.slug} className="group relative p-4 rounded-xl border border-gray-100 bg-slate-50/50 hover:bg-slate-50 hover:border-emerald-300 transition-all">
-                                                <h5 className="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 transition-colors mb-1">
-                                                    {comp.title.split(':')[0] || comp.title}
-                                                </h5>
-                                                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-3">
-                                                    {comp.description}
-                                                </p>
-                                                <Link 
-                                                    href={`/compare/${comp.slug}`}
-                                                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800"
-                                                >
-                                                    Read Stacking Guide <ArrowRight className="w-3.5 h-3.5" />
-                                                </Link>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="text-slate-500 text-sm italic py-8 text-center bg-slate-50 rounded-xl border border-dashed">
-                                        No side-by-side comparison guides currently published for this sector stack. Check back soon.
-                                    </div>
-                                )}
-                            </div>
+            {!localGuide && matchedComparisons.length > 0 && (
+                <section className="bg-slate-50 border-t border-b border-gray-200 py-8 px-4">
+                    <div className="max-w-5xl mx-auto">
+                        <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2 mb-4">
+                            <Layers className="w-5 h-5 text-emerald-600" />
+                            Side-by-Side Stacking Comparisons for {page.cityName}
+                        </h3>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            {matchedComparisons.slice(0, 4).map((comp) => (
+                                <Link
+                                    key={comp.slug}
+                                    href={`/compare/${comp.slug}`}
+                                    className="group p-4 rounded-xl border border-gray-200 bg-white hover:border-emerald-400 transition-all flex items-center justify-between gap-3"
+                                >
+                                    <span className="font-bold text-slate-900 text-sm group-hover:text-emerald-700">
+                                        {comp.title.split(':')[0] || comp.title}
+                                    </span>
+                                    <ArrowRight className="w-4 h-4 text-emerald-700 shrink-0" />
+                                </Link>
+                            ))}
                         </div>
                     </div>
                 </section>

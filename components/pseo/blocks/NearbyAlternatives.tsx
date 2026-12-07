@@ -2,60 +2,107 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRightLeft } from 'lucide-react';
 import { getAllStateDetails } from '@/lib/data/stateDetails';
+import { getPseoCitySummaries, getPseoProvinceSummary } from '@/lib/pseo-data';
 
 interface Props {
   currentTier: 'A' | 'B' | 'C';
   stateSlug: string;
   anchorText?: string;
+  industrySlug?: string;
+  currentCitySlug?: string;
 }
+
+const CANADIAN_PROVINCE_SLUGS: Record<string, string> = {
+  on: 'ontario',
+  bc: 'british-columbia',
+  ab: 'alberta',
+  qc: 'quebec',
+  mb: 'manitoba',
+  sk: 'saskatchewan',
+  ns: 'nova-scotia',
+  nb: 'new-brunswick',
+};
 
 function toSlug(text: string): string {
   return text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
 }
 
-export default function NearbyAlternatives({ currentTier, stateSlug, anchorText }: Props) {
-  // Hard Internal Linking: 1 State Hub + 2 Tier A cities from the same state
-  const allStates = getAllStateDetails();
-  const currentState = allStates.find(s => s.slug === stateSlug);
-  
-  const tierACities = currentState?.cityGuides
-    ?.filter(c => c.tier === 'A')
-    ?.slice(0, 2) || [];
+export default function NearbyAlternatives({ currentTier, stateSlug, anchorText, industrySlug, currentCitySlug }: Props) {
+  const normSlug = stateSlug.toLowerCase();
+  const provinceMeta = getPseoProvinceSummary(normSlug);
+  const provCities = getPseoCitySummaries(normSlug)
+    .filter((c) => c.citySlug !== currentCitySlug)
+    .slice(0, 3);
 
-  // Also link to 1 related industry hub (different state)
-  const relatedState = allStates.find(s => s.slug !== stateSlug && s.cityGuides && s.cityGuides.length > 0);
+  const canadaProvincePath = CANADIAN_PROVINCE_SLUGS[normSlug];
+  if (canadaProvincePath || ['nl', 'pe'].includes(normSlug)) {
+    return (
+      <div className="bg-sky-50 border border-sky-200 p-6 rounded-xl mb-8">
+        <h3 className="text-lg font-bold text-sky-900 flex items-center gap-2 m-0 mb-3">
+          <ArrowRightLeft className="w-5 h-5 text-sky-600" />
+          Compare Regional {provinceMeta?.provinceName || ''} Funding Hubs
+        </h3>
+        <div className="space-y-2">
+          <Link href={`/grants/${normSlug}`} className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all">
+            <span className="font-semibold text-sky-700 text-sm">Full {provinceMeta?.provinceName || anchorText} grant directory &rarr;</span>
+          </Link>
+          {canadaProvincePath && (
+            <Link href={`/canada/${canadaProvincePath}`} className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all">
+              <span className="font-semibold text-sky-700 text-sm">{provinceMeta?.provinceName} provincial funding &amp; tax credit guide &rarr;</span>
+            </Link>
+          )}
+          {provCities.map((city) => (
+            <Link
+              key={city.citySlug}
+              href={industrySlug ? `/grants/${normSlug}/${city.citySlug}/${industrySlug}` : `/grants/${normSlug}/${city.citySlug}`}
+              className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all"
+            >
+              <span className="font-semibold text-sky-700 text-sm">Compare {city.cityName}, {normSlug.toUpperCase()} programs &rarr;</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const allStates = getAllStateDetails();
+  const currentState = allStates.find(s => s.abbreviation.toLowerCase() === normSlug || s.slug === normSlug);
+  const tierACities = currentState?.cityGuides
+    ?.filter(c => toSlug(c.city) !== currentCitySlug && c.tier === 'A')
+    ?.slice(0, 2) || provCities.slice(0, 2).map(c => ({ city: c.cityName, keyIndustries: [] as string[] }));
 
   return (
     <div className="bg-sky-50 border border-sky-200 p-6 rounded-xl mb-8">
       <h3 className="text-lg font-bold text-sky-900 flex items-center gap-2 m-0 mb-3">
         <ArrowRightLeft className="w-5 h-5 text-sky-600" />
-        Consider These Better-Funded Alternatives
+        Explore Nearby {currentState?.name || provinceMeta?.provinceName || ''} Funding Hubs
       </h3>
       {currentTier !== 'A' && (
         <p className="text-sm text-sky-800 mb-4">
-          Operating in a Tier {currentTier} zone means smaller discretionary funds. These nearby Tier A economic centers offer significantly more capital access:
+          Compare {provinceMeta?.provinceName || ''} state-level hubs and nearby metro corridors where regional agencies concentrate partner resources:
         </p>
       )}
       <div className="space-y-2">
-        {/* State Hub Link */}
+        <Link href={`/grants/${normSlug}`} className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all">
+          <span className="font-semibold text-sky-700 text-sm">Full {currentState?.name || provinceMeta?.provinceName || anchorText} directory &rarr;</span>
+        </Link>
         {currentState && (
           <Link href={`/usa/${currentState.slug}`} className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all">
-            <span className="font-semibold text-sky-700 text-sm">📍 Full {anchorText || `${currentState.name} grants`} guide →</span>
+            <span className="font-semibold text-sky-700 text-sm">{currentState.name} state grant overview &rarr;</span>
           </Link>
         )}
-        {/* Tier A City Links */}
         {tierACities.map((city, idx) => (
-          <Link key={idx} href={`/usa/${stateSlug}/${toSlug(city.city)}`} className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all">
-            <span className="font-semibold text-sky-700 text-sm">🏙️ {city.city} business incentives →</span>
-            <span className="block text-xs text-gray-500 mt-0.5">{city.keyIndustries?.slice(0, 3).join(', ')}</span>
+          <Link
+            key={idx}
+            href={`/grants/${normSlug}/${toSlug(city.city)}${industrySlug ? `/${industrySlug}` : ''}`}
+            className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all"
+          >
+            <span className="font-semibold text-sky-700 text-sm">{city.city} business funding guide &rarr;</span>
+            {city.keyIndustries && city.keyIndustries.length > 0 && (
+              <span className="block text-xs text-gray-500 mt-0.5">{city.keyIndustries.slice(0, 3).join(', ')}</span>
+            )}
           </Link>
         ))}
-        {/* Related State Link */}
-        {relatedState && (
-          <Link href={`/usa/${relatedState.slug}`} className="block p-3 bg-white rounded-lg border border-sky-100 hover:border-sky-300 hover:shadow-sm transition-all">
-            <span className="font-semibold text-sky-700 text-sm">🗺️ Compare with {relatedState.name} funding programs →</span>
-          </Link>
-        )}
       </div>
     </div>
   );

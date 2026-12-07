@@ -40,7 +40,7 @@ const PROVINCE_COHORT_LINKS: Record<string, Array<{ title: string; href: string;
       href: '/grants/on/thunder-bay/retail',
       city: 'Thunder Bay',
       sector: 'Retail & Main Street',
-      description: 'FedNor Northern Ontario development grants, NOHFC small business funds, and Thunder Bay CEDC vouchers.',
+      description: 'Check the City’s core-area storefront renovation rules, approval timing and the local Starter Company Plus intake.',
     },
   ],
   bc: [
@@ -213,6 +213,25 @@ export default function ProvincialCityMesh({ provinceSlug, provinceName }: Provi
             </div>
           ))}
         </div>
+
+        {cities.length > displayCities.length && (
+          <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5">
+            <h3 className="text-sm font-bold text-slate-900 mb-3">
+              All {provinceName} Municipal Grant Directories ({cities.length} Cities)
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {cities.map((city) => (
+                <Link
+                  key={city.citySlug}
+                  href={`/grants/${provinceSlug}/${city.citySlug}`}
+                  className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-colors"
+                >
+                  {city.cityName}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 2. Interactive Qualification Engine CTA */}

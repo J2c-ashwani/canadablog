@@ -27,12 +27,23 @@ export function getPseoResearchFaqs(page: PseoPage) {
 export function getPseoProgramEvidence(page: PseoPage, programs: ProgramDetails[]) {
   const country = canada.has(page.provinceSlug) ? 'Canada' : 'USA';
   const ids = new Set(industryDatabase[industryKeys[page.industrySlug]]?.programIds || []);
-  const records = programs.filter(p => {
-    if (p.country !== country || !ids.has(p.id)) return false;
-    const region = p.region.toLowerCase().trim();
-    return region === 'federal' || region === page.provinceSlug || region === page.provinceName.toLowerCase()
-      || (page.provinceSlug === 'nl' && region === 'newfoundland');
-  });
+  const statusRank: Record<string, number> = { Open: 0, Upcoming: 1, Paused: 2, Closed: 3 };
+  const records = programs
+    .filter(p => {
+      if (p.country !== country || !ids.has(p.id)) return false;
+      if (p.officialWebsite?.includes('gov.example')) return false;
+      const region = p.region.toLowerCase().trim();
+      return region === 'federal' || region === page.provinceSlug || region === page.provinceName.toLowerCase()
+        || (page.provinceSlug === 'nl' && region === 'newfoundland');
+    })
+    .sort((a, b) => {
+      const sa = statusRank[a.status] ?? 4;
+      const sb = statusRank[b.status] ?? 4;
+      if (sa !== sb) return sa - sb;
+      const aLocal = a.region.toLowerCase().trim() === 'federal' ? 1 : 0;
+      const bLocal = b.region.toLowerCase().trim() === 'federal' ? 1 : 0;
+      return aLocal - bLocal;
+    });
   return {
     records,
     open: records.filter(p => p.status === 'Open'),
