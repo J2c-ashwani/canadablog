@@ -266,31 +266,31 @@ const nextConfig = {
         ],
       },
       {
-        // Edge CDN Cache Shield for 6,150 pSEO routes (cached at Cloudflare/Vercel Edge for 30 days)
+        // Edge CDN Cache Shield for 6,150 pSEO routes (browser always revalidates deploys; edge caches 1h + SWR)
         source: '/grants/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=2592000, stale-while-revalidate=86400' },
+          { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=3600, must-revalidate, stale-while-revalidate=86400' },
         ],
       },
       {
-        // Edge CDN Cache Shield for blog guides (cached at Edge for 30 days)
+        // Edge CDN Cache Shield for blog guides (browser revalidates deploys; edge caches 1h + SWR)
         source: '/blog/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=2592000, stale-while-revalidate=86400' },
+          { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=3600, must-revalidate, stale-while-revalidate=86400' },
         ],
       },
       {
         // Edge CDN Cache Shield for USA state & city hubs
         source: '/usa/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=2592000, stale-while-revalidate=86400' },
+          { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=3600, must-revalidate, stale-while-revalidate=86400' },
         ],
       },
       {
         // Edge CDN Cache Shield for Canada hubs
         source: '/canada/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=2592000, stale-while-revalidate=86400' },
+          { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=3600, must-revalidate, stale-while-revalidate=86400' },
         ],
       },
       {

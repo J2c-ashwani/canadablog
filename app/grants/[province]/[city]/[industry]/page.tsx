@@ -1077,7 +1077,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     {/* T1-B: Mobile sticky CTA — always visible on mobile without scrolling.
                         The calculator is buried below 3,000+ words on mobile (grid stacks).
                         This anchor button floats at the bottom and scrolls directly to it. */}
-                    <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white border-t border-gray-200 shadow-2xl px-4 py-3 flex items-center gap-3">
+                    <div data-primary-cta="mobile-sticky-calculator" className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white border-t border-gray-200 shadow-2xl px-4 py-3 flex items-center gap-3">
                         <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-slate-900 truncate">Free Eligibility Check</p>
                             <p className="text-[10px] text-slate-500 truncate">See which programs match your business</p>

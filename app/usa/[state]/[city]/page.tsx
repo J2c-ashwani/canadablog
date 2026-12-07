@@ -237,14 +237,14 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
                     </header>
 
                     {/* Key Industries */}
-                    <section className="mb-12 bg-gray-50 p-6 rounded-xl">
+                    <section className="mb-12 bg-gray-50 p-4 sm:p-6 rounded-xl">
                         <h2 className="text-2xl font-bold mb-4 flex items-center">
                             <Briefcase className="w-6 h-6 mr-2 text-purple-600" />
                             Key Industries & Opportunities
                         </h2>
                         <div className="flex flex-wrap gap-2 mb-4">
                             {cityData.keyIndustries.map((industry, i) => (
-                                <Badge key={i} variant="secondary" className="text-base px-4 py-2 bg-white border border-gray-200 shadow-sm">
+                                <Badge key={i} variant="secondary" className="max-w-full whitespace-normal text-left text-sm sm:text-base px-3 sm:px-4 py-1.5 sm:py-2 bg-white border border-gray-200 shadow-sm">
                                     {industry}
                                 </Badge>
                             ))}

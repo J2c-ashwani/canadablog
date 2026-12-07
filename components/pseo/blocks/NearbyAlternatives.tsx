@@ -23,12 +23,30 @@ const CANADIAN_PROVINCE_SLUGS: Record<string, string> = {
   nb: 'new-brunswick',
 };
 
+const REVERSE_CANADA_PROVINCE_SLUGS: Record<string, string> = {
+  ontario: 'on',
+  'british-columbia': 'bc',
+  alberta: 'ab',
+  quebec: 'qc',
+  manitoba: 'mb',
+  saskatchewan: 'sk',
+  'nova-scotia': 'ns',
+  'new-brunswick': 'nb',
+  'newfoundland-and-labrador': 'nl',
+  'prince-edward-island': 'pe',
+};
+
 function toSlug(text: string): string {
   return text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
 }
 
 export default function NearbyAlternatives({ currentTier, stateSlug, anchorText, industrySlug, currentCitySlug }: Props) {
-  const normSlug = stateSlug.toLowerCase();
+  const rawSlug = stateSlug.toLowerCase();
+  const allStates = getAllStateDetails();
+  const currentState = allStates.find(s => s.abbreviation.toLowerCase() === rawSlug || s.slug === rawSlug);
+  const normSlug = REVERSE_CANADA_PROVINCE_SLUGS[rawSlug]
+    || currentState?.abbreviation?.toLowerCase()
+    || rawSlug;
   const provinceMeta = getPseoProvinceSummary(normSlug);
   const provCities = getPseoCitySummaries(normSlug)
     .filter((c) => c.citySlug !== currentCitySlug)
@@ -65,8 +83,6 @@ export default function NearbyAlternatives({ currentTier, stateSlug, anchorText,
     );
   }
 
-  const allStates = getAllStateDetails();
-  const currentState = allStates.find(s => s.abbreviation.toLowerCase() === normSlug || s.slug === normSlug);
   const tierACities = currentState?.cityGuides
     ?.filter(c => toSlug(c.city) !== currentCitySlug && c.tier === 'A')
     ?.slice(0, 2) || provCities.slice(0, 2).map(c => ({ city: c.cityName, keyIndustries: [] as string[] }));

@@ -79,8 +79,9 @@ export default function AdSlot({
     const tryPushAd = () => {
       if (adPushed.current) return true;
       const el = containerRef.current;
+      const insEl = el?.querySelector('ins') as HTMLElement | null;
       // Avoid AdSense TagError: No slot size for availableWidth=0 when wrapped inside hidden/collapsed containers (e.g. hidden lg:block on mobile)
-      if (!el || el.offsetParent === null || el.getBoundingClientRect().width < 50) {
+      if (!el || !insEl || el.offsetParent === null || el.getBoundingClientRect().width < 50 || insEl.getBoundingClientRect().width < 50) {
         return false;
       }
       try {
@@ -146,6 +147,7 @@ export default function AdSlot({
     >
       <ins
         className="adsbygoogle w-full h-full block"
+        style={{ display: 'block', width: '100%', minHeight: minHeightVal }}
         data-ad-client={publisherId}
         data-ad-slot={finalAdSlot}
         data-ad-format={adFormat}

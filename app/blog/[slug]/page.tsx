@@ -169,7 +169,7 @@ const RELATED_PATHS_CONFIG: Record<string, {
     stepType: "Comparison"
   },
   'sred-tax-credits-vs-cdap-canadian-founders': {
-    currentPathTitle: "SR&ED vs. CDAP Playbook",
+    currentPathTitle: "SR&ED vs. Post-CDAP Playbook",
     nextStepTitle: "IRAP vs. SR&ED Comparison",
     nextStepLink: "/blog/irap-vs-sred-difference-canada",
     nextStepDescription: "Review the exact math for stacking developer wages and advisory plans.",
@@ -405,7 +405,113 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // FAQ content remains visible on the page, but we avoid FAQ JSON-LD for grant/blog
   // content because it creates noisy Search Console validation without rich-result upside.
   const stripInlineSchemas = (html: string) =>
-    html.replace(/<script\s+type\s*=\s*["']application\/ld\+json["']\s*>[\s\S]*?<\/script>/gi, '');
+    html
+      .replace(/<script\s+type\s*=\s*["']application\/ld\+json["']\s*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<table\b[\s\S]*?<\/table>/gi, (tableHtml, offset, full) => {
+        const prefix = full.slice(Math.max(0, offset - 200), offset);
+        if (/overflow-x-auto/.test(prefix)) return tableHtml;
+        return `<div class="w-full overflow-x-auto my-6">${tableHtml}</div>`;
+      });
+
+  const CONTAINER_TAGS = new Set([
+    'div', 'section', 'article', 'aside', 'table', 'thead', 'tbody', 'tfoot',
+    'tr', 'ul', 'ol', 'blockquote', 'details', 'figure', 'dl'
+  ]);
+
+  const computeBalancedAdSplit = (htmlString: string, pCountOffset: number) => {
+    if (!htmlString) return { nodes: null, totalParagraphs: pCountOffset };
+
+    const tokenRe = /<\/?([a-z0-9-]+)(?:\s[^>]*)?>/gi;
+    const chunks: Array<{ html: string; adAfter?: 'p2' | 'p7' }> = [];
+    let depth = 0;
+    let pCount = pCountOffset;
+    let lastSlice = 0;
+    let pendingAd: 'p2' | 'p7' | null = null;
+    let injectedP2 = pCountOffset >= 2;
+    let injectedP7 = pCountOffset >= 7;
+
+    let match: RegExpExecArray | null;
+    while ((match = tokenRe.exec(htmlString)) !== null) {
+      const fullTag = match[0];
+      const tagName = match[1].toLowerCase();
+      const isClosing = fullTag.startsWith('</');
+      const isSelfClosing = /\/>$/.test(fullTag);
+
+      if (CONTAINER_TAGS.has(tagName) && !isSelfClosing) {
+        depth = isClosing ? Math.max(0, depth - 1) : depth + 1;
+      }
+
+      if (isClosing && tagName === 'p') {
+        pCount++;
+        if (pCount >= 2 && !injectedP2) pendingAd = 'p2';
+        else if (pCount >= 7 && !injectedP7) pendingAd = 'p7';
+      }
+
+      const endPos = match.index + fullTag.length;
+      if (pendingAd && depth === 0 && endPos < htmlString.length) {
+        chunks.push({ html: htmlString.slice(lastSlice, endPos), adAfter: pendingAd });
+        if (pendingAd === 'p2') injectedP2 = true;
+        if (pendingAd === 'p7') injectedP7 = true;
+        pendingAd = null;
+        lastSlice = endPos;
+      }
+    }
+
+    if (lastSlice < htmlString.length) {
+      chunks.push({ html: htmlString.slice(lastSlice) });
+    }
+
+    const result: React.ReactNode[] = [];
+    chunks.forEach((chunk, idx) => {
+      if (chunk.html) {
+        result.push(
+          <div
+            dangerouslySetInnerHTML={{ __html: chunk.html }}
+            key={`chunk-${pCountOffset}-${idx}`}
+            suppressHydrationWarning
+          />
+        );
+      }
+      if (chunk.adAfter === 'p2') {
+        result.push(
+          <div className="my-10 not-prose flex justify-center w-full" key={`ad-p2-${pCountOffset}-${idx}`}>
+            <AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_BLOG_PARAGRAPH_2!} adFormat="horizontal" style={{ minHeight: '120px', width: '100%' }} />
+          </div>
+        );
+      } else if (chunk.adAfter === 'p7') {
+        result.push(
+          <div className="my-10 not-prose flex justify-center w-full" key={`ad-p7-${pCountOffset}-${idx}`}>
+            <AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_BLOG_PARAGRAPH_7!} adFormat="rectangle" style={{ minHeight: '250px', width: '100%' }} />
+          </div>
+        );
+      }
+    });
+
+    return { nodes: result, totalParagraphs: pCount };
+  };
+
+  const findTopLevelH2SplitIndex = (html: string): number | undefined => {
+    const tokenRe = /<\/?([a-z0-9-]+)(?:\s[^>]*)?>/gi;
+    let depth = 0;
+    let topH2Indices: number[] = [];
+    let match: RegExpExecArray | null;
+    while ((match = tokenRe.exec(html)) !== null) {
+      const fullTag = match[0];
+      const tagName = match[1].toLowerCase();
+      const isClosing = fullTag.startsWith('</');
+      const isSelfClosing = /\/>$/.test(fullTag);
+      if (!isClosing && tagName === 'h2' && depth === 0) {
+        topH2Indices.push(match.index);
+      }
+      if (CONTAINER_TAGS.has(tagName) && !isSelfClosing) {
+        depth = isClosing ? Math.max(0, depth - 1) : depth + 1;
+      }
+    }
+    if (topH2Indices.length >= 2) {
+      return topH2Indices[Math.min(2, topH2Indices.length - 1)];
+    }
+    return undefined;
+  };
 
   const rawContent = await getBlogPostContent(slug) || '';
   const content = stripInlineSchemas(rawContent);
@@ -430,13 +536,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   let beforeCTA = content;
   let afterCTA = "";
   if (content) {
-    const h2Matches = [...content.matchAll(/<h2/gi)];
-    if (h2Matches.length >= 2) {
-      const splitIndex = h2Matches[Math.min(2, h2Matches.length - 1)].index;
-      if (splitIndex !== undefined) {
-        beforeCTA = content.substring(0, splitIndex);
-        afterCTA = content.substring(splitIndex);
-      }
+    const splitIndex = findTopLevelH2SplitIndex(content);
+    if (splitIndex !== undefined) {
+      beforeCTA = content.substring(0, splitIndex);
+      afterCTA = content.substring(splitIndex);
     }
   }
 
@@ -452,51 +555,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const faqSchema = fullPost.faq ? generateFAQSchema(fullPost.faq) : null;
   const relatedFundingLinks = sanitizeRelatedLinks(fullPost.relatedLinks, fullPost);
 
-  const renderContentWithAds = (htmlString: string, pCountOffset: number) => {
-    if (!htmlString) return { nodes: null, totalParagraphs: pCountOffset };
-    
-    // Split by </p> to count paragraphs
-    const blocks = htmlString.split('</p>');
-    const result = [];
-    
-    let currentChunk = "";
-    let pCount = pCountOffset;
-    
-    blocks.forEach((block, idx) => {
-      const isLast = idx === blocks.length - 1;
-      const htmlPart = isLast ? block : block + '</p>';
-      currentChunk += htmlPart;
-      
-      if (!isLast) pCount++;
-      
-  // Inject Ad after paragraph 2
-      if (pCount === 2 && !isLast) {
-        result.push(<div dangerouslySetInnerHTML={{ __html: currentChunk }} key={`chunk-${idx}`} suppressHydrationWarning />);
-        result.push(<div className="my-10 not-prose flex justify-center w-full" key="ad-p2"><AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_BLOG_PARAGRAPH_2!} adFormat="horizontal" style={{ minHeight: '120px', width: '100%' }} /></div>);
-        currentChunk = "";
-      }
-      
-      // Inject Ad after paragraph 7 for longer content
-      if (pCount === 7 && !isLast) {
-        result.push(<div dangerouslySetInnerHTML={{ __html: currentChunk }} key={`chunk-${idx}`} suppressHydrationWarning />);
-        result.push(<div className="my-10 not-prose flex justify-center w-full" key="ad-p7"><AdSlot adSlot={process.env.NEXT_PUBLIC_ADSENSE_BLOG_PARAGRAPH_7!} adFormat="rectangle" style={{ minHeight: '250px', width: '100%' }} /></div>);
-        currentChunk = "";
-      }
-    });
-    
-    if (currentChunk) {
-      result.push(<div dangerouslySetInnerHTML={{ __html: currentChunk }} key="chunk-final" suppressHydrationWarning />);
-    }
-    
-    return { nodes: result, totalParagraphs: pCount };
-  };
-
-  const beforeContentData = renderContentWithAds(beforeCTA, 0);
-  const afterContentData = renderContentWithAds(afterCTA, beforeContentData.totalParagraphs);
+  const beforeContentData = computeBalancedAdSplit(beforeCTA, 0);
+  const afterContentData = computeBalancedAdSplit(afterCTA, beforeContentData.totalParagraphs);
 
   return (
     <div
-      className="min-h-screen bg-white dark:bg-black"
+      className="min-h-screen overflow-x-clip bg-white dark:bg-black"
       data-search-distribution-cohort={verifiedSearchCohort ? SEARCH_DISTRIBUTION_ROLLOUT_ID : undefined}
     >
       <script
@@ -533,8 +597,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
               {/* Q&A ANSWER ENGINE HERO */}
               <div className={researchProfile
-                ? 'rounded-lg bg-slate-950 p-8 text-left text-white md:p-12 mb-8'
-                : 'bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 rounded-2xl p-8 md:p-12 mb-8 text-center'}>
+                ? 'rounded-lg bg-slate-950 p-5 sm:p-8 text-left text-white md:p-12 mb-8'
+                : 'bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 rounded-2xl p-5 sm:p-8 md:p-12 mb-8 text-center'}>
                 <div className="mb-4">
                   <span className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white">
                     {researchProfile ? 'FSI Digital Funding Research' : `${category?.name ?? 'Grant'} Answer Engine`}
@@ -731,7 +795,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               {researchProfile ? (
                 <EditorialResearchContent route={researchProfile.route} />
               ) : (
-                <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-blue-600 hover:prose-a:text-blue-700">
+                <div className="prose prose-lg min-w-0 w-full max-w-none dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-blue-600 hover:prose-a:text-blue-700 break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_img]:max-w-full [&_iframe]:max-w-full">
                   {beforeContentData.nodes}
                 </div>
               )}
@@ -756,7 +820,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               />
 
               {afterCTA && !researchProfile && (
-                <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-blue-600 hover:prose-a:text-blue-700">
+                <div className="prose prose-lg min-w-0 w-full max-w-none dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-blue-600 hover:prose-a:text-blue-700 break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_img]:max-w-full [&_iframe]:max-w-full">
                   {afterContentData.nodes}
                 </div>
               )}
@@ -847,7 +911,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </div>
             </article>
 
-            <aside className="sticky top-8 lg:col-span-1 space-y-6">
+            <aside className="min-w-0 sticky top-8 lg:col-span-1 space-y-6">
               <FundingEstimator 
                 defaultRegion={classifyMarket(`${post.category} ${post.title} ${post.excerpt} ${post.slug}`) === 'usa' ? 'ca' : 'on'}
                 defaultIndustry={mapIntentToIndustry(fullPost.seo?.intent)}

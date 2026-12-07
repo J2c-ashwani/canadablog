@@ -43,6 +43,12 @@ function toCitySlug(text: string): string {
         .replace(/-+/g, '-');
 }
 
+function formatStateProseHtml(text?: string): string {
+    if (!text) return '';
+    const withBold = text.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    return injectWikipediaLinks(withBold);
+}
+
 export async function generateStaticParams() {
     const states = getAllStateDetails();
     return states.map((state) => ({ state: state.slug }));
@@ -163,7 +169,7 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
 
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
                     <div className="lg:grid lg:grid-cols-3 gap-8">
-                        <article className="min-w-0 lg:col-span-2 bg-white rounded-2xl shadow-sm p-6 sm:p-8 border border-gray-200 mb-8 lg:mb-0">
+                        <article className="min-w-0 lg:col-span-2 bg-white rounded-2xl shadow-sm p-4 sm:p-8 border border-gray-200 mb-8 lg:mb-0">
                             {/* Breadcrumb */}
                     <nav className="mb-6">
                         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500">
@@ -268,11 +274,11 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                             {state.name} Business Funding Overview
                         </h2>
                         <div className="prose prose-lg max-w-none">
-                            <p className="text-gray-700 leading-relaxed mb-4" dangerouslySetInnerHTML={{ __html: injectWikipediaLinks(state.overview.introduction) }} />
+                            <p className="text-gray-700 leading-relaxed mb-4" dangerouslySetInnerHTML={{ __html: formatStateProseHtml(state.overview.introduction) }} />
                             <h3 className="text-xl font-semibold mt-6 mb-3">Economic Landscape</h3>
-                            <p className="text-gray-700 leading-relaxed mb-4" dangerouslySetInnerHTML={{ __html: injectWikipediaLinks(state.overview.economicLandscape) }} />
+                            <p className="text-gray-700 leading-relaxed mb-4" dangerouslySetInnerHTML={{ __html: formatStateProseHtml(state.overview.economicLandscape) }} />
                             <h3 className="text-xl font-semibold mt-6 mb-3">Key Opportunities in 2026</h3>
-                            <p className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: injectWikipediaLinks(state.overview.keyOpportunities || '') }} />
+                            <p className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formatStateProseHtml(state.overview.keyOpportunities || '') }} />
 
                             {state.overview.whoShouldAvoid && (
                                 <div className="mt-8 mb-6 bg-red-50 border-l-4 border-red-500 p-6 rounded-r-lg">
@@ -334,12 +340,12 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                             {state.topPrograms.map((program, idx) => (
                                 <Card key={idx} className="border-l-4 border-l-green-500">
                                     <CardHeader>
-                                        <div className="flex justify-between items-start">
-                                            <div>
+                                        <div className="flex flex-wrap justify-between items-start gap-2">
+                                            <div className="min-w-0">
                                                 <CardTitle className="text-xl text-gray-900">{program.name}</CardTitle>
                                                 <CardDescription className="text-gray-600">{program.agency}</CardDescription>
                                             </div>
-                                            <Badge className={`${program.fundingType === 'Grant' ? 'bg-green-100 text-green-800' : program.fundingType === 'Tax Credit' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}`}>
+                                            <Badge className={`max-w-full whitespace-normal text-left ${program.fundingType === 'Grant' ? 'bg-green-100 text-green-800' : program.fundingType === 'Tax Credit' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}`}>
                                                 {program.fundingType}
                                             </Badge>
                                         </div>
@@ -520,9 +526,9 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                             {state.industryFocus.primary.map((industry, idx) => (
                                 <Card key={idx}>
                                     <CardHeader>
-                                        <div className="flex justify-between items-center">
-                                            <CardTitle>{industry.name}</CardTitle>
-                                            <Badge className="bg-green-100 text-green-800">{industry.funding}</Badge>
+                                        <div className="flex flex-wrap justify-between items-start gap-2">
+                                            <CardTitle className="min-w-0">{industry.name}</CardTitle>
+                                            <Badge className="max-w-full whitespace-normal text-left bg-green-100 text-green-800">{industry.funding}</Badge>
                                         </div>
                                     </CardHeader>
                                     <CardContent>
@@ -532,11 +538,11 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                             ))}
                         </div>
 
-                        <div className="bg-gray-50 p-6 rounded-xl">
+                        <div className="bg-gray-50 p-4 sm:p-6 rounded-xl">
                             <h3 className="font-bold mb-4">Emerging Sectors with Growing Funding</h3>
                             <div className="flex flex-wrap gap-2">
                                 {state.industryFocus.emerging.map((sector, i) => (
-                                    <Badge key={i} variant="outline" className="text-base px-4 py-2">{sector}</Badge>
+                                    <Badge key={i} variant="outline" className="max-w-full whitespace-normal text-left text-sm sm:text-base px-3 sm:px-4 py-1.5 sm:py-2">{sector}</Badge>
                                 ))}
                             </div>
                         </div>
