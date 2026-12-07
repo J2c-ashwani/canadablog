@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      await recordTelemetryEvent({
+      const telemetryResult = await recordTelemetryEvent({
         eventName,
         sessionId,
         pagePath,
@@ -116,6 +116,26 @@ export async function POST(request: NextRequest) {
           mrrUSD: 0,
           referenceId: String(sessionId),
           metadata: { expectedRevenue: revenue ? String(revenue) : '' },
+        });
+      }
+
+      if (telemetryResult.buffered) {
+        return NextResponse.json(
+          {
+            success: true,
+            persisted: false,
+            buffered: true,
+            queueDepth: telemetryResult.queueDepth,
+            degraded: 'storage_backoff_queued',
+          },
+          { status: 202 }
+        );
+      }
+      if (telemetryResult.duplicate) {
+        return NextResponse.json({
+          success: true,
+          persisted: false,
+          duplicate: true,
         });
       }
     } catch (persistErr: any) {

@@ -89,8 +89,8 @@ const stateDirectoriesCount = Object.keys(stateDetails).length
 const STATS_BY_REGION = [
   { region: "Canada Federal & Flagship", count: canadaGrantsCount + canadaProgramsTotal },
   { region: "USA Federal & Flagship", count: usaGrantsCount + usaProgramsTotal },
-  { region: `US State Listings (${stateDirectoriesCount} States)`, count: counts.stateProgramsTotal },
-  { region: "Combined Tracked Entries", count: counts.combinedTrackedPrograms },
+  { region: `US State Listings (${stateDirectoriesCount} States, net unique)`, count: counts.netStateProgramsAdded },
+  { region: "Unique Tracked Programs Total", count: counts.combinedTrackedPrograms },
 ]
 
 const CATEGORY_VERIFICATION = [

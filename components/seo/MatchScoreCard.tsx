@@ -120,7 +120,7 @@ export function MatchScoreCard({ result }: MatchScoreCardProps) {
           <span className="text-sm font-extrabold text-slate-900">{result.difficulty}</span>
         </div>
         <div>
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-0.5">Engine Confidence</span>
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-0.5">Match Confidence</span>
           <span className="text-sm font-extrabold text-slate-900">{result.confidence}</span>
         </div>
       </div>

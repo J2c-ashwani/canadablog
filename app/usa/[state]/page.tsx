@@ -209,7 +209,7 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                             compact
                             defaultProvince={`us-${state.slug}`}
                             defaultProvinceLabel={`United States — ${state.name}`}
-                            headline={`Check Your ${state.name} Grant Eligibility in 60 Seconds`}
+                            headline={`Check Your ${state.name} Funding Eligibility`}
                             description={`Select your funding goal and enter your email to launch the pre-filled ${state.name} & federal grant eligibility assessment.`}
                         />
 

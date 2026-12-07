@@ -176,7 +176,7 @@ export async function POST(request: NextRequest) {
     }
     if (isCalculatorLead) {
       initialActivity.calculatorCompletedAt = nowIso;
-      initialActivity.source = "Grant Calculator Intake";
+      initialActivity.source = String(source || "Grant Calculator Intake");
       if (body.calculator_cta_variant) {
         initialActivity.calculator_cta_variant = body.calculator_cta_variant;
       }
@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
 
     // Compile lead details for scoring
     const leadData = {
-      source: `Contact Form - ${requestType || "General"}`,
+      source: String(source || (isCalculatorLead && !requestType ? "Grant Calculator Intake" : `Contact Form - ${requestType || "General"}`)),
       timestamp: nowIso,
       email,
       name: finalName,

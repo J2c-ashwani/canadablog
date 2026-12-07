@@ -17,7 +17,7 @@ const counts = getCatalogCounts()
 export const metadata: Metadata = {
   title: "All Government Grants Database | USA & Canada Business Funding",
   description:
-    `Browse our curated database of ${counts.combinedTrackedPrograms} tracked government grants, loans, and tax credit profiles across the USA and Canada. Compare funding amounts, eligibility, and official links.`,
+    `Browse our curated database of ${counts.combinedTrackedPrograms} unique tracked government grants, loans, and tax credit profiles across the USA and Canada. Compare funding amounts, eligibility, and official links.`,
   keywords:
     "government grants database, business grants comparison, USA Canada grants, grant search, funding opportunities",
   alternates: {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "All Government Grants Database | USA & Canada Business Funding",
-    description: `Browse our curated database of ${counts.combinedTrackedPrograms} government funding programs and state incentives for USA and Canada businesses.`,
+    description: `Browse our curated database of ${counts.combinedTrackedPrograms} unique tracked government funding programs and state incentives for USA and Canada businesses.`,
     url: "https://www.fsidigital.ca/grants",
   },
 }
@@ -171,7 +171,7 @@ export default function AllGrantsPage() {
                     <Sparkles className="w-6 h-6 text-purple-600" />
                   </div>
                   <h3 className="font-bold text-slate-900 mb-2">Get AI-Matched Grants</h3>
-                  <p className="text-sm text-slate-500 mb-4">Let our AI Grant Finder evaluate {counts.combinedTrackedPrograms} curated federal, provincial, and state program profiles against your exact business profile.</p>
+                  <p className="text-sm text-slate-500 mb-4">Let our AI Grant Finder evaluate {counts.combinedTrackedPrograms} unique tracked federal, provincial, and state program profiles against your exact business profile.</p>
                   <Link href="/grant-finder" className="inline-flex items-center gap-1.5 text-purple-600 font-bold text-sm hover:text-purple-800">
                     Try AI Finder <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -189,7 +189,7 @@ export default function AllGrantsPage() {
                 <Card>
                   <CardContent className="p-6">
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">How many business grants are tracked in FSI Digital&apos;s database?</h3>
-                    <p className="text-gray-600">Our structured directory currently tracks {counts.combinedTrackedPrograms} catalogued funding entries ({counts.benchmarkGrantsTotal} featured benchmark grants, {counts.flagshipProgramsTotal} detailed federal and provincial program profiles with {counts.flagshipOpenPrograms} currently open, and {counts.stateProgramsTotal} U.S. state-level program records across {provinceHubs.length} Canadian &amp; U.S. regional hubs covering {totalLocalizedPages.toLocaleString()} localized pages).</p>
+                    <p className="text-gray-600">Our structured directory currently tracks {counts.combinedTrackedPrograms} unique funding programs ({counts.benchmarkGrantsTotal} featured benchmark grants, {counts.flagshipProgramsTotal} flagship federal and provincial program profiles with {counts.flagshipOpenPrograms} verified currently open, and {counts.netStateProgramsAdded} additional U.S. state-level program records across {provinceHubs.length} Canadian &amp; U.S. regional hubs covering {totalLocalizedPages.toLocaleString()} localized pages). Not all tracked programs are currently open for applications; confirm live intake status with the official administering body.</p>
                   </CardContent>
                 </Card>
                 <Card>

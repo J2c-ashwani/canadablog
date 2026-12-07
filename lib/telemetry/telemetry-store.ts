@@ -32,20 +32,94 @@ export interface TelemetryEvent {
 
 const SHEET_TITLE = 'Funnel Events';
 let ensuredSpreadsheetId = '';
-const SHEETS_QUOTA_COOLDOWN_MS = 60_000;
-const SHEETS_BATCH_WINDOW_MS = 250;
-const SHEETS_BATCH_MAX_ROWS = 20;
+const SHEETS_QUOTA_BASE_COOLDOWN_MS = 30_000;
+const SHEETS_QUOTA_MAX_COOLDOWN_MS = 120_000;
+const SHEETS_BATCH_WINDOW_MS = 4_000;
+const SHEETS_BATCH_MAX_ROWS = 100;
+const RETRY_DRAIN_CHUNK_SIZE = 100;
+const RETRY_CHUNK_INTERVAL_MS = 1_500;
+const MAX_RETRY_QUEUE_SIZE = 2_000;
+const DEDUPE_TTL_MS = 300_000;
+const MAX_DEDUPE_ENTRIES = 5_000;
+
 let sheetsQuotaBlockedUntilMs = 0;
+let quotaBackoffAttempt = 0;
+
+interface QueuedTelemetryRow {
+  spreadsheetId: string;
+  row: string[];
+  isCritical: boolean;
+}
 
 interface PendingBatch {
   spreadsheetId: string;
-  rows: string[][];
+  rows: QueuedTelemetryRow[];
   timer: ReturnType<typeof setTimeout> | null;
-  promise: Promise<void>;
-  resolve: () => void;
+  promise: Promise<{ persisted: boolean; buffered: boolean; queueDepth: number }>;
+  resolve: (result: { persisted: boolean; buffered: boolean; queueDepth: number }) => void;
 }
 
+export interface TelemetryPersistenceStats {
+  persistedBatches: number;
+  persistedRows: number;
+  retryQueuedEvents: number;
+  retriedFlushesSucceeded: number;
+  retriedRowsPersisted: number;
+  droppedOverflowNonCritical: number;
+  droppedOverflowCritical: number;
+  duplicateSkipped: number;
+  quotaBackoffsTriggered: number;
+  retryQueueDepth: number;
+  lastQuotaBackoffAt: string | null;
+  lastError: string | null;
+}
+
+const stats: TelemetryPersistenceStats = {
+  persistedBatches: 0,
+  persistedRows: 0,
+  retryQueuedEvents: 0,
+  retriedFlushesSucceeded: 0,
+  retriedRowsPersisted: 0,
+  droppedOverflowNonCritical: 0,
+  droppedOverflowCritical: 0,
+  duplicateSkipped: 0,
+  quotaBackoffsTriggered: 0,
+  retryQueueDepth: 0,
+  lastQuotaBackoffAt: null,
+  lastError: null,
+};
+
 let activeBatch: PendingBatch | null = null;
+const retryQueue: QueuedTelemetryRow[] = [];
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let retryDraining = false;
+const recentEventFingerprints = new Map<string, number>();
+
+export function getTelemetryPersistenceStats(): TelemetryPersistenceStats {
+  return {
+    ...stats,
+    retryQueueDepth: retryQueue.length,
+  };
+}
+
+function recordDuplicateIfSeen(fingerprint: string): boolean {
+  const now = Date.now();
+  const prev = recentEventFingerprints.get(fingerprint);
+  if (prev && now - prev < DEDUPE_TTL_MS) {
+    stats.duplicateSkipped++;
+    return true;
+  }
+  recentEventFingerprints.set(fingerprint, now);
+  if (recentEventFingerprints.size > MAX_DEDUPE_ENTRIES) {
+    for (const [k, ts] of recentEventFingerprints) {
+      if (now - ts >= DEDUPE_TTL_MS || recentEventFingerprints.size > MAX_DEDUPE_ENTRIES) {
+        recentEventFingerprints.delete(k);
+        if (recentEventFingerprints.size <= Math.floor(MAX_DEDUPE_ENTRIES * 0.8)) break;
+      }
+    }
+  }
+  return false;
+}
 
 function isSheetsQuotaOrTransientError(err: unknown): boolean {
   const msg = String((err as any)?.message || err || '');
@@ -53,7 +127,7 @@ function isSheetsQuotaOrTransientError(err: unknown): boolean {
   return (
     status === 429 ||
     status === 503 ||
-    /Quota exceeded|Write requests|rate limit|RATE_LIMIT_EXCEEDED|USER-100s/i.test(msg)
+    /Quota exceeded|Write requests|rate limit|RATE_LIMIT_EXCEEDED|USER-100s|Resource has been exhausted/i.test(msg)
   );
 }
 
@@ -152,8 +226,21 @@ export async function recordTelemetryEvent(data: {
   actionChannel?: string;
   actionCampaign?: string;
   actionRecipientId?: string;
-}): Promise<void> {
+}): Promise<{ persisted: boolean; buffered: boolean; duplicate?: boolean; queueDepth: number }> {
   const timestamp = new Date().toISOString();
+  const bucket5s = Math.floor(Date.now() / 5_000);
+  const dedupeKey = [
+    data.eventName || '',
+    data.sessionId || '',
+    data.pagePath || '',
+    data.productId || '',
+    String(bucket5s),
+  ].join('|');
+
+  if (recordDuplicateIfSeen(dedupeKey)) {
+    return { persisted: true, buffered: false, duplicate: true, queueDepth: retryQueue.length };
+  }
+
   const event: TelemetryEvent = {
     timestamp,
     eventName: data.eventName,
@@ -180,26 +267,23 @@ export async function recordTelemetryEvent(data: {
   if (hasOperationalRedis()) {
     try {
       await persistRedisTelemetryEvent(randomUUID(), event);
+      return { persisted: true, buffered: false, queueDepth: retryQueue.length };
     } catch (redisError: any) {
       // Telemetry failure must NEVER become a revenue-system failure or crash user requests.
       // Dropping non-critical telemetry on Redis quota/connectivity outage is strictly preferred
       // over hammering Google Sheets and risking Sheets 429 quota exhaustion.
       console.warn('⚠️ Operational Redis telemetry persist failed (dropping event to protect runtime):', redisError?.message || redisError);
+      return { persisted: false, buffered: false, queueDepth: retryQueue.length };
     }
-    return;
   }
 
   const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
   if (!spreadsheetId) {
     console.warn('⚠️ GOOGLE_SHEET_ID environment variable is missing; skipping telemetry persistence.');
-    return;
+    return { persisted: false, buffered: false, queueDepth: retryQueue.length };
   }
 
   const isCriticalEvent = /(?:checkout|purchase|payment|paypal|subscription|lead)/i.test(data.eventName || '');
-  if (!isCriticalEvent && Date.now() < sheetsQuotaBlockedUntilMs) {
-    return;
-  }
-
   const row = [
     timestamp,
     event.eventName,
@@ -222,15 +306,25 @@ export async function recordTelemetryEvent(data: {
     event.actionChannel,
     event.actionCampaign,
     event.actionRecipientId,
-  ];
+  ].map((value) => String(value ?? ''));
 
-  await enqueueSheetsTelemetryRow(spreadsheetId, row.map((value) => String(value ?? '')));
+  if (Date.now() < sheetsQuotaBlockedUntilMs) {
+    enqueueRetryItems([{ spreadsheetId, row, isCritical: isCriticalEvent }]);
+    return { persisted: false, buffered: true, queueDepth: retryQueue.length };
+  }
+
+  return enqueueSheetsTelemetryRow(spreadsheetId, row, isCriticalEvent);
 }
 
-function enqueueSheetsTelemetryRow(spreadsheetId: string, row: string[]): Promise<void> {
+function enqueueSheetsTelemetryRow(
+  spreadsheetId: string,
+  row: string[],
+  isCritical: boolean
+): Promise<{ persisted: boolean; buffered: boolean; queueDepth: number }> {
+  const item: QueuedTelemetryRow = { spreadsheetId, row, isCritical };
   if (activeBatch && activeBatch.spreadsheetId === spreadsheetId && activeBatch.rows.length < SHEETS_BATCH_MAX_ROWS) {
     const batchRef = activeBatch;
-    batchRef.rows.push(row);
+    batchRef.rows.push(item);
     if (batchRef.rows.length >= SHEETS_BATCH_MAX_ROWS) {
       if (batchRef.timer) clearTimeout(batchRef.timer);
       activeBatch = null;
@@ -239,13 +333,13 @@ function enqueueSheetsTelemetryRow(spreadsheetId: string, row: string[]): Promis
     return batchRef.promise;
   }
 
-  let resolveFn!: () => void;
-  const promise = new Promise<void>((resolve) => {
+  let resolveFn!: (res: { persisted: boolean; buffered: boolean; queueDepth: number }) => void;
+  const promise = new Promise<{ persisted: boolean; buffered: boolean; queueDepth: number }>((resolve) => {
     resolveFn = resolve;
   });
   const batch: PendingBatch = {
     spreadsheetId,
-    rows: [row],
+    rows: [item],
     timer: null,
     promise,
     resolve: resolveFn,
@@ -259,8 +353,13 @@ function enqueueSheetsTelemetryRow(spreadsheetId: string, row: string[]): Promis
 }
 
 async function flushTelemetryBatch(batch: PendingBatch): Promise<void> {
+  if (Date.now() < sheetsQuotaBlockedUntilMs) {
+    enqueueRetryItems(batch.rows);
+    batch.resolve({ persisted: false, buffered: true, queueDepth: retryQueue.length });
+    return;
+  }
+
   try {
-    if (Date.now() < sheetsQuotaBlockedUntilMs) return;
     const sheets = await getGoogleSheetsClient();
     await ensureTelemetrySheet(sheets, batch.spreadsheetId);
     const appendResult = await sheets.spreadsheets.values.append({
@@ -268,21 +367,139 @@ async function flushTelemetryBatch(batch: PendingBatch): Promise<void> {
       range: `${SHEET_TITLE}!A:U`,
       valueInputOption: 'RAW',
       requestBody: {
-        values: batch.rows,
+        values: batch.rows.map((r) => r.row),
       },
     });
     if ((appendResult.data.updates?.updatedRows || 0) < 1) {
       console.warn('⚠️ Telemetry batch write returned zero updatedRows.');
     }
+    quotaBackoffAttempt = 0;
+    stats.persistedBatches++;
+    stats.persistedRows += batch.rows.length;
+    batch.resolve({ persisted: true, buffered: false, queueDepth: retryQueue.length });
   } catch (err: any) {
+    stats.lastError = String(err?.message || err);
     if (isSheetsQuotaOrTransientError(err)) {
-      sheetsQuotaBlockedUntilMs = Date.now() + SHEETS_QUOTA_COOLDOWN_MS;
-      console.warn(`⚠️ Google Sheets telemetry quota/transient backoff active for 60s (dropping ${batch.rows.length} batched events cleanly):`, err?.message || err);
-    } else {
-      console.warn('⚠️ Telemetry Sheets fallback failed (non-blocking):', err?.message || err);
+      const backoffMs = Math.min(
+        SHEETS_QUOTA_MAX_COOLDOWN_MS,
+        SHEETS_QUOTA_BASE_COOLDOWN_MS * Math.pow(2, quotaBackoffAttempt)
+      );
+      quotaBackoffAttempt = Math.min(quotaBackoffAttempt + 1, 3);
+      sheetsQuotaBlockedUntilMs = Date.now() + backoffMs;
+      stats.quotaBackoffsTriggered++;
+      stats.lastQuotaBackoffAt = new Date().toISOString();
+      console.warn(
+        `⚠️ Google Sheets telemetry quota backoff active for ${Math.round(backoffMs / 1000)}s — queueing ${batch.rows.length} events for retry (queue=${retryQueue.length + batch.rows.length}):`,
+        stats.lastError
+      );
+      enqueueRetryItems(batch.rows);
+      batch.resolve({ persisted: false, buffered: true, queueDepth: retryQueue.length });
+      return;
     }
+    console.warn('⚠️ Telemetry Sheets fallback failed — queueing for retry:', stats.lastError);
+    enqueueRetryItems(batch.rows);
+    batch.resolve({ persisted: false, buffered: true, queueDepth: retryQueue.length });
+  }
+}
+
+function enqueueRetryItems(items: QueuedTelemetryRow[]) {
+  for (const item of items) {
+    if (retryQueue.length >= MAX_RETRY_QUEUE_SIZE) {
+      const evictIdx = retryQueue.findIndex((queued) => !queued.isCritical);
+      if (evictIdx !== -1) {
+        retryQueue.splice(evictIdx, 1);
+        stats.droppedOverflowNonCritical++;
+      } else if (!item.isCritical) {
+        stats.droppedOverflowNonCritical++;
+        continue;
+      } else {
+        retryQueue.shift();
+        stats.droppedOverflowCritical++;
+      }
+      if ((stats.droppedOverflowNonCritical + stats.droppedOverflowCritical) % 25 === 1) {
+        console.warn('⚠️ Telemetry retry queue full — oldest event evicted:', JSON.stringify(getTelemetryPersistenceStats()));
+      }
+    }
+    retryQueue.push(item);
+    stats.retryQueuedEvents++;
+  }
+  stats.retryQueueDepth = retryQueue.length;
+  scheduleRetryDrain();
+}
+
+function scheduleRetryDrain(overrideDelayMs?: number) {
+  if (retryTimer || retryQueue.length === 0) return;
+  const waitUntilCooldown = Math.max(0, sheetsQuotaBlockedUntilMs - Date.now());
+  const delayMs = overrideDelayMs !== undefined ? overrideDelayMs : Math.max(250, waitUntilCooldown + 250);
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    void drainRetryQueue();
+  }, delayMs);
+}
+
+async function drainRetryQueue(): Promise<void> {
+  if (retryDraining || retryQueue.length === 0) return;
+  if (Date.now() < sheetsQuotaBlockedUntilMs) {
+    scheduleRetryDrain();
+    return;
+  }
+
+  retryDraining = true;
+  let chunk: QueuedTelemetryRow[] = [];
+  try {
+    const spreadsheetId = retryQueue[0].spreadsheetId;
+    let i = 0;
+    while (i < retryQueue.length && chunk.length < RETRY_DRAIN_CHUNK_SIZE) {
+      if (retryQueue[i].spreadsheetId === spreadsheetId) {
+        chunk.push(retryQueue.splice(i, 1)[0]);
+      } else {
+        i++;
+      }
+    }
+    stats.retryQueueDepth = retryQueue.length;
+    if (chunk.length === 0) return;
+
+    const sheets = await getGoogleSheetsClient();
+    await ensureTelemetrySheet(sheets, spreadsheetId);
+    await sheets.spreadsheets.values.append({
+      spreadsheetId,
+      range: `${SHEET_TITLE}!A:U`,
+      valueInputOption: 'RAW',
+      requestBody: { values: chunk.map((c) => c.row) },
+    });
+    quotaBackoffAttempt = 0;
+    stats.retriedFlushesSucceeded++;
+    stats.retriedRowsPersisted += chunk.length;
+    stats.persistedRows += chunk.length;
+    stats.persistedBatches++;
+  } catch (err: any) {
+    stats.lastError = String(err?.message || err);
+    if (isSheetsQuotaOrTransientError(err)) {
+      const backoffMs = Math.min(SHEETS_QUOTA_MAX_COOLDOWN_MS, SHEETS_QUOTA_BASE_COOLDOWN_MS * Math.pow(2, quotaBackoffAttempt));
+      quotaBackoffAttempt = Math.min(quotaBackoffAttempt + 1, 3);
+      sheetsQuotaBlockedUntilMs = Date.now() + backoffMs;
+      stats.quotaBackoffsTriggered++;
+      stats.lastQuotaBackoffAt = new Date().toISOString();
+      console.warn(`⚠️ Telemetry retry backoff triggered (${Math.round(backoffMs / 1000)}s):`, stats.lastError);
+    }
+    const availableSlots = Math.max(0, MAX_RETRY_QUEUE_SIZE - retryQueue.length);
+    const toRestore = chunk.slice(0, availableSlots);
+    const overflowCount = chunk.length - toRestore.length;
+    if (toRestore.length > 0) {
+      retryQueue.unshift(...toRestore);
+    }
+    if (overflowCount > 0) {
+      for (const dropped of chunk.slice(availableSlots)) {
+        if (dropped.isCritical) stats.droppedOverflowCritical++;
+        else stats.droppedOverflowNonCritical++;
+      }
+    }
+    stats.retryQueueDepth = retryQueue.length;
   } finally {
-    batch.resolve();
+    retryDraining = false;
+    if (retryQueue.length > 0) {
+      scheduleRetryDrain(Date.now() < sheetsQuotaBlockedUntilMs ? undefined : RETRY_CHUNK_INTERVAL_MS);
+    }
   }
 }
 

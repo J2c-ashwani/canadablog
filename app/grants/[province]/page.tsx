@@ -174,7 +174,7 @@ export default async function ProvinceGrantHubPage({ params }: ProvincePageProps
                     compact
                     defaultProvince={isCanadianHub ? slugLower : `us-${slugLower}`}
                     defaultProvinceLabel={`${isCanadianHub ? 'Canada' : 'United States'} — ${province.provinceName}`}
-                    headline={`Check Your ${province.provinceName} Grant Eligibility in 60 Seconds`}
+                    headline={`Check Your ${province.provinceName} Funding Eligibility`}
                     description={`Pre-filled for ${province.provinceName}: select your funding priority and get instant grant matches.`}
                   />
                 );

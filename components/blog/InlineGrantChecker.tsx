@@ -43,7 +43,7 @@ export function InlineGrantChecker({
   defaultProvinceLabel,
   defaultIndustry,
   defaultGoal = '',
-  badgeText = 'Free Eligibility Check',
+  badgeText = 'Free Funding Eligibility Check',
   headline = 'Could your business get funded?',
   description = 'Tell us where your business is located and what you need funding for to get matched US & Canadian federal and state/provincial grants.',
   compact = false,
@@ -154,7 +154,7 @@ export function InlineGrantChecker({
             </span>
             <span className="flex items-center gap-1">
               <HelpCircle className="w-3 h-3 text-emerald-400" />
-              60-Second Match
+              Interactive Eligibility Check
             </span>
           </div>
         </div>

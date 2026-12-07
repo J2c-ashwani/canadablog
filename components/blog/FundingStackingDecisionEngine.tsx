@@ -112,7 +112,7 @@ export default function FundingStackingDecisionEngine() {
     <Card className="w-full max-w-2xl mx-auto border-slate-200 shadow-sm bg-white overflow-hidden rounded-2xl">
       <CardHeader className="bg-slate-50 border-b border-slate-200/80 p-6">
         <CardTitle className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
-          🛡️ Grant Stacking Planner & Decision Engine
+          Funding Stacking Calculator
         </CardTitle>
         <CardDescription className="text-xs sm:text-sm text-slate-500 font-medium">
           Calculate legal stacking parameters, evaluate CRA audit risk bands, and preserve non-dilutive matching capital.

@@ -87,7 +87,7 @@ export default function GrantFinderPage() {
                 </div>
                 <h3 className="text-xl font-semibold mb-4">AI Analyzes & Matches</h3>
                 <p className="text-gray-600">
-                  Our AI reviews {catalogCounts.combinedTrackedPrograms}+ tracked federal, provincial, and state programs based on your criteria.
+                  Our AI reviews {catalogCounts.combinedTrackedPrograms} unique tracked federal, provincial, and state programs (including open, paused, and reference records) based on your criteria.
                 </p>
               </div>
 

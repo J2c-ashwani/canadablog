@@ -776,7 +776,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     <div className="mt-6 mb-8">
                         <InlineGrantChecker
                             compact
-                            badgeText="Interactive Eligibility Engine"
+                            badgeText="Free Funding Eligibility Check"
                             defaultProvince={isCanada ? page.provinceSlug : `us-${page.provinceSlug}`}
                             defaultProvinceLabel={`${countryName} — ${page.provinceName}`}
                             defaultIndustry={page.industrySlug}
@@ -787,7 +787,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                                         ? `Check ${page.cityName} ${page.industryName} Eligibility (${unindexedRevivalProfile.programs.length} Programs)`
                                         : verifiedCohort
                                             ? `Compare Funding Routes for ${page.industryName} in ${page.cityName}`
-                                            : `Match ${page.industryName} Grants in ${page.cityName} (60s)`
+                                            : `Check Your ${page.cityName} ${page.industryName} Funding Eligibility`
                             }
                             description={
                                 phase1Guide
@@ -799,7 +799,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                                             : `Pre-filled for ${page.provinceName}: select your funding goal to check matching federal and ${regionType} programs.`
                             }
                             anchorHref="#calculator"
-                            anchorLabel="Or complete the embedded 6-step calculator below ↓"
+                            anchorLabel="Check Your Funding Eligibility ↓"
                         />
                         {verifiedCohort && (
                             <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-indigo-900/15 bg-indigo-950 px-5 py-3.5 text-white shadow-sm">

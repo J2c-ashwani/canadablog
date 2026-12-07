@@ -185,7 +185,7 @@ export default function CompareDirectoryPage() {
               Need a Tailored Funding Assessment for Your Company?
             </h2>
             <p className="text-emerald-100 text-sm sm:text-base max-w-2xl mx-auto">
-              Our automated Grant Intelligence Engine evaluates your sector, incorporation date, revenue, and payroll to compute your exact non-dilutive funding capacity.
+              Our Funding Eligibility Calculator evaluates your sector, incorporation date, revenue, and payroll to estimate matching non-dilutive funding options.
             </p>
             <div className="pt-2">
               <Link

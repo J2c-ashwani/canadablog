@@ -55,9 +55,9 @@ const post: Partial<BlogPost> = {
   },
   "relatedLinks": [
     {
-      "title": "Canada State & Local Grants",
-      "href": "/usa/canada",
-      "description": "Browse all massive localized Canadian funding programs."
+      "title": "Canada Federal & Provincial Business Grants",
+      "href": "/canada",
+      "description": "Browse localized Canadian federal and provincial funding programs."
     },
     {
       "title": "Complete Guide to USA Technology Grants",

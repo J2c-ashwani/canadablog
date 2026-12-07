@@ -1,5 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'crypto';
-import { appendOperationalRow, readOperationalRows } from '@/lib/growth-os/operations-store';
+import { appendOperationalRow, appendOperationalRowsBatch, readOperationalRows } from '@/lib/growth-os/operations-store';
 import {
   getRedisGrowthActionEvents,
   hasOperationalRedis,
@@ -324,6 +324,84 @@ function parseEvent(row: string[]): GrowthActionEvent {
   };
 }
 
+type QueuedActionRow = { eventId: string; row: unknown[]; isCritical: boolean };
+const ACTION_BATCH_WINDOW_MS = 3_500;
+const ACTION_BATCH_MAX_ROWS = 50;
+const ACTION_RETRY_COOLDOWN_MS = 35_000;
+const MAX_ACTION_RETRY_QUEUE = 1_000;
+let actionBatchRows: QueuedActionRow[] = [];
+let actionBatchTimer: ReturnType<typeof setTimeout> | null = null;
+const actionRetryQueue: QueuedActionRow[] = [];
+let actionRetryBlockedUntil = 0;
+let actionRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let actionDraining = false;
+
+function isActionQuotaError(err: unknown): boolean {
+  const msg = String((err as any)?.message || err || '');
+  const status = (err as any)?.code ?? (err as any)?.status ?? (err as any)?.response?.status;
+  return status === 429 || status === 503 || /Quota exceeded|Resource has been exhausted|Write requests|rate limit/i.test(msg);
+}
+
+function scheduleActionRetryDrain() {
+  if (actionRetryTimer || actionRetryQueue.length === 0) return;
+  const delay = Math.max(500, actionRetryBlockedUntil - Date.now() + 250);
+  actionRetryTimer = setTimeout(() => {
+    actionRetryTimer = null;
+    void drainActionRetryQueue();
+  }, delay);
+}
+
+function enqueueActionRetry(items: QueuedActionRow[]) {
+  for (const item of items) {
+    if (actionRetryQueue.length >= MAX_ACTION_RETRY_QUEUE) {
+      const idx = actionRetryQueue.findIndex((q) => !q.isCritical);
+      if (idx !== -1) actionRetryQueue.splice(idx, 1);
+      else if (!item.isCritical) continue;
+      else actionRetryQueue.shift();
+    }
+    actionRetryQueue.push(item);
+  }
+  scheduleActionRetryDrain();
+}
+
+async function drainActionRetryQueue(): Promise<void> {
+  if (actionDraining || actionRetryQueue.length === 0 || Date.now() < actionRetryBlockedUntil) {
+    if (actionRetryQueue.length > 0) scheduleActionRetryDrain();
+    return;
+  }
+  actionDraining = true;
+  const chunk = actionRetryQueue.splice(0, ACTION_BATCH_MAX_ROWS);
+  try {
+    await appendOperationalRowsBatch('Growth Action Events', EVENT_HEADERS, chunk.map((c) => c.row));
+  } catch (err: any) {
+    if (isActionQuotaError(err)) {
+      actionRetryBlockedUntil = Date.now() + ACTION_RETRY_COOLDOWN_MS;
+    }
+    actionRetryQueue.unshift(...chunk.slice(0, MAX_ACTION_RETRY_QUEUE - actionRetryQueue.length));
+  } finally {
+    actionDraining = false;
+    if (actionRetryQueue.length > 0) scheduleActionRetryDrain();
+  }
+}
+
+async function flushActionBatch(): Promise<void> {
+  if (!actionBatchRows.length) return;
+  const batch = actionBatchRows;
+  actionBatchRows = [];
+  if (Date.now() < actionRetryBlockedUntil) {
+    enqueueActionRetry(batch);
+    return;
+  }
+  try {
+    await appendOperationalRowsBatch('Growth Action Events', EVENT_HEADERS, batch.map((b) => b.row));
+  } catch (err: any) {
+    if (isActionQuotaError(err)) {
+      actionRetryBlockedUntil = Date.now() + ACTION_RETRY_COOLDOWN_MS;
+    }
+    enqueueActionRetry(batch);
+  }
+}
+
 export async function recordGrowthActionEvent(input: Omit<GrowthActionEvent, 'eventId' | 'occurredAt'> & {
   eventId?: string;
   occurredAt?: string;
@@ -342,14 +420,20 @@ export async function recordGrowthActionEvent(input: Omit<GrowthActionEvent, 'ev
     }
   }
   if (!knownEventIds) {
-    const rows = await readOperationalRows('Growth Action Events', EVENT_HEADERS);
-    knownEventIds = new Set(rows.map((row) => row[0]).filter(Boolean));
-    const existing = rows.find((row) => row[0] === event.eventId);
-    if (existing) return parseEvent(existing);
+    try {
+      const rows = await readOperationalRows('Growth Action Events', EVENT_HEADERS);
+      knownEventIds = new Set(rows.map((row) => row[0]).filter(Boolean));
+      const existing = rows.find((row) => row[0] === event.eventId);
+      if (existing) return parseEvent(existing);
+    } catch {
+      knownEventIds = knownEventIds || new Set();
+    }
   } else if (knownEventIds.has(event.eventId)) {
     return event;
   }
-  await appendOperationalRow('Growth Action Events', EVENT_HEADERS, [
+
+  knownEventIds.add(event.eventId);
+  const row = [
     event.eventId,
     event.actionId,
     event.channel,
@@ -365,8 +449,35 @@ export async function recordGrowthActionEvent(input: Omit<GrowthActionEvent, 'ev
     event.mrrUSD,
     event.referenceId,
     JSON.stringify(event.metadata || {}),
-  ]);
-  knownEventIds.add(event.eventId);
+  ];
+  const isCritical = event.eventType !== 'click' && event.eventType !== 'checkout_started';
+
+  if (isCritical && Date.now() >= actionRetryBlockedUntil) {
+    try {
+      await appendOperationalRow('Growth Action Events', EVENT_HEADERS, row);
+      return event;
+    } catch (err: any) {
+      if (isActionQuotaError(err)) {
+        actionRetryBlockedUntil = Date.now() + ACTION_RETRY_COOLDOWN_MS;
+      }
+      enqueueActionRetry([{ eventId: event.eventId, row, isCritical: true }]);
+      return event;
+    }
+  }
+
+  actionBatchRows.push({ eventId: event.eventId, row, isCritical });
+  if (actionBatchRows.length >= ACTION_BATCH_MAX_ROWS) {
+    if (actionBatchTimer) {
+      clearTimeout(actionBatchTimer);
+      actionBatchTimer = null;
+    }
+    void flushActionBatch();
+  } else if (!actionBatchTimer) {
+    actionBatchTimer = setTimeout(() => {
+      actionBatchTimer = null;
+      void flushActionBatch();
+    }, ACTION_BATCH_WINDOW_MS);
+  }
   return event;
 }
 

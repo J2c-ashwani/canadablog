@@ -92,7 +92,7 @@ export function PriorityResearchLandingPage({ profile, eyebrow, title }: Priorit
                       : 'United States (All 50 States)'
             }
             defaultIndustry={profile.route === '/usa/technology-startup-grants' ? 'technology' : undefined}
-            headline="Check Your Funding Eligibility in 60 Seconds"
+            headline="Check Your Funding Eligibility"
           />
 
           {/* Contextual Micro-Quiz based on state route */}

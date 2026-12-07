@@ -359,7 +359,7 @@ export default function LocalFundingIntelligence({ profile }: LocalFundingIntell
       <div className="mt-12 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
         <div className="max-w-xl text-left">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2.5 py-0.5 rounded-full mb-2">
-            Personalized Decision Engine
+            Personalised Funding Calculator
           </span>
           <h4 className="text-lg sm:text-xl font-black text-white">
             Calculate Your {profile.cityName} Funding Match & Score
@@ -373,7 +373,7 @@ export default function LocalFundingIntelligence({ profile }: LocalFundingIntell
             href="#calculator"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm px-6 py-3.5 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            Launch Free Diagnostic &rarr;
+            Check Your Funding Eligibility &rarr;
           </a>
         </div>
       </div>

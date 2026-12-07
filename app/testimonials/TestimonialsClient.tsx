@@ -103,7 +103,7 @@ function StarRow({ count }: { count: number }) {
 
 /* ── Main component ────────────────────────────────────────────────────────── */
 export default function TestimonialsClient({
-  trackedProgramsCount = 348,
+  trackedProgramsCount = 346,
 }: {
   trackedProgramsCount?: number;
 }) {

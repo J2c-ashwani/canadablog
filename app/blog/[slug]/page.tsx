@@ -601,7 +601,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 : 'bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 rounded-2xl p-5 sm:p-8 md:p-12 mb-8 text-center'}>
                 <div className="mb-4">
                   <span className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white">
-                    {researchProfile ? 'FSI Digital Funding Research' : `${category?.name ?? 'Grant'} Answer Engine`}
+                    {researchProfile ? 'FSI Digital Funding Research' : 'Business Funding Guide'}
                   </span>
                 </div>
 

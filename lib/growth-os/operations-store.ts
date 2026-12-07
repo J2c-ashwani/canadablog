@@ -122,6 +122,24 @@ export async function appendOperationalRow(title: string, headers: string[], val
   return { rowNumber, updatedRange };
 }
 
+export async function appendOperationalRowsBatch(title: string, headers: string[], rows: unknown[][]) {
+  if (!rows.length) return { updatedRows: 0 };
+  const context = await ensureOperationalSheet(title, headers);
+  const result = await context.sheets.spreadsheets.values.append({
+    spreadsheetId: context.spreadsheetId,
+    range: `${quoteSheetTitle(title)}!A:${columnName(headers.length)}`,
+    valueInputOption: 'RAW',
+    insertDataOption: 'INSERT_ROWS',
+    requestBody: { values: rows.map((row) => row.map((value) => value ?? '')) },
+  });
+  const updatedRows = result.data.updates?.updatedRows || 0;
+  if (updatedRows < 1) {
+    throw new Error(`Durable batch write to ${title} was not confirmed.`);
+  }
+  invalidateCachedSheetValues(title);
+  return { updatedRows };
+}
+
 export async function readOperationalRows(title: string, headers: string[]): Promise<string[][]> {
   await ensureOperationalSheet(title, headers);
   const sheetRows = await getCachedSheetValues(`${quoteSheetTitle(title)}!A2:${columnName(headers.length)}`);

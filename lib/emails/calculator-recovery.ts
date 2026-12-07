@@ -94,7 +94,7 @@ export async function sendCalculatorRecoveryEmail1({
       Paying 100 cents on the dollar for software engineers and R&amp;D is like taking a stack of $10,000 bills and feeding 35% straight into a paper shredder.
     </p>
     <p style="margin: 0 0 16px 0;">
-      Earlier today, you ran your business profile through our Funding Decision Engine for <strong>${escapeHtml(cleanProv)}</strong> (${escapeHtml(cleanInd)}). We detected open federal solicitations and state R&amp;D incentives specifically matching your operational stage.
+      Earlier today, you ran your business profile through our Funding Eligibility Calculator for <strong>${escapeHtml(cleanProv)}</strong> (${escapeHtml(cleanInd)}). We detected open federal solicitations and state R&amp;D incentives specifically matching your operational stage.
     </p>
   ` : `
     <p style="margin: 0 0 16px 0; font-size:16px; color:#0f172a; font-weight:600;">
@@ -110,7 +110,7 @@ export async function sendCalculatorRecoveryEmail1({
       Paying full retail for tech talent is like taking a stack of $10,000 cash bundles and running 35% through a paper shredder every month.
     </p>
     <p style="margin: 0 0 16px 0;">
-      Earlier today, you ran your profile through our Funding Decision Engine for <strong>${escapeHtml(cleanProv)}</strong>. We matched your business against active federal wage subsidies, regional tax credits, and non-dilutive programs currently open.
+      Earlier today, you ran your profile through our Funding Eligibility Calculator for <strong>${escapeHtml(cleanProv)}</strong>. We matched your business against active federal wage subsidies, regional tax credits, and non-dilutive programs currently open.
     </p>
   `;
 

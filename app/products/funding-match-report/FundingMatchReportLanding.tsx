@@ -10,7 +10,7 @@ import Link from "next/link"
 import { StandaloneCheckout } from "@/components/products/StandaloneCheckout"
 
 export function FundingMatchReportLanding({ trackedProgramsCount }: { trackedProgramsCount?: number } = {}) {
-  const countLabel = trackedProgramsCount ? `${trackedProgramsCount}+` : "Tracked";
+  const countLabel = trackedProgramsCount ? `${trackedProgramsCount}` : "Tracked";
   return (
     <main className="min-h-screen bg-white">
       {/* ═══════ Hero ═══════ */}
@@ -21,7 +21,7 @@ export function FundingMatchReportLanding({ trackedProgramsCount }: { trackedPro
           <div className="lg:col-span-7 space-y-6 text-left">
             <div className="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 text-sm font-medium rounded-full px-4 py-1.5">
               <DollarSign className="w-4 h-4" />
-              {trackedProgramsCount ? `Over ${trackedProgramsCount} Tracked Programs Matched` : "Curated Federal & Regional Programs Matched"}
+              {trackedProgramsCount ? `${trackedProgramsCount} Tracked Funding Programs Matched` : "Curated Federal & Regional Programs Matched"}
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-slate-100">
@@ -159,7 +159,7 @@ export function FundingMatchReportLanding({ trackedProgramsCount }: { trackedPro
           <div className="grid sm:grid-cols-4 gap-6">
             {[
               { step: '1', title: 'Answer 4 Questions', desc: 'Location, industry, revenue, and funding goal.', icon: FileText },
-              { step: '2', title: 'We Match Programs', desc: `Analysis against ${trackedProgramsCount ? `${trackedProgramsCount}+ tracked` : 'curated'} programs.`, icon: BarChart3 },
+              { step: '2', title: 'We Match Programs', desc: `Analysis against ${trackedProgramsCount ? `${trackedProgramsCount} tracked` : 'curated'} funding programs.` , icon: BarChart3 },
               { step: '3', title: 'Pay $19', desc: 'One-time, no subscription. Secure PayPal checkout.', icon: DollarSign },
               { step: '4', title: 'Get Your Report', desc: 'Delivered instantly. Access anytime via your link.', icon: CheckCircle },
             ].map((item) => (

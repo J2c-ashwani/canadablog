@@ -453,16 +453,16 @@ export async function sendAlertReferralEmail({
       If you know another tech founder who is burning runway by paying 100% full retail for developer payroll...
     </p>
     <p style="margin: 0 0 20px 0;">
-      Send them our free Funding Decision Engine. In 60 seconds, it calculates their exact eligible non-dilutive subsidies and tax offsets:
+      Send them our free Funding Eligibility Calculator to check which non-dilutive subsidies and tax offsets may match their business:
     </p>
     <div style="text-align:center;margin:28px 0;">
       <a href="${shareUrl}" style="background-color:#0f172a;color:white;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:14px;">
-        Share Free Funding Engine &rarr;
+        Check Your Funding Eligibility &rarr;
       </a>
     </div>
   `, loginToken, firstName);
 
-  const text = `Hi ${firstName},\n\nKnow another founder burning runway by paying full retail for devs? Share our free Funding Decision Engine:\n${shareUrl}\n\nBest,\nAshwani K\nFSI Digital`;
+  const text = `Hi ${firstName},\n\nKnow another founder burning runway by paying full retail for devs? Share our free Funding Eligibility Calculator:\n${shareUrl}\n\nBest,\nAshwani K\nFSI Digital`;
 
   return sendEmail({ to, subject, html, text, tagType: 'alert-nurture-referral' });
 }

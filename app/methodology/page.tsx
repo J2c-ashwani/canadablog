@@ -75,11 +75,11 @@ export default function MethodologyPage() {
               {/* 2. The Matching Engine & Scoring Metrics */}
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                  <Layers className="w-6 h-6 text-emerald-600 shrink-0" /> Matching Engine &amp; Scoring Metrics
+                  <Layers className="w-6 h-6 text-emerald-600 shrink-0" /> Eligibility Matching &amp; Scoring Criteria
                 </h2>
                 <div className="prose text-slate-655 leading-relaxed max-w-none text-base space-y-4">
                   <p>
-                    Our matching engine maps a company's profile across six core dimensions to compute eligibility:
+                    Our Funding Eligibility Calculator evaluates a company&apos;s profile across core dimensions to assess fit:
                   </p>
                   <ul className="list-disc pl-6 space-y-2">
                     <li><strong>Geographic Match:</strong> Regional alignment (province, territory, or national scope).</li>

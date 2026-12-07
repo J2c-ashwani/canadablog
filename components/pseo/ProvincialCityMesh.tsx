@@ -240,7 +240,7 @@ export default function ProvincialCityMesh({ provinceSlug, provinceName }: Provi
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/20 mb-3">
             <Sparkles className="w-3.5 h-3.5 text-blue-300" />
-            AI Decision Engine
+            Find Funding for Your Business
           </div>
           <h3 className="text-2xl font-bold mb-2">
             Calculate Your Total {provinceName} Funding Stack
@@ -253,7 +253,7 @@ export default function ProvincialCityMesh({ provinceSlug, provinceName }: Provi
               href="/calculator"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-semibold text-sm transition-all shadow-md"
             >
-              Check Eligibility in 2 Minutes
+              Check Your Funding Eligibility
               <ArrowRight className="w-4 h-4" />
             </Link>
             <div className="flex items-center gap-1 text-xs text-slate-300">

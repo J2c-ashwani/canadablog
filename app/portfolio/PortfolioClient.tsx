@@ -1087,12 +1087,12 @@ export default function PortfolioClient() {
               <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
               <Badge className="mb-3 bg-white/20 hover:bg-white/20 text-white border-white/20 py-1 px-3">
                 <Sparkles className="w-3.5 h-3.5 mr-1.5 text-yellow-300" />
-                Intelligence Engine v2.2
+                Funding Matcher
               </Badge>
               <CardTitle className="text-3xl font-extrabold tracking-tight">Funding Match Assessment</CardTitle>
               <CardDescription className="text-blue-100 text-xs sm:text-sm mt-2 flex items-center justify-center gap-1.5 font-bold">
-                <Clock className="w-4 h-4 text-emerald-300 animate-pulse" />
-                ⏱ Takes about 60 seconds
+                <Clock className="w-4 h-4 text-emerald-300" />
+                Self-Serve Eligibility Check
               </CardDescription>
             </CardHeader>
             
@@ -1148,7 +1148,7 @@ export default function PortfolioClient() {
             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
             <Badge className="mb-3 bg-white/20 hover:bg-white/20 text-white border-white/20 py-1 px-3">
               <Sparkles className="w-3.5 h-3.5 mr-1.5 text-yellow-300" />
-              Intelligence Engine v2.1
+              Funding Matcher
             </Badge>
             <CardTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">Build Your Funding Portfolio</CardTitle>
             <CardDescription className="text-blue-100 text-xs sm:text-sm mt-1">
