@@ -24,7 +24,7 @@ const PROCESS_STEPS = [
   {
     step: '01',
     title: 'Funding Audit & Strategy',
-    description: 'We run a deep eligibility assessment across 1,200+ active programs. You receive a structured Priority Report matching your roadmap to active funding streams.',
+    description: 'We run a deep eligibility assessment across curated federal, provincial, and state funding programs. You receive a structured Priority Report matching your roadmap to active streams.',
     cost: '$199 (Credited 100% toward filing)'
   },
   {
@@ -104,7 +104,7 @@ const FAQS = [
   }
 ];
 
-export default function ServicesClient() {
+export default function ServicesClient({ trackedProgramsCount: _trackedProgramsCount }: { trackedProgramsCount?: number } = {}) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const toggleFaq = (idx: number) => {

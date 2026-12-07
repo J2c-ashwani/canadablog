@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -17,11 +18,11 @@ import ProvincialCityMesh from "@/components/pseo/ProvincialCityMesh"
 import { VideoBriefingEmbed } from "@/components/videos/VideoBriefingEmbed"
 
 export const metadata: Metadata = {
-    title: "$10K–$100K+ Alberta Innovates & Small Business Grants (2026 Guide)",
+    title: "$10K–$150K+ Alberta Innovates & Small Business Grants (2026 Guide)",
     description:
-        "Access Alberta business grants: Alberta Innovates Vouchers ($100K), Digital Traction ($50K), Export Expansion, and PrairiesCan funding. Check eligibility in 2 min.",
+        "Access Alberta business grants: Alberta Innovates Venture Development Grant (up to $150K, replacing closed Vouchers), Export Expansion, and PrairiesCan funding. Check eligibility in 2 min.",
     keywords:
-        "Alberta business grants, Alberta government funding, provincial grants Alberta, Alberta Innovates, startup funding Edmonton Calgary",
+        "Alberta business grants, Alberta government funding, provincial grants Alberta, Alberta Innovates Venture Development Grant, startup funding Edmonton Calgary",
     alternates: {
         canonical: "https://www.fsidigital.ca/canada/alberta",
     },
@@ -29,23 +30,23 @@ export const metadata: Metadata = {
 
 const albertaGrants: Grant[] = [
     {
-        id: "ab-vouchers",
-        name: "Alberta Innovates Vouchers",
-        fundingMin: 10000,
-        fundingMax: 100000,
-        eligibility: ["Tech SMEs in Alberta", "Innovation projects"],
-        deadline: "Rolling",
-        applicationLink: "https://albertainnovates.ca/programs/voucher/",
+        id: "ab-venture-development",
+        name: "Alberta Innovates Venture Development Grant",
+        fundingMin: 25000,
+        fundingMax: 150000,
+        eligibility: ["Tech SMEs in Alberta", "Commercialization & R&D projects"],
+        deadline: "Ongoing intake cycles",
+        applicationLink: "https://albertainnovates.ca/programs/",
         description:
-            "Non-dilutive vouchers up to $100,000 for Alberta technology and hardware SMEs to access external technical expertise, testing, and prototyping.",
+            "Consolidated commercialization grant up to $150,000 from Alberta Innovates (officially replaced the closed Micro-Voucher, Voucher, Digital Traction, and Product Demonstration streams effective May 29, 2026).",
         country: "Canada",
         region: "Alberta",
         category: "Technology",
         agency: "Alberta Innovates",
         status: "Active",
-        tags: ["Innovation", "Technology"],
-        requirements: ["Service provider quote", "Project plan"],
-        lastUpdated: "2026-01-01"
+        tags: ["Innovation", "Technology", "Commercialization"],
+        requirements: ["Technical commercialization plan", "Milestone budget"],
+        lastUpdated: "2026-06-01"
     },
     {
         id: "ab-cares",
@@ -86,23 +87,23 @@ const albertaGrants: Grant[] = [
         lastUpdated: "2026-01-01"
     },
     {
-        id: "ab-digital-traction",
-        name: "Digital Traction",
-        fundingMin: 25000,
-        fundingMax: 50000,
-        eligibility: ["Software startups", "SMEs"],
-        deadline: "Rolling",
-        applicationLink: "https://albertainnovates.ca/",
+        id: "ab-vouchers-closed",
+        name: "Alberta Innovates Vouchers & Digital Traction (Closed)",
+        fundingMin: 10000,
+        fundingMax: 100000,
+        eligibility: ["Closed May 29, 2026 — consolidated into Venture Development Grant"],
+        deadline: "Closed",
+        applicationLink: "https://albertainnovates.ca/programs/",
         description:
-            "Product development grants up to $50,000 for early-stage Alberta software companies commercializing digital platforms and applications.",
+            "Legacy Micro-Voucher, Innovation Voucher, and Digital Traction streams halted new applications on May 29, 2026 and were replaced by the Alberta Innovates Venture Development Grant (up to $150,000).",
         country: "Canada",
         region: "Alberta",
         category: "Technology",
         agency: "Alberta Innovates",
-        status: "Active",
-        tags: ["Software", "Startup"],
-        requirements: ["Product roadmap"],
-        lastUpdated: "2026-01-01"
+        status: "Closed",
+        tags: ["Software", "Startup", "Legacy"],
+        requirements: ["Closed to new applicants"],
+        lastUpdated: "2026-05-29"
     },
 ]
 
@@ -114,8 +115,8 @@ export default function AlbertaGrantsPage() {
                 "@type": "WebPage",
                 "@id": "https://www.fsidigital.ca/canada/alberta",
                 "url": "https://www.fsidigital.ca/canada/alberta",
-                "name": "$10K–$100K+ Alberta Innovates & Small Business Grants (2026 Guide)",
-                "description": "Access Alberta business grants: Alberta Innovates Vouchers ($100K), Digital Traction ($50K), Export Expansion, and PrairiesCan funding. Check eligibility in 2 min.",
+                "name": "$10K–$150K+ Alberta Innovates & Small Business Grants (2026 Guide)",
+                "description": "Access Alberta business grants: Alberta Innovates Venture Development Grant (up to $150K), Export Expansion, and PrairiesCan funding. Check eligibility in 2 min.",
                 "inLanguage": "en-CA"
             },
             {
@@ -149,7 +150,7 @@ export default function AlbertaGrantsPage() {
                         "name": "What is the best Alberta grant for early-stage tech startups in Calgary or Edmonton?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "For early-stage Alberta tech startups, Alberta Innovates Vouchers ($10K–$100K) and Digital Traction ($25K–$50K) are the primary entry points. Vouchers fund external technical expertise and prototyping with no equity taken."
+                            "text": "Following Alberta Innovates' May 29, 2026 consolidation that closed the legacy Micro-Voucher, Voucher, and Digital Traction streams, the primary entry point is the Alberta Innovates Venture Development Grant (up to $150,000)."
                         }
                     },
                     {
@@ -157,7 +158,7 @@ export default function AlbertaGrantsPage() {
                         "name": "How does Alberta Innovates compare to federal NRC-IRAP?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "NRC-IRAP is federal and funds internal technical salaries, whereas Alberta Innovates Vouchers pay external service providers and third-party contractors. Sophisticated Alberta tech companies frequently stack both simultaneously."
+                            "text": "NRC-IRAP is federal and funds internal technical R&D payroll, whereas the Alberta Innovates Venture Development Grant supports provincial commercialization and product validation milestones. Sophisticated Alberta tech companies frequently stack both under applicable federal/provincial stacking limits."
                         }
                     },
                     {
@@ -235,8 +236,8 @@ export default function AlbertaGrantsPage() {
                               duration="0:58"
                               topic="Alberta Business Grants"
                               keyTakeaways={[
-                                "Alberta Innovates Vouchers provide up to $100,000 for product prototyping and R&D",
-                                "Digital Traction delivers $50,000 non-dilutive scaling cash for early-stage software",
+                                "Alberta Innovates Venture Development Grant provides up to $150,000 (consolidated May 29, 2026, replacing closed Vouchers & Digital Traction)",
+                                "Active federal CSBFP loans & BDC LIFT replace closed CDAP digital streams for software upgrades",
                                 "Calgary and Edmonton startups qualify for PrairiesCan Regional Innovation allocations"
                               ]}
                               ctaText="Check Your Alberta Grant Eligibility →"
@@ -282,7 +283,7 @@ export default function AlbertaGrantsPage() {
                     </div>
 
                     {/* Grant Comparison Table */}
-                    <div className="mb-12">
+                    <div id="programs" className="mb-12 scroll-mt-28">
                         <GrantComparisonTable
                             grants={albertaGrants}
                             title="Alberta Business Grants Comparison"
@@ -371,29 +372,18 @@ export default function AlbertaGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">Alberta Innovates — The Centre of Alberta&apos;s Innovation Funding</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">Alberta Innovates is the province&apos;s primary innovation funding agency, investing over $200M annually into Alberta businesses, researchers, and entrepreneurs. Unlike federal programs (IRAP, SR&ED) which are available nationwide, Alberta Innovates programs are exclusively for Alberta-based businesses and researchers, and are designed to accelerate the province&apos;s economic diversification beyond oil and gas.</p>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm border-collapse">
-                                        <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Deadline</th></tr></thead>
-                                        <tbody>
-                                            {[
-                                                ["Innovation Vouchers", "$10K–$100K", "Tech SMEs needing R&D service from post-secondary institutions and service providers", "Rolling"],
-                                                ["Digital Traction Program", "$25K–$50K", "Software startups building commercial B2B/B2C products with market traction", "Rolling"],
-                                                ["Agri-Innovation Program", "$50K–$500K", "AgTech businesses developing precision agriculture, food safety, or sustainability tech", "Annual intake"],
-                                                ["Health Innovation Program", "$50K–$1M", "Health technology companies, digital health platforms, medical device startups", "Annual intake"],
-                                                ["Energy Innovation Program", "$100K–$5M", "Clean energy, carbon capture, oil sands technology, energy storage innovation", "Competitive intake"],
-                                                ["Artificial Intelligence Program", "$50K–$250K", "Alberta businesses applying AI/ML to industry challenges (agriculture, energy, health)", "Rolling"],
-                                            ].map(([p, a, b, d], i) => (
-                                                <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                                                    <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                                                    <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                                                    <td className="p-3 text-gray-600 text-xs">{b}</td>
-                                                    <td className="p-3 text-gray-500 text-xs">{d}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <p className="text-sm text-gray-600 leading-relaxed"><strong>Application tip:</strong> Alberta Innovates Innovation Vouchers require you to partner with a qualified service provider (university, college, or approved technology service provider) before applying — the service provider&apos;s quote forms the basis of the funding request. Start by identifying your service provider partner before beginning the application.</p>
+                                <ProvincialProgramsTable
+                                    headers={["Program", "Amount", "Best For", "Status"]}
+                                    rows={[
+                                        ["Venture Development Grant", "Up to $150K", "Tech SMEs — consolidated May 29, 2026, replacing closed Micro-Voucher, Voucher, Digital Traction, and Product Demonstration streams", "Active — verify current intake window"],
+                                        ["Agri-Innovation Program", "$50K–$500K", "AgTech businesses developing precision agriculture, food safety, or sustainability tech", "Annual intake — check albertainnovates.ca"],
+                                        ["Health Innovation Program", "$50K–$1M", "Health technology companies, digital health platforms, medical device startups", "Seasonal / targeted calls"],
+                                        ["Energy Innovation Program", "$100K–$5M", "Clean energy, carbon capture, emission reduction, energy storage innovation", "Competitive intake"],
+                                        ["AI & Data Innovation Streams", "$50K–$250K", "Alberta businesses applying AI/ML to industry challenges (agriculture, energy, health)", "Verify current portal status"],
+                                        ["Legacy Vouchers & Micro-Vouchers", "$10K–$100K", "Formerly supported external service provider R&D quotes; new intake halted May 29, 2026", "Closed (Replaced by Venture Development Grant)"],
+                                    ]}
+                                />
+                                <p className="text-sm text-gray-600 leading-relaxed"><strong>Program Update:</strong> Effective May 29, 2026, Alberta Innovates closed six legacy programs—including Micro-Vouchers, Innovation Vouchers, and Digital Traction—and consolidated commercialization support into the <strong>Venture Development Grant</strong> (up to $150,000). Always confirm active guidelines at <a href="https://albertainnovates.ca/programs/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">albertainnovates.ca</a>.</p>
                             </CardContent>
                         </Card>
 
@@ -430,7 +420,7 @@ export default function AlbertaGrantsPage() {
                                         { prog: "CSBFP Loans", val: "Up to $1.15M", note: "Government-guaranteed business loans for equipment and leasehold improvements" },
                                         { prog: "BDC Financing", val: "Flexible", note: "BDC offices in Calgary and Edmonton specialize in growth-stage Alberta businesses" },
                                         { prog: "WD (PrairiesCan)", val: "$25K–$5M", note: "Western Economic Diversification fund supports Alberta manufacturers and exporters" },
-                                        { prog: "CDAP", val: "$15K", note: "Canada Digital Adoption Program: $15K grants for e-commerce and digital tech adoption" },
+                                        { prog: "CSBFP & BDC Tech Financing", val: "Up to $150K+ intangibles", note: "Active digital/software alternatives after federal CDAP (Boost & Grow Online) closed to new applicants" },
                                     ].map(({ prog, val, note }) => (
                                         <div key={prog} className="bg-gray-50 rounded p-3 border border-gray-200">
                                             <div className="font-semibold text-gray-900 text-xs mb-1">{prog}</div>
@@ -447,9 +437,9 @@ export default function AlbertaGrantsPage() {
                             <CardHeader><CardTitle className="text-xl text-red-900">5 Mistakes Alberta Businesses Make When Applying for Provincial Grants</CardTitle></CardHeader>
                             <CardContent className="text-red-900 space-y-3">
                                 {[
-                                    { n: "1", m: "Applying to Alberta Innovates Without a Pre-Qualified Service Provider Partner", d: "Innovation Vouchers require a quote from an approved service provider before application submission. Businesses that complete the application form first and then search for a service provider routinely find the program deadline has passed or the service provider&apos;s quote doesn&apos;t match program requirements. Identify your service provider partner first, get their quote, then apply." },
+                                    { n: "1", m: "Applying Under Retired Alberta Innovates Voucher Names", d: "On May 29, 2026, Alberta Innovates closed legacy Micro-Voucher, Voucher, and Digital Traction applications and consolidated support into the Venture Development Grant (up to $150K). Check current Venture Development Grant milestone requirements before drafting third-party service budgets." },
                                     { n: "2", m: "Missing the PrairiesCan (WD) Application Window for Capital Projects", d: "PrairiesCan funding for capital projects (equipment, facilities, market expansion) has competitive intakes with announced deadlines. Alberta businesses frequently discover PrairiesCan programs after the intake has closed and wait 12+ months for the next intake. Sign up for PrairiesCan mailing lists and monitor prairiescan.gc.ca quarterly." },
-                                    { n: "3", m: "Not Leveraging SR&ED Credits Alongside Alberta Innovates Grants", d: "SR&ED (Scientific Research and Experimental Development) tax credits are available to Alberta businesses doing eligible R&D work — the same work funded by Alberta Innovates. Many Alberta businesses receiving Innovation Vouchers don&apos;t realize they can also file SR&ED claims for the same project, effectively doubling their government support. Engage an SR&ED consultant when receiving any Alberta Innovates grant for R&D work." },
+                                    { n: "3", m: "Not Leveraging SR&ED Credits Alongside Alberta Innovates Grants", d: "SR&ED (Scientific Research and Experimental Development) tax credits are available to Alberta businesses doing eligible R&D work alongside Alberta Innovates commercialization support. Many recipients overlook SR&ED coordination (net of provincial assistance rules). Engage a qualified R&D tax specialist when claiming eligible expenses." },
                                     { n: "4", m: "Underestimating the AEEP Application Competitiveness", d: "The Alberta Export Expansion Program is popular and oversubscribed in Q1 and Q4 (around trade show season). Businesses that apply after attending an international trade show cannot claim retroactive costs — AEEP approval must precede the export activity. Apply 60–90 days before your planned international market development activity." },
                                     { n: "5", m: "Overlooking Alberta Jobs Now and Workforce Development Grants", d: "Alberta&apos;s workforce development programs (covering training costs, wage subsidies for new hires, upskilling grants) are substantially underutilized by growing businesses. For businesses hiring in Alberta, the combination of provincial training grants and federal Canada Job Grant can cover 50–100% of employee training costs — a significant operating expense reduction most companies miss." },
                                 ].map(({ n, m, d }) => (
@@ -465,12 +455,12 @@ export default function AlbertaGrantsPage() {
                             <h2 className="text-2xl font-bold text-gray-900 mb-4">FAQ: Alberta Business Grants 2026</h2>
                             <div className="space-y-4">
                                 {[
-                                    { q: "What is the easiest Alberta government grant to get?", a: "The Alberta Export Expansion Program (AEEP) is considered one of the more accessible Alberta grants for established small businesses — it covers 50% of international market development costs up to $25K, has a straightforward application, and reviews applications relatively quickly (4–6 weeks). For technology businesses, the Alberta Innovates Innovation Voucher is similarly accessible but requires a service provider partner. Both are significantly less competitive than federal programs like IRAP or SR&ED." },
-                                    { q: "Can a startup less than 1 year old get Alberta business grants?", a: "Most Alberta grants require at least 1–2 years of operating history and demonstrated financial viability. However, the Alberta Innovates Digital Traction Program and some ecosystem programs (through Startup Edmonton, Platform Calgary, and TEC Edmonton) support pre-revenue startups. Early-stage startups should engage with Alberta&apos;s startup accelerator ecosystem (Startup Edmonton, Platform Calgary, Zone Startups) before pursuing direct grant applications — accelerator programs often include grant support and direct referrals to government programs." },
-                                    { q: "Does Alberta have grants for agricultural businesses?", a: "Yes — Alberta has one of Canada&apos;s most comprehensive agri-business funding ecosystems. Alberta Innovates runs a dedicated Agri-Innovation Program. The federal-provincial Canadian Agricultural Partnership (CAP) program provides additional agriculture funding specific to Alberta. The Agri-Food Hub and Trade Centre supports value-added food processing and export. Agriculture Financial Services Corporation (AFSC) provides low-interest loans specifically for Alberta agricultural producers. For organic, sustainable, or agri-tech businesses, the combination of Alberta Innovates + CAP + SR&ED can provide very substantial non-dilutive capital." },
-                                    { q: "What is PrairiesCan and how does it help Alberta businesses?", a: "PrairiesCan (Prairies Economic Development Canada) is the federal regional development agency for Alberta, Saskatchewan, and Manitoba — formerly called Western Economic Diversification (WD). It provides grants and repayable contributions for business growth, innovation, and economic development in the Prairie provinces. For Alberta businesses, PrairiesCan&apos;s Business Scale-Up and Productivity Program (up to $5M) is one of the largest accessible grant programs for high-growth companies. PrairiesCan has offices in Calgary and Edmonton. Apply at prairisCan.gc.ca." },
-                                    { q: "How long does Alberta Innovates take to review applications?", a: "Review timelines vary by program: Innovation Vouchers typically take 6–8 weeks from complete application to decision. Larger programs (Agri-Innovation, Energy Innovation, Health Innovation) with competitive intakes have defined review windows — usually 3–6 months from intake close to award decisions. Applications submitted close to intake deadlines with incomplete documentation are the most common cause of delays. Submit 2–3 weeks before the deadline to allow time for document corrections if Alberta Innovates requests additional information." },
-                                    { q: "Can Alberta businesses combine provincial grants with federal grants?", a: "Yes — Alberta businesses can stack provincial and federal grants on the same project, provided total government support does not exceed the program maximums (typically 50–75% of eligible costs). Common stacking combinations include: Alberta Innovates Innovation Vouchers + IRAP contribution (both fund R&D); AEEP + EDC Trade Accelerator Program (both fund export market development); Alberta Innovates + SR&ED credits (provincial grant for project costs + federal tax credit for R&D expenditures). Document stacking in your application disclosures to avoid compliance issues." },
+                                    { q: "What is the most accessible Alberta government grant for SMEs?", a: "The Alberta Export Expansion Program (AEEP) covers 50% of eligible international market development costs up to $25K. For technology commercialization, the consolidated Alberta Innovates Venture Development Grant (up to $150K, replacing closed Micro-Voucher and Voucher streams as of May 29, 2026) is the core entry point." },
+                                    { q: "Can a startup less than 1 year old get Alberta business grants?", a: "Many direct Alberta grants favor incorporated businesses with commercial traction. However, early-stage tech founders can explore the Alberta Innovates Venture Development Grant (note legacy Digital Traction & Vouchers closed May 29, 2026) alongside ecosystem support from Startup Edmonton, Platform Calgary, and PrairiesCan partners." },
+                                    { q: "Does Alberta have grants for agricultural businesses?", a: "Yes — Alberta has one of Canada's most comprehensive agri-business funding ecosystems. Alberta Innovates runs dedicated Agri-Innovation funding alongside federal Sustainable CAP programs, the Agri-Food Hub and Trade Centre, and Agriculture Financial Services Corporation (AFSC) lending." },
+                                    { q: "What is PrairiesCan and how does it help Alberta businesses?", a: "PrairiesCan (Prairies Economic Development Canada) is the federal regional development agency for Alberta, Saskatchewan, and Manitoba — formerly called Western Economic Diversification (WD). It provides grants and repayable contributions for business growth, innovation, and economic development, including Business Scale-Up and Productivity." },
+                                    { q: "Are Alberta Innovates Innovation Vouchers and Micro-Vouchers still open?", a: "No. Effective May 29, 2026, Alberta Innovates closed six legacy streams—including Micro-Vouchers ($10K), Innovation Vouchers ($100K), and Digital Traction—consolidating funding into the new Venture Development Grant (up to $150,000). Pre-existing signed agreements continue under their original terms; check current Venture Development timelines on albertainnovates.ca." },
+                                    { q: "Can Alberta businesses combine provincial grants with federal grants?", a: "Yes — Alberta businesses can stack provincial and federal grants on the same project, provided total government support stays within applicable stacking limits (typically 50–75% of eligible costs). Common combinations include Alberta Innovates Venture Development Grant + IRAP or SR&ED credits and AEEP + CanExport/EDC support." },
                                     { q: "Are there Alberta grants for hiring employees?", a: "Yes — Alberta Jobs Now provides wage subsidies of 25–50% for new hires (up to $25K per employee) for Alberta businesses in target industries. The federal Canada Job Grant covers up to 67% of eligible employee training costs (with provincial top-up). WorkBC (and Alberta equivalent programs) support apprenticeship training. For businesses in technology or advanced manufacturing, the combination of Jobs Now + Canada Job Grant can substantially reduce labor costs during growth phases." },
                                     { q: "What industries get the most Alberta grant funding?", a: "Alberta Innovates&apos; total funding allocation by sector (2024): Energy and environmental technology (32%), Health and life sciences (24%), Agriculture and food (18%), Digital technology (15%), Other (11%). This reflects Alberta&apos;s strategic priorities and means energy-adjacent startups (clean energy, carbon management, oilfield technology) and health tech companies receive the most per-capita funding. Digital businesses in Calgary or Edmonton that can demonstrate connections to Alberta&apos;s traditional industries (energy, agriculture) often perform better in Alberta Innovates applications than pure SaaS or consumer tech businesses." },
                                 ].map((item, i) => (

@@ -55,20 +55,20 @@ const comparisons: ComparisonDetails[] = [
   },
   {
     slug: "cdap-vs-sred",
-    title: "CDAP vs. SR&ED: Stacking Digital Main Street and R&D Tax Credits",
-    description: "Understand the differences between Canada Digital Adoption Program (CDAP) and SR&ED R&D Tax Credits. Choose the right program for your technology adoption.",
+    title: "CDAP (Closed) vs. SR&ED: Commercial Software vs. R&D Tax Credits",
+    description: "Compare the historical Canada Digital Adoption Program (closed to new applicants) alongside active BDC/CSBFP financing and refundable SR&ED R&D Tax Credits.",
     program1Slug: "cdap",
     program2Slug: "sred-tax-credit",
-    stackingRule: "Yes. CDAP focuses on adopting commercial technologies (e.g. installing CRM, ERP, or cloud commerce infrastructure), whereas SR&ED is for developing custom technology. You can claim CDAP for adoption tooling and SR&ED for core custom software development without any overlapping conflict.",
+    stackingRule: "Both CDAP grant streams closed to new applicants; historically CDAP covered commercial software plans while SR&ED covers experimental R&D. Active firms finance software via CSBFP or BDC LIFT and claim SR&ED for custom R&D.",
     pros1: [
-      "Fast approvals (typically 4-8 weeks).",
-      "Up to $15,000 cash grant plus $100,000 interest-free BDC loan.",
-      "Standardized application criteria based on revenue and headcount."
+      "Note: Both federal CDAP streams closed to new applicants (Boost closed Feb 19, 2024).",
+      "Active alternatives include BDC LIFT, BDC Technology Financing, and CSBFP ($150K intangibles).",
+      "Pre-approved agreement holders finishing within active windows may still complete BDC/claim steps."
     ],
     cons1: [
-      "Only for established companies ($500K+ historical revenue).",
-      "Limited to technology adoption (no R&D or custom IP creation).",
-      "One-time program (not recurring year-over-year)."
+      "No new CDAP applications are accepted by ISED.",
+      "Commercial off-the-shelf CRM/ERP software cannot be claimed under SR&ED.",
+      "Requires lender underwriting for replacement CSBFP or BDC financing."
     ],
     pros2: [
       "Non-competitive: if you do qualifying work, you get paid by law.",
@@ -80,7 +80,7 @@ const comparisons: ComparisonDetails[] = [
       "High compliance documentation and technical audit risks.",
       "Routine software development without technical uncertainty is often audited."
     ],
-    verdict: "If you are an established business upgrading your internal systems or digitizing operations, apply for CDAP immediately. If you are writing custom software or engineering custom products, file for SR&ED."
+    verdict: "New CDAP applications are closed. If you are adopting off-the-shelf commercial systems, evaluate CSBFP or BDC technology financing; if you are resolving technical uncertainty to engineer custom software or hardware, file for SR&ED."
   },
   {
     slug: "sba-7a-vs-state-grants",

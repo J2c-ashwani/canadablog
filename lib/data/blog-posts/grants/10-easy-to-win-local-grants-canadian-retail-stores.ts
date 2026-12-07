@@ -33,7 +33,7 @@ const post: BlogPost = {
     "keywords": [
       "easiest municipal storefront beautification grants for independent canadian retailers",
       "how to get government funding to fix a retail shop facade",
-      "cdap micro grant for small business digital adoption in Canada",
+      "cdap closed alternatives retail digital grants Canada",
       "accessible local grants for canadian brick and mortar stores"
     ]
   },
@@ -45,8 +45,8 @@ const post: BlogPost = {
       "answer": "<p>Typically, yes. Most municipal beautification grants run on a 50/50 matching model. If you spend $10,000 on new signage, the city reimburses you $5,000.</p>\n"
     },
     {
-      "question": "Can I use the CDAP grant to buy inventory?",
-      "answer": "<p>No. The CDAP micro-grant is strictly ring-fenced for digital adoption—meaning software costs, e-commerce development, or specialized digital marketing consulting.</p>\n"
+      "question": "Was the CDAP micro-grant available for inventory?",
+      "answer": "<p>Both federal CDAP grant streams closed to new applicants; historically CDAP covered digital consulting rather than physical inventory. Active retail stores finance POS/inventory software via CSBFP or apply for municipal BIA storefront grants.</p>\n"
     }
   ],
   "metrics": [
@@ -75,7 +75,7 @@ const post: BlogPost = {
   "expertTip": {
     "type": "success",
     "title": "The BIA Hack",
-    "content": "\n<div class=\"bg-gradient-to-r from-red-50 to-slate-50 p-6 rounded-lg mb-8 border border-red-200\">\n  <h2 class=\"text-2xl font-bold text-red-900 mb-4\">🏪 Canadian Main Street: Retail Revival Funding</h2>\n  <p class=\"mb-4 text-red-800\">While tech startups chase federal SR&ED, Canadian retail and storefront owners are quietly securing thousands through <strong>hyper-local provincial and municipal grants</strong>. From digital upgrades to physical storefront beautification, here are highly accessible grants explicitly designed for main street.</p>\n  <div class=\"grid md:grid-cols-2 gap-6\">\n    <div>\n      <h3 class=\"font-bold text-red-800 mb-2\">💻 Digital Upgrades</h3>\n      <ul class=\"text-red-700 space-y-1 text-sm\">\n        <li>• <strong>CDAP:</strong> Micro-grants for e-commerce ($2,400)</li>\n        <li>• <strong>Provincial:</strong> Digital Main Street (Ontario)</li>\n        <li>• <strong>Target:</strong> POS systems, websites, SEO</li>\n      </ul>\n    </div>\n    <div>\n      <h3 class=\"font-bold text-red-800 mb-2\">🏗️ Physical Storefronts</h3>\n      <ul class=\"text-red-700 space-y-1 text-sm\">\n        <li>• <strong>BIA Grants:</strong> Façade improvement</li>\n        <li>• <strong>Energy:</strong> Lighting & HVAC rebates</li>\n        <li>• <strong>Target:</strong> Signage, brick-and-mortar repair</li>\n      </ul>\n    </div>\n  </div>\n</div>\n\n<p>Do not ignore your Business Improvement Area (BIA). In major Canadian cities (Toronto, Vancouver, Montreal), BIAs often control independent matching grant budgets specifically for street-facing aesthetic upgrades. These are the easiest, lowest-competition grants in the country.</p>\n"
+    "content": "\n<div class=\"bg-gradient-to-r from-red-50 to-slate-50 p-6 rounded-lg mb-8 border border-red-200\">\n  <h2 class=\"text-2xl font-bold text-red-900 mb-4\">🏪 Canadian Main Street: Retail Revival Funding</h2>\n  <p class=\"mb-4 text-red-800\">While tech startups chase federal SR&ED, Canadian retail and storefront owners are quietly securing thousands through <strong>hyper-local provincial and municipal grants</strong>. From digital upgrades to physical storefront beautification, here are highly accessible grants explicitly designed for main street.</p>\n  <div class=\"grid md:grid-cols-2 gap-6\">\n    <div>\n      <h3 class=\"font-bold text-red-800 mb-2\">💻 Digital Upgrades</h3>\n      <ul class=\"text-red-700 space-y-1 text-sm\">\n        <li>• <strong>CSBFP Loans:</strong> Up to $150K for POS/software (CDAP closed)</li>\n        <li>• <strong>Provincial:</strong> Regional storefront &amp; training credits</li>\n        <li>• <strong>Target:</strong> POS systems, websites, workflows</li>\n      </ul>\n    </div>\n    <div>\n      <h3 class=\"font-bold text-red-800 mb-2\">🏗️ Physical Storefronts</h3>\n      <ul class=\"text-red-700 space-y-1 text-sm\">\n        <li>• <strong>BIA Grants:</strong> Façade improvement</li>\n        <li>• <strong>Energy:</strong> Lighting & HVAC rebates</li>\n        <li>• <strong>Target:</strong> Signage, brick-and-mortar repair</li>\n      </ul>\n    </div>\n  </div>\n</div>\n\n<p>Do not ignore your Business Improvement Area (BIA). In major Canadian cities (Toronto, Vancouver, Montreal), BIAs often control independent matching grant budgets specifically for street-facing aesthetic upgrades. These are the easiest, lowest-competition grants in the country.</p>\n"
   }
 };
 

@@ -960,7 +960,7 @@ export default function CanadaInnovationGrantsPage() {
               {/* Timelines Section */}
               <div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">Typical Innovation Program Timelines</h3>
-                <div className="overflow-hidden border border-gray-200 rounded-xl">
+                <div className="w-full min-w-0 overflow-x-auto border border-gray-200 rounded-xl">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>

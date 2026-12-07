@@ -52,7 +52,7 @@ const post: BlogPost = {
     },
     {
       "question": "Can I stack Indigenous grants with other funding?",
-      "answer": "Yes. Indigenous entrepreneurs can often access standard business grants (like CDAP) <strong>plus</strong> Indigenous-specific top-ups or separate funding streams."
+      "answer": "Yes. Indigenous entrepreneurs can pair standard business financing and R&amp;D programs (such as CSBFP, BDC, or NRC-IRAP; note federal CDAP streams are closed) <strong>plus</strong> Indigenous-specific top-ups and funding streams."
     },
     {
       "question": "What is the Aboriginal Business Development Program?",

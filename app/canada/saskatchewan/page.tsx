@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -238,7 +239,7 @@ export default function SaskatchewanGrantsPage() {
                     </div>
 
                     {/* Grant Comparison Table */}
-                    <div className="mb-12">
+                    <div id="programs" className="mb-12 scroll-mt-28">
                         <GrantComparisonTable
                             grants={saskGrants}
                             title="Saskatchewan Business Grants Comparison"
@@ -323,28 +324,17 @@ export default function SaskatchewanGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">Saskatchewan&apos;s Core Business Grant Programs — Full Breakdown</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">Saskatchewan&apos;s grant ecosystem is anchored in two strengths: technology startup incentives (STSI — the most generous angel investor tax credit in Canada) and agricultural innovation (the province&apos;s $16B+ agricultural economy generates substantial federal-provincial agri-business support). Innovation Saskatchewan leads the tech sector, while the Ministry of Agriculture administers agri-food programs. PrairiesCan (federal) is the largest funding source for established SK businesses.</p>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm border-collapse">
-                                        <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Type</th></tr></thead>
-                                        <tbody>
-                                            {[
-                                                ["Saskatchewan Technology Startup Incentive (STSI)", "45% tax credit (up to $500K invested)", "SK tech startup investors — 45% non-refundable SK tax credit on investments in eligible early-stage tech startups", "Tax credit; investor applies after receiving STSI certificate from startup"],
-                                                ["Product2Market (P2M)", "$10K–$100K", "SK early-stage tech companies developing and commercializing innovative products — Innovation Saskatchewan program", "Non-repayable; competitive intake bi-annually"],
-                                                ["Canada-Saskatchewan Job Grant", "$1K–$10K per employee", "SK employers training employees through third-party providers in eligible skills — joint federal-provincial funding", "Rolling — apply before training begins"],
-                                                ["Saskatchewan Lean Improvements in Manufacturing (SLIM)", "$5K–$20K", "SK manufacturing businesses adopting lean management and process efficiency improvements", "Rolling — through SK Ministry of Economy"],
-                                                ["AgriInnovate SK", "$25K–$1M+", "SK agri-tech and food processing companies commercializing agricultural innovations", "Federal program; AAFC administration in SK"],
-                                                ["PrairiesCan Scale-Up", "$50K–$10M", "Established SK businesses investing in productivity, innovation, and market expansion — the largest single non-repayable source available to SK companies", "Competitive; Saskatoon and Regina offices"],
-                                            ].map(([p, a, b, t], i) => (
-                                                <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                                                    <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                                                    <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                                                    <td className="p-3 text-gray-600 text-xs">{b}</td>
-                                                    <td className="p-3 text-gray-500 text-xs">{t}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ProvincialProgramsTable
+                                    headers={["Program", "Amount", "Best For", "Type"]}
+                                    rows={[
+                                        ["Saskatchewan Technology Startup Incentive (STSI)", "45% tax credit (up to $500K invested)", "SK tech startup investors — 45% non-refundable SK tax credit on investments in eligible early-stage tech startups", "Tax credit; investor applies after receiving STSI certificate from startup"],
+                                        ["Product2Market (P2M)", "$10K–$100K", "SK early-stage tech companies developing and commercializing innovative products — Innovation Saskatchewan program", "Non-repayable; competitive intake bi-annually"],
+                                        ["Canada-Saskatchewan Job Grant", "$1K–$10K per employee", "SK employers training employees through third-party providers in eligible skills — joint federal-provincial funding", "Rolling — apply before training begins"],
+                                        ["Saskatchewan Lean Improvements in Manufacturing (SLIM)", "$5K–$20K", "SK manufacturing businesses adopting lean management and process efficiency improvements", "Rolling — through SK Ministry of Economy"],
+                                        ["AgriInnovate SK", "$25K–$1M+", "SK agri-tech and food processing companies commercializing agricultural innovations", "Federal program; AAFC administration in SK"],
+                                        ["PrairiesCan Scale-Up", "$50K–$10M", "Established SK businesses investing in productivity, innovation, and market expansion — the largest single non-repayable source available to SK companies", "Competitive; Saskatoon and Regina offices"],
+                                    ]}
+                                />
                             </CardContent>
                         </Card>
 

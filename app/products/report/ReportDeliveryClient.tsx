@@ -21,7 +21,7 @@ import {
 } from "@/lib/payments/paypal-sdk-client"
 import { trackPurchaseConversion } from "@/lib/analytics/conversion-tracker"
 
-function ReportContent() {
+function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number }) {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const protectedAssetUrl = (asset: string) => token
@@ -1118,7 +1118,7 @@ function ReportContent() {
               <Sparkles className="w-5 h-5 text-indigo-650 shrink-0" /> Never Miss a Matching Grant Intake
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Intakes open and close quickly. For <strong>$29/month</strong>, we monitor your business profile against 1,200+ active programs and alert you via SMS &amp; email when windows open. Includes priority analyst Q&amp;A support.
+              Intakes open and close quickly. For <strong>$29/month</strong>, we monitor your business profile across {trackedProgramsCount ? `${trackedProgramsCount}+ tracked` : 'curated federal, provincial &amp; state'} programs and alert you via SMS &amp; email when windows open. Includes priority analyst Q&amp;A support.
             </p>
           </div>
           <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -1145,7 +1145,7 @@ function ReportContent() {
   );
 }
 
-export function ReportDeliveryClient() {
+export function ReportDeliveryClient({ trackedProgramsCount }: { trackedProgramsCount?: number } = {}) {
   return (
     <Suspense fallback={
       <div className="text-center py-16">
@@ -1153,7 +1153,7 @@ export function ReportDeliveryClient() {
         <p className="text-slate-600 font-medium">Loading your report...</p>
       </div>
     }>
-      <ReportContent />
+      <ReportContent trackedProgramsCount={trackedProgramsCount} />
     </Suspense>
   );
 }

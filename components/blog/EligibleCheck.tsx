@@ -40,8 +40,8 @@ export default function EligibleCheck({
     const defaultQuestions = isUS ? DEFAULT_US_QUESTIONS : DEFAULT_CA_QUESTIONS;
     const activeQuestions = questions && questions.length > 0 ? questions : defaultQuestions;
     const resolvedFallbackText = fallbackText || (isUS 
-        ? 'However, there are numerous federal and state funding programs across the United States. A grant specialist can help identify other programs you qualify for.'
-        : 'However, there are over 4,500 grant programs in Canada. A grant specialist can help identify other programs you qualify for.');
+        ? 'However, there are numerous federal and state funding programs across the United States. Review active directories and official portals to identify alternatives you qualify for.'
+        : 'However, there are active federal and provincial funding programs across Canada. Review current eligibility directories to identify programs you qualify for.');
 
     const [answers, setAnswers] = useState<Record<string, boolean>>({});
     const [leadEmail, setLeadEmail] = useState('');

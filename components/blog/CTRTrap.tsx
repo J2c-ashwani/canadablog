@@ -37,10 +37,17 @@ export function CTRTrap() {
 
             <Link
                 href="#programs"
+                data-google-vignette="false"
                 className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
                 onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('programs')?.scrollIntoView({ behavior: 'smooth' });
+                    const target = document.getElementById('programs');
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        if (window.location.hash !== '#programs') {
+                            window.history.replaceState(null, '', '#programs');
+                        }
+                    }
                 }}
             >
                 Explore Funding Programs

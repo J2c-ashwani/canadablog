@@ -126,72 +126,72 @@ export const comparisonsDatabase: ProgramComparison[] = [
   {
     "slug": "sba-vs-reap",
     "title": "SBA 7(a) Loans vs. USDA REAP: Comparing Federal Small Business Funding",
-    "description": "Compare the SBA 7(a) commercial loan guarantee program against the USDA’s Rural Energy for America Program (REAP) grant. Learn about funding amounts, terms, and eligibility.",
+    "description": "Compare the SBA 7(a) commercial loan guarantee program against USDA’s Rural Energy for America Program (REAP) Guaranteed Loans and paused grant track.",
     "prog1Id": "sba-7a-loans",
     "prog2Id": "usda-reap",
     "points": [
       {
         "dimension": "Funding Type",
         "prog1Value": "Loan Guarantee (repayable through bank)",
-        "prog2Value": "Non-repayable Grant (reimburses up to 50%)"
+        "prog2Value": "Guaranteed Loans (Open) | Grants Paused pending NOFO (post-construction 25% rule under Oct 2026 final rule)"
       },
       {
         "dimension": "Maximum Amount",
         "prog1Value": "Up to $5,000,000",
-        "prog2Value": "Up to $1,000,000 (grants) / $25,000,000 (guaranteed loans)"
+        "prog2Value": "Up to $25,000,000 (Guaranteed Loans open year-round) | Future grants capped at 25% post-construction"
       },
       {
         "dimension": "Primary Focus",
         "prog1Value": "General working capital, real estate, equipment acquisition",
-        "prog2Value": "Renewable energy solar/wind systems, eco-efficiency retrofits"
+        "prog2Value": "Renewable energy systems and eco-efficiency retrofits"
       },
       {
         "dimension": "Eligible Location",
         "prog1Value": "Anywhere in the United States",
-        "prog2Value": "Rural areas with populations under 50,000 or agricultural producers"
+        "prog2Value": "Rural areas or eligible agricultural producers"
       },
       {
         "dimension": "Timeline",
         "prog1Value": "30-90 days to close through commercial bank lender",
-        "prog2Value": "Multiple windows annually (typically March 31 & September 30)"
+        "prog2Value": "Guaranteed loans year-round; grant applications currently paused awaiting a new NOFO"
       }
     ],
-    "stackingRecommendation": "\n      <p><strong>Yes, they can be stacked!</strong> This is an excellent funding strategy for rural developers and agricultural businesses in the U.S.</p>\n      <p>The stacking workflow is as follows:</p>\n      <ol class=\"list-decimal pl-6 space-y-2 text-sm text-slate-600\">\n        <li><strong>Step 1:</strong> Apply for the USDA REAP grant to subsidize up to 50% of your clean energy or solar panel installation project.</li>\n        <li><strong>Step 2:</strong> Apply for an SBA 7(a) loan to cover the remaining 50% out-of-pocket project costs as matching capital.</li>\n        <li><strong>Step 3:</strong> Once approved, the SBA loan guarantees the bank loan, and the USDA REAP grant reimburses your capital layout upon commissioning, drastically reducing your total out-of-pocket cost.</li>\n      </ol>\n    "
+    "stackingRecommendation": "\n      <p><strong>Important Program Update:</strong> USDA REAP grant windows are currently paused pending a future NOFO (and the October 2026 rule shifted future grants to post-construction up to 25% cost share with 12 months of production data). However, <strong>REAP Guaranteed Loans</strong> and <strong>SBA 7(a) loans</strong> remain active options.</p>\n      <p>Active rural energy financing workflow:</p>\n      <ol class=\"list-decimal pl-6 space-y-2 text-sm text-slate-600\">\n        <li><strong>Step 1:</strong> Compare an SBA 7(a) loan or year-round USDA REAP Guaranteed Loan with a participating commercial lender rather than relying on paused upfront 50% grants.</li>\n        <li><strong>Step 2:</strong> Evaluate federal Clean Energy Investment Tax Credits and local state/utility rebates.</li>\n        <li><strong>Step 3:</strong> Monitor rd.usda.gov for any future NOFO notice before budgeting REAP post-construction grant proceeds.</li>\n      </ol>\n    "
   },
   {
     "slug": "sdf-vs-cdap",
-    "title": "Ontario SDF vs. CDAP: Workforce Training vs. Digital Transformation Funding",
-    "description": "Compare the Ontario Skills Development Fund (SDF) training wage subsidies against the federal Canada Digital Adoption Program (CDAP) digital adoption planning incentives.",
+    "title": "Ontario SDF vs. CDAP: Workforce Training vs. Closed Digital Grant (Alternatives)",
+    "description": "Compare the active Ontario Skills Development Fund (SDF) workforce training grants against the closed Canada Digital Adoption Program (CDAP) and its active CSBFP/BDC alternatives.",
     "prog1Id": "ontario-hiring-grant",
     "prog2Id": "cdap",
     "points": [
       {
         "dimension": "Funding Type",
-        "prog1Value": "Non-repayable training grant",
-        "prog2Value": "Hybrid: advisory grant + interest-free BDC loan"
+        "prog1Value": "Non-repayable training grant (Active call cycles)",
+        "prog2Value": "Closed to new applications (Use CSBFP intangibles or BDC LIFT instead)"
       },
       {
         "dimension": "Maximum Amount",
         "prog1Value": "Up to $150,000+ per cohort",
-        "prog2Value": "$15,000 advisory fee + up to $100,000 interest-free BDC loan"
+        "prog2Value": "Closed (Previously $15,000 Boost / $2,400 Grow Online; CSBFP offers up to $150K for software)"
       },
       {
         "dimension": "Primary Purpose",
         "prog1Value": "Training/retraining employees for high-demand technical roles",
-        "prog2Value": "Creating a digital strategy and adopting CRM/ERP/cybersecurity tools"
+        "prog2Value": "Historically digital strategy & software; now financed via CSBFP or BDC loans"
       },
       {
         "dimension": "Eligible Region",
         "prog1Value": "Ontario province only",
-        "prog2Value": "Federal Canada (all provinces)"
+        "prog2Value": "Federal Canada (closed; replacement CSBFP/BDC nationwide)"
       },
       {
         "dimension": "Difficulty",
         "prog1Value": "Moderate (competitive application windows)",
-        "prog2Value": "Low (compliance and documentation verification)"
+        "prog2Value": "Closed (evaluate commercial underwriting for CSBFP/BDC)"
       }
     ],
-    "stackingRecommendation": "\n      <p><strong>Stacking Ontario SDF and CDAP is highly recommended for scaling Ontario businesses:</strong></p>\n      <ul class=\"list-disc pl-6 space-y-2 text-sm text-slate-600\">\n        <li>Use the CDAP Boost Your Business Technology stream to hire a digital advisor, secure a $15,000 strategy grant, and adopt advanced software systems (like a new enterprise ERP or CRM).</li>\n        <li>Once your digital tools are selected, apply for Ontario SDF to cover 100% of the training costs required for your staff to master the new systems.</li>\n      </ul>\n    "
+    "stackingRecommendation": "\n      <p><strong>Note on CDAP Closure:</strong> Both federal CDAP streams are closed to new applicants. Active Ontario employers pair active financing (CSBFP intangible loans or BDC LIFT) with <strong>Ontario SDF</strong>.</p>\n      <ul class=\"list-disc pl-6 space-y-2 text-sm text-slate-600\">\n        <li>Use CSBFP (up to $150K intangibles/software) or BDC Technology Financing to deploy CRM, ERP, or cloud upgrades.</li>\n        <li>Apply for Ontario SDF training intakes to cover eligible workforce upskilling costs on the new systems.</li>\n      </ul>\n    "
   },
   {
     "slug": "grant-vs-business-loan",
@@ -485,38 +485,23 @@ export const comparisonsDatabase: ProgramComparison[] = [
   },
   {
     "slug": "cdap-vs-ontario-sdf",
-    "title": "CDAP vs. Ontario SDF: Digital adoption strategy vs. Manufacturing upskilling",
-    "description": "Compare the Canada Digital Adoption Program against the Ontario Skills Development Fund.",
+    "title": "CDAP (Closed) vs. Ontario SDF: Digital financing vs. Workforce upskilling",
+    "description": "Status comparison of the closed Canada Digital Adoption Program alongside active CSBFP/BDC digital financing and the Ontario Skills Development Fund.",
     "prog1Id": "cdap",
     "prog2Id": "ontario-hiring-grant",
     "points": [
       {
-        "dimension": "Scope of Work",
-        "prog1Value": "E-commerce creation or digital technology adoption plans",
-        "prog2Value": "Workforce retraining, apprentice support, job upskilling"
+        "dimension": "Current Program Status",
+        "prog1Value": "Closed to new applicants (use BDC LIFT or CSBFP up to $150K instead)",
+        "prog2Value": "Active regional workforce training call cycles"
       },
       {
         "dimension": "Region",
         "prog1Value": "Canada (Federal)",
         "prog2Value": "Ontario (Provincial)"
-      },
-      {
-        "dimension": "Dimension 1",
-        "prog1Value": "See official guidelines for details.",
-        "prog2Value": "See official guidelines for details."
-      },
-      {
-        "dimension": "Dimension 2",
-        "prog1Value": "See official guidelines for details.",
-        "prog2Value": "See official guidelines for details."
-      },
-      {
-        "dimension": "Dimension 3",
-        "prog1Value": "See official guidelines for details.",
-        "prog2Value": "See official guidelines for details."
       }
     ],
-    "stackingRecommendation": "<p>Apply for CDAP to formulate database migrations, then apply to Ontario SDF to reimburse operator upskilling on the new ERP systems.</p>\n        <p><strong>Stacking Playbook:</strong></p>\n        <ul class=\"list-disc pl-6 space-y-2 text-sm text-slate-600\">\n          <li>Ensure separate tracking logs are maintained for each program.</li>\n          <li>Submit project schedules before committing matching capital.</li>\n        </ul>\n      "
+    "stackingRecommendation": "<p>Both federal CDAP grant streams are closed to new applicants. Use CSBFP or BDC LIFT for ERP/software implementation financing, and apply to Ontario SDF calls for staff upskilling.</p>"
   },
   {
     "slug": "wage-subsidy-vs-hiring-grant",
@@ -1167,7 +1152,7 @@ export const comparisonsDatabase: ProgramComparison[] = [
       },
       {
         "dimension": "Federal Cost-Share Percentage",
-        "prog1Value": "Covers up to 50% of total eligible project costs (backed by IRA funding)",
+        "prog1Value": "REAP grants currently PAUSED (Oct 2026 rule caps future post-construction grants at 25%); REAP Guaranteed Loans cover up to 75% of project costs",
         "prog2Value": "Typically 50% to 80% cost share depending on specific topic solicitation and TRL stage"
       },
       {
@@ -1181,7 +1166,7 @@ export const comparisonsDatabase: ProgramComparison[] = [
         "prog2Value": "Extensive federal quarterly milestone tracking, Community Benefits Plan (CBP), Davis-Bacon compliance"
       }
     ],
-    "stackingRecommendation": "<p><strong>Stacking REAP and DOE for Industrial Decarbonization:</strong> While you cannot double-count costs for the exact same equipment invoice, you can deploy both across facility modernization.</p><p><strong>Execution Strategy:</strong></p><ul class=\"list-disc pl-6 space-y-2 text-sm text-slate-600\"><li><strong>On-Site Power (USDA REAP):</strong> Install a rooftop or ground-mount commercial solar array and high-efficiency heat pumps at your rural manufacturing facility, claiming 50% cash grant reimbursement via REAP plus the 30% Section 48 ITC tax credit.</li><li><strong>Novel Process Engineering (DOE Grants):</strong> Simultaneously apply for DOE industrial decarbonization or SBIR grants to fund R&D into your proprietary low-emission manufacturing machinery and software optimization algorithms.</li></ul>"
+    "stackingRecommendation": "<p><strong>Stacking REAP Guaranteed Loans and DOE Programs for Industrial Decarbonization:</strong> Note that <strong>USDA REAP grant applications are currently paused</strong> awaiting a future Notice of Funding Opportunity (NOFO) under the October 2026 final rule (which transitions future REAP grants to a post-construction reimbursement model capped at 25% of eligible costs with 12 months of operating data). However, <strong>USDA REAP Guaranteed Loans remain open year-round</strong> through participating lenders and can be paired with DOE innovation awards.</p><p><strong>Execution Strategy:</strong></p><ul class=\"list-disc pl-6 space-y-2 text-sm text-slate-600\"><li><strong>On-Site Power &amp; Efficiency (REAP Guaranteed Loan + Clean Energy Tax Credits):</strong> Finance commercial solar, heat pumps, or facility retrofits using a USDA REAP Guaranteed Loan alongside applicable federal clean energy tax credits (or check RD.gov for any future REAP grant NOFO once announced).</li><li><strong>Novel Process Engineering (DOE Grants):</strong> Simultaneously apply for DOE industrial decarbonization or SBIR grants to fund R&amp;D into your proprietary low-emission manufacturing machinery and software optimization algorithms without double-counting equipment invoices.</li></ul>"
   }
 ];
 

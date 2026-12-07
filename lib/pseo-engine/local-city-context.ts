@@ -13,7 +13,7 @@ export const CANADA_PROVINCIAL_PROGRAMS: Record<string, { name: string; fundingA
     { name: 'BC 10% SR&ED Corporate Tax Credit', fundingAmount: 'Refundable Provincial R&D Credit' },
   ],
   ab: [
-    { name: 'Alberta Innovates Voucher & Commercialization Programs', fundingAmount: 'Non-Dilutive Prototype & Tech Support' },
+    { name: 'Alberta Innovates Venture Development Grant', fundingAmount: 'Up to $150K Non-Dilutive Scale-Up Support' },
     { name: 'PrairiesCan Business Scale-up & Jobs Growth', fundingAmount: 'Interest-Free Regional Contributions' },
     { name: 'Alberta Innovation Employment Grant (IEG)', fundingAmount: 'Incremental R&D Expenditure Grant' },
   ],

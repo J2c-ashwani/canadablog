@@ -4,8 +4,8 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 3009,
   "slug": "digital-transformation-2026-archive",
-  "title": "Canada's $90M Digital Transformation Revolution: CDAP Guide",
-  "excerpt": "The Canada Digital Adoption Program (CDAP) offers $90 million to boost SME technology. Get up to $15,000 for planning and $100,000 interest-free loans for implementation.",
+  "title": "Historical Archive: Canada Digital Adoption Program (CDAP) & Current Alternatives",
+  "excerpt": "Both federal CDAP grant streams closed to new applicants (Boost closed Feb 19, 2024). Review the archived CDAP structure alongside active CSBFP ($150K intangibles) and BDC tech financing.",
   "category": "Canada News",
   "categoryColor": "bg-blue-100 text-blue-800",
   "author": "Ashwani K.",
@@ -33,62 +33,62 @@ const post: BlogPost = {
   ],
   "content": "",
   "seo": {
-    "metaTitle": "Canada's $90M Digital Transformation Revolution: Get Up...",
-    "metaDescription": "Guide to Canada's $90M Digital Transformation Revolution in 2026. Learn eligibility rules, requirements, and application steps. See if you qualify ...",
+    "metaTitle": "CDAP Archive (Closed) & Active CSBFP / BDC Alternatives",
+    "metaDescription": "Both federal CDAP grant streams closed to new applicants. Review archived CDAP details and active CSBFP intangible ($150K) and BDC financing alternatives.",
     "intent": "grant",
     "seoVersion": 1,
     "seoUpdatedAt": "2026-06-30"
   },
-  "shortAnswer": "To apply for Canada's $90M Digital Transformation Revolution: CDAP Guide, start by reviewing the eligibility criteria and preparing a project proposal. The Canada Digital Adoption Program (CDAP) offers $90 million to boost SME technology. Get up to $15,000 for planning and $100,000 interest-free loans for implementation. Funding available: up to $90M (with related programs offering $90).",
-  "shortAnswerQuestion": "How can my business apply for Digital Transformation 2026 Archive in 2026?",
+  "shortAnswer": "Archive Notice: Both federal Canada Digital Adoption Program (CDAP) streams (Boost Your Business Technology closed Feb 19, 2024; Grow Your Business Online also closed) no longer accept new applications. Active Canadian SMEs finance commercial digital systems using CSBFP intangible/equipment loans (up to $150K for software) or BDC LIFT / Technology Financing.",
+  "shortAnswerQuestion": "Is CDAP still accepting applications, or has it been archived?",
   "faq": [
     {
-      "question": "What is the application deadline for Canadas  Digital Transformation Revolution: CDAP Guide in 2025-2026?",
-      "answer": "Deadlines typically vary by specific program tier. However, for 2025-2026, many initiatives operate on a rolling intake basis until funds are depleted. Check the official portal for specific cutoffs."
+      "question": "Can my business apply for CDAP in 2026?",
+      "answer": "No. ISED permanently closed both federal CDAP grant streams to new applications. Only pre-approved businesses with signed Boost grant agreements within claim windows complete disbursements; new SMEs use CSBFP or BDC financing."
     },
     {
-      "question": "How much funding can I get through Canadas  Digital Transformation Revolution: CDAP Guide?",
-      "answer": "Funding amounts range depending on business size and scope. Top awards can reach $90M."
+      "question": "What replaces CDAP $15K grants and $100K loans?",
+      "answer": "CSBFP provides up to $150,000 for intangible assets (software) and working capital, alongside equipment financing up to $500,000, while BDC LIFT and Technology Financing serve commercial tech deployments."
     },
     {
-      "question": "Do I have to give up equity for this program?",
-      "answer": "No. Government grants and subsidies are non-dilutive, meaning you retain 100% ownership of your company."
+      "question": "Do CSBFP or NRC-IRAP take company equity?",
+      "answer": "No. CSBFP loans, BDC term loans, NRC-IRAP grants, and SR&ED tax credits are non-dilutive (0% equity)."
     }
   ],
   "metrics": [
     {
-      "label": "Total Fund",
-      "value": "$90M",
-      "description": "CDAP Budget",
-      "color": "text-blue-600",
+      "label": "CDAP Status",
+      "value": "Closed",
+      "description": "Boost closed Feb 19, 2024",
+      "color": "text-amber-600",
       "iconName": "Server"
     },
     {
-      "label": "Grant",
-      "value": "$15K",
-      "description": "Planning",
+      "label": "CSBFP Software",
+      "value": "Up to $150K",
+      "description": "Active Intangibles Loan",
       "color": "text-green-600",
       "iconName": "FileText"
     },
     {
-      "label": "Loan",
-      "value": "$100K",
-      "description": "0% Interest",
+      "label": "BDC LIFT",
+      "value": "Active",
+      "description": "Commercial Tech Loans",
       "color": "text-purple-600",
       "iconName": "DollarSign"
     },
     {
-      "label": "Success",
-      "value": "92%",
-      "description": "With Advisor",
+      "label": "Equity",
+      "value": "0%",
+      "description": "Non-Dilutive",
       "color": "text-emerald-600",
       "iconName": "ThumbsUp"
     }
   ],
   "expertTip": {
-    "title": "Pick the Right Stream",
-    "type": "tip",
-    "content": "Don't mix them up: <strong>Stream 2</strong> is for consumer retail/marketing. <strong>Stream 3</strong> is for enterprise technology and heavy equipment software."
+    "title": "Do Not Apply via Closed CDAP Links",
+    "type": "warning",
+    "content": "Because both CDAP streams are closed, refer to our updated <a href='/blog/digital-transformation-2026' class='underline font-semibold'>Post-CDAP CSBFP &amp; BDC Guide</a> before budgeting for digital consultants."
   },
   "comparisonTable": {
     "title": "Canadas  Digital Transformation Revolution: CDAP Guide Funding Options Overview",

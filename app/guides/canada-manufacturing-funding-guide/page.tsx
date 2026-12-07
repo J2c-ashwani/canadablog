@@ -50,7 +50,7 @@ export default function CanadaManufacturingFundingGuide() {
               </h1>
               <p className="text-xl md:text-2xl mb-8 text-slate-100 leading-relaxed text-pretty">
                 The comprehensive handbook for Industry 4.0.
-                Secure NGen collaborative grants, IRAP automation support, and CDAP digital loans.
+                Secure NGen collaborative grants, IRAP automation support, and CSBFP/BDC modernization loans.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="lg" className="bg-slate-500 hover:bg-slate-600 text-white font-semibold shadow-lg shadow-slate-900/50" asChild>
@@ -203,25 +203,25 @@ export default function CanadaManufacturingFundingGuide() {
                   </CardContent>
                 </Card>
 
-                {/* CDAP */}
+                {/* Digital Modernization (Post-CDAP Alternatives) */}
                 <Card className="border-l-4 border-l-blue-600 shadow-sm hover:shadow-md transition-shadow">
                   <CardHeader>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-3">
-                        <CircuitBoard className="w-8 h-8 text-blue-600" />
-                        <CardTitle className="text-xl">CDAP Digital Adoption</CardTitle>
+                        <CircuitBoard className="w-8 h-8 text-blue-600 shrink-0" />
+                        <CardTitle className="text-xl">Factory Digitization &amp; ERP Financing (CDAP Closed)</CardTitle>
                       </div>
-                      <Badge variant="outline" className="border-blue-300 text-blue-700">Digitization</Badge>
+                      <Badge variant="outline" className="border-amber-300 text-amber-800 bg-amber-50">Post-CDAP Pathways</Badge>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-slate-600 mb-4">
-                      Crucial for manufacturers moving from paper/excel to ERP/MES systems.
+                      <strong>Status Note:</strong> The federal CDAP Boost Your Business Technology ($15K) program closed to new applicants on February 19, 2024. Manufacturers upgrading from spreadsheets to ERP/MES now finance implementations through active federal and provincial instruments:
                     </p>
                     <ul className="text-sm text-slate-600 list-disc list-inside space-y-1">
-                      <li><strong>$15,000 Grant:</strong> Hire an expert to plan your ERP/MRP implementation.</li>
-                      <li><strong>$100,000 Loan:</strong> Interest-free loan to buy the software and hardware.</li>
-                      <li><strong>$7,300 Subsidy:</strong> Hire a student to help with data entry/setup.</li>
+                      <li><strong>CSBFP Loans (Up to $150K Intangibles / $500K Equipment):</strong> Finance ERP software, cloud setup, and factory machinery.</li>
+                      <li><strong>BDC Technology &amp; Equipment Financing:</strong> Flexible commercial term loans for Industry 4.0 rollouts.</li>
+                      <li><strong>Provincial Job &amp; Productivity Grants:</strong> Reimburse staff ERP/CNC training costs (e.g., Canada Job Grant / WorkBC ETG).</li>
                     </ul>
                   </CardContent>
                 </Card>
@@ -243,7 +243,7 @@ export default function CanadaManufacturingFundingGuide() {
                   <div className="absolute -left-[41px] bg-slate-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">1</div>
                   <h3 className="text-xl font-bold text-slate-900 mb-2">Assessment & Planning</h3>
                   <p className="text-slate-600 text-sm mb-4">
-                    <strong>Funding Sources:</strong> CDAP ($15k), Regional Assessments.
+                    <strong>Funding Sources:</strong> Regional Industrial Assessments, Provincial Productivity Streams (CDAP closed Feb 2024).
                     <br />Identify bottlenecks. Are you implementing an ERP? Do you need a new robotic cell?
                   </p>
                 </div>
@@ -263,7 +263,7 @@ export default function CanadaManufacturingFundingGuide() {
                   <div className="absolute -left-[41px] bg-slate-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">3</div>
                   <h3 className="text-xl font-bold text-slate-900 mb-2">Capital Expenditure (CAPEX)</h3>
                   <p className="text-slate-600 text-sm mb-4">
-                    <strong>Funding Sources:</strong> Regional Agencies (FedDev), BDC, CDAP Loan.
+                    <strong>Funding Sources:</strong> Regional Agencies (FedDev / PacifiCan / PrairiesCan), BDC, CSBFP Equipment Loans.
                     <br />Purchase the full fleet of equipment. Note: Grants rarely cover 100% of equipment; usually they cover 15-50%.
                   </p>
                 </div>
@@ -368,9 +368,9 @@ export default function CanadaManufacturingFundingGuide() {
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-3">2. Does CDAP cover software subscriptions?</h3>
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">2. Is CDAP still available for manufacturing ERP or software subscriptions?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    The <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">CDAP (Canada Digital Adoption Program)</a> loan can be used to pay for the first 12 months of a software subscription (like an ERP) as part of the implementation cost.
+                    No — the <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Canada Digital Adoption Program (CDAP)</a> closed to new applications (Boost closed February 19, 2024). Manufacturers implementing ERP, MES, or automation software now use <strong>CSBFP intangible-asset financing</strong> (up to $150,000 for software/working capital alongside $500,000+ for machinery) or <strong>BDC Technology Financing</strong>.
                   </p>
                 </div>
 

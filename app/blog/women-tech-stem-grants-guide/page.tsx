@@ -624,7 +624,7 @@ export default function WomenTechSTEMGrantsGuide() {
                             </li>
                             <li>
                               <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" className="text-blue-600 hover:underline flex items-start" target="_blank" rel="noopener noreferrer">
-                                <span className="mr-2">💻</span> Canada Digital Adoption Program (CDAP)
+                                <span className="mr-2">💻</span> Canada Digital Adoption Program (CDAP) — Closed
                               </a>
                             </li>
                           </ul>
@@ -720,7 +720,7 @@ export default function WomenTechSTEMGrantsGuide() {
                       Tech Adoption Grants
                     </h4>
                     <p className="text-sm text-gray-600 mb-4">
-                      Programs like CDAP offering up to $15K for digital transformation and technology adoption.
+                      Programs like the Canada Small Business Financing Program (CSBFP, up to $150K for software and intangible assets) and BDC Technology Financing support digital transformation (note: CDAP is now closed to new applications).
                     </p>
                     <Button variant="outline" className="w-full text-blue-600 border-blue-200 hover:bg-blue-50" asChild>
                       <Link href="/blog/canada-technology-adoption-grants-guide">Read Guide</Link>

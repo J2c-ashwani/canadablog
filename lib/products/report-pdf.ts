@@ -483,8 +483,8 @@ export function generateFundingMatchReportPDF(
     {
       programName: 'Canada Digital Adoption Program (CDAP)',
       agency: 'ISED Canada',
-      reasonNotRecommended: 'Program status is currently paused.',
-      unlockCriteria: 'Revisit when the government opens the next application intake window.',
+      reasonNotRecommended: 'Both federal CDAP streams (Boost $15K & Grow Your Business Online) are closed to new applications.',
+      unlockCriteria: 'Not reopening; evaluate CSBFP ($150K intangibles), BDC LIFT, or NRC-IRAP instead.',
     },
   ];
 

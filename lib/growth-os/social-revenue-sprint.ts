@@ -38,7 +38,7 @@ const VARIANTS: Variant[] = [
     id: 'sep-product-ladder-v1',
     offerId: 'funding-bundle',
     target: 'https://www.fsidigital.ca/calculator?utm_source=organic_social&utm_medium=social&utm_campaign=revenue_sprint_bundle',
-    linkedin: `Grant research gets expensive when a founder chases every program without a clear preparation order.\n\nBefore spending 40+ hours writing an application, test your business profile across active federal and provincial programs with FSI Digital's free Grant Calculator.\n\n• Instant estimated non-repayable funding cap\n• Personalized program matches (IRAP, SR&ED, CDAP, Regional)\n• No sales call required\n\nCalculate your funding match in 60 seconds:`,
+    linkedin: `Grant research gets expensive when a founder chases every program without a clear preparation order.\n\nBefore spending 40+ hours writing an application, test your business profile across active federal and provincial programs with FSI Digital's free Grant Calculator.\n\n• Instant estimated non-repayable funding cap\n• Personalized program matches (IRAP, SR&ED, CSBFP, Regional)\n• No sales call required\n\nCalculate your funding match in 60 seconds:`,
     facebook: `Looking for a structured way to find Canadian business grants without booking a sales call?\n\nUse FSI Digital's free interactive grant calculator to estimate your funding match, discover active non-repayable programs, and get an instant readiness evaluation in under 60 seconds.`,
     hashtags: ['#FSIDigital', '#SmallBusinessGrants', '#GovernmentFunding', '#NonDilutiveFunding', '#CanadianBusiness', '#StartupFunding'],
   },

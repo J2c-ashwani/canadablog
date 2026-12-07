@@ -64,8 +64,8 @@ const ALL_TOPICS: Record<string, TopicItem> = {
   },
   'canada-digital-adoption-program-grant': {
     slug: 'canada-digital-adoption-program-grant',
-    label: 'Canada Digital Adoption Program',
-    desc: 'Up to $15K grants + interest-free tech loans',
+    label: 'Digital Adoption & CDAP Alternatives',
+    desc: 'CDAP is closed — compare CSBFP ($150K) & BDC LIFT',
     color: 'hover:border-indigo-300',
     dot: 'bg-indigo-500'
   },

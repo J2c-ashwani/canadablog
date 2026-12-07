@@ -23,7 +23,7 @@ const post: BlogPost = {
     {
       "title": "Programs",
       "href": "/blog/canada-technology-adoption-grants-guide",
-      "description": "Complete guide to Canadian technology adoption grants. Access all 22+ digital transformation programs including CDAP, pr..."
+      "description": "Complete guide to Canadian technology adoption grants. Access all 22+ digital transformation programs including CSBFP, BDC & provincial tech grants..."
     },
     {
       "title": "Technical Risk",

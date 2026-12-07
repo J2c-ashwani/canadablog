@@ -206,7 +206,7 @@ const getPrimaryOpportunity = (purposes: string[], industry: string) => {
 
 const getSecondaryOpportunity = (purposes: string[], industry: string) => {
   if (['Technology', 'Artificial Intelligence', 'Clean Technology'].includes(industry) || purposes.includes('R&D') || purposes.includes('Technology Development')) {
-    return "Technology & Digital Adoption Programs (CDAP, technology integration grants)";
+    return "Technology & Commercialization Programs (NRC-IRAP, CSBFP intangibles, BDC LIFT)";
   }
   if (purposes.includes('Hiring') || purposes.includes('Training')) {
     return "Workforce Training Subsidies (Provincial job grants for staff upskilling)";

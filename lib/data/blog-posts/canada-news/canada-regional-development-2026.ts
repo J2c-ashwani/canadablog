@@ -18,7 +18,7 @@ const post: BlogPost = {
     {
       "title": "Buy Then Apply = DENIED",
       "href": "/blog/technology-startup-grants-2026",
-      "description": "Keep 100% equity: IRAP covers 80% of R&D salaries, SR&ED gives 45% tax credits, and the Digital Adoption Program funds y..."
+      "description": "Keep 100% equity: IRAP covers 80% of R&D salaries, SR&ED gives 45% tax credits, and BDC/CSBFP financing covers software rollouts..."
     },
     {
       "title": "AgTech Funding Advantage",

@@ -226,6 +226,15 @@ img {
   overflow: hidden !important;
 }
 
+@media (max-width: 767px) {
+  .prose table {
+    display: block !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 .dark .prose table {
   background-color: #0f172a !important; /* Force slate-900 in dark mode */
   border: 1px solid #1e293b !important; /* slate-800 */

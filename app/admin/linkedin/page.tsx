@@ -73,7 +73,7 @@ export default function LinkedInPublisherPage() {
 
   // Content State
   const [postContent, setPostContent] = useState(
-    `🚀 Canadian SMEs can accelerate digital transformation through the Canada Digital Adoption Program.\n\nEligible businesses may receive funding and advisory support to modernise operations and improve competitiveness.\n\nLearn more about eligibility and available funding opportunities.\n\n🔗 https://www.fsidigital.ca/calculator\n\n#CanadaBusiness #GovernmentFunding #DigitalTransformation`
+    `🚀 Canadian SMEs can accelerate digital transformation through NRC-IRAP, SR&ED, and CSBFP/BDC technology financing.\n\nEligible businesses can access non-repayable R&D support and government-backed capital to modernise operations and improve competitiveness.\n\nLearn more about eligibility and available funding opportunities.\n\n🔗 https://www.fsidigital.ca/calculator\n\n#CanadaBusiness #GovernmentFunding #DigitalTransformation`
   )
 
   const [activeStatusMessage, setActiveStatusMessage] = useState<string | null>(null)
@@ -145,7 +145,7 @@ export default function LinkedInPublisherPage() {
 
   const handleGeneratePost = () => {
     setPostContent(
-      `🍁 Urgent Funding Alert for Canadian Business Owners:\n\nThe Canada Digital Adoption Program has officially expanded digital transformation intakes for 2026.\n\nKey Highlights:\n• Up to $150,000 non-repayable tech funding\n• Comprehensive digital roadmap advisory support\n• Applicable for software, automation & infrastructure\n\nVerify your business eligibility and stacking options today.\n\n🔗 https://www.fsidigital.ca/calculator\n\n#CanadaBusiness #DigitalTransformation #GovernmentFunding #SMEGrowth`
+      `🍁 Active Tech & Commercialization Funding for Canadian Business Owners:\n\nCanadian SMEs can evaluate non-repayable R&D grants (NRC-IRAP), refundable SR&ED tax credits, and CSBFP/BDC technology financing (replacing closed CDAP streams).\n\nKey Highlights:\n• NRC-IRAP R&D wage subsidies for technical development\n• CSBFP up to $150,000 for commercial software & intangibles\n• Provincial innovation & workforce training stacks\n\nVerify your business eligibility and stacking options today.\n\n🔗 https://www.fsidigital.ca/calculator\n\n#CanadaBusiness #DigitalTransformation #GovernmentFunding #SMEGrowth`
     )
     showNotification("✨ Generated fresh educational LinkedIn post!")
   }
@@ -537,7 +537,7 @@ export default function LinkedInPublisherPage() {
                     <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                       Program
                     </label>
-                    <p className="font-semibold text-slate-900 text-sm">Canada Digital Adoption Program</p>
+                    <p className="font-semibold text-slate-900 text-sm">NRC-IRAP &amp; BDC Tech Financing</p>
                   </div>
 
                   <div>
@@ -682,7 +682,7 @@ export default function LinkedInPublisherPage() {
                       Government Funding Intelligence
                     </div>
                     <div className="text-sm font-bold mt-1 text-white leading-snug">
-                      Canada Digital Adoption Program (CDAP)
+                      NRC-IRAP, SR&amp;ED &amp; CSBFP Tech Financing
                     </div>
                     <div className="text-[11px] text-blue-200 mt-2 flex items-center gap-1 font-medium">
                       Official Eligibility Guidance <ChevronRight className="w-3 h-3" />

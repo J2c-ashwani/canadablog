@@ -46,6 +46,7 @@ const DB_KEY_TO_INDUSTRY_SLUG: Record<string, string> = {
 
 interface ProgramClientWrapperProps {
   program: ProgramDetails
+  trackedProgramsCount?: number
   initialSearch: {
     region?: string
     industry?: string
@@ -56,7 +57,7 @@ interface ProgramClientWrapperProps {
   }
 }
 
-export function ProgramClientWrapper({ program, initialSearch }: ProgramClientWrapperProps) {
+export function ProgramClientWrapper({ program, initialSearch, trackedProgramsCount }: ProgramClientWrapperProps) {
   const [profile, setProfile] = useState<Partial<SubscriberProfile> | null>(null)
   const [matchResult, setMatchResult] = useState<MatchResult | null>(null)
   const [hasAccess, setHasAccess] = useState(false)
@@ -767,7 +768,7 @@ export function ProgramClientWrapper({ program, initialSearch }: ProgramClientWr
                   Get matched to your top 3 programs in 3 minutes
                 </h2>
                 <p className="text-sm text-slate-400 max-w-lg">
-                  Our free eligibility calculator screens {program.name} and 1,200+ other active programs against your business profile — then shows you exactly where you rank.
+                  Our free eligibility calculator screens {program.name} alongside {trackedProgramsCount ? `${trackedProgramsCount}+ tracked` : 'curated'} federal, provincial, and state programs against your business profile — then shows you where you rank.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 shrink-0">

@@ -26,18 +26,46 @@ export function GrantComparisonTable({
     if (!programs || programs.length === 0) return null;
 
     return (
-        <Card className={`border-2 border-indigo-100 bg-white ${className}`}>
+        <Card className={`border-2 border-indigo-100 bg-white overflow-hidden min-w-0 ${className}`}>
             <CardHeader className="pb-4 border-b border-indigo-50 bg-indigo-50/30">
                 <CardTitle className="text-xl font-bold text-indigo-950 flex items-center">
-                    <Layers className="w-5 h-5 mr-2 text-indigo-600" />
-                    {title}
+                    <Layers className="w-5 h-5 mr-2 text-indigo-600 shrink-0" />
+                    <span>{title}</span>
                 </CardTitle>
                 {description && (
                     <p className="text-sm text-gray-600 mt-1">{description}</p>
                 )}
             </CardHeader>
-            <CardContent className="p-0">
-                <div className="overflow-x-auto">
+            <CardContent className="p-0 min-w-0">
+                {/* Mobile Card View (< md) for zero horizontal overflow */}
+                <div className="md:hidden divide-y divide-gray-100">
+                    {programs.map((prog, i) => (
+                        <div key={i} className="p-4 space-y-2.5">
+                            <div className="font-bold text-indigo-700 text-base leading-snug">{prog.program}</div>
+                            <div className="flex flex-wrap gap-2">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    {prog.amount}
+                                </span>
+                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${prog.equity.toLowerCase() === '0%' || prog.equity.toLowerCase().includes('none') ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800'}`}>
+                                    {prog.equity}
+                                </span>
+                            </div>
+                            <div className="text-sm text-gray-700">
+                                <span className="font-semibold text-gray-900">Best for: </span>
+                                {prog.bestFor}
+                            </div>
+                            {prog.timeline && (
+                                <div className="text-xs text-gray-600">
+                                    <span className="font-semibold text-gray-800">Timeline: </span>
+                                    {prog.timeline}
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                {/* Desktop Table View (>= md) */}
+                <div className="hidden md:block w-full min-w-0 overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[600px]">
                         <thead>
                             <tr className="bg-gray-50/80 border-b border-gray-200">

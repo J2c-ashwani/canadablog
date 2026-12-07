@@ -1,11 +1,13 @@
 import { ShieldCheck, XCircle, CheckCircle } from 'lucide-react';
 
-export function DiyComparisonTable() {
+export function DiyComparisonTable({ trackedProgramsCount }: { trackedProgramsCount?: number } = {}) {
   const comparisonData = [
     {
       category: "Program Discovery",
       diy: "Manual searching through clunky, outdated database websites",
-      fsi: "Automated matching against 1,200+ active curated B2B programs",
+      fsi: trackedProgramsCount
+        ? `Automated matching against ${trackedProgramsCount}+ curated federal, provincial & state B2B programs`
+        : "Automated matching against curated federal, provincial & state B2B programs",
     },
     {
       category: "Eligibility Validation",

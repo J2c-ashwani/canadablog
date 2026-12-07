@@ -4,8 +4,8 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 907,
   "slug": "usda-reap-grant-vs-utility-rebates",
-  "title": "USDA REAP Grant vs. Local Utility Rebates: Maximizing Clean Energy Funding",
-  "excerpt": "Upgrading your rural business to clean energy? Discover the exact difference between federal USDA REAP grants and utility rebates, and learn the aggressive strategy to stack them.",
+  "title": "USDA REAP (Grants Paused, Loans Open) vs. Local Utility Rebates",
+  "excerpt": "USDA REAP grant applications are currently paused pending a future NOFO under post-construction (up to 25%) rules, while REAP Guaranteed Loans remain open year-round. Compare REAP options against local utility rebates.",
   "category": "Industry-Specific",
   "categoryColor": "bg-orange-100 text-orange-800",
   "author": "Ashwani K.",
@@ -28,8 +28,8 @@ const post: BlogPost = {
   ],
   "content": "",
   "seo": {
-    "metaTitle": "USDA REAP vs Utility Rebates: 2026 Energy Funding Guide",
-    "metaDescription": "A comparison of the USDA Rural Energy for America Program (REAP) versus energy utility rebates. Learn how to strategically stack green funding.",
+    "metaTitle": "USDA REAP Status (Grants Paused, Loans Open) vs Utility Rebates",
+    "metaDescription": "USDA REAP grant windows are currently paused pending a future NOFO under Oct 2026 rules (25% post-construction cap). Compare active REAP Guaranteed Loans, ITC credits, and utility rebates.",
     "keywords": [
       "usda reap grant",
       "utility energy rebates",
@@ -41,45 +41,45 @@ const post: BlogPost = {
     "seoVersion": 1,
     "seoUpdatedAt": "2026-06-11"
   },
-  "shortAnswer": "Yes. In fact, aggressive strategic layering is recommended. Use utility rebates for instant discounts on basic equipment (like LEDs or HVACs), and reserve the USDA REAP grant (up to $1M) for capital-intensive structural projects like commercial solar arrays or biodigesters.",
-  "shortAnswerQuestion": "Can I combine a USDA REAP grant with local utility rebates?",
+  "shortAnswer": "Program Status Update: USDA REAP grant applications are currently paused awaiting a future Notice of Funding Opportunity (NOFO), and under USDA's October 2026 final rule future REAP grants move to post-construction reimbursement capped at 25% of eligible costs with 12 months of operating data. However, USDA REAP Guaranteed Loans (up to $25M / 75% cost coverage) remain open year-round and pair cleanly with local utility rebates and federal clean energy tax credits.",
+  "shortAnswerQuestion": "Are USDA REAP grants open, and how do REAP loans pair with local utility rebates?",
   "faq": [
     {
-      "question": "Does my business have to be a farm to get a REAP grant?",
-      "answer": "<p>No. While agricultural producers qualify, any legitimate rural small business (located in a area with less than 50,000 residents) is eligible for REAP.</p>\n"
+      "question": "Does my business have to be a farm to qualify for USDA REAP?",
+      "answer": "<p>Agricultural producers (anywhere) and rural small businesses (in eligible non-metro areas under USDA population criteria) qualify. However, confirm current NOFO status at rd.usda.gov since REAP grant intakes are paused while REAP Guaranteed Loans remain open year-round.</p>\n"
     },
     {
-      "question": "Can I apply for a REAP grant after I install the solar panels?",
-      "answer": "<p>Absolutely Not. This is a fatal error. REAP grants must be applied for, and conditionally approved, <em>before</em> you break any ground or heavily incur any expenses.</p>\n"
+      "question": "How did USDA REAP grant timing rules change in October 2026?",
+      "answer": "<p>Under USDA Rural Development's October 2026 final rule, future REAP grant competitions shift to a post-construction ('build first, apply later') model requiring 12 months of operating data and a maximum 25% grant cap (down from legacy 50% pre-construction rules). Check official RD notices before assuming any open grant window.</p>\n"
     }
   ],
   "metrics": [
     {
-      "label": "Max Funding (REAP)",
-      "value": "$1M",
-      "description": "federal grant cap.",
+      "label": "REAP Grant Status",
+      "value": "Paused",
+      "description": "Awaiting future NOFO (Oct 2026 25% rule).",
+      "color": "bg-amber-100",
+      "iconName": "AlertCircle"
+    },
+    {
+      "label": "REAP Loans",
+      "value": "Open Year-Round",
+      "description": "Up to $25M guaranteed via lenders.",
       "color": "bg-blue-100",
-      "iconName": "DollarSign"
+      "iconName": "CheckCircle"
     },
     {
-      "label": "Funding Speed (Rebate)",
-      "value": "Instant",
-      "description": "Point-of-sale discount.",
+      "label": "Utility Rebates",
+      "value": "Active",
+      "description": "Point-of-sale / local utility incentives.",
       "color": "bg-green-100",
-      "iconName": "Time"
-    },
-    {
-      "label": "Stackability",
-      "value": "High",
-      "description": "Programs can be combined.",
-      "color": "bg-purple-100",
       "iconName": "TrendingUp"
     }
   ],
   "expertTip": {
-    "type": "success",
-    "title": "The Sequence of Rebates",
-    "content": "<p>When stacking, always absolutely secure your USDA REAP approval <em>before</em> you claim the utility rebate. If you claim the rebate and install the equipment first, you instantly become ineligible for the federal REAP grant.</p>\n"
+    "type": "warning",
+    "title": "Verify REAP NOFO & Loan Rules Before Contracting",
+    "content": "<p>Do not rely on legacy 50% pre-construction REAP grant assumptions—REAP grant applications are currently paused pending a future NOFO and shifted under the October 2026 rule to 25% post-construction grants with 12 months operating data. Active projects use <strong>USDA REAP Guaranteed Loans</strong>, utility rebates, and federal tax credits.</p>\n"
   }
 };
 

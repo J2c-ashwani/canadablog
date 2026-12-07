@@ -46,7 +46,7 @@ const locationDatabase: Record<string, {
         'Secure federal NRC-IRAP funding to cover core research and development developers.',
         'Apply for the Ontario Skills Development Fund (SDF) to cover up to 100% of machine operation and IT software training cost.',
         'Claim Ontario Innovation Tax Credits (OITC) stacked with federal SR&ED tax credits on corporate tax filings.',
-        'Use CDAP to fund internal CRM/ERP updates and cybersecurity audits.'
+        'Evaluate CSBFP loans (up to $150K for software/intangibles) and BDC Technology Financing following federal CDAP closure.'
       ]
     }
   },
@@ -72,14 +72,14 @@ const locationDatabase: Record<string, {
     name: 'Alberta',
     pseoSlug: 'ab',
     country: 'Canada',
-    seoTitle: 'Government Grants & Innovation Vouchers in Alberta (AB)',
-    description: 'Discover Alberta Innovates vouchers, agriculture clean-tech matching, provincial hiring credits, and federal tax incentives.',
-    subtext: 'Fund prototyping, agriculture transition, and technical hiring for businesses in Calgary, Edmonton, and regional Alberta.',
+    seoTitle: 'Government Grants & Venture Development Funding in Alberta (AB)',
+    description: 'Discover the Alberta Innovates Venture Development Grant (replacing closed Innovation Vouchers), agri clean-tech matching, provincial credits, and federal tax incentives.',
+    subtext: 'Fund commercialization, agriculture transition, and technical hiring for businesses in Calgary, Edmonton, and regional Alberta.',
     stackingPlaybook: {
       title: 'Alberta Innovation Stack',
-      overview: 'Combine Alberta Innovates technology vouchers with agricultural clean-tech programs.',
+      overview: 'Combine the Alberta Innovates Venture Development Grant with agricultural clean-tech programs.',
       steps: [
-        'Secure an Alberta Innovates Innovation Voucher (up to $100k) to fund prototype design by an external laboratory.',
+        'Apply for the Alberta Innovates Venture Development Grant (up to $150K, which replaced the closed Micro-Voucher & Innovation Voucher streams on May 29, 2026).',
         'Apply for federal Sustainable CAP and ACT programs to fund sustainable farming equipment at a 50% cost-share.',
         'Claim provincial R&D tax credits stacked with federal SR&ED on remaining engineering salaries.',
         'Apply for Alberta Jobs Now wage grants when hiring local staff.'
@@ -207,7 +207,7 @@ const locationDatabase: Record<string, {
       steps: [
         'Apply for Ohio TechCred to secure $2,000 per employee for tech training (up to $30k per round).',
         'Utilize JobOhio growth grants to finance new corporate building construction.',
-        'Secure USDA REAP grants to cover 50% of solar array installations on rural facilities.',
+        'Evaluate federal Clean Energy Tax Credits, Ohio utility rebates, and year-round USDA REAP Guaranteed Loans while USDA REAP grant intakes remain paused pending a future NOFO.',
         'Claim federal SBIR funding for technical engineering wages.'
       ]
     }
@@ -347,7 +347,7 @@ export default async function LocationPage({ params }: LocationPageProps) {
                     <Sparkles className="h-5.5 w-5.5 text-emerald-600" />
                     Available Programs in {location.name} ({matchingPrograms.length})
                   </h3>
-                  <span className="text-xs text-slate-400 font-semibold uppercase">Updated: June 2026</span>
+                  <span className="text-xs text-slate-500 font-medium">Confirm status &amp; windows with official providers</span>
                 </div>
 
                 <div className="grid gap-4">

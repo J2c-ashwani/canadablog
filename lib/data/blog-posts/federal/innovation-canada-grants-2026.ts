@@ -47,12 +47,12 @@ const post: BlogPost = {
       "answer": "Yes, but no 'double dipping.' Costs covered by IRAP cannot be claimed for SR&ED credits. You can stack them to cover different portions of the same project."
     },
     {
-      "question": "Is the CDAP grant taxable?",
-      "answer": "Yes. Almost all government grants are considered taxable income in the year they are received."
+      "question": "Are federal grants taxable in Canada?",
+      "answer": "Yes. Government grants and non-repayable contributions (such as NRC-IRAP or legacy CDAP grants) are generally treated as taxable income or reductions to eligible expenses; note that CDAP is closed to new applications."
     },
     {
       "question": "Does the government take equity?",
-      "answer": "For grants (IRAP, CDAP) and contributions (SIF), generally **No**. They are non-dilutive."
+      "answer": "For non-dilutive R&D grants (IRAP) and SIF contributions, generally **No**. (Note: federal CDAP grants closed to new applicants.)"
     }
   ],
   "metrics": [
@@ -71,9 +71,9 @@ const post: BlogPost = {
       "iconName": "Users"
     },
     {
-      "label": "Digital",
-      "value": "$15k",
-      "description": "CDAP Grant",
+      "label": "CSBFP Tech",
+      "value": "$150K",
+      "description": "Intangibles (Post-CDAP)",
       "color": "text-indigo-600",
       "iconName": "Laptop"
     },

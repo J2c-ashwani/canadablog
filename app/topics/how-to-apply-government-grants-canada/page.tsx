@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { CheckCircle, ArrowRight, Calculator, Sparkles, Download, AlertCircle, Clock, DollarSign, Users, FileText } from "lucide-react"
@@ -142,7 +143,7 @@ export default function HowToApplyGrantsPage() {
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="border-l-4 border-indigo-600 pl-4 py-2">
-              <span className="block text-3xl font-extrabold text-slate-900">1,200+ active</span>
+              <span className="block text-3xl font-extrabold text-slate-900">{getCatalogCounts().combinedTrackedPrograms}+ tracked</span>
               <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block mt-1">Grants & Tax Programs</span>
             </div>
             <div className="border-l-4 border-indigo-600 pl-4 py-2">
@@ -347,7 +348,7 @@ export default function HowToApplyGrantsPage() {
                 {/* CTA 2: AI Finder */}
                 <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                   <Sparkles className="w-8 h-8 text-indigo-600 mb-4" />
-                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match 1,200+ grants</h3>
+                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match {getCatalogCounts().combinedTrackedPrograms}+ programs</h3>
                   <p className="text-slate-500 text-xs leading-relaxed mb-6">
                     Connect with our proprietary AI Funding Finder. Match your business coordinates to active regional, provincial, and national grant programs in seconds.
                   </p>

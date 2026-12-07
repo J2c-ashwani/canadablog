@@ -84,7 +84,7 @@ export default function MethodologyPage() {
                   <ul className="list-disc pl-6 space-y-2">
                     <li><strong>Geographic Match:</strong> Regional alignment (province, territory, or national scope).</li>
                     <li><strong>Sector Match:</strong> Alignment with industry vertical exclusions/priorities (e.g., Software, Clean-tech, Food manufacturing).</li>
-                    <li><strong>Growth Stage & Employees:</strong> Verification against headcount (FTE) caps or corporate age requirements (e.g. CDAP requires at least 1 employee, IRAP targets under 500).</li>
+                    <li><strong>Growth Stage & Employees:</strong> Verification against headcount (FTE) caps or corporate age requirements (e.g. IRAP targets under 500 employees).</li>
                     <li><strong>Financial Baseline:</strong> Checks annual revenues and matching capital capability, ensuring you possess the working capital to fund the 20-50% matching requirements.</li>
                     <li><strong>Expense Alignment:</strong> Evaluates if your planned spends match the program's eligible expenses (e.g. technical wages, export travel, software seats, factory equipment).</li>
                   </ul>
@@ -198,7 +198,7 @@ export default function MethodologyPage() {
                         </span>
                         <p className="font-bold text-slate-900 text-xs">Low Barrier</p>
                         <p className="text-[11px] text-slate-500 leading-relaxed">
-                          Requires basic corporate details, online form submission, and minimal supporting uploads. High approval speed (e.g. CDAP, hiring vouchers).
+                          Requires basic corporate details, online form submission, and minimal supporting uploads. Faster intake review (e.g. provincial hiring vouchers).
                         </p>
                       </div>
                       <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm space-y-1">

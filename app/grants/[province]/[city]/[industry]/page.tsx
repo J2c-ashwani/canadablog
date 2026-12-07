@@ -173,8 +173,8 @@ const US_INDUSTRY_SHORT_ANSWERS: Record<string, (city: string, state: string, st
     },
     agriculture: (city, state, stateDetail) => {
         const { first, second } = getTopProgramNames(stateDetail);
-        return `Agriculture and farming businesses in ${city} can pursue USDA-backed grants, rural development loans, conservation incentives, and ${state} economic-development programs. ` +
-            `Start with USDA Rural Development, USDA REAP for energy projects, ${first}, and ${second}. ` +
+        return `Agriculture and farming businesses in ${city} can pursue USDA-backed financing, rural development loans, conservation incentives, and ${state} economic-development programs. ` +
+            `Start with USDA Rural Development (note: USDA REAP grants are paused pending a future NOFO under post-construction rules, while REAP Guaranteed Loans remain open), ${first}, and ${second}. ` +
             `The best applications connect equipment, processing, export, or sustainability spending to measurable local jobs and farm productivity.`;
     },
     manufacturing: (city, state, stateDetail) => {
@@ -191,7 +191,7 @@ const US_INDUSTRY_SHORT_ANSWERS: Record<string, (city: string, state: string, st
     },
     'clean-energy': (city, state, stateDetail) => {
         const { first, second } = getTopProgramNames(stateDetail);
-        return `Clean energy businesses in ${city} can target DOE funding, USDA REAP where eligible, clean-energy tax credits, utility rebates, and ${state} growth programs. ` +
+        return `Clean energy businesses in ${city} can target DOE funding, clean-energy tax credits, utility rebates, USDA REAP Guaranteed Loans (note: REAP grants are paused pending a future NOFO), and ${state} growth programs. ` +
             `Review ${first}, ${second}, local energy incentives, and federal programs tied to efficiency, grid modernization, or renewable deployment. ` +
             `The strongest applications quantify energy savings, emissions reductions, customer demand, and the capital needed before reimbursement.`;
     },
@@ -908,7 +908,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                 <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-start">
 
                     {/* Left Column: Deep Contextual Content */}
-                    <div className="order-2 lg:order-1 lg:col-span-7 space-y-12">
+                    <div className="min-w-0 order-2 lg:order-1 lg:col-span-7 space-y-12">
 
                         {/* Deep Contextual Content */}
                         {(() => {

@@ -393,7 +393,7 @@ export default function CanadaLifeSciencesFundingGuide() {
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">5. Is there funding for digital health apps?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    Yes, if there is a technical hurdle (e.g., AI algorithms, encryption, hardware integration). If it is just a standard app content wrapper, it might not qualify for R&D grants but could qualify for the CDAP digital adoption grant.
+                    Yes, if there is a technical hurdle (e.g., AI algorithms, encryption, hardware integration). If it is just a standard app content wrapper, it will not qualify for R&amp;D grants like IRAP; for general business software and equipment financing (since CDAP is closed to new applications), look at the Canada Small Business Financing Program (CSBFP) or BDC LIFT / Technology Financing.
                   </p>
                 </div>
 

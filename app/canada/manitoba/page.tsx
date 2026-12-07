@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -238,7 +239,7 @@ export default function ManitobaGrantsPage() {
                     </div>
 
                     {/* Grant Comparison Table */}
-                    <div className="mb-12">
+                    <div id="programs" className="mb-12 scroll-mt-28">
                         <GrantComparisonTable
                             grants={manitobaGrants}
                             title="Manitoba Business Grants Comparison"
@@ -320,28 +321,17 @@ export default function ManitobaGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">Manitoba&apos;s Core Provincial Grant Programs — Detailed Breakdown</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">Manitoba&apos;s provincial grant ecosystem is administered through the Province of Manitoba&apos;s Economic Development Ministry. The province has strong funding for manufacturing, agriculture, and food processing businesses reflecting Manitoba&apos;s core economic strengths. Winnipeg&apos;s growing tech sector also benefits from dedicated provincial startup support combined with PrairiesCan federal programs.</p>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm border-collapse">
-                                        <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Type</th></tr></thead>
-                                        <tbody>
-                                            {[
-                                                ["Innovation Growth Program (IGP)", "$25K–$100K", "Manitoba SMEs commercializing new products or technologies with clear market potential", "Non-repayable; quarterly competitive intake"],
-                                                ["Manitoba Works Capital Incentive", "$100K–$1M+", "Major capital investments creating significant MB employment — Tax Increment Financing for qualifying projects", "Negotiated; significant job creation required"],
-                                                ["Food Development Centre Support", "$10K–$50K", "MB food and beverage processors needing product development, testing, or shelf-life services", "Rolling — through FDC in Portage la Prairie"],
-                                                ["Manitoba Employer Wage Subsidies", "$5K–$25K per hire", "MB employers hiring from employment disadvantaged groups (recent grads, persons with disabilities)", "Rolling applications through Manitoba Jobs"],
-                                                ["Canada-MB Job Grant", "Up to $10K per employee", "Manitoba employers funding employee training — federal-provincial split covering 67% of training costs", "Rolling — apply before training begins"],
-                                                ["PrairiesCan Scale-Up", "$50K–$10M", "MB businesses investing in productivity, innovation, and market expansion — the largest single grant available", "Competitive; repayable/non-repayable mix"],
-                                            ].map(([p, a, b, t], i) => (
-                                                <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                                                    <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                                                    <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                                                    <td className="p-3 text-gray-600 text-xs">{b}</td>
-                                                    <td className="p-3 text-gray-500 text-xs">{t}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ProvincialProgramsTable
+                                    headers={["Program", "Amount", "Best For", "Type"]}
+                                    rows={[
+                                        ["Innovation Growth Program (IGP)", "$25K–$100K", "Manitoba SMEs commercializing new products or technologies with clear market potential", "Non-repayable; quarterly competitive intake"],
+                                        ["Manitoba Works Capital Incentive", "$100K–$1M+", "Major capital investments creating significant MB employment — Tax Increment Financing for qualifying projects", "Negotiated; significant job creation required"],
+                                        ["Food Development Centre Support", "$10K–$50K", "MB food and beverage processors needing product development, testing, or shelf-life services", "Rolling — through FDC in Portage la Prairie"],
+                                        ["Manitoba Employer Wage Subsidies", "$5K–$25K per hire", "MB employers hiring from employment disadvantaged groups (recent grads, persons with disabilities)", "Rolling applications through Manitoba Jobs"],
+                                        ["Canada-MB Job Grant", "Up to $10K per employee", "Manitoba employers funding employee training — federal-provincial split covering 67% of training costs", "Rolling — apply before training begins"],
+                                        ["PrairiesCan Scale-Up", "$50K–$10M", "MB businesses investing in productivity, innovation, and market expansion — the largest single grant available", "Competitive; repayable/non-repayable mix"],
+                                    ]}
+                                />
                             </CardContent>
                         </Card>
 

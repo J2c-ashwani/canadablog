@@ -5,7 +5,7 @@ const post: BlogPost = {
   "id": 3002,
   "slug": "apply-usa-grants-2026",
   "title": "US Federal & State Business Grants 2026: Complete Application Blueprint",
-  "excerpt": "Practical 2026 blueprint for US federal and state business funding: SAM.gov UEI validation, Grants.gov AOR roles, NSF Project Pitch ($305K Phase I), USDA REAP/VAPG, State SSBCI/STEP, and 2 CFR 200.414(f) 15% indirect cost compliance.",
+  "excerpt": "Practical 2026 blueprint for US federal and state business funding: SAM.gov UEI validation, Grants.gov AOR roles, NSF Project Pitch ($305K Phase I), USDA VAPG & REAP Loans (note: REAP grants paused pending future NOFO), State SSBCI/STEP, and 2 CFR 200.414(f) 15% indirect cost compliance.",
   "category": "Tips & Guides",
   "categoryColor": "bg-purple-100 text-purple-800",
   "author": "Ashwani K.",
@@ -39,12 +39,12 @@ const post: BlogPost = {
   "content": "",
   "seo": {
     "metaTitle": "US Federal & State Business Grants 2026: Complete Application Blueprint",
-    "metaDescription": "Apply for US federal & state business grants correctly in 2026: SAM.gov UEI validation, Grants.gov EBiz POC setup, NSF SBIR $305K Phase I, USDA REAP, STEP export, and 2 CFR Part 200 compliance.",
+    "metaDescription": "Apply for US federal & state business grants correctly in 2026: SAM.gov UEI validation, Grants.gov EBiz POC setup, NSF SBIR $305K Phase I, USDA VAPG/REAP Loans (grants paused), STEP export, and 2 CFR Part 200 compliance.",
     "intent": "grant",
     "seoVersion": 2,
     "seoUpdatedAt": "2026-07-01"
   },
-  "shortAnswer": "General federal agencies do not issue unrestricted cash grants simply to start an ordinary local retail or service business. Real non-dilutive US business grants fund specific statutory mandates: R&D commercialization (SBIR/STTR across 11 agencies, with NSF Phase I up to $305,000), rural energy and agriculture (USDA REAP/VAPG), export expansion (SBA STEP via state trade offices), and state workforce or manufacturing support (NIST MEP/WIOA). Every direct federal application requires Login.gov identity proofing, an active SAM.gov Unique Entity ID (UEI) matching IRS W-9 records verbatim, and separate Grants.gov AOR authorization—taking 3–6 weeks before your first upload.",
+  "shortAnswer": "General federal agencies do not issue unrestricted cash grants simply to start an ordinary local retail or service business. Real non-dilutive US business grants fund specific statutory mandates: R&D commercialization (SBIR/STTR across 11 agencies, with NSF Phase I up to $305,000), agricultural processing (USDA VAPG, while REAP grant intakes remain paused pending a future NOFO and REAP Guaranteed Loans remain open year-round), export expansion (SBA STEP via state trade offices), and state workforce or manufacturing support (NIST MEP/WIOA). Every direct federal application requires Login.gov identity proofing, an active SAM.gov Unique Entity ID (UEI) matching IRS W-9 records verbatim, and separate Grants.gov AOR authorization—taking 3–6 weeks before your first upload.",
   "shortAnswerQuestion": "How do US businesses actually qualify and prepare for federal and state grants in 2026?",
   "faq": [
     {

@@ -343,43 +343,34 @@ https://fsidigital.ca/calculator`,
   },
   {
     id: 'post-reel-digital-adoption',
-    title: 'Digital Adoption Funding in 2026',
+    title: 'Software, AI & Tech Modernization Funding (Post-CDAP)',
     format: 'REEL',
-    hook: 'Free Government Funding for Digital Transformation & Tech',
+    hook: 'Government Financing for Tech Innovation & Software Rollouts',
     captions: {
-      instagram: `💰 FREE Government Grants for Canadian Businesses (2026)
+      instagram: `💰 Government Tech & Innovation Funding for Canadian Businesses
 
-Did you know your business can access up to $500,000+ in non-repayable funding for technology, software development, and digital adoption?
+Following the closure of federal CDAP grants, Canadian businesses use these active programs to fund software R&D and digital upgrades:
 
-Top 3 Programs:
-✅ NRC IRAP — Up to $500,000 for technical innovation & developer salaries
-✅ CDAP Digital Adoption — Digital expansion capital & 0% BDC loans
-✅ SR&ED — Up to 35% refundable cash back on qualifying R&D expenses
+Top 3 Active Programs:
+✅ NRC IRAP — Non-repayable contributions for technical R&D & developer salaries
+✅ CSBFP Intangibles — Up to $150,000 backed bank financing for software & cloud systems
+✅ SR&ED — Up to 35% refundable tax credits on qualifying experimental R&D
 
-No equity taken. No dilution.
+Check your active program match in 60 seconds: fsidigital.ca/calculator`,
+      facebook: `💰 Government Funding & Financing for Tech R&D & Modernization
 
-Watch the full breakdown above 👆
-🔗 Check your eligibility in 60 seconds: fsidigital.ca/calculator (link in bio)`,
-      facebook: `💰 Free Government Funding for Business Digital Adoption & Tech
+Note: Federal CDAP grant streams are now closed to new applicants. Active Canadian SMEs combine:
+1. NRC IRAP — Technical innovation & developer salary contributions
+2. CSBFP & BDC Technology Financing — Up to $150K CSBFP intangible financing for software & equipment
+3. SR&ED — Up to 35% refundable tax credits on experimental development
 
-Did you know your business could qualify for non-repayable tech funding?
-
-Top 3 Programs active in 2026:
-1. NRC IRAP — Up to $500,000 for technical innovation & developer salaries
-2. CDAP Digital Adoption — Digital expansion capital & 0% BDC loans
-3. SR&ED — Up to 35% cash refund on experimental development
-
-No equity taken. Zero dilution.
-
-Watch the video breakdown and check your eligibility:
+Check your active program match:
 👉 https://fsidigital.ca/calculator`,
-      linkedin: `Non-dilutive capital is the smartest way to fund technology adoption and technical R&D in Canada.
+      linkedin: `Non-dilutive grants and government-backed financing help Canadian companies scale technical R&D and commercial infrastructure.
 
-Between NRC IRAP, digital adoption initiatives, and SR&ED tax credits, Canadian corporations can offset up to 80% of technical hiring costs without giving up a single point of equity.
+Note that with the federal CDAP grant streams closed, active firms separate off-the-shelf software rollouts (financed via CSBFP intangible loans or BDC Tech Financing) from experimental development (supported by NRC IRAP and SR&ED tax credits).
 
-Watch the breakdown above.
-
-Check your company's non-repayable funding match:
+Check your company's active match:
 https://fsidigital.ca/calculator`,
     },
     media: {
@@ -554,48 +545,43 @@ https://fsidigital.ca/calculator`,
   },
   {
     id: 'post-infographic-sred-vs-cdap',
-    title: 'SR&ED vs CDAP: Which Funding Path is Right for You?',
+    title: 'SR&ED vs Commercial Software Financing: Which Funding Path Fits?',
     format: 'INFOGRAPHIC',
-    hook: 'SR&ED vs CDAP: Which Funding Path Fits Your Business?',
+    hook: 'SR&ED R&D Credits vs Commercial Software Financing — Don’t Apply for Closed CDAP Grants',
     captions: {
-      instagram: `📊 SR&ED vs CDAP: Which Funding Path is Right for Your Business?
+      instagram: `📊 SR&ED Tax Credits vs Commercial Tech Financing (Post-CDAP Update)
 
-Two of Canada's most popular funding programs serve two completely different stages:
+Two very different funding paths exist for Canadian businesses (note: federal CDAP grants are now closed to new applicants):
 
-1. CDAP (Digital Adoption):
-• Best for: Small businesses modernizing e-commerce, ERP, or marketing tech.
-• Funding: Free digital advisor + up to $100K 0% interest loan.
-• Speed: Fast approval.
+1. CSBFP & BDC Tech Financing (Commercial Adoption):
+• Best for: Upgrading existing software, cloud ERP, or hardware.
+• Funding: Up to $150K CSBFP intangible financing or BDC term loans.
 
 2. SR&ED (R&D Tax Credits):
 • Best for: Businesses solving technological uncertainties & building proprietary tech.
-• Funding: Up to 35% refundable cash back on developer wages.
-• Speed: Claimed annually with corporate tax filing.
+• Funding: Up to 35% refundable credit on eligible Canadian developer wages.
 
-📌 Save this graphic for your funding roadmap!
-🔗 Check your eligibility for both: fsidigital.ca/calculator (link in bio)`,
-      facebook: `📊 SR&ED vs CDAP: Which Funding Path Fits Your Business?
+🔗 Check active eligibility: fsidigital.ca/calculator`,
+      facebook: `📊 SR&ED R&D Credits vs Commercial Tech Financing (CDAP Closed Update)
 
-Don't confuse digital adoption with experimental R&D.
+Don't confuse commercial software adoption with experimental R&D — and note that both federal CDAP streams are now closed to new applications.
 
-• CDAP helps you adopt existing commercial software and e-commerce systems.
-• SR&ED reimburses you up to 35% in cash for creating new proprietary technology that didn't exist before.
+• CSBFP Intangibles & BDC Tech Financing help finance off-the-shelf software and cloud rollouts.
+• SR&ED provides up to 35% refundable credits for creating proprietary technology solving technical uncertainty.
 
-Check your eligibility for both:
+Check your active options:
 👉 https://fsidigital.ca/calculator`,
-      linkedin: `Understanding the boundary between Commercial Adoption (CDAP) and Experimental Development (SR&ED) is essential for any growing Canadian company.
+      linkedin: `Understanding the boundary between Commercial Software Financing (CSBFP / BDC — replacing the now-closed CDAP grants) and Experimental Development (SR&ED) is essential for any growing Canadian company.
 
-Adopting off-the-shelf software belongs under adoption and regional growth grants. Building proprietary algorithms or custom hardware architectures qualifies under SR&ED.
+Adopting off-the-shelf commercial tools belongs under CSBFP or BDC financing. Solving genuine technological uncertainty qualifies under SR&ED.
 
-Review our comparison guide above.
-
-Check your eligibility:
+Check active eligibility:
 https://fsidigital.ca/calculator`,
     },
     media: {
       singleImageUrl: '/images/blog/sred-vs-cdap.png',
     },
-    hashtags: ['#FSIDigital', '#SRED', '#CDAP', '#TechFunding', '#CanadianBusiness', '#GrantStrategy'],
+    hashtags: ['#FSIDigital', '#SRED', '#CSBFP', '#TechFunding', '#CanadianBusiness', '#GrantStrategy'],
     targetUrl: 'https://www.fsidigital.ca/calculator',
   },
   {
@@ -696,13 +682,13 @@ https://fsidigital.ca/calculator`,
   },
   {
     id: 'post-reel-alberta-business-grants',
-    title: 'Alberta Business & Tech Grants 2026',
+    title: 'Alberta Business & Tech Grants Update',
     format: 'REEL',
-    hook: 'Provincial Vouchers & PrairiesCan Capital for Alberta SMEs',
+    hook: 'Venture Development Grants & PrairiesCan Capital for Alberta SMEs',
     captions: {
-      instagram: `🏔️ Alberta Business & Technology Grants in 2026\n\nAlberta companies have access to some of Canada's most aggressive provincial innovation vouchers and federal scaling capital:\n\n• Alberta Innovates — Up to $100,000 vouchers for prototyping\n• PrairiesCan — Up to $5,000,000 in 0% interest scaling capital\n• ERA Clean Growth — Matching grants for industrial efficiency\n\nCheck your Alberta company match 👇\n🔗 Link in bio: fsidigital.ca/calculator`,
-      facebook: `🏔️ Alberta Business Grants: Up to $5,000,000 in Non-Dilutive Capital\n\nDiscover provincial innovation vouchers from Alberta Innovates and multi-million dollar interest-free scaling facilities from PrairiesCan.\n\nWatch the video breakdown above.\n\nCheck your Alberta business match:\n👉 https://fsidigital.ca/calculator`,
-      linkedin: `Alberta's commercial innovation ecosystem offers a powerful combination of provincial vouchers through Alberta Innovates and federal 0%-interest growth capital via PrairiesCan's Business Scale-up facility.\n\nWatch our strategic overview above.\n\nEvaluate your company's Alberta grant eligibility:\nhttps://fsidigital.ca/calculator`,
+      instagram: `🏔️ Alberta Business & Technology Grants\n\nFollowing the May 29, 2026 consolidation of legacy Alberta Innovates vouchers, Alberta companies can target consolidated commercialization funding alongside federal scaling capital:\n\n• Alberta Innovates Venture Development Grant — Up to $150,000 for product commercialization\n• PrairiesCan — Multi-year 0% interest business scale-up capital\n• ERA Clean Growth — Matching grants for industrial emissions efficiency\n\nCheck your Alberta company match 👇\n🔗 Link in bio: fsidigital.ca/calculator`,
+      facebook: `🏔️ Alberta Business Grants: Venture Development & PrairiesCan Capital\n\nAlberta Innovates consolidated its legacy voucher streams into the Venture Development Grant (up to $150,000), which pairs alongside PrairiesCan interest-free scaling facilities.\n\nWatch the video breakdown above.\n\nCheck your Alberta business match:\n👉 https://fsidigital.ca/calculator`,
+      linkedin: `Alberta's commercial innovation ecosystem centers around Alberta Innovates' Venture Development Grant (which replaced legacy Micro-Voucher and Voucher intakes on May 29, 2026) and federal 0%-interest scaling capital via PrairiesCan.\n\nEvaluate your company's Alberta grant eligibility:\nhttps://fsidigital.ca/calculator`,
     },
     media: {
       videoUrl: '/videos/reels/alberta-business-grants.mp4',

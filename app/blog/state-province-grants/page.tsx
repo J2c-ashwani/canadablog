@@ -526,7 +526,7 @@ export default function StateProvinceGrantsPage() {
                       </div>
                       <div className="bg-white p-6 rounded-xl shadow-sm">
                         <h4 className="font-bold text-green-800 mb-3 text-lg">In USA: USDA Rural Development</h4>
-                        <p className="text-gray-600 text-sm mb-3">The USDA REAP program (Rural Energy for America Program) pays for 50% of solar panels/energy upgrades for rural small businesses. Value Added Producer Grants (VAPG) are also massive.</p>
+                        <p className="text-gray-600 text-sm mb-3">USDA Rural Development offers Value Added Producer Grants (VAPG) and continuous REAP Guaranteed Loans. Note: USDA REAP grant windows are currently paused pending a future NOFO under post-construction (up to 25%) rules.</p>
                         <Badge variant="outline" className="text-green-700 border-green-200">REAP Grants</Badge>
                       </div>
                     </div>

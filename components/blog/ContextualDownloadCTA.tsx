@@ -85,7 +85,7 @@ const GUIDE_MAP: Record<string, GuideDetails> = {
     name: "Alberta Business Grants Toolkit",
     pdfName: "Alberta-Business-Grants-Kit-2026.pdf",
     items: [
-      "Alberta Innovates Vouchers Application Guide",
+      "Alberta Venture Development Grant Guide (Post-Voucher)",
       "Alberta Jobs Now Program Checklist",
       "Capital Equipment Subsidies Template",
       "Alberta Provincial Stacking Strategy Guide"
@@ -141,7 +141,7 @@ const GUIDE_MAP: Record<string, GuideDetails> = {
     pdfName: "Software-SaaS-Grants-Guide-2026.pdf",
     items: [
       "SaaS R&D Cost Allocation Sheet (Excel)",
-      "CDAP Digital Main Street Application Checklist",
+      "CSBFP & BDC Digital Financing Checklist (Post-CDAP)",
       "Software Developer Salary Subsidy Guide",
       "SaaS R&D Project Scope Template"
     ]

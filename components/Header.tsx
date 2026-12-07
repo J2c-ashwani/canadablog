@@ -807,7 +807,7 @@ export function Header() {
           <DialogHeader>
             <DialogTitle>Search Government Grants</DialogTitle>
             <DialogDescription>
-              Search through 1,200+ grants by name, category, or funding amount
+              Search federal, provincial, and state grants by name, category, or funding amount
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSearch} className="space-y-4 mt-4">

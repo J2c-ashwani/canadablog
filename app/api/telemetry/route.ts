@@ -76,54 +76,60 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    await recordTelemetryEvent({
-      eventName,
-      sessionId,
-      pagePath,
-      referrer,
-      utmSource,
-      utmMedium,
-      utmCampaign,
-      productId,
-      revenue: revenue ? String(revenue) : undefined,
-      trafficQualityScore,
-      trafficQualityClassification: verifiedQualityClassification,
-      timezone,
-      language,
-      journeyId,
-      funnelId,
-      heuristicMetadata: heuristicMetadata ? String(heuristicMetadata) : undefined,
-      actionId: trustedAction?.actionId,
-      actionChannel: trustedAction?.channel,
-      actionCampaign: trustedAction?.campaign,
-      actionRecipientId: trustedAction?.recipientId,
-    });
-
-    if (eventName === 'checkout_started' && trustedAction) {
-      await recordGrowthActionEvent({
-        eventId: `checkout:telemetry:${trustedAction.actionId}:${trustedAction.recipientId}:${String(productId || 'unknown')}`,
-        actionId: trustedAction.actionId,
-        channel: trustedAction.channel,
-        campaign: trustedAction.campaign,
-        recipientId: trustedAction.recipientId,
-        eventType: 'checkout_started',
-        provider: 'first_party_telemetry',
-        providerMessageId: '',
-        productId: String(productId || ''),
-        revenueUSD: 0,
-        revenueCAD: 0,
-        mrrUSD: 0,
-        referenceId: String(sessionId),
-        metadata: { expectedRevenue: revenue ? String(revenue) : '' },
+    try {
+      await recordTelemetryEvent({
+        eventName,
+        sessionId,
+        pagePath,
+        referrer,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        productId,
+        revenue: revenue ? String(revenue) : undefined,
+        trafficQualityScore,
+        trafficQualityClassification: verifiedQualityClassification,
+        timezone,
+        language,
+        journeyId,
+        funnelId,
+        heuristicMetadata: heuristicMetadata ? String(heuristicMetadata) : undefined,
+        actionId: trustedAction?.actionId,
+        actionChannel: trustedAction?.channel,
+        actionCampaign: trustedAction?.campaign,
+        actionRecipientId: trustedAction?.recipientId,
       });
+
+      if (eventName === 'checkout_started' && trustedAction) {
+        await recordGrowthActionEvent({
+          eventId: `checkout:telemetry:${trustedAction.actionId}:${trustedAction.recipientId}:${String(productId || 'unknown')}`,
+          actionId: trustedAction.actionId,
+          channel: trustedAction.channel,
+          campaign: trustedAction.campaign,
+          recipientId: trustedAction.recipientId,
+          eventType: 'checkout_started',
+          provider: 'first_party_telemetry',
+          providerMessageId: '',
+          productId: String(productId || ''),
+          revenueUSD: 0,
+          revenueCAD: 0,
+          mrrUSD: 0,
+          referenceId: String(sessionId),
+          metadata: { expectedRevenue: revenue ? String(revenue) : '' },
+        });
+      }
+    } catch (persistErr: any) {
+      // Non-blocking telemetry persistence: log and return 202 so upstream Sheets/Redis limits never degrade client interactions
+      console.warn('⚠️ Non-blocking telemetry storage failure:', persistErr?.message || persistErr);
+      return NextResponse.json({ success: true, persisted: false, degraded: 'storage_backoff' }, { status: 202 });
     }
 
     return NextResponse.json({ success: true });
   } catch (err: any) {
-    console.error('Telemetry route error:', err);
-    return NextResponse.json(
-      { error: err.message || 'Telemetry is temporarily unavailable. Retry this event.' },
-      { status: 503, headers: { 'Retry-After': '60' } }
-    );
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Invalid telemetry JSON payload' }, { status: 400 });
+    }
+    console.warn('⚠️ Non-blocking telemetry route warning:', err?.message || err);
+    return NextResponse.json({ success: true, persisted: false, degraded: 'unexpected_non_blocking' }, { status: 202 });
   }
 }

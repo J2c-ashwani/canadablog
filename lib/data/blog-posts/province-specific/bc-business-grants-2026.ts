@@ -16,7 +16,7 @@ const post: BlogPost = {
   "type": "expert-insight",
   "relatedLinks": [
     {
-      "title": "Start with CDAP",
+      "title": "Explore Life Sciences & IRAP Funding",
       "href": "/guides/canada-life-sciences-funding-guide",
       "description": "Comprehensive funding guide for biotech, medical devices, and life sciences companies...."
     },

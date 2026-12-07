@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import TestimonialsClient from './TestimonialsClient';
+import { getCatalogCounts } from '@/lib/data/catalog-counts';
 
 export const metadata: Metadata = {
   title: 'Customer Stories & Reviews | FSI Digital Funding Reports',
@@ -17,5 +18,6 @@ export const metadata: Metadata = {
 };
 
 export default function TestimonialsPage() {
-  return <TestimonialsClient />;
+  const counts = getCatalogCounts();
+  return <TestimonialsClient trackedProgramsCount={counts.combinedTrackedPrograms} />;
 }

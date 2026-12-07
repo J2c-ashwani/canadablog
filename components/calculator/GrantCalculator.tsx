@@ -1966,10 +1966,10 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
             category: "Technology Commercialization Assistance"
           },
           {
-            name: "Canada Digital Adoption Program (CDAP)",
-            range: "$2,400 - $15,000",
-            justification: "Provides micro-grants to adopt e-commerce or hire advisors to write digital transformation plans.",
-            category: "Digital Transformation & Software Adoption"
+            name: "Canada Small Business Financing Program (CSBFP)",
+            range: "$15,000 - $150,000 (intangibles & software)",
+            justification: "Federal government-backed financing for software adoption, cybersecurity, and equipment following CDAP closure.",
+            category: "Digital Transformation & Software Financing"
           }
         ];
       }
@@ -1997,9 +1997,9 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
       }
       return [
         {
-          name: "Canada Digital Adoption Program (CDAP)",
-          range: "$2,400 - $15,000",
-          justification: "Offsets costs of adopting e-commerce tools or upgrading software infrastructure.",
+          name: "BDC Small Business & Technology Financing",
+          range: "$25,000 - $150,000",
+          justification: "Flexible BDC financing for e-commerce upgrades, software implementation, and digital modernization (CDAP streams are closed).",
           category: "Digital Operations & E-commerce Enablement"
         },
         {
@@ -2097,7 +2097,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
 
       if (ind === 'technology') {
         return isSmall 
-          ? { name: 'Canada Digital Adoption Program', maxFunding: '$15,000', desc: 'Supports software adoption and digital transformation for scaling tech' }
+          ? { name: 'CSBFP Software & Technology Financing', maxFunding: '$150,000', desc: 'Supports software adoption, intangible assets, and equipment upgrades' }
           : { name: 'IRAP Innovation Grant', maxFunding: '$150,000', desc: 'Accelerates research and development for established tech firms' };
       }
       if (ind === 'manufacturing') {
@@ -2122,7 +2122,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
       }
       
       return isSmall
-        ? { name: 'Canada Digital Adoption Program', maxFunding: '$15,000', desc: 'Supports software adoption and digital transformation for all sectors' }
+        ? { name: 'CSBFP & BDC Small Business Financing', maxFunding: '$150,000', desc: 'Government-backed loans supporting equipment, leasehold, and software adoption across all sectors' }
         : { name: 'Regional Economic Growth Fund', maxFunding: '$100,000', desc: 'Supports established businesses expanding operations and hiring' };
     };
 

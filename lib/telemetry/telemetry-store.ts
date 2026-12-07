@@ -32,6 +32,30 @@ export interface TelemetryEvent {
 
 const SHEET_TITLE = 'Funnel Events';
 let ensuredSpreadsheetId = '';
+const SHEETS_QUOTA_COOLDOWN_MS = 60_000;
+const SHEETS_BATCH_WINDOW_MS = 250;
+const SHEETS_BATCH_MAX_ROWS = 20;
+let sheetsQuotaBlockedUntilMs = 0;
+
+interface PendingBatch {
+  spreadsheetId: string;
+  rows: string[][];
+  timer: ReturnType<typeof setTimeout> | null;
+  promise: Promise<void>;
+  resolve: () => void;
+}
+
+let activeBatch: PendingBatch | null = null;
+
+function isSheetsQuotaOrTransientError(err: unknown): boolean {
+  const msg = String((err as any)?.message || err || '');
+  const status = (err as any)?.code ?? (err as any)?.status ?? (err as any)?.response?.status;
+  return (
+    status === 429 ||
+    status === 503 ||
+    /Quota exceeded|Write requests|rate limit|RATE_LIMIT_EXCEEDED|USER-100s/i.test(msg)
+  );
+}
 
 const TELEMETRY_HEADERS = [
   'Timestamp',
@@ -165,10 +189,17 @@ export async function recordTelemetryEvent(data: {
     return;
   }
 
-  const sheets = await getGoogleSheetsClient();
   const spreadsheetId = process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID environment variable is missing');
-  await ensureTelemetrySheet(sheets, spreadsheetId);
+  if (!spreadsheetId) {
+    console.warn('⚠️ GOOGLE_SHEET_ID environment variable is missing; skipping telemetry persistence.');
+    return;
+  }
+
+  const isCriticalEvent = /(?:checkout|purchase|payment|paypal|subscription|lead)/i.test(data.eventName || '');
+  if (!isCriticalEvent && Date.now() < sheetsQuotaBlockedUntilMs) {
+    return;
+  }
+
   const row = [
     timestamp,
     event.eventName,
@@ -193,19 +224,66 @@ export async function recordTelemetryEvent(data: {
     event.actionRecipientId,
   ];
 
-  const appendResult = await sheets.spreadsheets.values.append({
-    spreadsheetId,
-    range: `${SHEET_TITLE}!A:U`,
-    valueInputOption: 'RAW',
-    requestBody: {
-      values: [row],
-    },
-  });
-  if ((appendResult.data.updates?.updatedRows || 0) !== 1) {
-    throw new Error('Telemetry write was not confirmed by Google Sheets.');
+  await enqueueSheetsTelemetryRow(spreadsheetId, row.map((value) => String(value ?? '')));
+}
+
+function enqueueSheetsTelemetryRow(spreadsheetId: string, row: string[]): Promise<void> {
+  if (activeBatch && activeBatch.spreadsheetId === spreadsheetId && activeBatch.rows.length < SHEETS_BATCH_MAX_ROWS) {
+    const batchRef = activeBatch;
+    batchRef.rows.push(row);
+    if (batchRef.rows.length >= SHEETS_BATCH_MAX_ROWS) {
+      if (batchRef.timer) clearTimeout(batchRef.timer);
+      activeBatch = null;
+      void flushTelemetryBatch(batchRef);
+    }
+    return batchRef.promise;
   }
 
-  console.log(`📊 Telemetry logged: ${data.eventName} (session: ${data.sessionId}, quality: ${data.trafficQualityClassification})`);
+  let resolveFn!: () => void;
+  const promise = new Promise<void>((resolve) => {
+    resolveFn = resolve;
+  });
+  const batch: PendingBatch = {
+    spreadsheetId,
+    rows: [row],
+    timer: null,
+    promise,
+    resolve: resolveFn,
+  };
+  batch.timer = setTimeout(() => {
+    if (activeBatch === batch) activeBatch = null;
+    void flushTelemetryBatch(batch);
+  }, SHEETS_BATCH_WINDOW_MS);
+  activeBatch = batch;
+  return promise;
+}
+
+async function flushTelemetryBatch(batch: PendingBatch): Promise<void> {
+  try {
+    if (Date.now() < sheetsQuotaBlockedUntilMs) return;
+    const sheets = await getGoogleSheetsClient();
+    await ensureTelemetrySheet(sheets, batch.spreadsheetId);
+    const appendResult = await sheets.spreadsheets.values.append({
+      spreadsheetId: batch.spreadsheetId,
+      range: `${SHEET_TITLE}!A:U`,
+      valueInputOption: 'RAW',
+      requestBody: {
+        values: batch.rows,
+      },
+    });
+    if ((appendResult.data.updates?.updatedRows || 0) < 1) {
+      console.warn('⚠️ Telemetry batch write returned zero updatedRows.');
+    }
+  } catch (err: any) {
+    if (isSheetsQuotaOrTransientError(err)) {
+      sheetsQuotaBlockedUntilMs = Date.now() + SHEETS_QUOTA_COOLDOWN_MS;
+      console.warn(`⚠️ Google Sheets telemetry quota/transient backoff active for 60s (dropping ${batch.rows.length} batched events cleanly):`, err?.message || err);
+    } else {
+      console.warn('⚠️ Telemetry Sheets fallback failed (non-blocking):', err?.message || err);
+    }
+  } finally {
+    batch.resolve();
+  }
 }
 
 export async function getTelemetryEvents(options?: { strict?: boolean }): Promise<TelemetryEvent[]> {

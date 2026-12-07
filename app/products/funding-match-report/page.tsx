@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FundingMatchReportLanding } from "./FundingMatchReportLanding";
+import { getCatalogCounts } from "@/lib/data/catalog-counts";
 
 export const metadata: Metadata = {
   title: "Funding Match Report — See Which Programs You Qualify For | FSI Digital",
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default function FundingMatchReportPage() {
+  const { combinedTrackedPrograms } = getCatalogCounts();
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -84,7 +86,7 @@ export default function FundingMatchReportPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <FundingMatchReportLanding />
+      <FundingMatchReportLanding trackedProgramsCount={combinedTrackedPrograms} />
     </>
   );
 }

@@ -202,7 +202,7 @@ export default function FloridaGrantsPage() {
                                                 have been created and are being maintained. Companies in particularly strategic sectors (R&D facilities, corporate
                                                 headquarters) can qualify for additional bonuses of $1,000–$2,000 per qualifying job on top of the base amount.
                                             </p>
-                                            <div className="bg-gray-50 rounded-lg p-4 my-4">
+                                            <div className="bg-gray-50 rounded-lg p-4 my-4 w-full min-w-0 overflow-x-auto">
                                                 <div className="font-semibold mb-3 text-gray-900">QTI Refund Schedule (Per Qualifying Job):</div>
                                                 <table className="w-full text-sm">
                                                     <thead><tr className="bg-green-50"><th className="text-left p-2">Scenario</th><th className="text-left p-2">Standard</th><th className="text-left p-2">Rural</th></tr></thead>

@@ -6,6 +6,7 @@ import { isLoginToken } from '@/lib/auth/subscriber-tokens'
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 import { Lock, ArrowRight } from "lucide-react"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -101,11 +102,14 @@ export default async function BookingPage({ searchParams }: PageProps) {
     )
   }
 
+  const { combinedTrackedPrograms } = getCatalogCounts()
+
   return (
     <BookingClient 
       prefilledEmail={verificationEmail} 
       prefilledName={prefilledName} 
       token={token || ""}
+      trackedProgramsCount={combinedTrackedPrograms}
     />
   )
 }

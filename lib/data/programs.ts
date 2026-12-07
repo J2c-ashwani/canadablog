@@ -143,32 +143,32 @@ export const programsDatabase: ProgramDetails[] = [
   {
     id: 'cdap',
     slug: 'cdap',
-    name: 'Canada Digital Adoption Program (CDAP)',
+    name: 'Canada Digital Adoption Program (CDAP — Closed)',
     agency: 'Innovation, Science and Economic Development Canada (ISED)',
-    fundingAmount: '$15,000 advisory grant + $100,000 interest-free loan',
+    fundingAmount: 'Closed to new applications (Previously $2,400 / $15,000 grants + $100,000 BDC loan)',
     fundingType: 'Hybrid',
     fundingDifficulty: 'Low',
-    deadlineType: 'Rolling Intake',
+    deadlineType: 'Closed',
     region: 'Federal',
     country: 'Canada',
-    description: 'Helps small and medium-sized businesses digitize operations, adopt advanced CRM/ERP tools, upgrade cybersecurity, and scale ecommerce pipelines.',
+    description: 'Federal program that previously offered Boost Your Business Technology grants ($15,000) and Grow Your Business Online micro-grants ($2,400). Both streams are closed to new applications; active alternatives include BDC Technology Financing, BDC LIFT, and CSBFP.',
     eligibility: [
-      'For-profit Canadian business with 1 to 499 employees',
-      'Gross annual revenue of at least $500,000 in one of the past 3 tax years',
-      'Ready to work with a certified digital advisor to build an adoption roadmap'
+      'Both CDAP grant streams are closed to new applicants',
+      'Only pre-approved Boost agreement holders finishing within active contract deadlines may submit remaining claims/BDC 0% loan steps',
+      'New applicants should evaluate BDC Technology Financing, BDC LIFT, or CSBFP ($150K software/intangibles)'
     ],
     applicationProcess: [
-      'Register on the ISED digital platform and complete a digital maturity assessment.',
-      'Choose a certified digital advisor to build your official Digital Adoption Plan.',
-      'Submit your plan to unlock the BDC interest-free loan and hiring wage subsidy.'
+      'New CDAP applications are closed by ISED; Boost Your Business Technology closed Feb 19, 2024 and Grow Your Business Online has also closed.',
+      'Pre-approved agreement holders may manage remaining claims inside the official CDAP/BDC portal within contract deadlines.',
+      'Prospective digital transformation applicants should explore BDC LIFT/Technology loans or provincial workforce/training grants.'
     ],
-    officialWebsite: 'https://www.canada.ca/en/innovation-science-economic-development/programs/canada-digital-adoption-program.html',
+    officialWebsite: 'https://www.bdc.ca/en/special-support/cdap',
     insiderTips: [
-      'Even if you are a software startup, CDAP is highly useful for funding SOC2 compliance infrastructure or implementing advanced marketing/sales systems.'
+      'Do not budget around CDAP grants for new 2026–2027 projects; evaluate CSBFP intangible financing, BDC LIFT, or provincial training/R&D credits instead.'
     ],
-    status: 'Paused',
+    status: 'Closed',
     recentChanges: [
-      'Paused April 2026: Direct application intake has suspended as ISED transitions digital advisory services to regional business networks.'
+      'Closed to new applications: Boost Your Business Technology closed February 19, 2024 and Grow Your Business Online is also closed.'
     ]
   },
   {
@@ -199,7 +199,7 @@ export const programsDatabase: ProgramDetails[] = [
     ],
     status: 'Open',
     recentChanges: [
-      'Updated June 2026: Federal clean-tech and bio-manufacturing project approvals accelerated under new priority schedules.'
+      'Federal clean-tech and bio-manufacturing priority evaluations active under ongoing SIF streams.'
     ]
   },
   {
@@ -299,32 +299,32 @@ export const programsDatabase: ProgramDetails[] = [
   {
     id: 'alberta-innovation-grant',
     slug: 'alberta-innovation-grant',
-    name: 'Alberta Innovates: Innovation Voucher',
+    name: 'Alberta Innovates: Venture Development Grant (Replacing Closed Innovation Vouchers)',
     agency: 'Alberta Innovates',
-    fundingAmount: 'Up to $100,000 (covers 75% of costs)',
+    fundingAmount: 'Up to $150,000',
     fundingType: 'Grant',
     fundingDifficulty: 'Moderate',
     deadlineType: 'Rolling Intake',
     region: 'Alberta',
     country: 'Canada',
-    description: 'Helps small and medium tech businesses in Alberta access technical services, prototype development, market feasibility studies, and digital scaling assistance.',
+    description: 'Consolidated Alberta Innovates commercialization grant replacing the legacy Micro-Voucher, Innovation Voucher, Digital Traction, and Product Demonstration programs (closed May 29, 2026). Supports Alberta tech SMEs advancing validation, development, and commercialization.',
     eligibility: [
-      'Alberta-based business with under 55 employees and $1M in annual revenue',
-      'Developing a novel technology or innovative product',
-      'Willing to cover the 25% matching cash requirement'
+      'Alberta-based for-profit SME incorporated in Alberta',
+      'Developing a novel technology or innovative commercializable product',
+      'Meets Venture Development Grant commercialization readiness and matching requirements'
     ],
     applicationProcess: [
-      'Identify a qualified service provider (research center, product engineering firm).',
-      'Apply online through the Alberta Innovates portal.',
-      'Receive a voucher to pay the service provider directly upon project kickoff.'
+      'Review current Venture Development Grant guidelines on albertainnovates.ca.',
+      'Confirm eligibility and project milestones via an Alberta Innovates advisor or intake portal.',
+      'Submit a consolidated commercialization proposal online (legacy Micro-Voucher and Voucher intakes closed May 29, 2026).'
     ],
     officialWebsite: 'https://albertainnovates.ca/programs/',
     insiderTips: [
-      'This is a non-dilutive tool to pay for prototype industrial design or independent laboratory validation without sacrificing startup equity.'
+      'Legacy Micro-Vouchers ($10K) and Innovation Vouchers ($100K) closed May 29, 2026; align R&D commercialization requests directly under the unified Venture Development Grant.'
     ],
     status: 'Open',
     recentChanges: [
-      'Updated May 2026: Alberta Innovates voucher funding limit bumped from $50,000 to $100,000 per startup.'
+      'May 29, 2026 Consolidation: Alberta Innovates closed legacy Micro-Voucher, Voucher, and Digital Traction streams and consolidated support into the Venture Development Grant (up to $150,000).'
     ]
   },
   {
@@ -456,32 +456,32 @@ export const programsDatabase: ProgramDetails[] = [
   {
     id: 'usda-reap',
     slug: 'usda-reap',
-    name: 'USDA Rural Energy for America Program (REAP)',
+    name: 'USDA Rural Energy for America Program (REAP — Grants Paused / Loans Open)',
     agency: 'United States Department of Agriculture (USDA)',
-    fundingAmount: 'Up to $1 Million (covers up to 50% of project costs)',
-    fundingType: 'Grant',
+    fundingAmount: 'Guaranteed Loans open year-round | Post-construction grants capped up to 25% under Oct 2026 rule (grant intake paused pending NOFO)',
+    fundingType: 'Hybrid',
     fundingDifficulty: 'Moderate',
     deadlineType: 'Multiple Windows',
     region: 'Federal',
     country: 'USA',
-    description: 'Provides guaranteed loan financing and grant funding to agricultural producers and rural small businesses to install renewable energy systems or make energy efficiency improvements.',
+    description: 'Provides year-round guaranteed loan financing through local lenders for agricultural producers and rural small businesses installing renewable energy or efficiency upgrades. Note: REAP grant applications are currently paused pending a future NOFO following the October 2026 final rule.',
     eligibility: [
-      'Agricultural producers (deriving 50%+ of gross income from farming)',
-      'Rural small businesses in areas with populations under 50,000',
-      'Project involves solar, wind, biomass, geothermal, or high-efficiency upgrades'
+      'Agricultural producers (deriving 50%+ of gross income from farming) or rural small businesses in USDA-eligible areas',
+      'REAP Guaranteed Loans remain open year-round via approved commercial lenders',
+      'Future REAP grants under the October 2026 final rule require completed construction + 12 consecutive months of operational data (capped at up to 25% cost share, awaiting NOFO)'
     ],
     applicationProcess: [
-      'Complete a professional energy audit showing baseline and projected energy savings.',
-      'Submit application, vendor quotes, and financial records to your local USDA representative.',
-      'Wait for regional reviews (intake cycles end March 31 and September 30).'
+      'For active funding now: apply year-round for a USDA REAP Guaranteed Loan through a participating commercial lender.',
+      'For REAP grants: monitor rd.usda.gov for a future Notice of Funding Opportunity (NOFO) and verify post-construction data rules before budgeting grant proceeds.',
+      'Contact your State USDA Rural Development Energy Coordinator before commencing project financing.'
     ],
     officialWebsite: 'https://www.rd.usda.gov/programs-services/energy-programs/rural-energy-america-program-renewable-energy-systems-energy-efficiency-improvement-guaranteed-loans',
     insiderTips: [
-      'This is the highest ROI grant in the U.S. agricultural sector, frequently funding solar installations on farm structures at a 50% cash refund.'
+      'Do not rely on legacy pre-construction 50% REAP grant timelines while grant windows are on hold; evaluate Federal Clean Energy Tax Credits, utility rebates, and REAP Guaranteed Loans.'
     ],
-    status: 'Open',
+    status: 'Paused',
     recentChanges: [
-      'Updated April 2026: Released $145M in new allocations for rural business renewable and solar installations.'
+      'Grant intake paused pending a future NOFO; October 2026 USDA final rule transitioned future REAP grants to post-construction (up to 25% cost share with 12 months of production data) while REAP Guaranteed Loans remain open.'
     ]
   },
   {

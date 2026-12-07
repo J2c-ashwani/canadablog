@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 import Link from "next/link"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 import type { Metadata } from "next"
 import { CheckCircle, ArrowRight, Calculator, Sparkles, Download, AlertCircle, Clock, DollarSign, Users, FileText } from "lucide-react"
 
@@ -49,7 +50,7 @@ export default function FederalGrantsPage() {
             "name": "What are the top federal grant programs in Canada?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The top federal programs include NRC IRAP (R&D wage subsidies), CanExport (international expansion matching), the Canada Digital Adoption Program (CDAP, digital transformation), and tax credits like the SR&ED program."
+              "text": "Top active federal programs include NRC IRAP (R&D wage subsidies), CanExport (international expansion matching), CSBFP (government-backed loans up to $1M including $150K for intangibles/software), and SR&ED R&D tax credits (note: CDAP digital grants are closed to new applicants)."
             }
           },
           {
@@ -216,14 +217,14 @@ export default function FederalGrantsPage() {
                     </p>
                   </div>
 
-                  {/* CDAP */}
+                  {/* CSBFP / Closed CDAP */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-md transition-shadow space-y-3">
                     <div className="flex justify-between items-start gap-4">
-                      <h3 className="font-bold text-slate-950 text-lg">Canada Digital Adoption Program (CDAP)</h3>
-                      <span className="px-2.5 py-1 rounded bg-red-50 text-red-700 text-xs font-bold shrink-0">Up to $15K</span>
+                      <h3 className="font-bold text-slate-950 text-lg">CSBFP &amp; BDC Tech Financing (CDAP Closed)</h3>
+                      <span className="px-2.5 py-1 rounded bg-red-50 text-red-700 text-xs font-bold shrink-0">Up to $150K Intangibles</span>
                     </div>
                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                      CDAP helps traditional businesses adopt digital technologies. It provides micro-grants of up to $2,400 for basic digital enhancements (e.g. e-commerce sites) or up to $15,000 to cover digital transformation planning.
+                      Both federal CDAP grant streams ($2,400 Grow Online and $15,000 Boost) are closed to new applicants. Businesses modernizing digital software or equipment now use CSBFP intangible financing (up to $150K) and BDC technology loans.
                     </p>
                   </div>
                 </div>
@@ -275,7 +276,7 @@ export default function FederalGrantsPage() {
                   <div className="bg-white border border-slate-200 rounded-2xl p-6">
                     <h3 className="font-bold text-slate-950 mb-2">What are the top federal grant programs in Canada?</h3>
                     <p className="text-slate-600 text-sm leading-relaxed">
-                      The top federal programs include NRC IRAP (R&D wage subsidies), CanExport (international expansion matching), the Canada Digital Adoption Program (CDAP, digital transformation), and tax credits like the SR&ED program.
+                      Top active federal programs include NRC IRAP (R&amp;D contributions), CanExport (international expansion matching), CSBFP / BDC technology financing, and tax credits like SR&amp;ED (note: federal CDAP grants closed to new applicants).
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-2xl p-6">
@@ -354,7 +355,7 @@ export default function FederalGrantsPage() {
                 {/* CTA 2: AI Finder */}
                 <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                   <Sparkles className="w-8 h-8 text-red-600 mb-4" />
-                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match 1,200+ grants</h3>
+                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match {getCatalogCounts().combinedTrackedPrograms}+ grants</h3>
                   <p className="text-slate-500 text-xs leading-relaxed mb-6">
                     Connect with our proprietary AI Funding Finder. Match your business coordinates to active regional, provincial, and national grant programs in seconds.
                   </p>

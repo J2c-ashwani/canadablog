@@ -56,8 +56,8 @@ export function ProgramTabs({ program }: ProgramTabsProps) {
         description: "Combine export grants with local digital marketing and trade show support.",
         steps: [
           "Apply for export reimbursement (e.g., CanExport or Global NY STEP) prior to committing to international vendor agreements or booking airfare.",
-          "Stack with digital adoption programs (like CDAP) to build localized multilingual ecommerce platforms and CRMs targeting the new markets.",
-          "Claim travel, booth rental, and translation fees under the export grant, and software/consultancy fees under digital adoption incentives."
+          "Coordinate with CSBFP intangible financing or BDC technology loans to upgrade multilingual ecommerce platforms and CRMs targeting the new markets.",
+          "Claim travel, booth rental, and translation fees under the export grant while separately tracking commercial software financing."
         ]
       };
     }
@@ -67,7 +67,7 @@ export function ProgramTabs({ program }: ProgramTabsProps) {
         title: "Canadian Multi-Tier Funding Stack",
         description: "Combine federal programs with provincial and regional matching initiatives.",
         steps: [
-          "Apply for national funding (e.g., NRC-IRAP or CDAP) to establish the base project scope.",
+          "Apply for national R&D or export funding (e.g., NRC-IRAP or CanExport) to establish the base project scope.",
           "Leverage provincial training grants (like the Ontario SDF or Ohio TechCred) to cover 80-100% of staff onboarding and software deployment costs.",
           "Apply for regional development agency (RDA) interest-free loans to finance capital expenditures, machinery purchases, and facilities."
         ]
@@ -145,7 +145,7 @@ export function ProgramTabs({ program }: ProgramTabsProps) {
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="border border-slate-100 rounded-xl p-5 bg-slate-50/50 dark:border-neutral-900 dark:bg-neutral-950/20">
+              <div className="min-w-0 overflow-x-auto border border-slate-100 rounded-xl p-5 bg-slate-50/50 dark:border-neutral-900 dark:bg-neutral-950/20">
                 <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
                   <Award className="h-4 w-4 text-emerald-600" /> Key Features
                 </h4>
@@ -173,7 +173,7 @@ export function ProgramTabs({ program }: ProgramTabsProps) {
                 </table>
               </div>
 
-              <div className="border border-slate-100 rounded-xl p-5 bg-slate-50/50 dark:border-neutral-900 dark:bg-neutral-950/20">
+              <div className="min-w-0 overflow-x-auto border border-slate-100 rounded-xl p-5 bg-slate-50/50 dark:border-neutral-900 dark:bg-neutral-950/20">
                 <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-emerald-600" /> Deadlines & Difficulty
                 </h4>

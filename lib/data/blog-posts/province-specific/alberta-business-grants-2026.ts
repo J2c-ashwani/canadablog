@@ -43,8 +43,8 @@ const post: BlogPost = {
   "shortAnswerQuestion": "How can my business apply for Alberta Business Grants : Inno 2026 in 2026?",
   "faq": [
     {
-      "question": "How do I apply for the Alberta Innovation Voucher?",
-      "answer": "You must apply through the Alberta Innovates portal. Crucially, you need to identify a 'Service Provider' (a research agency or engineering firm) before you apply. The voucher pays them, not you, to do the work."
+      "question": "How do I apply for Alberta Innovates funding after the Voucher closure?",
+      "answer": "Effective May 29, 2026, Alberta Innovates halted new Micro-Voucher, Innovation Voucher, and Digital Traction intakes and consolidated commercialization funding into the active Alberta Innovates Venture Development Grant (up to $150,000)."
     },
     {
       "question": "What is the difference between Alberta Innovates and PrairiesCan funding?",
@@ -60,14 +60,14 @@ const post: BlogPost = {
     },
     {
       "question": "Does Alberta have a digital adoption grant similar to CDAP?",
-      "answer": "While the federal CDAP is closed, Alberta Innovates sometimes offers 'Digital Traction' grants or supports digital audit programs through local accelerators like Edmonton Unlimited or Platform Calgary. Check their respective sites for micro-grants."
+      "answer": "Both federal CDAP streams are closed to new applicants, and Alberta Innovates consolidated its legacy Voucher and Digital Traction intakes on May 29, 2026 into the active Venture Development Grant (up to $150,000). Commercial software rollouts use CSBFP ($150K intangibles) or BDC Technology Financing."
     }
   ],
   "metrics": [
     {
-      "label": "Vouchers",
-      "value": "$100k",
-      "description": "Tech De-Risking",
+      "label": "Venture Dev Grant",
+      "value": "Up to $150K",
+      "description": "Replaced Vouchers May 2026",
       "color": "text-blue-600",
       "iconName": "Cpu"
     },

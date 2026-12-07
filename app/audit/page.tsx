@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import AuditClient from './AuditClient';
+import { getCatalogCounts } from '@/lib/data/catalog-counts';
 
 export const metadata: Metadata = {
   title: 'Funding Strategy Audit — $199 | FSI Digital',
@@ -8,13 +9,14 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: {
     title: 'Funding Strategy Audit — $199 | FSI Digital',
-    description: 'Pay first. Book your call instantly. An FSI advisor reviews 1,200+ active programs and delivers a custom Funding Eligibility Report before your 30-min strategy call.',
+    description: 'Pay first. Book your call instantly. An FSI advisor reviews your business profile against our tracked directory of federal, provincial, and state programs and delivers a custom Funding Eligibility Report before your 30-min strategy call.',
     url: 'https://www.fsidigital.ca/audit',
     type: 'website',
   },
 };
 
 export default function AuditPage() {
+  const { combinedTrackedPrograms } = getCatalogCounts();
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -38,7 +40,7 @@ export default function AuditPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <AuditClient />
+      <AuditClient trackedProgramsCount={combinedTrackedPrograms} />
     </>
   );
 }

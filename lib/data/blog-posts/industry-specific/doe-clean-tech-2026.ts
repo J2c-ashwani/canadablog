@@ -16,9 +16,9 @@ const post: BlogPost = {
   "type": "grant-news",
   "relatedLinks": [
     {
-      "title": "Certification is Key",
+      "title": "Post-CDAP Digital Financing Guide",
       "href": "/blog/digital-transformation-2026",
-      "description": "The Canada Digital Adoption Program (CDAP) offers $90 million to boost SME technology. Get up to $15,000 for planning an..."
+      "description": "Both federal CDAP streams closed to new applicants. Explore active CSBFP intangible financing ($150K) and BDC tech loan options..."
     },
     {
       "title": "Réseau Connection",

@@ -62,7 +62,7 @@ function resolveProgramHook(province: string, industry: string, rawRegion?: stri
     }
     if (ind.includes('agri')) {
       return {
-        programPair: 'USDA REAP clean energy & equipment grants (up to 50% cost share) alongside SBA 7(a)/504 capital',
+        programPair: 'USDA REAP Guaranteed Loans & federal clean-energy tax credits alongside SBA 7(a)/504 capital (note: REAP grant windows paused pending NOFO)',
         costFocus: 'facility equipment, energy upgrades, and working capital',
       }
     }

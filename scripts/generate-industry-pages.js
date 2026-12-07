@@ -10,7 +10,7 @@ const ORIGINAL_DATA = {
     seoTitle: 'Government Grants & Funding for SaaS Companies (2026)',
     description: 'Discover available government grants, R&D tax credits, and software hiring subsidies designed for SaaS and subscription-based tech businesses.',
     subtext: 'Offset software engineering salaries and server costs by stacking federal wage subsidies and retroactive tax incentives.',
-    programIds: ['sred-tax-credit', 'irap-grant', 'cdap', 'mitacs-accelerate', 'nsf-sbir', 'california-competes-tax-credit', 'new-york-step', 'ohio-tech-cred', 'illinois-edge'],
+    programIds: ['sred-tax-credit', 'irap-grant', 'csbfp', 'mitacs-accelerate', 'nsf-sbir', 'california-competes-tax-credit', 'new-york-step', 'ohio-tech-cred', 'illinois-edge'],
     quickFacts: {
       fundingRange: '$50,000 – $500,000+',
       programCount: 9,
@@ -70,7 +70,7 @@ const ORIGINAL_DATA = {
     seoTitle: 'Government Grants for Manufacturers & Industrial Facilities (2026)',
     description: 'Explore equipment purchasing grants, industrial automation incentives, and floor-worker training subsidies for manufacturers.',
     subtext: 'Modernize plant operations and install automated sorting lines by stacking machinery capital cost allowances and workplace training grants.',
-    programIds: ['ontario-hiring-grant', 'alberta-innovation-grant', 'sred-tax-credit', 'cdap', 'sif', 'texas-enterprise-fund', 'california-competes-tax-credit', 'ohio-tech-cred', 'illinois-edge'],
+    programIds: ['ontario-hiring-grant', 'alberta-innovation-grant', 'sred-tax-credit', 'csbfp', 'sif', 'texas-enterprise-fund', 'california-competes-tax-credit', 'ohio-tech-cred', 'illinois-edge'],
     quickFacts: {
       fundingRange: '$30,000 – $350,000+',
       programCount: 9,
@@ -109,7 +109,7 @@ const ORIGINAL_DATA = {
     },
     faqs: [
       { q: 'What is the Sustainable CAP program?', a: 'Sustainable CAP (Canadian Agricultural Partnership) is a $1 billion federal-provincial cost-shared program that reimburses farmers for up to 50–75% of costs related to precision agriculture, clean technology adoption, and environmental risk management.' },
-      { q: 'Can agri-food processors apply for USDA REAP grants?', a: 'Yes — USDA REAP (Rural Energy for America Program) covers solar panel installations, wind turbines, energy audits, and efficiency upgrades for agricultural producers and rural small businesses within eligible USDA-designated rural areas.' },
+      { q: 'Can agri-food processors apply for USDA REAP funding?', a: 'Note that USDA REAP grant applications are currently paused awaiting a future NOFO (following the October 2026 rule shifting future grants to post-construction reimbursements capped at 25%). However, USDA REAP Guaranteed Loans remain open year-round through participating lenders for rural solar, wind, and efficiency upgrades.' },
       { q: 'Is there funding for organic certification costs?', a: 'Yes — USDA NIFA grants and Canada\'s AgriAssurance program both include funding streams for food safety compliance, including organic certification fees, HACCP implementation, and food safety audits.' },
       { q: 'Can I get a Mitacs intern for precision agriculture R&D?', a: 'Yes. Universities with agriculture or engineering faculties regularly partner with agri-tech companies through Mitacs Accelerate to co-fund graduate interns working on sensor systems, drone mapping, and AI-driven crop analysis.' },
     ],
@@ -118,7 +118,7 @@ const ORIGINAL_DATA = {
       overview: 'How agri-businesses secure up to 50% cost-share matching on energy upgrades and automated systems.',
       steps: [
         'Commission an environmental farm plan or energy efficiency audit to establish project baselines.',
-        'Apply for USDA REAP (USA) or Agricultural Clean Technology (Canada) to cover solar installations and high-efficiency crop dryers.',
+        'Evaluate USDA REAP Guaranteed Loans (open year-round; note REAP grants are currently paused pending a future NOFO) or Canada Agricultural Clean Technology streams.',
         'Apply for Sustainable CAP streams to cover precision field sensor grids and automated weeding systems.',
         'Ensure all contractor quotes are arm\'s-length and submitted before active project launch.',
       ]
@@ -170,7 +170,7 @@ const ORIGINAL_DATA = {
     faqs: [
       { q: 'What DOE grants are available for clean energy startups?', a: 'The Department of Energy SBIR/STTR program funds early-stage clean energy technologies including solar, wind, grid storage, hydrogen, and carbon capture. Phase I awards are up to $275K; Phase II awards up to $1.9M.' },
       { q: 'Can Canadian clean tech companies access SIF funding?', a: 'Yes — the Strategic Innovation Fund (SIF) has funded major clean tech projects including battery manufacturing, carbon capture, and biofuels. Eligible projects typically need $10M+ total project costs with significant Canadian operations.' },
-      { q: 'Is there grant support for installing solar panels on commercial buildings?', a: 'Yes — USDA REAP covers up to 50% of rural commercial solar installations. Canada\'s Greener Homes Grant and provincial programs like Ontario\'s Save on Energy cover urban commercial retrofits.' },
+      { q: 'Is there federal support for installing solar panels on commercial buildings?', a: 'USDA REAP grant applications are currently paused awaiting a future NOFO (under the October 2026 final rule capped at 25% post-construction), while USDA REAP Guaranteed Loans remain open year-round alongside the federal Clean Energy Investment Tax Credit (ITC) and provincial utility incentives like Ontario Save on Energy.' },
       { q: 'What R&D credits are available for clean energy technology development?', a: 'Both the US ITC (Investment Tax Credit) and Canada\'s SR&ED program offer significant R&D support. The US also offers a 30% Clean Energy Investment Tax Credit (ITC) through the Inflation Reduction Act.' },
     ],
     stackingPlaybook: {
@@ -190,24 +190,24 @@ const ORIGINAL_DATA = {
     seoTitle: 'Small Business Grants for Restaurants & Hospitality (2026)',
     description: 'Explore regional small business incentives, point-of-sale digitization grants, and kitchen worker retraining subsidies.',
     subtext: 'Deploy advanced digital inventory systems and train chefs with local regional support.',
-    programIds: ['cdap', 'ontario-hiring-grant', 'new-york-step', 'ohio-tech-cred'],
+    programIds: ['csbfp', 'ontario-hiring-grant', 'new-york-step', 'ohio-tech-cred'],
     quickFacts: {
-      fundingRange: '$5,000 – $75,000',
+      fundingRange: '$10,000 – $150,000',
       programCount: 4,
-      topProgram: 'CDAP Digital Adoption',
+      topProgram: 'CSBFP & Employer Training Grants',
       avgTimeline: '1–4 months',
     },
     faqs: [
-      { q: 'What is the Canada Digital Adoption Program (CDAP) for restaurants?', a: 'CDAP provides a $15,000 digital advisor grant to help restaurants implement digital systems like reservation software, inventory management, online ordering platforms, and customer loyalty programs.' },
+      { q: 'Is the Canada Digital Adoption Program (CDAP) still open for restaurants?', a: 'No — both federal CDAP streams (Boost Your Business Technology and Grow Your Business Online) are closed to new applications. Restaurants modernizing POS, inventory, and ordering software now use CSBFP intangible/equipment financing (up to $150,000 for software and working capital) or provincial employer training grants.' },
       { q: 'Are there grants to help restaurants hire staff?', a: 'Yes — the Ontario Canada Job Grant covers up to $10,000 of training costs per employee. The Ontario SDF can cover retraining costs for hospitality workers moving into higher-skill kitchen management roles.' },
-      { q: 'Can a small restaurant qualify for government grants?', a: 'Most restaurant grants target SMBs with under 500 employees, so even single-location restaurants qualify. The key is framing applications around digital adoption, worker training, or export market development.' },
+      { q: 'Can a small restaurant qualify for government grants?', a: 'Most restaurant funding targets SMBs under 500 employees, with core focus areas spanning staff training reimbursements, regional market expansion, and CSBFP equipment/software financing.' },
       { q: 'Is there funding for expanding a restaurant internationally?', a: 'Yes — if you are opening a franchise internationally or exporting food products, CanExport SMEs provides up to $50,000 to cover international marketing, trade show fees, and overseas market research.' },
     ],
     stackingPlaybook: {
-      title: 'Hospitality Digitization Stack',
-      overview: 'Modernize booking systems and floor staff schedules using small business vouchers.',
+      title: 'Hospitality Modernization Stack',
+      overview: 'Modernize booking systems and kitchen operations using CSBFP financing and workforce training subsidies.',
       steps: [
-        'Apply for digital adoption programs (like CDAP) to offset CRM setup and reservation engine subscription setup.',
+        'Use CSBFP intangible and equipment financing (since CDAP is closed) to fund POS, CRM, and reservation engine rollouts.',
         'Utilize provincial/state worker training credits to train kitchen and service staff on advanced inventory systems.',
         'Check municipal storefront improvement grants to offset outdoor signage or patio dining build-outs.',
       ]
@@ -219,7 +219,7 @@ const ORIGINAL_DATA = {
     seoTitle: 'Government Grants for Retail & Ecommerce (2026)',
     description: 'Promote international web expansion, localized advertising, and ecommerce logistics integration using government grants.',
     subtext: 'Expand sales globally by claiming international translation fees and online ad spend matching.',
-    programIds: ['cdap', 'canexport', 'new-york-step', 'ontario-hiring-grant', 'ohio-tech-cred'],
+    programIds: ['csbfp', 'canexport', 'new-york-step', 'ontario-hiring-grant', 'ohio-tech-cred'],
     quickFacts: {
       fundingRange: '$10,000 – $150,000',
       programCount: 5,
@@ -228,7 +228,7 @@ const ORIGINAL_DATA = {
     },
     faqs: [
       { q: 'Can an ecommerce retailer get government grants to grow internationally?', a: 'Yes — CanExport SMEs reimburses up to $50,000 (50% cost-share) for costs like international trade shows, export market research, foreign website localization, and international digital advertising.' },
-      { q: 'What is CDAP and can retailers use it?', a: 'CDAP\'s Boost Your Business Technology stream provides a $15,000 grant to hire a certified digital advisor who will build a digital adoption plan. Retailers use this to fund Shopify migrations, ERP implementations, and loyalty platform setup.' },
+      { q: 'Is CDAP still available for retail e-commerce websites?', a: 'No — both federal CDAP grant streams closed to new applications. Retailers funding Shopify migrations, ERP rollouts, or loyalty platforms now use CSBFP financing (up to $150,000 for software/intangibles) or BDC financing alongside CanExport for international marketing.' },
       { q: 'Is there funding to hire ecommerce or digital marketing staff?', a: 'Yes — the Ontario Canada Job Grant covers up to 83% of digital marketing training costs per employee. You can train staff on SEO, paid advertising, and CRM platforms using this grant.' },
       { q: 'What types of export costs does CanExport cover?', a: 'CanExport covers foreign IP registration, translation/localization costs, international trade show booth fees, export market research reports, and international digital marketing campaigns.' },
     ],
@@ -236,7 +236,7 @@ const ORIGINAL_DATA = {
       title: 'Global Ecommerce Expansion Stack',
       overview: 'Offset international localized advertising spend and backend system integrations.',
       steps: [
-        'Build localized international web portals utilizing digital adoption vouchers.',
+        'Build localized international web portals using CSBFP software financing or regional productivity streams.',
         'Apply for trade expansion grants (CanExport or Global NY STEP) targeting new regional markets.',
         'Run localized ad campaigns on Google/Meta and claim a 50–70% cash reimbursement from export funds.',
         'Retrain warehouse staff to operate advanced ERP software using local skills credits.',
@@ -278,7 +278,7 @@ const ORIGINAL_DATA = {
     seoTitle: 'Construction & Infrastructure Government Grants (2026)',
     description: 'Find technology adoption funding, green building material incentives, and apprentice hiring subsidies for builders.',
     subtext: 'Adopt advanced building information modeling (BIM) software and subsidize apprentice training costs.',
-    programIds: ['ontario-hiring-grant', 'ohio-tech-cred', 'cdap', 'sif', 'california-competes-tax-credit', 'illinois-edge'],
+    programIds: ['ontario-hiring-grant', 'ohio-tech-cred', 'csbfp', 'sif', 'california-competes-tax-credit', 'illinois-edge'],
     quickFacts: {
       fundingRange: '$15,000 – $250,000',
       programCount: 6,
@@ -287,15 +287,15 @@ const ORIGINAL_DATA = {
     },
     faqs: [
       { q: 'Are there government grants for construction companies to hire apprentices?', a: 'Yes — the Ontario Apprenticeship Training Tax Credit provides a 25–30% tax credit on wages paid to apprentices in eligible trades. The Canada Job Grant also covers up to 83% of apprentice training costs.' },
-      { q: 'Can construction companies use CDAP?', a: 'Yes — construction companies regularly use CDAP to fund digital advisor fees for BIM implementation, scheduling software (like Procore), and estimating tools like Bluebeam.' },
+      { q: 'Can construction companies still use CDAP?', a: 'No — both federal CDAP streams are closed to new applications. Contractors upgrading BIM software (like Procore), estimating systems, or field equipment now utilize CSBFP equipment/intangible loans or BDC financing alongside provincial training credits.' },
       { q: 'Is there funding for sustainable green building practices?', a: 'Yes — many provincial programs cover green building material premiums, LEED certification fees, and net-zero design consulting costs. Check Canada Mortgage and Housing Corporation (CMHC) programs for residential builders.' },
       { q: 'What is the Strategic Innovation Fund (SIF) for construction?', a: 'SIF targets transformative infrastructure projects like modular housing construction, smart city infrastructure, and major industrial facility modernization with $10M+ in project costs. Not suitable for smaller contractors.' },
     ],
     stackingPlaybook: {
       title: 'Construction Apprentice & BIM Stack',
-      overview: 'Stack digital modeling software vouchers with direct safety and apprenticeship credits.',
+      overview: 'Stack BIM software financing with direct safety training and apprenticeship credits.',
       steps: [
-        'Apply for digital adoption programs to offset BIM software licensing and server configuration fees.',
+        'Use CSBFP intangible/equipment financing or BDC loans (since CDAP is closed) to fund BIM software and field hardware.',
         'Run core site supervisors through training programs, reclaiming 80%+ of tuition using SDF or TechCred.',
         'File for apprenticeship tax credits on payroll filings for registered tradespeople on staff.',
         'Apply for green infrastructure grants when installing district energy or low-carbon building systems.',
@@ -314,7 +314,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Government Grants & Fleet Incentives for Transportation (2026)',
     desc: 'Access verified grants for fleet modernization, green energy vehicle transition, and truck driver safety training.',
     subtext: 'Offset driver recruiting costs and deploy smart routing software with regional and federal funding.',
-    progs: ['sred-tax-credit', 'irap-grant', 'cdap', 'canexport'],
+    progs: ['sred-tax-credit', 'irap-grant', 'csbfp', 'canexport'],
     facts: { range: '$20,000 – $350,000', count: 5, top: 'Green Commercial Fleet Program', time: '3–8 months' },
     faqs: [
       { q: 'Does purchasing electric delivery vans qualify for rebates?', a: 'Yes. Both federal commercial zero-emission vehicle programs (iMHZEV) and provincial green rebates provide up to $50,000 per medium/heavy-duty electric vehicle.' },
@@ -329,13 +329,13 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Grants & Equipment Subsidies for Food & Beverage Processors',
     desc: 'Discover agriculture cost-share grants, plant floor automation funding, and international export incentives.',
     subtext: 'Subsidize cold-storage expansion and organic safety auditing with dedicated agro-industrial programs.',
-    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'cdap'],
+    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'csbfp'],
     facts: { range: '$30,000 – $500,000', count: 6, top: 'Sustainable CAP Food Stream', time: '3–9 months' },
     faqs: [
       { q: 'What is the main grant source for food manufacturers?', a: 'The Sustainable Canadian Agricultural Partnership (CAP) is the primary vehicle, offering 50% cost-share funding for processing equipment, automation, and QA upgrades.' },
       { q: 'Can we get funding for hazard audit compliance?', a: 'Yes. Food safety compliance programs cover up to $15,000 of HACCP audits, lab tests, and clean room validation fees.' }
     ],
-    playbook: ['Submit plant layout modifications to regional CAP advisors for cost-sharing approval.', 'Deploy digital traceability software utilizing digital adoption grants.', 'Apply for CanExport to fund international food show presence and foreign label testing.']
+    playbook: ['Submit plant layout modifications to regional CAP advisors for cost-sharing approval.', 'Finance digital traceability software using CSBFP intangible loans or CAP productivity streams.', 'Apply for CanExport to fund international food show presence and foreign label testing.']
   },
   {
     slug: 'retail-ecommerce',
@@ -344,13 +344,13 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Government Grants & Scaling Funds for E-commerce Brands',
     desc: 'Access funding to localize online storefronts for foreign markets, optimize warehouse inventory systems, and build automated shipping portals.',
     subtext: 'Boost international e-commerce revenue by matching digital advertising costs and translation fees.',
-    progs: ['cdap', 'canexport', 'sred-tax-credit', 'mitacs-accelerate'],
+    progs: ['csbfp', 'canexport', 'sred-tax-credit', 'mitacs-accelerate'],
     facts: { range: '$10,000 – $150,000', count: 4, top: 'CanExport SME Export Grant', time: '2–6 months' },
     faqs: [
       { q: 'Are direct-to-consumer (DTC) advertising campaigns eligible for grants?', a: 'Yes. CanExport SMEs reimburses up to 50% of localized search and social ad spend targeting new international markets where you have under $100K in sales.' },
-      { q: 'Does CDAP fund Shopify development?', a: 'Yes. The CDAP Boost Your Business Technology grant covers digital consultant fees to draft digital plans, unlocking zero-interest BDC loans for Shopify migrations.' }
+      { q: 'Does CDAP still fund Shopify development?', a: 'No — both federal CDAP grant streams closed to new applicants. E-commerce brands now use CSBFP intangible/working capital financing (up to $150K) or BDC loans for platform migrations and ERP integrations.' }
     ],
-    playbook: ['Acquire digital advisor validation through CDAP to design international database structure.', 'File CanExport applications targeting specific foreign target markets (e.g. EU or US).', 'Reclaim R&D credits on proprietary inventory forecasting engines developed in-house.']
+    playbook: ['Use CSBFP intangible financing or BDC loans (since CDAP is closed) to modernize store infrastructure.', 'File CanExport applications targeting specific foreign target markets (e.g. EU or US).', 'Reclaim R&D credits on proprietary inventory forecasting engines developed in-house.']
   },
   {
     slug: 'hospitality-tourism',
@@ -359,13 +359,13 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Government Funding & Destination Development Grants (2026)',
     desc: 'Explore regional development funds, destination marketing grants, and seasonal worker training subsidies.',
     subtext: 'Fund lodge expansions, eco-friendly energy upgrades, and tourist experience localized marketing.',
-    progs: ['cdap', 'canexport', 'mitacs-accelerate'],
+    progs: ['csbfp', 'canexport', 'mitacs-accelerate'],
     facts: { range: '$15,000 – $200,000', count: 4, top: 'Regional Tourism Growth Fund', time: '2–7 months' },
     faqs: [
       { q: 'What is the Tourism Growth Program?', a: 'It is a federal regional initiative helping tourism operators expand facilities, build eco-tourism infrastructure, and modernize reservation technologies.' },
       { q: 'Are seasonal hiring subsidies available for hotels?', a: 'Yes. Federal and provincial student hiring programs cover up to 50–70% of summer hospitality wages.' }
     ],
-    playbook: ['Pitch physical upgrades under regional development tourism schemes before active build.', 'Leverage student co-ops during peak seasons to offset frontline employee payroll.', 'Migrate back-office accounting and booking systems with digital adoption vouchers.']
+    playbook: ['Pitch physical upgrades under regional development tourism schemes before active build.', 'Leverage student co-ops during peak seasons to offset frontline employee payroll.', 'Finance back-office accounting and booking systems via CSBFP equipment/intangible loans or provincial workforce grants.']
   },
   {
     slug: 'financial-services',
@@ -374,7 +374,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Government Grants & R&D Incentives for FinTech Companies',
     desc: 'Identify funding for blockchain integrations, secure payment infrastructure, and AI fraud prevention model development.',
     subtext: 'Offset software engineering salaries and secure state/provincial tech innovation awards.',
-    progs: ['sred-tax-credit', 'irap-grant', 'cdap', 'mitacs-accelerate', 'nsf-sbir'],
+    progs: ['sred-tax-credit', 'irap-grant', 'csbfp', 'mitacs-accelerate', 'nsf-sbir'],
     facts: { range: '$75,000 – $750,000', count: 5, top: 'NRC-IRAP Technology Innovation', time: '3–10 months' },
     faqs: [
       { q: 'Does blockchain development qualify for R&D tax credits?', a: 'Yes, if your project involves solving performance, scalability, or cryptographic challenges rather than simple template deployment.' },
@@ -389,7 +389,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Media Production Grants & Interactive Tax Credits (2026)',
     desc: 'Explore video game tax credits, provincial media funds, and international co-production subsidies.',
     subtext: 'Fund game engine development, music recording, and digital effects with specialized tax credits.',
-    progs: ['sred-tax-credit', 'cdap', 'canexport'],
+    progs: ['sred-tax-credit', 'csbfp', 'canexport'],
     facts: { range: '$25,000 – $1,000,000+', count: 5, top: 'Interactive Digital Media Tax Credit', time: '4–12 months' },
     faqs: [
       { q: 'Are game studios eligible for R&D tax credits?', a: 'Yes. Creating custom graphics renderers, novel physics engines, or complex multiplayer networking code is highly eligible for SR&ED.' },
@@ -404,7 +404,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'EdTech Grants & Workforce Upskilling Subsidies (2026)',
     desc: 'Discover government funding for virtual reality classrooms, localized training software, and employer-sponsored worker upskilling.',
     subtext: 'Accelerate digital learning engine development by claiming R&D credits and regional training partnerships.',
-    progs: ['sred-tax-credit', 'irap-grant', 'cdap', 'mitacs-accelerate'],
+    progs: ['sred-tax-credit', 'irap-grant', 'csbfp', 'mitacs-accelerate'],
     facts: { range: '$15,000 – $300,000', count: 4, top: 'Skills Development Fund Partners', time: '2–7 months' },
     faqs: [
       { q: 'Can career colleges access government training grants?', a: 'Yes. Career colleges can partner with corporate consortiums to secure Skills Development Fund allocations for student retraining.' },
@@ -419,13 +419,13 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Digital Transformation & Hiring Grants for Service Firms',
     desc: 'Upgrade firm advisory systems, train junior associates on AI tools, and fund international client development.',
     subtext: 'Improve firm operational efficiency by claiming digital consultant vouchers and regional skill incentives.',
-    progs: ['cdap', 'canexport'],
-    facts: { range: '$5,000 – $50,000', count: 3, top: 'Canada Digital Adoption Program', time: '1–4 months' },
+    progs: ['csbfp', 'canexport'],
+    facts: { range: '$10,000 – $150,000', count: 3, top: 'CSBFP & Provincial Job Grants', time: '1–4 months' },
     faqs: [
-      { q: 'Can a consulting firm get government grants?', a: 'Service firms typically qualify for digital adoption grants (CDAP), junior hire wage subsidies, and international expansion support (CanExport).' },
-      { q: 'Is there funding for implementing CRM software?', a: 'Yes. CDAP covers the fees of digital advisors to build CRM plans and unlocks interest-free implementation loans.' }
+      { q: 'Can a consulting firm get government grants?', a: 'Service firms typically access provincial workforce training subsidies, co-op wage grants, international expansion support (CanExport), and CSBFP financing for software upgrades (note: federal CDAP grants closed to new applicants).' },
+      { q: 'Is there financing for implementing CRM software now that CDAP is closed?', a: 'Yes. Because CDAP is closed to new applicants, service firms use CSBFP intangible-asset financing (up to $150K) or BDC Technology Financing alongside provincial employer training grants.' }
     ],
-    playbook: ['Utilize CDAP grants to design a centralized secure client database system.', 'Apply for regional hiring subsidies to offset first-year associate salaries.', 'Apply for CanExport if establishing advisory offices or client development in the US.']
+    playbook: ['Use CSBFP intangible financing or BDC loans (post-CDAP) to fund centralized CRM and client systems.', 'Apply for regional hiring subsidies to offset first-year associate salaries.', 'Apply for CanExport if establishing advisory offices or client development in the US.']
   },
   {
     slug: 'mining-resources',
@@ -467,12 +467,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Ontario Manufacturing Grants & SDF Equipment Subsidies (2026)',
     desc: 'Access Ontario ministry grants for automated tooling, plant safety upgrades, and CNC machinery operator retraining.',
     subtext: 'Stack provincial Skills Development Fund training subsidies with federal clean-tech depreciation write-offs.',
-    progs: ['ontario-hiring-grant', 'sred-tax-credit', 'cdap', 'sif'],
+    progs: ['ontario-hiring-grant', 'sred-tax-credit', 'csbfp', 'sif'],
     facts: { range: '$50,000 – $1,000,000', count: 6, top: 'Skills Development Fund (SDF)', time: '2–6 months' },
     faqs: [
       { q: 'Can Ontario manufacturers get grants for new CNC machinery?', a: 'The Ontario SDF does not fund physical steel directly but covers up to 100% of operator retraining and software integration costs required to run it.' }
     ],
-    playbook: ['Apply for Ontario SDF funding during active intake windows to cover operator wages during training.', 'Isolate technological challenges in product prototype trials to claim SR&ED.', 'Use CDAP to fund plant floor digital management planning.']
+    playbook: ['Apply for Ontario SDF funding during active intake windows to cover operator wages during training.', 'Isolate technological challenges in product prototype trials to claim SR&ED.', 'Finance plant-floor software and equipment upgrades via CSBFP or FedDev Ontario (CDAP is closed).']
   },
   {
     slug: 'ontario-saas',
@@ -481,7 +481,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Ontario SaaS Startups Grants & OVIN Innovation Funds (2026)',
     desc: 'Offset software engineering salaries, data pipeline compute bills, and international marketing costs for Ontario SaaS firms.',
     subtext: 'Recover up to 64% of local software developer payroll using the Ontario SR&ED tax credit stack.',
-    progs: ['sred-tax-credit', 'irap-grant', 'ontario-hiring-grant', 'cdap', 'canexport'],
+    progs: ['sred-tax-credit', 'irap-grant', 'ontario-hiring-grant', 'csbfp', 'canexport'],
     facts: { range: '$50,000 – $400,000', count: 6, top: 'Ontario OITC / SR&ED Integration', time: '3–9 months' },
     faqs: [
       { q: 'What is the Ontario Innovation Tax Credit (OITC)?', a: 'A provincial tax credit that integrates with federal SR&ED, providing an additional 8% refundable credit for qualifying R&D expenditures in Ontario.' }
@@ -509,12 +509,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Ontario Construction Grants & Apprenticeship Training Funds',
     desc: 'Explore apprentice wage subsidies, building technology grants, and safety training refunds for Ontario contractors.',
     subtext: 'Reclaim up to $10,000 per apprentice and offset heavy equipment training with Ontario ministry programs.',
-    progs: ['ontario-hiring-grant', 'cdap'],
+    progs: ['ontario-hiring-grant', 'csbfp'],
     facts: { range: '$10,000 – $150,000', count: 4, top: 'Ontario SDF Apprenticeship Stream', time: '2–6 months' },
     faqs: [
       { q: 'How does the Ontario Apprenticeship Tax Credit work?', a: 'It provides up to $10,000 per year in refundable tax credits for hiring registered apprentices in designated construction and industrial trades.' }
     ],
-    playbook: ['Register apprentices with the Ontario College of Trades to lock in hiring subsidies.', 'Apply for SDF grants to cover operator safety retraining programs.', 'Adopt digital workflow systems (BIM) with CDAP transformation loans.']
+    playbook: ['Register apprentices with the Ontario College of Trades to lock in hiring subsidies.', 'Apply for SDF grants to cover operator safety retraining programs.', 'Finance digital workflow systems (BIM) with CSBFP intangible loans or BDC financing (CDAP is closed).']
   },
   {
     slug: 'ontario-agriculture',
@@ -537,12 +537,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Ontario Transportation Grants & Fleet Electric Subsidies',
     desc: 'Find truck driver AZ/DZ training subsidies, clean-tech fleet electrification rebates, and cold-chain warehouse automation funding in Ontario.',
     subtext: 'Train drivers and purchase local electric cargo vans with cost-shared Ontario infrastructure grants.',
-    progs: ['ontario-hiring-grant', 'cdap', 'canexport'],
+    progs: ['ontario-hiring-grant', 'csbfp', 'canexport'],
     facts: { range: '$20,000 – $250,000', count: 4, top: 'Ontario SDF Logistics Stream', time: '2–6 months' },
     faqs: [
       { q: 'Are AZ truck driver training fees reimbursable in Ontario?', a: 'Yes. The Ontario Skills Development Fund covers up to 83–100% of commercial driver training fees through approved career colleges.' }
     ],
-    playbook: ['Apply for SDF driver upskilling allocations through regional transportation boards.', 'Secure EV fleet delivery commitments matching federal iMHZEV rebate guidelines.', 'Apply digital routing algorithms to backend systems using CDAP grants.']
+    playbook: ['Apply for SDF driver upskilling allocations through regional transportation boards.', 'Secure EV fleet delivery commitments matching federal iMHZEV rebate guidelines.', 'Finance dispatch and routing software rollouts using CSBFP intangible financing or BDC loans (CDAP is closed).']
   },
   {
     slug: 'ontario-tourism',
@@ -551,12 +551,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Ontario Tourism Grants & Regional Experience Funding (2026)',
     desc: 'Rebuild tourist infrastructure, fund international digital ads, and train hospitality staff using Ontario development grants.',
     subtext: 'Boost regional visitor traffic and upgrade heritage facilities with southern/northern Ontario funding.',
-    progs: ['cdap', 'canexport', 'ontario-hiring-grant'],
+    progs: ['csbfp', 'canexport', 'ontario-hiring-grant'],
     facts: { range: '$10,000 – $150,000', count: 4, top: 'Ontario Experience Growth Fund', time: '2–7 months' },
     faqs: [
       { q: 'Does FedDev Ontario fund local tourism upgrades?', a: 'Yes. FedDev Ontario runs specific regional streams providing interest-free loans and non-repayable grants to develop tourism infrastructure.' }
     ],
-    playbook: ['Define physical attraction upgrades matching regional FedDev directives.', 'Hire local university hospitality students utilizing provincial student payroll rebates.', 'Implement automated digital guest tracking tools with CDAP.']
+    playbook: ['Define physical attraction upgrades matching regional FedDev directives.', 'Hire local university hospitality students utilizing provincial student payroll rebates.', 'Finance guest booking software with CSBFP loans or Canada-Ontario Job Grant upskilling (CDAP is closed).']
   },
   {
     slug: 'ontario-food-processing',
@@ -576,15 +576,15 @@ const NEW_PAGES_CONFIG = [
     slug: 'ontario-professional-services',
     name: 'Ontario Professional Services',
     identity: 'a consultancy, law firm, accounting agency, or agency in Ontario',
-    seoTitle: 'Ontario Service Firms Grants & Digital Adoption Vouchers',
-    desc: 'Access funding to modernize client management systems, implement AI accounting tools, and hire technical junior staff in Ontario.',
-    subtext: 'Build secure data repositories and retrain administrative staff with provincial skills vouchers.',
-    progs: ['cdap', 'ontario-hiring-grant'],
-    facts: { range: '$5,000 – $40,000', count: 3, top: 'Canada Digital Adoption Program', time: '1–4 months' },
+    seoTitle: 'Ontario Service Firms Grants & Workforce Training Funds',
+    desc: 'Access funding to train staff on client management tools, implement AI workflows, and hire technical junior staff in Ontario.',
+    subtext: 'Build secure systems and offset software training costs via CSBFP financing and Ontario skills grants.',
+    progs: ['csbfp', 'ontario-hiring-grant'],
+    facts: { range: '$10,000 – $150,000', count: 3, top: 'CSBFP Intangibles & COJG', time: '1–4 months' },
     faqs: [
-      { q: 'Can an Ontario law or accounting firm get hiring grants?', a: 'Yes. Ontario hiring programs cover up to $7,500 of wages for university co-op students hired into technical or digital roles.' }
+      { q: 'Can an Ontario law or accounting firm get hiring grants?', a: 'Yes. Ontario hiring programs cover up to $7,500 of wages for university co-op students hired into technical or digital roles, alongside Canada-Ontario Job Grant training subsidies (note: CDAP is closed).' }
     ],
-    playbook: ['Request a CDAP digital assessment to design custom cloud client infrastructure.', 'Hire local university co-op developers using provincial wage credits.', 'Submit training budgets to the Ontario Job Grant to upskill staff on CRM tools.']
+    playbook: ['Evaluate CSBFP intangible financing or BDC term loans (post-CDAP) for CRM and cloud rollouts.', 'Hire local university co-op developers using provincial wage credits.', 'Submit training budgets to the Ontario Job Grant to upskill staff on CRM tools.']
   },
 
   // BRITISH COLUMBIA
@@ -595,7 +595,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'BC Technology Grants & Provincial Innovation Support (2026)',
     desc: 'Offset developer payroll, fund research collaborations, and expand software sales to international markets from BC.',
     subtext: 'Reclaim up to 55% of R&D developer wages with the BC provincial scientific tax credit (SR&ED).',
-    progs: ['sred-tax-credit', 'irap-grant', 'cdap', 'canexport', 'mitacs-accelerate'],
+    progs: ['sred-tax-credit', 'irap-grant', 'csbfp', 'canexport', 'mitacs-accelerate'],
     facts: { range: '$45,000 – $450,000', count: 6, top: 'BC Scientific Research Tax Credit', time: '3–10 months' },
     faqs: [
       { q: 'Does BC have a provincial R&D tax credit?', a: 'Yes. BC offers a 10% refundable tax credit for CCPCs conducting qualifying research, which stacks on top of the federal 35% refundable SR&ED credit.' }
@@ -609,12 +609,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'BC Manufacturing Grants & Equipment Modernization Funds (2026)',
     desc: 'Access funding for clean manufacturing machinery, industrial software adoption, and worker safety training in BC.',
     subtext: 'Subsidize factory modernization and green fuel upgrades with BC provincial clean-tech allocations.',
-    progs: ['sred-tax-credit', 'cdap', 'canexport'],
+    progs: ['sred-tax-credit', 'csbfp', 'canexport'],
     facts: { range: '$30,000 – $300,000', count: 5, top: 'BC Manufacturing Jobs Fund', time: '3–8 months' },
     faqs: [
-      { q: 'What is the BC Manufacturing Jobs Fund?', a: 'A provincial grant program offering up to $10M in co-investment for manufacturing modernization, plant expansions, and regional job creation.' }
+      { q: 'What is the BC Manufacturing Jobs Fund?', a: 'A provincial grant program supporting manufacturing modernization and regional job creation (check active BC intake status prior to applying).' }
     ],
-    playbook: ['Submit capital upgrade proposals to the BC Manufacturing Jobs Fund.', 'Deploy operational digital tools using federal adoption grants.', 'Reclaim R&D credits on customized fabrication development.']
+    playbook: ['Review PacifiCan BSP/regional industrial streams and active BC manufacturing modernization intakes.', 'Finance operational ERP and CAD systems using CSBFP equipment/intangible loans (CDAP is closed).', 'Reclaim R&D credits on customized fabrication development.']
   },
   {
     slug: 'bc-agriculture',
@@ -637,12 +637,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'BC Tourism Grants & Destination Experience Development (2026)',
     desc: 'Rebuild wilderness facilities, run international targeted ad campaigns, and offset seasonal worker payroll in BC.',
     subtext: 'Develop unique outdoor attractions and eco-friendly lodges with BC regional development grants.',
-    progs: ['cdap', 'canexport'],
+    progs: ['csbfp', 'canexport'],
     facts: { range: '$15,000 – $200,000', count: 3, top: 'BC Destination Development Fund', time: '2–7 months' },
     faqs: [
       { q: 'Does PacifiCan fund BC tourism businesses?', a: 'Yes. PacifiCan runs regional tourism initiatives supporting capital upgrades and infrastructure development for visitor economies.' }
     ],
-    playbook: ['Draft property upgrade plans matching PacifiCan priority regional zones.', 'Secure student hiring wage subsidies to offset seasonal peak staff costs.', 'Implement CRM reservation software using digital adoption grants.']
+    playbook: ['Draft property upgrade plans matching PacifiCan priority regional zones.', 'Secure student hiring wage subsidies to offset seasonal peak staff costs.', 'Implement CRM reservation software via CSBFP intangible financing and WorkBC Employer Training Grants (CDAP is closed).']
   },
   {
     slug: 'bc-food-processing',
@@ -651,12 +651,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'BC Food Processors Equipment Grants & CAP Cost-Share (2026)',
     desc: 'Explore machinery cost-sharing, packaging line automation, food safety audit refunds, and export marketing grants for BC food processors.',
     subtext: 'Expand manufacturing facility production and transition to eco-packaging with BC CAP streams.',
-    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'cdap'],
+    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'csbfp'],
     facts: { range: '$20,000 – $400,000', count: 5, top: 'BC CAP Food Processing stream', time: '3–8 months' },
     faqs: [
       { q: 'Are international export costs covered for BC wineries or craft food brands?', a: 'Yes. CanExport SMEs covers 50% of label translation, compliance testing, and trade show travel to foreign markets.' }
     ],
-    playbook: ['Submit equipment acquisition budgets to BC CAP intake officers.', 'Unlock digital inventory management systems with CDAP vouchers.', 'Document novel fermentation or packaging trials to file for SR&ED refunds.']
+    playbook: ['Submit equipment acquisition budgets to BC CAP intake officers.', 'Finance digital inventory management systems via CSBFP loans or BDC financing (CDAP is closed).', 'Document novel fermentation or packaging trials to file for SR&ED refunds.']
   },
   {
     slug: 'bc-saas',
@@ -665,7 +665,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'BC SaaS Startups Grants & Developer Wage Subsidies (2026)',
     desc: 'Fund engineering payroll, data pipeline design, and global customer acquisition from British Columbia.',
     subtext: 'Reclaim developer payroll using combined BC and federal scientific tax credits.',
-    progs: ['sred-tax-credit', 'irap-grant', 'cdap', 'canexport', 'mitacs-accelerate'],
+    progs: ['sred-tax-credit', 'irap-grant', 'csbfp', 'canexport', 'mitacs-accelerate'],
     facts: { range: '$50,000 – $350,000', count: 5, top: 'BC Tech Co-op Grant & SR&ED', time: '3–9 months' },
     faqs: [
       { q: 'Can BC software startups claim developer contractors?', a: 'Yes. Under BC/federal SR&ED rules, 50% of fees paid to BC-based corporate contractors or individual developers are eligible for refunds.' }
@@ -720,15 +720,15 @@ const NEW_PAGES_CONFIG = [
     slug: 'alberta-saas',
     name: 'Alberta SaaS & Tech Startups',
     identity: 'a SaaS company or software startup in Alberta',
-    seoTitle: 'Alberta SaaS Grants & Alberta Innovates Voucher Programs (2026)',
-    desc: 'Offset developer salaries, cloud computing credits, and international market development for Alberta software firms.',
-    subtext: 'Secure technology vouchers to hire software developers and validate products in Calgary or Edmonton.',
-    progs: ['alberta-innovation-grant', 'sred-tax-credit', 'irap-grant', 'cdap', 'canexport'],
-    facts: { range: '$30,000 – $250,000', count: 6, top: 'Alberta Innovates Tech Vouchers', time: '2–8 months' },
+    seoTitle: 'Alberta SaaS Grants & Venture Development Grant Programs (2026)',
+    desc: 'Offset developer salaries, commercialization milestones, and international market development for Alberta software firms.',
+    subtext: 'Target the consolidated Alberta Innovates Venture Development Grant (up to $150,000) alongside IRAP and SR&ED in Calgary or Edmonton.',
+    progs: ['alberta-innovation-grant', 'sred-tax-credit', 'irap-grant', 'csbfp', 'canexport'],
+    facts: { range: '$30,000 – $250,000', count: 6, top: 'Alberta Innovates Venture Development Grant', time: '2–8 months' },
     faqs: [
-      { q: 'How does the Alberta Innovates Voucher Program work?', a: 'Vouchers provide up to $100,000 in matching funds to help early-stage Alberta tech companies hire contractors for engineering, IP, and business validation.' }
+      { q: 'How does Alberta Innovates fund startups after closing its Voucher programs?', a: 'Effective May 29, 2026, Alberta Innovates closed its legacy Micro-Voucher ($10K) and Innovation Voucher ($100K) streams to new applicants, consolidating startup commercialization support into the active Venture Development Grant (up to $150,000). Note that federal CDAP streams are also closed.' }
     ],
-    playbook: ['Apply for Alberta Innovates Vouchers to offset third-party software coding costs.', 'Hire computer science student interns co-funded under Mitacs Accelerate.', 'Compile JIRA coding sprints contemporaneously to file for year-end SR&ED credits.']
+    playbook: ['Target the consolidated Alberta Innovates Venture Development Grant (replaced legacy vouchers on May 29, 2026) for commercialization milestones.', 'Hire computer science student interns co-funded under Mitacs Accelerate.', 'Compile JIRA coding sprints contemporaneously to file for year-end SR&ED credits.']
   },
   {
     slug: 'alberta-tourism',
@@ -737,12 +737,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Alberta Tourism Grants & Rocky Mountain Regional Funding',
     desc: 'Access hotel energy retrofits, international travel advertising, and seasonal worker training grants for Alberta tourism operators.',
     subtext: 'Develop unique guest experiences in the Rocky Mountain or badlands regions with Alberta regional support.',
-    progs: ['cdap', 'canexport'],
+    progs: ['csbfp', 'canexport'],
     facts: { range: '$10,000 – $150,000', count: 3, top: 'PrairieCan Tourism Growth Stream', time: '3–8 months' },
     faqs: [
       { q: 'Does PrairieCan fund Banff or Jasper tourism businesses?', a: 'Yes. PrairieCan provides tourism growth grants and interest-free loans to operators looking to scale tourist infrastructure.' }
     ],
-    playbook: ['Apply for PrairieCan regional development loans for physical property expansion.', 'Hire seasonal staff utilizing federal summer hiring payroll offsets.', 'Implement back-office online booking engines using digital adoption grants.']
+    playbook: ['Apply for PrairieCan regional development loans for physical property expansion.', 'Hire seasonal staff utilizing federal summer hiring payroll offsets.', 'Finance back-office online booking systems using CSBFP intangible financing or BDC loans (CDAP is closed).']
   },
 
   // QUEBEC
@@ -753,7 +753,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Subventions Technologie Québec & R&D Tax Credits (2026)',
     desc: 'Offset developer payroll, compute bills, and international marketing for Quebec-based technology startups.',
     subtext: 'Reclaim up to 60% of local developer salaries with the Quebec provincial scientific R&D tax credit.',
-    progs: ['quebec-innovation-tax-credit', 'sred-tax-credit', 'irap-grant', 'cdap', 'canexport'],
+    progs: ['quebec-innovation-tax-credit', 'sred-tax-credit', 'irap-grant', 'csbfp', 'canexport'],
     facts: { range: '$50,000 – $500,000', count: 6, top: 'Crédit d\'impôt RS&DE Québec', time: '3–10 months' },
     faqs: [
       { q: 'How does the Quebec RS&DE tax credit stack with federal SR&ED?', a: 'Quebec offers a 14% provincial refundable tax credit for CCPCs, which integrates directly with the federal 35% refundable credit, maximizing total payroll recovery.' }
@@ -767,7 +767,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Subventions Manufacturier Québec & Productivity Upgrades (2026)',
     desc: 'Access Investissement Québec grants for automated line assembly, factory equipment upgrades, and worker training in Quebec.',
     subtext: 'Modernize manufacturing plants and adopt clean technology with Quebec provincial incentives.',
-    progs: ['quebec-innovation-tax-credit', 'sred-tax-credit', 'cdap', 'sif'],
+    progs: ['quebec-innovation-tax-credit', 'sred-tax-credit', 'csbfp', 'sif'],
     facts: { range: '$40,000 – $800,000', count: 5, top: 'Investissement Québec Productivité', time: '3–9 months' },
     faqs: [
       { q: 'What is the Productivité Innovation program by Investissement Québec?', a: 'An initiative providing capital funding and interest-free loans to help Quebec manufacturers implement automation and smart factory tools.' }
@@ -781,7 +781,7 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Quebec SaaS Grants & RS&DE Software Developer Tax Credits',
     desc: 'Offset developer payroll, server compute, and export advertising for SaaS companies operating in Quebec.',
     subtext: 'Claim integrated Quebec and federal R&D tax credits to recover engineering payroll costs.',
-    progs: ['quebec-innovation-tax-credit', 'sred-tax-credit', 'irap-grant', 'cdap', 'canexport'],
+    progs: ['quebec-innovation-tax-credit', 'sred-tax-credit', 'irap-grant', 'csbfp', 'canexport'],
     facts: { range: '$50,000 – $400,000', count: 5, top: 'Crédit d\'impôt RS&DE Québec', time: '3–9 months' },
     faqs: [
       { q: 'Are remote Quebec software developers eligible for RS&DE?', a: 'Yes. Developer salaries for employees living anywhere in Quebec qualify for both the provincial and federal tax credit schemes.' }
@@ -795,12 +795,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Subventions Tourisme Québec & Regional Experience Development',
     desc: 'Access resort infrastructure funding, international marketing grants, and seasonal worker payroll subsidies in Quebec.',
     subtext: 'Develop unique winter or summer tourist attractions with Quebec regional programs.',
-    progs: ['cdap', 'canexport'],
+    progs: ['csbfp', 'canexport'],
     facts: { range: '$15,000 – $250,000', count: 3, top: 'CED Quebec Regional Tourism', time: '3–8 months' },
     faqs: [
       { q: 'Does CED (Canada Economic Development for Quebec Regions) fund tourism?', a: 'Yes. CED provides non-repayable grants and loans to develop tourist experiences in rural and mountain regions of Quebec.' }
     ],
-    playbook: ['Draft property upgrade outlines aligning with regional CED tourism calls.', 'Leverage student wage subsidies during peak winter or summer seasons.', 'Implement modern online reservation tools with digital adoption grants.']
+    playbook: ['Draft property upgrade outlines aligning with regional CED tourism calls.', 'Leverage student wage subsidies during peak winter or summer seasons.', 'Finance modern online reservation tools using CSBFP intangible loans or Investissement Québec ESSOR (CDAP is closed).']
   },
   {
     slug: 'quebec-food-processing',
@@ -809,12 +809,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Subventions Transformateurs Alimentaires Québec & MAPAQ Grants',
     desc: 'Explore packaging machinery cost-sharing, food safety audit refunds, plant floor automation, and export marketing grants in Quebec.',
     subtext: 'Upgrade processing plants and transition to local organic packaging with MAPAQ programs.',
-    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'cdap'],
+    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'csbfp'],
     facts: { range: '$20,000 – $450,000', count: 5, top: 'MAPAQ Transformation Alimentaire', time: '3–8 months' },
     faqs: [
       { q: 'What is MAPAQ and does it fund food processors?', a: 'The Quebec Ministry of Agriculture, Fisheries and Food (MAPAQ) runs provincial programs providing cost-share grants for equipment, food safety, and export growth.' }
     ],
-    playbook: ['Submit equipment expansion specs to local MAPAQ agricultural officers.', 'Deploy advanced inventory management systems utilizing digital adoption vouchers.', 'Record processing trial variables to claim retroactive RS&DE tax refunds.']
+    playbook: ['Submit equipment expansion specs to local MAPAQ agricultural officers.', 'Finance advanced inventory management systems using CSBFP loans or Investissement Québec programs (CDAP is closed).', 'Record processing trial variables to claim retroactive RS&DE tax refunds.']
   },
   {
     slug: 'quebec-professional-services',
@@ -823,12 +823,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Quebec Service Firms Grants & Services Québec Training Funds',
     desc: 'Access funding to modernize office software, train advisors on digital systems, and hire technical junior staff in Quebec.',
     subtext: 'Build secure data infrastructure and upskill advisors with Services Québec training vouchers.',
-    progs: ['cdap'],
-    facts: { range: '$5,000 – $35,000', count: 2, top: 'Canada Digital Adoption Program', time: '1–4 months' },
+    progs: ['csbfp'],
+    facts: { range: '$10,000 – $150,000', count: 2, top: 'CSBFP & Services Québec Support', time: '1–4 months' },
     faqs: [
-      { q: 'Are office staff training costs reimbursable in Quebec?', a: 'Yes. Services Québec offers programs that cover up to 50% of employee retraining fees for digital tool implementation.' }
+      { q: 'Are office staff training costs reimbursable in Quebec?', a: 'Yes. Services Québec offers programs that cover up to 50% of employee retraining fees for digital tool implementation (while federal CDAP grants are closed to new applicants).' }
     ],
-    playbook: ['Request a CDAP assessment to design cloud management architectures.', 'Hire computer science interns utilizing provincial student wage credits.', 'Submit training budgets to Services Québec to offset software training costs.']
+    playbook: ['Evaluate CSBFP intangible financing or Investissement Québec ESSOR for cloud and ERP deployments (CDAP is closed).', 'Hire computer science interns utilizing provincial student wage credits.', 'Submit training budgets to Services Québec to offset software training costs.']
   },
 
   // OTHERS
@@ -867,12 +867,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Manitoba Manufacturing Grants & Factory Upgrades (2026)',
     desc: 'Access Manitoba provincial grants for automated assembly lines, floor worker safety training, and advanced machining upgrades.',
     subtext: 'Stack provincial skills training credits with federal technology adoption programs.',
-    progs: ['cdap', 'canexport', 'sred-tax-credit'],
+    progs: ['csbfp', 'canexport', 'sred-tax-credit'],
     facts: { range: '$25,000 – $400,000', count: 4, top: 'Manitoba Job Grant / SDF', time: '2–6 months' },
     faqs: [
       { q: 'Does Manitoba fund manufacturing worker retraining?', a: 'Yes. The Manitoba Industry Partnerships program and Manitoba Job Grant cover up to 75% of workforce upskilling costs.' }
     ],
-    playbook: ['Submit training program scopes to the Manitoba Job Grant to cover operator wages.', 'Deploy digital enterprise resource planning (ERP) systems utilizing CDAP.', 'Record custom metal fabrication trials to claim retroactive R&D tax refunds.']
+    playbook: ['Submit training program scopes to the Manitoba Job Grant to cover operator wages.', 'Finance ERP and equipment systems using CSBFP or BDC financing (CDAP is closed).', 'Record custom metal fabrication trials to claim retroactive R&D tax refunds.']
   },
   {
     slug: 'nova-scotia-fisheries',
@@ -881,12 +881,12 @@ const NEW_PAGES_CONFIG = [
     seoTitle: 'Nova Scotia Fisheries Grants & Seafood Export Subsidies (2026)',
     desc: 'Access cost-shared funding for processing floor automation, cold-storage upgrades, seafood safety audits, and export growth in Nova Scotia.',
     subtext: 'Modernize seafood packaging and expand global sales with Nova Scotia CAP and Atlantic Canada programs.',
-    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'cdap'],
+    progs: ['sustainable-cap', 'canexport', 'sred-tax-credit', 'csbfp'],
     facts: { range: '$20,000 – $350,000', count: 5, top: 'Atlantic Fisheries Fund', time: '3–9 months' },
     faqs: [
       { q: 'What is the Atlantic Fisheries Fund (AFF)?', a: 'A cost-shared partnership program between the federal government and Atlantic provinces supporting seafood processing innovation, harvesting technology, and aquaculture development.' }
     ],
-    playbook: ['Submit equipment modernization plans to the Atlantic Fisheries Fund.', 'Deploy digital traceability and inventory software utilizing CDAP vouchers.', 'Promote Nova Scotia seafood exports in the EU or Asia using CanExport.']
+    playbook: ['Submit equipment modernization plans to the Atlantic Fisheries Fund.', 'Pair digital traceability and ERP rollouts with Invest Nova Scotia PIVP vouchers ($15K–$25K) or CSBFP financing (CDAP is closed).', 'Promote Nova Scotia seafood exports in the EU or Asia using CanExport.']
   }
 ];
 

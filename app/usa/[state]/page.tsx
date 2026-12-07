@@ -163,10 +163,10 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
 
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
                     <div className="lg:grid lg:grid-cols-3 gap-8">
-                        <article className="lg:col-span-2 bg-white rounded-2xl shadow-sm p-6 sm:p-8 border border-gray-200 mb-8 lg:mb-0">
+                        <article className="min-w-0 lg:col-span-2 bg-white rounded-2xl shadow-sm p-6 sm:p-8 border border-gray-200 mb-8 lg:mb-0">
                             {/* Breadcrumb */}
                     <nav className="mb-6">
-                        <ol className="flex items-center space-x-2 text-sm text-gray-500">
+                        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500">
                             <li><Link href="/" className="hover:text-green-600">Home</Link></li>
                             <ChevronRight className="w-4 h-4" />
                             <li><Link href="/usa" className="hover:text-green-600">USA Grants</Link></li>
@@ -326,7 +326,7 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                     </section>
 
                     {/* Top Programs Section */}
-                    <section id="programs" className="mb-12">
+                    <section id="programs" className="mb-12 scroll-mt-28">
                         <h2 className="text-3xl font-bold mb-6 text-gray-900">
                             Top {state.name} Grant Programs
                         </h2>
@@ -791,7 +791,7 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                                         <Link href="/blog/usda-reap-grant-vs-utility-rebates" className="block group">
                                             <p className="text-xs font-semibold text-green-600 uppercase mb-1">Clean Energy</p>
                                             <h4 className="text-gray-900 font-bold group-hover:text-green-600 transition-colors line-clamp-2 text-sm leading-tight">
-                                                USDA REAP Grant vs. Local Utility Rebates: Maximizing Clean Energy Funding
+                                                USDA REAP Status (Grants Paused, Loans Open) vs. Local Utility Rebates
                                             </h4>
                                         </Link>
                                     </div>

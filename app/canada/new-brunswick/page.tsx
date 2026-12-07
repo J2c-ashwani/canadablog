@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -238,7 +239,7 @@ export default function NewBrunswickGrantsPage() {
                     </div>
 
                     {/* Grant Comparison Table */}
-                    <div className="mb-12">
+                    <div id="programs" className="mb-12 scroll-mt-28">
                         <GrantComparisonTable
                             grants={nbGrants}
                             title="New Brunswick Business Grants Comparison"
@@ -320,28 +321,17 @@ export default function NewBrunswickGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">Opportunities NB (ONB) — New Brunswick&apos;s Primary Economic Development Agency</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">Opportunities NB (ONB) is New Brunswick&apos;s crown corporation responsible for attracting investment and supporting business growth. ONB administers a range of contribution programs and often packages multiple incentives (grants + loans + workforce incentives) into single business development deals for qualifying companies. NB&apos;s small size, low business costs, and bilingual workforce make it uniquely attractive for businesses serving both English and French-Canadian markets.</p>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm border-collapse">
-                                        <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Deadline</th></tr></thead>
-                                        <tbody>
-                                            {[
-                                                ["Business Development Program (BDP)", "$25K–$500K", "NB businesses expanding capacity, adopting technology, modernizing operations, or entering new markets", "Ongoing — contact ONB"],
-                                                ["Workforce Expansion", "$10K–$100K", "NB employers creating new, full-time jobs for previously unemployed New Brunswickers — wage subsidy program", "Ongoing — submit before hiring"],
-                                                ["Export Development", "$5K–$20K", "NB exporters funding trade show travel, market research, international certification, and promotional materials", "Pre-approval required before travel"],
-                                                ["NB Innovation Foundation (NBIF)", "$25K–$500K", "NB companies doing R&D and technology innovation — separate from ONB, administered through NBIF", "Semi-annual competitive intake"],
-                                                ["Regional Development Corporation", "Varies", "Strategic sector investments with significant job creation potential — negotiated directly with RDC", "Open negotiation"],
-                                                ["NB Jobs Act Incentives", "Varies", "Large employers committing to significant NB employment — payroll tax rebates up to 75% of NB payroll taxes for 10 years", "Negotiated — for employers 10+ jobs"],
-                                            ].map(([p, a, b, d], i) => (
-                                                <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                                                    <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                                                    <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                                                    <td className="p-3 text-gray-600 text-xs">{b}</td>
-                                                    <td className="p-3 text-gray-500 text-xs">{d}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ProvincialProgramsTable
+                                    headers={["Program", "Amount", "Best For", "Deadline"]}
+                                    rows={[
+                                        ["Business Development Program (BDP)", "$25K–$500K", "NB businesses expanding capacity, adopting technology, modernizing operations, or entering new markets", "Ongoing — contact ONB"],
+                                        ["Workforce Expansion", "$10K–$100K", "NB employers creating new, full-time jobs for previously unemployed New Brunswickers — wage subsidy program", "Ongoing — submit before hiring"],
+                                        ["Export Development", "$5K–$20K", "NB exporters funding trade show travel, market research, international certification, and promotional materials", "Pre-approval required before travel"],
+                                        ["NB Innovation Foundation (NBIF)", "$25K–$500K", "NB companies doing R&D and technology innovation — separate from ONB, administered through NBIF", "Semi-annual competitive intake"],
+                                        ["Regional Development Corporation", "Varies", "Strategic sector investments with significant job creation potential — negotiated directly with RDC", "Open negotiation"],
+                                        ["NB Jobs Act Incentives", "Varies", "Large employers committing to significant NB employment — payroll tax rebates up to 75% of NB payroll taxes for 10 years", "Negotiated — for employers 10+ jobs"],
+                                    ]}
+                                />
                             </CardContent>
                         </Card>
 

@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next"
 import AboutClient from "./AboutClient"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 
 export const metadata: Metadata = {
   title: "About FSI Digital | Government Funding & Grant Information",
@@ -27,5 +28,6 @@ export const metadata: Metadata = {
 }
 
 export default function About() {
-  return <AboutClient />
+  const { combinedTrackedPrograms } = getCatalogCounts();
+  return <AboutClient trackedProgramsCount={combinedTrackedPrograms} />
 }

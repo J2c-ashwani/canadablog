@@ -47,7 +47,7 @@ export default function CanadaFederalGrantsPage() {
     },
     {
       question: "How long does approval take?",
-      answer: "Be realistic. Small micro-grants (CDAP) can take 2-4 weeks. Major ISED or RDA projects ($100k+) typically take 4-8 months from application to first cheque. Do not bank on this money to pay next month's payroll."
+      answer: "Be realistic. Approved export or small training intakes typically take 4–8 weeks (note: CDAP micro-grants closed to new applicants). Major ISED or RDA projects ($100k+) typically take 4–8 months from application to first cheque. Do not bank on this money to pay next month's payroll."
     },
     {
       question: "Can I apply for multiple grants?",
@@ -471,7 +471,7 @@ export default function CanadaFederalGrantsPage() {
                           <CheckCircle className="w-4 h-4 mr-2 shrink-0 mt-0.5" /> <span><strong>CanExport:</strong> Get up to $50k to cover customized marketing and travel.</span>
                         </li>
                         <li className="flex items-start text-green-700">
-                          <CheckCircle className="w-4 h-4 mr-2 shrink-0 mt-0.5" /> <span><strong>CDAP:</strong> Digital Adoption ($2,400 to $15,000).</span>
+                          <CheckCircle className="w-4 h-4 mr-2 shrink-0 mt-0.5" /> <span><strong>CSBFP / BDC Tech Loans:</strong> Software &amp; equipment financing (replaces closed CDAP grants).</span>
                         </li>
                         <li className="flex items-start text-green-700">
                           <CheckCircle className="w-4 h-4 mr-2 shrink-0 mt-0.5" /> <span><strong>RDA Business Scale-up:</strong> Interest-free loans for capital expansion.</span>
@@ -781,9 +781,9 @@ export default function CanadaFederalGrantsPage() {
                       </Link>
                     </li>
                     <li>
-                      <Link href="/blog/sred-tax-credits-vs-cdap-canadian-founders" className="text-blue-600 hover:text-blue-800 hover:underline flex items-start group">
+                      <Link href="/topics/canada-digital-adoption-program-grant" className="text-blue-600 hover:text-blue-800 hover:underline flex items-start group">
                         <Zap className="w-5 h-5 mr-3 shrink-0 mt-0.5 group-hover:scale-110 transition" />
-                        <span><strong>CDAP (Digital Adoption)</strong><br /><span className="text-xs text-gray-500 font-normal">$2,400 micro-grants</span></span>
+                        <span><strong>CDAP Status &amp; Alternatives</strong><br /><span className="text-xs text-gray-500 font-normal">Closed — view BDC &amp; CSBFP options</span></span>
                       </Link>
                     </li>
                     <li>

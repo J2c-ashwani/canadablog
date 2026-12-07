@@ -1145,26 +1145,26 @@ export const guidesDatabase: Guide[] = [
       'Tech commercialization'
     ],
     relatedLinks: [
-    { title: "Stack CDAP with Wage Subsidies", href: "/guides/edc-women-trade-export-financing-guide", description: "Export Development Canada financing and support for women exporters...." },
+    { title: "CSBFP & BDC Tech Financing (Post-CDAP)", href: "/guides/csbfp-application-kit", description: "Canada Small Business Financing Program and BDC options for software and equipment upgrades...." },
     { title: "STTR Needs a Research Partner", href: "/guides/apply-small-business-grants", description: "General guide for applying to federal small business grant programs and competitions...." },
     { title: "CSBFP Doesn", href: "/guides/apply-csbfp-government-financing", description: "Step-by-step guide to applying for CSBFP government-backed financing...." },
-    { title: "Start with CDAP", href: "/guides/canada-life-sciences-funding-guide", description: "Comprehensive funding guide for biotech, medical devices, and life sciences companies...." },
+    { title: "Explore NRC-IRAP & R&D Tax Credits", href: "/guides/canada-life-sciences-funding-guide", description: "Comprehensive funding guide for biotech, medical devices, and life sciences companies...." },
     { title: "EDC + CanExport Stack", href: "/guides/nserc-research-grants-guide", description: "How to apply for Natural Sciences and Engineering Research Council grants...." },
     { title: "The ", href: "/guides/apply-irap-government-grants", description: "Detailed walkthrough of applying for IRAP government funding for innovation projects...." }
   ],
   lastUpdated: '2025-09-10',
     metrics: [
-      { label: 'Grant', value: '$15,000', description: 'CDAP Boost', color: 'text-blue-600', iconName: 'Zap' },
-      { label: 'Wage', value: '$7,300', description: 'Digital Youth', color: 'text-green-600', iconName: 'Users' },
+      { label: 'CSBFP Loan', value: '$150,000', description: 'Software & Intangibles', color: 'text-blue-600', iconName: 'Zap' },
+      { label: 'Status', value: 'Closed', description: 'Federal CDAP Streams', color: 'text-slate-600', iconName: 'Users' },
       { label: 'Scale AI', value: '50%', description: 'Project reimbursement', color: 'text-purple-600', iconName: 'PieChart' },
-      { label: 'Loan', value: '$100k', description: '0% Interest (BDC)', color: 'text-orange-600', iconName: 'DollarSign' }
+      { label: 'BDC Tech', value: 'Term', description: 'Commercial Loan Options', color: 'text-orange-600', iconName: 'DollarSign' }
     ],
     expertTip: {
-      title: "Stack CDAP with Wage Subsidies",
+      title: "Post-CDAP Tech Financing Strategy",
       type: 'tip',
-      content: "Smart founders stack grants. Use the <strong>CDAP</strong> grant to pay for a digital strategy, then use a <strong>Digital Youth Internship</strong> grant to hire a student to implement it."
+      content: "Federal CDAP grant and 0% loan streams are closed to new applicants. Use <strong>CSBFP intangible financing</strong> (up to $150K) or <strong>BDC LIFT</strong> for commercial software rollouts, paired with provincial employer training grants."
     },
-    shortAnswer: "CDAP provides a $15K grant for a digital adoption plan, unlocking a $100K interest-free BDC loan to implement it. Scale AI funds large supply-chain AI projects. Stack both programs to digitize operations at minimal cost.",
+    shortAnswer: "Note: Federal CDAP streams (Boost $15K & Grow Your Business Online) are closed to new applicants. Active Canadian SMEs combine CSBFP ($150K intangibles) and BDC technology loans for commercial software alongside Scale AI or NRC-IRAP for custom AI R&D.",
     jumpLinks: [
       { title: 'Overview', id: 'overview' }, { title: 'Eligibility', id: 'eligibility' }, { title: 'How to Apply', id: 'how-to-apply' }, { title: 'Tips', id: 'tips' }
     ],
@@ -1272,7 +1272,7 @@ export const guidesDatabase: Guide[] = [
     ],
     relatedLinks: [
     { title: "Beware of ", href: "/guides/apply-sba-loans", description: "Learn how to successfully apply for SBA loans including 7(a), 504, and microloan programs...." },
-    { title: "Start with CDAP", href: "/guides/canada-life-sciences-funding-guide", description: "Comprehensive funding guide for biotech, medical devices, and life sciences companies...." },
+    { title: "Explore NRC-IRAP & R&D Tax Credits", href: "/guides/canada-life-sciences-funding-guide", description: "Comprehensive funding guide for biotech, medical devices, and life sciences companies...." },
     { title: "Answer the ", href: "/guides/apply-doe-clean-energy-grants", description: "How to apply for DOE funding for clean energy and sustainability projects...." }
   ],
   lastUpdated: '2025-09-01',
@@ -1424,7 +1424,7 @@ export const guidesDatabase: Guide[] = [
     ],
     relatedLinks: [
     { title: "The Mentor is the Key", href: "/guides/bdc-women-entrepreneurs-financing-guide", description: "Access Business Development Bank of Canada financing specifically for women-owned businesses...." },
-    { title: "Stack CDAP with Wage Subsidies", href: "/guides/edc-women-trade-export-financing-guide", description: "Export Development Canada financing and support for women exporters...." },
+    { title: "CSBFP & BDC Tech Financing (Post-CDAP)", href: "/guides/csbfp-application-kit", description: "Canada Small Business Financing Program and BDC options for software and equipment upgrades...." },
     { title: "WES is an Ecosystem, Not a Program", href: "/guides/women-entrepreneurship-fund-guide", description: "How to apply for direct funding through the Women Entrepreneurship Fund...." }
   ],
   lastUpdated: '2025-09-05',
@@ -1464,15 +1464,15 @@ export const guidesDatabase: Guide[] = [
   lastUpdated: '2025-09-02',
     shortAnswer: " — key highlights include Voucher: $15k - $100k and Clean Tech: $5M+. Our guide covers all eligible programs, application steps, and expert tips.",
     metrics: [
-      { label: 'Voucher', value: '$15k - $100k', description: 'Alberta Innovates', color: 'text-blue-600', iconName: 'Zap' },
+      { label: 'Grant', value: 'Up to $150K', description: 'Venture Dev. Grant', color: 'text-blue-600', iconName: 'Zap' },
       { label: 'Clean Tech', value: '$5M+', description: 'ERA Funding', color: 'text-green-600', iconName: 'Leaf' },
       { label: 'Match', value: '25% - 75%', description: 'Investment required', color: 'text-purple-600', iconName: 'PieChart' },
       { label: 'Sector', value: 'Diversified', description: 'Tech, Ag, Energy', color: 'text-orange-600', iconName: 'Target' }
     ],
     expertTip: {
-      title: "Alberta Innovates is your First Stop",
+      title: "Alberta Innovates Consolidated into Venture Development Grant",
       type: 'success',
-      content: "For most Alberta tech startups, the <strong>Alberta Innovates Voucher Program</strong> is the entry point. It pays service providers directly to help you build or market your product."
+      content: "Effective May 29, 2026, Alberta Innovates closed its legacy Micro-Voucher and Voucher streams and consolidated startup commercialization support into the <strong>Venture Development Grant</strong> (up to $150,000)."
     }
   },
   {
@@ -1561,17 +1561,17 @@ export const guidesDatabase: Guide[] = [
       'Tech commercialization'
     ],
     lastUpdated: '2025-09-10',
-    shortAnswer: " — key highlights include Funding: $2.4B and Adoption: $15K. Our guide covers all eligible programs, application steps, and expert tips.",
+    shortAnswer: "Note: Federal CDAP grant streams are closed to new applicants; active SMEs pair CSBFP ($150K intangibles) and BDC LIFT with Scale AI co-investment grants.",
     metrics: [
       { label: 'Funding', value: '$2.4B', description: 'AI Strategy', color: 'text-blue-600', iconName: 'Cpu' },
-      { label: 'Adoption', value: '$15K', description: 'CDAP Grant', color: 'text-green-600', iconName: 'Laptop' },
+      { label: 'CSBFP', value: '$150K', description: 'Software Intangibles', color: 'text-green-600', iconName: 'Laptop' },
       { label: 'Scale', value: '$20M', description: 'Scale AI', color: 'text-purple-600', iconName: 'TrendingUp' },
       { label: 'Talent', value: '50%', description: 'Wage Sub', color: 'text-indigo-600', iconName: 'Users' }
     ],
     expertTip: {
-      title: "Start with CDAP",
+      title: "Post-CDAP Digital Financing",
       type: 'tip',
-      content: "For most SMEs, the <strong>Canada Digital Adoption Program (CDAP)</strong> is the best entry point. It provides immediate funds for planning and zero-interest loans for implementation."
+      content: "Following the closure of federal CDAP streams, businesses combine <strong>Scale AI</strong> or <strong>NRC-IRAP</strong> for R&amp;D alongside <strong>CSBFP intangible loans</strong> and <strong>BDC LIFT</strong> for commercial tech deployment."
     }
   },
   {

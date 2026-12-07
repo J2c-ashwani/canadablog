@@ -44,7 +44,7 @@ const post: BlogPost = {
   "faq": [
     {
       "question": "Are there grants for retail businesses?",
-      "answer": "Direct government grants for retail are rare. However, retail businesses can use <strong>technology adoption grants</strong> (like the CDAP program) or local downtown revitalization matching grants to upgrade their operations."
+      "answer": "Direct government grants for retail are rare. Retailers financing POS, ERP, or storefront upgrades now use CSBFP equipment/intangible loans or municipal revitalization matching grants (note: federal CDAP grants closed to new applicants)."
     },
     {
       "question": "Which industry gets the most grant funding?",

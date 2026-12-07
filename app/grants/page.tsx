@@ -8,13 +8,16 @@ import { DollarSign, Building, MapPin, BookOpen, Download, Calculator, Sparkles,
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getPseoProvinceSummaries } from "@/lib/pseo-data"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 
 import EEATBadge from '@/components/blog/EEATBadge'
+
+const counts = getCatalogCounts()
 
 export const metadata: Metadata = {
   title: "All Government Grants Database | USA & Canada Business Funding",
   description:
-    "Browse our comprehensive database of 800+ government grants for businesses in USA and Canada. Compare funding amounts, deadlines, and eligibility requirements.",
+    `Browse our curated database of ${counts.combinedTrackedPrograms} tracked government grants, loans, and tax credit profiles across the USA and Canada. Compare funding amounts, eligibility, and official links.`,
   keywords:
     "government grants database, business grants comparison, USA Canada grants, grant search, funding opportunities",
   alternates: {
@@ -22,7 +25,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "All Government Grants Database | USA & Canada Business Funding",
-    description: "Browse our comprehensive database of 800+ government grants for businesses.",
+    description: `Browse our curated database of ${counts.combinedTrackedPrograms} government funding programs and state incentives for USA and Canada businesses.`,
     url: "https://www.fsidigital.ca/grants",
   },
 }
@@ -33,6 +36,7 @@ export default function AllGrantsPage() {
   const usaGrants = grantsDatabase.filter((grant) => grant.country === "USA").length
   const canadaGrants = grantsDatabase.filter((grant) => grant.country === "Canada").length
   const provinceHubs = getPseoProvinceSummaries()
+  const totalLocalizedPages = provinceHubs.reduce((sum, hub) => sum + hub.pageCount, 0)
 
   return (
     <>
@@ -51,8 +55,7 @@ export default function AllGrantsPage() {
                 </span>
               </h1>
               <p className="text-xl md:text-2xl mb-8 text-blue-100 leading-relaxed text-pretty">
-                Search and compare over 800 government grants from USA and Canada. Find the perfect funding opportunity
-                for your business.
+                Search and compare {counts.benchmarkGrantsTotal} benchmark grant records, {counts.flagshipProgramsTotal} detailed federal and provincial program profiles, and {totalLocalizedPages.toLocaleString()} localized funding guides across the USA and Canada.
               </p>
             </div>
           </div>
@@ -168,7 +171,7 @@ export default function AllGrantsPage() {
                     <Sparkles className="w-6 h-6 text-purple-600" />
                   </div>
                   <h3 className="font-bold text-slate-900 mb-2">Get AI-Matched Grants</h3>
-                  <p className="text-sm text-slate-500 mb-4">Let our AI Grant Finder scan 1,200+ active programs and surface only the ones that match your exact profile.</p>
+                  <p className="text-sm text-slate-500 mb-4">Let our AI Grant Finder evaluate {counts.combinedTrackedPrograms} curated federal, provincial, and state program profiles against your exact business profile.</p>
                   <Link href="/grant-finder" className="inline-flex items-center gap-1.5 text-purple-600 font-bold text-sm hover:text-purple-800">
                     Try AI Finder <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -185,8 +188,8 @@ export default function AllGrantsPage() {
               <div className="space-y-6">
                 <Card>
                   <CardContent className="p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">How many business grants are actively available in Canada and the USA?</h3>
-                    <p className="text-gray-600">There are over 800 active government grant programs and business funding opportunities currently listed and tracked across both Canada and the USA. This database is updated continuously.</p>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">How many business grants are tracked in FSI Digital&apos;s database?</h3>
+                    <p className="text-gray-600">Our structured directory currently tracks {counts.combinedTrackedPrograms} catalogued funding entries ({counts.benchmarkGrantsTotal} featured benchmark grants, {counts.flagshipProgramsTotal} detailed federal and provincial program profiles with {counts.flagshipOpenPrograms} currently open, and {counts.stateProgramsTotal} U.S. state-level program records across {provinceHubs.length} Canadian &amp; U.S. regional hubs covering {totalLocalizedPages.toLocaleString()} localized pages).</p>
                   </CardContent>
                 </Card>
                 <Card>

@@ -305,7 +305,7 @@ export default function IRAPInnovationApplicationGuide() {
                       <div>
                         <h3 className="text-xl font-bold text-slate-900 mb-3">4. Does it cover marketing costs?</h3>
                         <p className="text-slate-600 leading-relaxed">
-                          Generally, no. IRAP is strictly for <strong>technical R&D</strong>. It covers salaries of engineers and developers, not sales staff or ad spend. For marketing support, look at the <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Canada Digital Adoption Program (CDAP)</a>.
+                          Generally, no. IRAP is strictly for <strong>technical R&amp;D</strong>. It covers salaries of engineers and developers, not sales staff or ad spend. (Note: the <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Canada Digital Adoption Program (CDAP)</a> is closed to new applications.) For international export marketing, look at <strong>CanExport SMEs</strong>, or for business software and expansion financing look at the <strong>Canada Small Business Financing Program (CSBFP)</strong> or <strong>BDC financing</strong>.
                         </p>
                       </div>
 

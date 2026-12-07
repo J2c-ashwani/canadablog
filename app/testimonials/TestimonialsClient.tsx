@@ -62,39 +62,30 @@ const TESTIMONIALS = [
     tagColor: '#0369a1',
     tagBg: '#e0f2fe',
   },
-  {
-    id: 6,
-    stars: 5,
-    quote:
-      'The CDAP application template in the Toolkit saved us probably 6 hours of writing. Clear format, exactly what the portal expects.',
-    attribution: 'Ontario professional services firm · 15 employees',
-    product: 'Complete Bundle ($79)',
-    tag: 'Complete Bundle',
-    tagColor: '#065f46',
-    tagBg: '#d1fae5',
-  },
 ];
 
-const TRUST_STATS = [
-  {
-    id: 'stat-programs',
-    icon: Database,
-    value: '800+',
-    label: 'Active programs tracked',
-  },
-  {
-    id: 'stat-updates',
-    icon: CalendarCheck,
-    value: 'Updated weekly',
-    label: 'Program deadlines verified',
-  },
-  {
-    id: 'stat-refund',
-    icon: RefreshCw,
-    value: '7-day refund',
-    label: 'No questions asked',
-  },
-];
+function getTrustStats(trackedProgramsCount: number) {
+  return [
+    {
+      id: 'stat-programs',
+      icon: Database,
+      value: `${trackedProgramsCount}`,
+      label: 'Tracked federal, provincial & state profiles',
+    },
+    {
+      id: 'stat-updates',
+      icon: CalendarCheck,
+      value: 'Updated regularly',
+      label: 'Official portal status checks',
+    },
+    {
+      id: 'stat-refund',
+      icon: RefreshCw,
+      value: '7-day refund',
+      label: 'No questions asked',
+    },
+  ];
+}
 
 /* ── StarRow helper ────────────────────────────────────────────────────────── */
 function StarRow({ count }: { count: number }) {
@@ -111,7 +102,12 @@ function StarRow({ count }: { count: number }) {
 }
 
 /* ── Main component ────────────────────────────────────────────────────────── */
-export default function TestimonialsClient() {
+export default function TestimonialsClient({
+  trackedProgramsCount = 348,
+}: {
+  trackedProgramsCount?: number;
+}) {
+  const trustStats = getTrustStats(trackedProgramsCount);
   return (
     <>
       <Header />
@@ -332,7 +328,7 @@ export default function TestimonialsClient() {
               textAlign: 'center',
             }}
           >
-            {TRUST_STATS.map((s) => {
+            {trustStats.map((s) => {
               const Icon = s.icon;
               return (
                 <div key={s.id} id={s.id} style={{ padding: '8px' }}>

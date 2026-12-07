@@ -5,7 +5,7 @@ const post: BlogPost = {
   "id": 1000,
   "slug": "2026-grant-forecast",
   "title": "Canadian Small Business Grant Forecast 2026 | Complete Guide",
-  "excerpt": "Get ahead of the curve. Our experts predict the biggest funding trends for 2026, including new climate incentives, digital adoption boosts, and increased support for export.",
+  "excerpt": "Review major Canadian funding trends for 2026, including clean tech incentives, AI/R&D credits, export expansion, and post-CDAP financing via CSBFP and BDC.",
   "category": "Funding Alerts",
   "categoryColor": "bg-blue-100 text-blue-800",
   "author": "Ashwani K.",

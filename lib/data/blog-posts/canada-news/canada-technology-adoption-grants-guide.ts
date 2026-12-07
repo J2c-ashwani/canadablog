@@ -4,8 +4,8 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 36,
   "slug": "canada-technology-adoption-grants-guide",
-  "title": "Canada Technology Adoption Grants 2026 | $950M+ Digital Transformation Across 22+ Programs",
-  "excerpt": "Complete guide to Canadian technology adoption grants. Access all 22+ digital transformation programs including CDAP, provincial tech grants, AI adoption funding, and cybersecurity support.",
+  "title": "Canada Technology Adoption Financing & Grants 2026 | Post-CDAP Guide",
+  "excerpt": "Complete guide to Canadian technology adoption funding post-CDAP closure. Compare CSBFP ($150K intangibles), BDC Technology Financing, NRC-IRAP, SR&ED, and provincial training grants.",
   "category": "Canada News",
   "categoryColor": "bg-red-100 text-red-800",
   "author": "Ashwani K.",
@@ -40,56 +40,56 @@ const post: BlogPost = {
     "seoVersion": 1,
     "seoUpdatedAt": "2026-06-11T17:27:10.749Z"
   },
-  "shortAnswer": "Yes — Complete guide to Canadian technology adoption grants. Access all 22+ digital transformation programs including CDAP, provincial tech grants, AI adoption funding, and cybersecurity support. Funding available: up to $950M+.",
-  "shortAnswerQuestion": "What innovation and technology grants are available in 2026?",
+  "shortAnswer": "Note: Both federal CDAP streams ($15K Boost grant & 0% loan, plus $2.4K online micro-grant) are closed to new applicants. Canadian SMEs now finance software, cloud ERP, and cybersecurity upgrades via CSBFP intangible loans (up to $150K), BDC Technology Financing, NRC-IRAP, and provincial training grants.",
+  "shortAnswerQuestion": "Which technology adoption programs are active in Canada after CDAP closed?",
   "faq": [
     {
-      "question": "What is the application deadline for Canada Technology Adoption Grants  | + Digital Transformation Across 22+ Programs in 2026?",
-      "answer": "Deadlines typically vary by specific program tier. However, for 2026, many initiatives operate on a rolling intake basis until funds are depleted. Check the official portal for specific cutoffs."
+      "question": "Can I still apply for the CDAP $15,000 grant or 0% $100,000 BDC loan?",
+      "answer": "No. Federal CDAP intakes are permanently closed to new applications. Active digital transformation financing comes from CSBFP intangible/working capital loans (up to $150,000), BDC Technology Financing, NRC-IRAP (for R&D), and provincial job training subsidies."
     },
     {
-      "question": "How much funding can I get through Canada Technology Adoption Grants  | + Digital Transformation Across 22+ Programs?",
-      "answer": "Funding amounts range depending on business size and scope. Top awards can reach $950M."
+      "question": "How much funding can I get through active Canadian tech adoption programs?",
+      "answer": "CSBFP provides up to $150,000 for software/intangibles and $500,000+ for equipment, while NRC-IRAP and SR&ED offset custom engineering and R&D expenses."
     },
     {
-      "question": "Do I have to give up equity for this program?",
-      "answer": "No. Government grants and subsidies are non-dilutive, meaning you retain 100% ownership of your company."
+      "question": "Do I have to give up equity for government grant programs?",
+      "answer": "No. Non-repayable R&D grants, wage subsidies, and tax credits are non-dilutive, and CSBFP/BDC loans preserve 100% founder equity."
     }
   ],
   "metrics": [
     {
-      "label": "CDAP",
-      "value": "$15k",
-      "description": "Digital Plan",
-      "color": "text-green-600",
+      "label": "CDAP Status",
+      "value": "Closed",
+      "description": "Boost closed Feb 19, 2024",
+      "color": "text-amber-600",
       "iconName": "FileText"
     },
     {
-      "label": "Loan",
-      "value": "$100k",
-      "description": "Interest Free",
+      "label": "CSBFP Limit",
+      "value": "$150K",
+      "description": "Software & Intangibles",
       "color": "text-blue-600",
       "iconName": "CreditCard"
     },
     {
-      "label": "Wage",
-      "value": "$7,300",
-      "description": "Youth Hire",
+      "label": "IRAP / SR&ED",
+      "value": "Active",
+      "description": "Custom Tech R&D",
       "color": "text-purple-600",
       "iconName": "User"
     },
     {
       "label": "Tech",
       "value": "Any",
-      "description": "Software/Hardware",
+      "description": "ERP/Cloud/Cyber",
       "color": "text-orange-600",
       "iconName": "Laptop"
     }
   ],
   "expertTip": {
-    "title": "Get CDAP Certified",
-    "type": "success",
-    "content": "The <strong>CDAP Digital Adoption Plan</strong> is the gateway key. Once you have this certified plan, you unlock the $100k BDC loan and wage subsidies. Prioritize getting this plan done first."
+    "title": "Post-CDAP Software Financing Checklist",
+    "type": "warning",
+    "content": "Since the <strong>CDAP Digital Adoption Plan</strong> stream closed to new applicants, engage a participating Canadian bank for <strong>CSBFP intangible financing ($150K)</strong> or <strong>BDC Technology Financing</strong> directly."
   },
   "comparisonTable": {
     "title": "Canada Technology Adoption Grants  | + Digital Transformation Across 22+ Programs Funding Options Overview",

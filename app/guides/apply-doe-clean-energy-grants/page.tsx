@@ -298,7 +298,7 @@ export default function DOECleanEnergyGrantsGuide() {
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">6. Are there grants for installing solar panels?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    Typically, no. The DOE funds <strong>innovation</strong> (new tech), not adoption. If you want to install solar on your roof, you should look for the <a href="https://www.energy.gov/eere/solar/homeowners-guide-federal-tax-credit-solar-photovoltaics" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">Investment Tax Credit (ITC)</a> or REAP grants (for rural businesses), not R&D grants.
+                    Typically, no. The DOE funds <strong>innovation</strong> (new tech), not adoption. If you want to install commercial solar on your roof, look at the <a href="https://www.energy.gov/eere/solar/homeowners-guide-federal-tax-credit-solar-photovoltaics" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">Investment Tax Credit (ITC)</a> or <a href="https://www.rd.usda.gov/programs-services/energy-programs/rural-energy-america-program-renewable-energy-systems-energy-efficiency-improvement-guaranteed-loans" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">USDA REAP Guaranteed Loans</a> (note: USDA REAP grant applications are currently paused awaiting a future NOFO), not DOE R&amp;D grants.
                   </p>
                 </div>
               </div>

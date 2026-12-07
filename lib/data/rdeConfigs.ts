@@ -323,7 +323,7 @@ export const RDE_CONFIGS: Record<string, RDEConfig> = {
   'digital-transformation-2026': {
     id: 'digital-transformation-2026',
     title: 'Digital Transformation Screener',
-    description: 'Gauge eligibility for provincial digital adoption vouchers and interest-free technology loans.',
+    description: 'Gauge eligibility for CSBFP software financing, BDC technology loans, and provincial commercialization grants (post-CDAP).',
     questions: [
       { id: 'province', text: 'Province of operation:', type: 'select', options: PROVINCE_OPTIONS },
       { id: 'revenue', text: 'Annual revenue range:', type: 'select', options: REVENUE_OPTIONS },
@@ -333,16 +333,16 @@ export const RDE_CONFIGS: Record<string, RDEConfig> = {
     evaluate: (answers) => {
       const isEligible = answers.cloud_adoption === 'yes';
       const matchedPrograms = isEligible
-        ? ['CDAP Online Stream', 'BDC Interest-Free Tech Loan (up to $100K)', 'Provincial Vouchers (e.g. IQ ESSOR Stream 1)']
-        : ['Digital Main Street Growth Grant', 'BDC Advisory Subsidies'];
+        ? ['CSBFP Intangible & Software Financing (up to $150K)', 'BDC Technology / LIFT Financing', 'Provincial Digital & Productivity Grants (e.g. IQ ESSOR)']
+        : ['Provincial Employer Training Grants', 'BDC Advisory & Growth Lending'];
 
       const probability = isEligible ? 'High' : 'Medium';
-      const estNumeric = answers.revenue === 'above_3m' ? 100000 : 15000;
+      const estNumeric = answers.revenue === 'above_3m' ? 150000 : 50000;
       const escalate = checkEscalation(answers, estNumeric);
 
       return {
         matchedPrograms,
-        eligibilityEstimate: isEligible ? '$2,400 + $100,000 Interest-Free Loan' : '$2,400',
+        eligibilityEstimate: isEligible ? 'Up to $150,000 CSBFP / BDC Financing' : 'Up to $10,000 Training Cost-Share',
         probability,
         escalate,
         productName: 'Digital Transformation Toolkit',
@@ -397,8 +397,8 @@ export const RDE_CONFIGS: Record<string, RDEConfig> = {
     evaluate: (answers) => {
       const isEligible = answers.compliance_needs === 'yes';
       const matchedPrograms = isEligible
-        ? ['Cyber Security Readiness Grant', 'CDAP Boost Your Business Technology Vouchers', 'Provincial Cybersecurity Audits']
-        : ['CyberSecure Canada Certification Support', 'Digital Main Street Technical Adoptions'];
+        ? ['Cyber Security Readiness Support (CSE / Federal Initiatives)', 'CSBFP Intangible & Compliance Financing', 'Provincial Cybersecurity & Training Grants']
+        : ['CyberSecure Canada Certification Prep', 'BDC Technology Advisory Loans'];
 
       const probability = isEligible ? 'High' : 'Medium';
       const estNumeric = answers.revenue === 'above_3m' ? 75000 : 15000;

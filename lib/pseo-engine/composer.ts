@@ -50,7 +50,7 @@ const CANADIAN_PROVINCE_TOP_PROGRAMS: Record<string, Array<{ name: string; fundi
     { name: 'BC Employer Training Grant', fundingAmount: 'Up to $10,000 per employee ($300K cap)' },
   ],
   ab: [
-    { name: 'Alberta Innovates Digital Traction & Voucher Program', fundingAmount: '$50,000–$100,000 non-dilutive grants' },
+    { name: 'Alberta Innovates Venture Development Grant', fundingAmount: 'Up to $150,000 commercialization & R&D grants' },
     { name: 'Alberta Job Creation Tax Credit & CARES Program', fundingAmount: 'Up to $250,000 per project' },
   ],
   qc: [

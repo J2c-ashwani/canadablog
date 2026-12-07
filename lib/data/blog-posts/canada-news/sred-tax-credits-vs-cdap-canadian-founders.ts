@@ -3,45 +3,45 @@ import type { BlogPost } from '../../blogPosts';
 
 const post: Partial<BlogPost> = {
   "content": "",
-  "shortAnswer": "You must strategically use both, but for entirely different purposes. Use CDAP ($15K grant + $100K 0% loan) exclusively for buying off-the-shelf digital tools and e-commerce upgrades. Use SR&ED exclusively to recoup up to 60-70% of your engineering payroll spent on building net-new, proprietary software.",
-  "shortAnswerQuestion": "Should a Canadian tech startup focus on SR&ED or CDAP?",
+  "shortAnswer": "Important Update: Both federal CDAP streams (Boost $15K grant / 0% loan, closed Feb 19, 2024; and Grow Your Business Online) are closed to new applications. Use active CSBFP intangible financing (up to $150K) or BDC Technology Financing for off-the-shelf software rollouts, and reserve SR&ED Tax Credits exclusively for experimental R&D solving technological uncertainty.",
+  "shortAnswerQuestion": "Is CDAP still open, or how should Canadian founders separate commercial tech adoption from SR&ED?",
   "faq": [
     {
-      "question": "Does CDAP funding reduce my SR&ED claim?",
-      "answer": "<p>Yes, if the expenses overlap. If you use a CDAP loan to pay an engineer&#39;s salary for a specific project, you must mathematically deduct that exact loan amount from your SR&amp;ED claim for that specific project. Keep the costs strictly separate.</p>\n"
+      "question": "Can I still apply for the CDAP $15,000 grant or 0% loan alongside SR&ED?",
+      "answer": "<p>No. Both federal CDAP streams are permanently closed to new applications. For commercial software and ERP rollouts, active businesses use <strong>CSBFP intangible financing</strong> (up to $150,000) or <strong>BDC Technology Financing</strong>. Only government grants/assistance (such as NRC-IRAP) reduce eligible SR&amp;ED expenditures if applied to the same R&amp;D wages.</p>\n"
     },
     {
       "question": "Is SR&ED money taxable?",
-      "answer": "<p>No. The cash refund portion of the SR&amp;ED ITC (Investment Tax Credit) for a CCPC is entirely non-taxable revenue.</p>\n"
+      "answer": "<p>Investment Tax Credits earned on SR&amp;ED are generally included in corporate taxable income in the following tax year under CRA rules; consult your CPA on CCPC federal and provincial treatment.</p>\n"
     }
   ],
   "metrics": [
     {
-      "label": "Funding Type (SR&ED)",
-      "value": "Tax Refund",
-      "description": "Retroactive cash return on R&D.",
+      "label": "SR&ED Tax Credit",
+      "value": "Up to 35%",
+      "description": "Refundable federal ITC for qualifying CCPC R&D.",
       "color": "bg-blue-100",
       "iconName": "TrendingUp"
     },
     {
-      "label": "Funding Type (CDAP)",
-      "value": "Grant/Loan",
-      "description": "Upfront cash for digital adoption.",
-      "color": "bg-green-100",
+      "label": "CDAP Status",
+      "value": "Closed",
+      "description": "Replaced by CSBFP ($150K Intangibles) & BDC.",
+      "color": "bg-amber-100",
       "iconName": "Activity"
     },
     {
-      "label": "Max Value",
-      "value": "Uncapped",
-      "description": "SR&ED scales entirely with your payroll.",
+      "label": "CSBFP Intangibles",
+      "value": "Up to $150K",
+      "description": "Active commercial software & setup financing.",
       "color": "bg-purple-100",
       "iconName": "DollarSign"
     }
   ],
   "expertTip": {
     "type": "warning",
-    "title": "The Double-Dipping Danger",
-    "content": "\n<div class=\"bg-gradient-to-r from-purple-50 to-indigo-50 p-6 rounded-lg mb-8 border border-purple-200\">\n  <h2 class=\"text-2xl font-bold text-purple-900 mb-4\">🇨🇦 2026 Canadian Innovation: SR&ED vs. CDAP</h2>\n  <p class=\"mb-4 text-purple-800\">Canadian software and deep-tech founders have access to a uniquely lucrative funding ecosystem. To maximize your burn rate, you must <strong>distinguish between SR&ED tax credits (R&D) and CDAP grants (Tech Adoption)</strong>. One pays for the innovation you create; the other pays for the infrastructure you use.</p>\n  <div class=\"grid md:grid-cols-2 gap-6\">\n    <div>\n      <h3 class=\"font-bold text-purple-800 mb-2\">🔬 SR&ED Advantage</h3>\n      <ul class=\"text-purple-700 space-y-1 text-sm\">\n        <li>• <strong>Refundable:</strong> Up to 35% on R&D spend</li>\n        <li>• <strong>Scale:</strong> No cap on eligible expenditure</li>\n        <li>• <strong>Type:</strong> Retrospective tax refund</li>\n      </ul>\n    </div>\n    <div>\n      <h3 class=\"font-bold text-purple-800 mb-2\">💻 CDAP Advantage</h3>\n      <ul class=\"text-purple-700 space-y-1 text-sm\">\n        <li>• <strong>Upfront:</strong> $15,000 advisory grants</li>\n        <li>• <strong>Capital:</strong> $100,000 interest-free loans</li>\n        <li>• <strong>Type:</strong> Proactive tech adoption grant</li>\n      </ul>\n    </div>\n  </div>\n</div>\n\n<p>The CRA heavily penalizes &#39;double-dipping&#39;. If you use the $15,000 CDAP grant to pay an aggressive external software consultant, you absolutely cannot claim that same consultant&#39;s hours under your SR&amp;ED claim at the end of the year. The expenses must be strictly segregated.</p>\n"
+    "title": "CDAP Closed & CRA Expense Segregation",
+    "content": "<p>Both federal CDAP streams are closed to new applicants. Use <strong>CSBFP intangible financing</strong> ($150K) or <strong>BDC Technology Financing</strong> for commercial software rollouts, and reserve <strong>SR&amp;ED</strong> strictly for R&amp;D solving technological uncertainty.</p>"
   },
   "seo": {
     "metaTitle": "SR&ED vs. CDAP: 2026 Canadian Startup Funding Guide",

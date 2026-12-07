@@ -452,7 +452,7 @@ export function Footer() {
           <div>
             <h4 className="font-bold text-gray-200 text-sm mb-3">Flagship Provincial &amp; State Grids</h4>
             <ul className="space-y-1.5 text-gray-400">
-              <li><Link href="/grants" className="hover:text-emerald-400 font-semibold">Complete 800+ Grants Database →</Link></li>
+              <li><Link href="/grants" className="hover:text-emerald-400 font-semibold">Explore Verified Grants Database →</Link></li>
               <li><Link href="/canada/ontario" className="hover:text-white">Ontario Small Business Grants &amp; Subsidies</Link></li>
               <li><Link href="/canada/british-columbia" className="hover:text-white">British Columbia Tech &amp; Innovation Grants</Link></li>
               <li><Link href="/canada/alberta" className="hover:text-white">Alberta Business &amp; Agri-Food Funding</Link></li>
@@ -489,8 +489,8 @@ export function Footer() {
                 🔒 Secure payments via PayPal | SSL encrypted website | Privacy-first data handling
               </p>
             </div>
-            <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-4 mt-2 md:mt-0">
-              <div className="flex items-center space-x-4">
+            <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-4 mt-2 md:mt-0 w-full md:w-auto">
+              <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-4 gap-y-2 max-w-full">
                 <Link href="/privacy" className="text-gray-400 hover:text-white text-xs">
                   Privacy
                 </Link>
@@ -506,7 +506,7 @@ export function Footer() {
                 <Link href="/affiliates" data-google-vignette="false" className="text-gray-400 hover:text-white text-xs">
                   Affiliates
                 </Link>
-                <div className="flex items-center pl-2 border-l border-gray-700">
+                <div className="flex items-center pl-2 sm:border-l border-gray-700">
                   <SocialIconsRow variant="subtle" iconClassName="w-4 h-4" className="flex items-center space-x-2.5" />
                 </div>
               </div>

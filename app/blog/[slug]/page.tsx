@@ -521,7 +521,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <main className="py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-4 gap-8">
-            <article className="lg:col-span-3 bg-white dark:bg-neutral-950 rounded-2xl shadow-lg p-8">
+            <article className="min-w-0 lg:col-span-3 bg-white dark:bg-neutral-950 rounded-2xl shadow-lg p-5 sm:p-8">
               <div className="mb-4">
                 <Button variant="ghost" size="sm" asChild>
                   <Link href={post.type === 'expert-insight' ? '/expert-insights' : '/blog'}>
@@ -614,6 +614,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',
+                      timeZone: 'UTC',
                     })}
                   </span>
                 </div>
@@ -841,7 +842,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
                 <div className="flex items-center justify-center mt-6 text-sm text-gray-500 dark:text-gray-400">
                   <BookOpen className="w-4 h-4 mr-1" />
-                  <span>{post.readTime} • Published {new Date(post.date).toLocaleDateString()}</span>
+                  <span>{post.readTime} • Published {new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</span>
                 </div>
               </div>
             </article>

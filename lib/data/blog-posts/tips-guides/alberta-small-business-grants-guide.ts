@@ -34,12 +34,12 @@ const post: BlogPost = {
   "content": "",
   "seo": {
     "metaTitle": "Alberta Small Business Grants 2026: Complete SME Guide",
-    "metaDescription": "Learn how to qualify and apply for Alberta Small Business Grants in 2026. Access active provincial training grants, R&D vouchers, and scale-up loans.",
+    "metaDescription": "Learn how to qualify and apply for Alberta Small Business Grants in 2026. Access provincial training grants, the Alberta Innovates Venture Development Grant ($150K), and PrairiesCan loans.",
     "intent": "grant",
     "seoVersion": 2,
     "seoUpdatedAt": "2026-07-10T13:30:00.000Z"
   },
-  "shortAnswer": "Yes — Alberta small businesses can access the Canada-Alberta Job Grant ($10,000 training support per hire), Alberta Innovates R&D Vouchers (up to $100K), and PrairiesCan interest-free business scale-up loans. These programs can be stacked with federal tools like IRAP and SR&ED to offset operational costs.",
+  "shortAnswer": "Yes — Alberta small businesses access the Canada-Alberta Job Grant ($10,000–$15,000 training support per employee), the Alberta Innovates Venture Development Grant (up to $150,000; replaced closed Micro-Voucher and Voucher streams on May 29, 2026), and PrairiesCan business scale-up loans, stacked with federal IRAP and SR&ED.",
   "shortAnswerQuestion": "What small business grants are available in Alberta for 2026?",
   "faq": [
     {
@@ -48,7 +48,7 @@ const post: BlogPost = {
     },
     {
       "question": "Are Alberta small business grants non-repayable?",
-      "answer": "Provincial job training grants and research vouchers are 100% non-repayable. Scale-up loans administered by PrairiesCan are interest-free but must be repaid according to milestone agreements."
+      "answer": "Provincial job training grants and Alberta Innovates Venture Development Grants (which replaced legacy Voucher streams on May 29, 2026) are non-repayable contributions, whereas PrairiesCan scale-up loans are interest-free repayable financing."
     },
     {
       "question": "Do I need to be incorporated in Alberta to apply?",
@@ -64,9 +64,9 @@ const post: BlogPost = {
       "iconName": "Users"
     },
     {
-      "label": "AI Vouchers",
-      "value": "Up to $100K",
-      "description": "Research matching support",
+      "label": "Alberta Innovates",
+      "value": "Up to $150K",
+      "description": "Venture Dev Grant (Post-Voucher)",
       "color": "text-purple-600",
       "iconName": "Zap"
     },

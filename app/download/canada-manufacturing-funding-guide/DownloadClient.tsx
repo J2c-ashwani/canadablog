@@ -82,9 +82,8 @@ export default function CanadaManufacturingFundingDownloadPage() {
                 Canada Advanced Manufacturing Funding Toolkit
               </h1>
               <p className="text-xl text-gray-300 mb-8">
-                Get instant access to comprehensive manufacturing funding guide with NGen application templates, 
-                IRAP project tools, CDAP digital adoption resources, and automation ROI calculators used by manufacturers 
-                to secure $120M+ across 38+ Industry 4.0 programs.
+                Get instant access to our Canadian manufacturing funding guide with NGen application templates,
+                IRAP project tools, CSBFP/BDC equipment &amp; software financing guides (replacing closed CDAP grants), and automation ROI calculators.
               </p>
             </div>
           </div>
@@ -161,14 +160,14 @@ export default function CanadaManufacturingFundingDownloadPage() {
                       <CardHeader>
                         <div className="flex items-center">
                           <Cpu className="w-6 h-6 text-purple-600 mr-3" />
-                          <CardTitle className="text-purple-700">CDAP Digital Adoption Resources</CardTitle>
+                          <CardTitle className="text-purple-700">ERP &amp; Automation Financing Kit (Post-CDAP)</CardTitle>
                         </div>
                       </CardHeader>
                       <CardContent>
                         <ul className="space-y-2 text-gray-700">
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                            <span>Digital adoption plan template ($15K grant)</span>
+                            <span>CSBFP software &amp; machinery financing checklist ($150K intangibles)</span>
                           </li>
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
@@ -176,11 +175,11 @@ export default function CanadaManufacturingFundingDownloadPage() {
                           </li>
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                            <span>IoT implementation checklist</span>
+                            <span>IoT &amp; plant digitization implementation checklist</span>
                           </li>
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                            <span>Digital advisor engagement strategies</span>
+                            <span>BDC &amp; RDA modernization financing matrix (CDAP closed Feb 2024)</span>
                           </li>
                         </ul>
                       </CardContent>

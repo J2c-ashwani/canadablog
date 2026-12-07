@@ -150,7 +150,7 @@ export function InlineGrantChecker({
           <div className="flex items-center gap-4 pt-1 text-[11px] text-slate-400">
             <span className="flex items-center gap-1">
               <Landmark className="w-3 h-3 text-emerald-400" />
-              1,200+ Active Programs
+              Curated Federal &amp; Regional Programs
             </span>
             <span className="flex items-center gap-1">
               <HelpCircle className="w-3 h-3 text-emerald-400" />

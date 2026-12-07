@@ -21,7 +21,7 @@ const post: BlogPost = {
       "description": "Complete 2026-2027 guide to Indigenous women business grants in Canada. NACCA Aboriginal Entrepreneurship Program, IWEF ..."
     },
     {
-      "title": "Stack CDAP with Wage Subsidies",
+      "title": "Post-CDAP Software & Hiring Stack",
       "href": "/guides/edc-women-trade-export-financing-guide",
       "description": "Export Development Canada financing and support for women exporters...."
     },

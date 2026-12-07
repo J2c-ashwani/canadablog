@@ -45,7 +45,7 @@ function getGaClientId() {
 const FAQ_DATA = [
   {
     q: 'Why is this a $199 paid audit and not a free call?',
-    a: 'Free calls are usually high-pressure sales pitches. We charge a research fee because our team does real work before the call — we conduct a custom funding eligibility review of your business profile against 1,200+ active government programs and prepare a custom Funding Eligibility Report. You keep the report whether or not you hire us further.'
+    a: 'Free calls are usually high-pressure sales pitches. We charge a research fee because our team does real work before the call — we conduct a custom funding eligibility review of your business profile against our curated federal, provincial, and state program database and prepare a custom Funding Eligibility Report. You keep the report whether or not you hire us further.'
   },
   {
     q: 'What happens immediately after I pay?',
@@ -73,7 +73,7 @@ const WHAT_IS_COVERED = [
   {
     icon: '📋',
     title: 'Custom Eligibility Review',
-    desc: 'We screen your business profile against 1,200+ active government programs, tax credits, and grants across federal and provincial levels.'
+    desc: 'We screen your business profile against tracked government programs, tax credits, and grants across federal and provincial levels.'
   },
   {
     icon: '🎯',
@@ -148,7 +148,7 @@ const getAuditEstimateRange = (industry: string, region: string) => {
   return '$75,000 - $200,000+';
 };
 
-export default function AuditClient() {
+export default function AuditClient({ trackedProgramsCount }: { trackedProgramsCount?: number } = {}) {
   const [sdkReady, setSdkReady] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [redirectingCheckout, setRedirectingCheckout] = useState(false);
@@ -558,14 +558,14 @@ export default function AuditClient() {
               ) : params.focus === 'women-entrepreneur' ? (
                 `Get 100% certainty on dedicated female-founder programs. We stack provincial grants with the federal Women Entrepreneurship Strategy (WES) before your call.`
               ) : (
-                `Get 100% certainty on your government roadmap. An FSI advisor reviews your eligibility against 1,200+ active programs and delivers a custom Funding Eligibility Report. 100% money-back guarantee if you don't qualify for at least 2 programs.`
+                `Get 100% certainty on your government roadmap. An FSI advisor reviews your eligibility against ${trackedProgramsCount ? `${trackedProgramsCount}+ tracked` : 'our curated'} programs and delivers a custom Funding Eligibility Report. 100% money-back guarantee if you don't qualify for at least 2 programs.`
               )}
             </p>
 
             {/* 4-Step B2B Process Timeline */}
             <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-4 gap-4 mb-10 mt-6 text-left">
               {[
-                { step: "1. Deep Eligibility Review", desc: "Our analysts perform 2 hours of pre-call research against 1,200+ government programs." },
+                { step: "1. Deep Eligibility Review", desc: `Our analysts perform 2 hours of pre-call research across ${trackedProgramsCount ? `${trackedProgramsCount}+ tracked` : 'our curated'} government programs.` },
                 { step: "2. Custom Report Prepared", desc: "We draft your private Funding Eligibility Report detailing matches, ranges, and pitfalls." },
                 { step: "3. 1-on-1 Strategy Call", desc: "A 30-minute private consultation to walk through matches and stack programs." },
                 { step: "4. Step-by-Step Action Plan", desc: "You receive a prioritized roadmap with deadlines and filing instructions." }

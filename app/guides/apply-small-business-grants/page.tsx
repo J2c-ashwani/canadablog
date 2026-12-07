@@ -79,13 +79,13 @@ export default function ApplySmallBusinessGrantsGuide() {
           <EligibleCheck />
           <VideoBriefingEmbed
             videoId="BdcuMyeGcQ8"
-            title="Digital Adoption & Technology Funding in 2026"
+            title="Digital Transformation & Small Business Financing Overview"
             duration="0:58"
-            topic="Digital Adoption Funding"
+            topic="Small Business Financing & R&D"
             keyTakeaways={[
-              "Up to $15,000 in non-repayable advisory funding for modernizing digital workflows",
-              "Access to 0% interest technology loans up to $100,000 for ERP, software, and equipment",
-              "Can be paired with provincial wage subsidies for technical new hires"
+              "Federal CDAP streams are now closed to new applicants; active SMEs use CSBFP (up to $150K for software & intangibles) or BDC financing",
+              "NRC-IRAP and SR&ED support proprietary software and hardware R&D rather than off-the-shelf purchases",
+              "Provincial job grants (e.g., Canada Job Grant / WorkBC ETG) reimburse staff digital & technical training costs"
             ]}
             ctaText="Check Your Small Business Grant Match →"
             ctaHref="/calculator"

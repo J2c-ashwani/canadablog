@@ -163,10 +163,10 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
             <main className="py-8">
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-                <article className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+                <article className="min-w-0 container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
                     {/* Breadcrumb */}
                     <nav className="mb-6">
-                        <ol className="flex items-center space-x-2 text-sm text-gray-500">
+                        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500">
                             <li><Link href="/" className="hover:text-green-600">Home</Link></li>
                             <ChevronRight className="w-4 h-4" />
                             <li><Link href="/usa" className="hover:text-green-600">USA Grants</Link></li>
@@ -226,13 +226,13 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
 
                         {/* Top State Programs Comparison Table - Reusing State Details */}
                         {state.comparisonTable && (
-                            <div className="mb-10">
+                            <section id="programs" className="mb-10 scroll-mt-28">
                                 <GrantComparisonTable
                                     title={`${cityData.city} Eligible: Top ${state.name} Grants`}
                                     description={`These major state programs are fully accessible to businesses located in ${cityData.city}.`}
                                     programs={state.comparisonTable.programs}
                                 />
-                            </div>
+                            </section>
                         )}
                     </header>
 

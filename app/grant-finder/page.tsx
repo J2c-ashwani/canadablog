@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Sparkles, Target, Clock, CheckCircle, Brain } from "lucide-react"
 import type { Metadata } from "next"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 
 import EEATBadge from '@/components/blog/EEATBadge'
 
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
 }
 
 export default function GrantFinderPage() {
+  const catalogCounts = getCatalogCounts();
   return (
     <>
       <div className="min-h-screen bg-white">
@@ -85,7 +87,7 @@ export default function GrantFinderPage() {
                 </div>
                 <h3 className="text-xl font-semibold mb-4">AI Analyzes & Matches</h3>
                 <p className="text-gray-600">
-                  Our AI reviews 1,200+ grants and finds the best matches based on your criteria.
+                  Our AI reviews {catalogCounts.combinedTrackedPrograms}+ tracked federal, provincial, and state programs based on your criteria.
                 </p>
               </div>
 

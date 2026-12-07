@@ -26,17 +26,15 @@ export const industryDatabase: Record<string, IndustryProfile> = {
   "saas-companies": {
     "name": "SaaS Companies & Software Startups",
     "identity": "a SaaS company or software startup",
-    "seoTitle": "Government Grants & Tax Credits for SaaS Companies (2026) | Stacking Guide",
-    "description": "Discover non-dilutive government grants, R&D tax credits, and software hiring subsidies for SaaS startups. Compare SR&ED, IRAP, and state incentives to fund engineering costs.",
+    "seoTitle": "Government Grants & Funding for SaaS Companies (2026)",
+    "description": "Discover available government grants, R&D tax credits, and software hiring subsidies designed for SaaS and subscription-based tech businesses.",
     "subtext": "Offset software engineering salaries and server costs by stacking federal wage subsidies and retroactive tax incentives.",
     "programIds": [
       "sred-tax-credit",
       "irap-grant",
-      "cdap",
-      "canexport",
+      "csbfp",
       "mitacs-accelerate",
       "nsf-sbir",
-      "us-step-grant",
       "california-competes-tax-credit",
       "new-york-step",
       "ohio-tech-cred",
@@ -137,17 +135,9 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "ontario-hiring-grant",
       "alberta-innovation-grant",
-      "irap-grant",
       "sred-tax-credit",
       "csbfp",
-      "bdc-growth-loan",
-      "canexport",
-      "cdap",
       "sif",
-      "sba-504",
-      "sba-7a-loans",
-      "us-step-grant",
-      "usda-reap",
       "texas-enterprise-fund",
       "california-competes-tax-credit",
       "ohio-tech-cred",
@@ -196,12 +186,9 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Decarbonize farming operations and adopt smart sensors by stacking provincial CAP streams and federal clean-tech funding.",
     "programIds": [
       "sustainable-cap",
-      "canexport",
-      "bdc-growth-loan",
       "usda-reap",
       "mitacs-accelerate",
       "nsf-sbir",
-      "sba-7a-loans",
       "alberta-innovation-grant"
     ],
     "quickFacts": {
@@ -216,8 +203,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
         "a": "Sustainable CAP (Canadian Agricultural Partnership) is a $1 billion federal-provincial cost-shared program that reimburses farmers for up to 50–75% of costs related to precision agriculture, clean technology adoption, and environmental risk management."
       },
       {
-        "q": "Can agri-food processors apply for USDA REAP grants?",
-        "a": "Yes — USDA REAP (Rural Energy for America Program) covers solar panel installations, wind turbines, energy audits, and efficiency upgrades for agricultural producers and rural small businesses within eligible USDA-designated rural areas."
+        "q": "Can agri-food processors apply for USDA REAP funding?",
+        "a": "Note that USDA REAP grant applications are currently paused awaiting a future NOFO (following the October 2026 rule shifting future grants to post-construction reimbursements capped at 25%). However, USDA REAP Guaranteed Loans remain open year-round through participating lenders for rural solar, wind, and efficiency upgrades."
       },
       {
         "q": "Is there funding for organic certification costs?",
@@ -233,7 +220,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "overview": "How agri-businesses secure up to 50% cost-share matching on energy upgrades and automated systems.",
       "steps": [
         "Commission an environmental farm plan or energy efficiency audit to establish project baselines.",
-        "Apply for USDA REAP (USA) or Agricultural Clean Technology (Canada) to cover solar installations and high-efficiency crop dryers.",
+        "Evaluate USDA REAP Guaranteed Loans (open year-round; note REAP grants are currently paused pending a future NOFO) or Canada Agricultural Clean Technology streams.",
         "Apply for Sustainable CAP streams to cover precision field sensor grids and automated weeding systems.",
         "Ensure all contractor quotes are arm's-length and submitted before active project launch."
       ]
@@ -250,9 +237,6 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "nsf-sbir",
       "sred-tax-credit",
       "mitacs-accelerate",
-      "csbfp",
-      "bdc-growth-loan",
-      "sba-7a-loans",
       "quebec-innovation-tax-credit",
       "alberta-innovation-grant"
     ],
@@ -301,12 +285,9 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "doe-clean-energy",
       "usda-reap",
       "nsf-sbir",
-      "sba-504",
       "sustainable-cap",
       "sred-tax-credit",
-      "irap-grant",
       "mitacs-accelerate",
-      "csbfp",
       "sif"
     ],
     "quickFacts": {
@@ -325,8 +306,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
         "a": "Yes — the Strategic Innovation Fund (SIF) has funded major clean tech projects including battery manufacturing, carbon capture, and biofuels. Eligible projects typically need $10M+ total project costs with significant Canadian operations."
       },
       {
-        "q": "Is there grant support for installing solar panels on commercial buildings?",
-        "a": "Yes — USDA REAP covers up to 50% of rural commercial solar installations. Canada's Greener Homes Grant and provincial programs like Ontario's Save on Energy cover urban commercial retrofits."
+        "q": "Is there federal support for installing solar panels on commercial buildings?",
+        "a": "USDA REAP grant applications are currently paused awaiting a future NOFO (under the October 2026 final rule capped at 25% post-construction), while USDA REAP Guaranteed Loans remain open year-round alongside the federal Clean Energy Investment Tax Credit (ITC) and provincial utility incentives like Ontario Save on Energy."
       },
       {
         "q": "What R&D credits are available for clean energy technology development?",
@@ -352,25 +333,20 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Deploy advanced digital inventory systems and train chefs with local regional support.",
     "programIds": [
       "csbfp",
-      "bdc-growth-loan",
-      "cdap",
       "ontario-hiring-grant",
-      "sba-7a-loans",
-      "sba-504",
-      "usda-reap",
       "new-york-step",
       "ohio-tech-cred"
     ],
     "quickFacts": {
-      "fundingRange": "$5,000 – $75,000",
+      "fundingRange": "$10,000 – $150,000",
       "programCount": 4,
-      "topProgram": "CDAP Digital Adoption",
+      "topProgram": "CSBFP & Employer Training Grants",
       "avgTimeline": "1–4 months"
     },
     "faqs": [
       {
-        "q": "What is the Canada Digital Adoption Program (CDAP) for restaurants?",
-        "a": "CDAP provides a $15,000 digital advisor grant to help restaurants implement digital systems like reservation software, inventory management, online ordering platforms, and customer loyalty programs."
+        "q": "Is the Canada Digital Adoption Program (CDAP) still open for restaurants?",
+        "a": "No — both federal CDAP streams (Boost Your Business Technology and Grow Your Business Online) are closed to new applications. Restaurants modernizing POS, inventory, and ordering software now use CSBFP intangible/equipment financing (up to $150,000 for software and working capital) or provincial employer training grants."
       },
       {
         "q": "Are there grants to help restaurants hire staff?",
@@ -378,7 +354,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       },
       {
         "q": "Can a small restaurant qualify for government grants?",
-        "a": "Most restaurant grants target SMBs with under 500 employees, so even single-location restaurants qualify. The key is framing applications around digital adoption, worker training, or export market development."
+        "a": "Most restaurant funding targets SMBs under 500 employees, with core focus areas spanning staff training reimbursements, regional market expansion, and CSBFP equipment/software financing."
       },
       {
         "q": "Is there funding for expanding a restaurant internationally?",
@@ -386,10 +362,10 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       }
     ],
     "stackingPlaybook": {
-      "title": "Hospitality Digitization Stack",
-      "overview": "Modernize booking systems and floor staff schedules using small business vouchers.",
+      "title": "Hospitality Modernization Stack",
+      "overview": "Modernize booking systems and kitchen operations using CSBFP financing and workforce training subsidies.",
       "steps": [
-        "Apply for digital adoption programs (like CDAP) to offset CRM setup and reservation engine subscription setup.",
+        "Use CSBFP intangible and equipment financing (since CDAP is closed) to fund POS, CRM, and reservation engine rollouts.",
         "Utilize provincial/state worker training credits to train kitchen and service staff on advanced inventory systems.",
         "Check municipal storefront improvement grants to offset outdoor signage or patio dining build-outs."
       ]
@@ -403,13 +379,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Expand sales globally by claiming international translation fees and online ad spend matching.",
     "programIds": [
       "csbfp",
-      "bdc-growth-loan",
       "canexport",
-      "cdap",
-      "sba-7a-loans",
-      "sba-504",
-      "us-step-grant",
-      "usda-reap",
       "new-york-step",
       "ontario-hiring-grant",
       "ohio-tech-cred"
@@ -426,8 +396,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
         "a": "Yes — CanExport SMEs reimburses up to $50,000 (50% cost-share) for costs like international trade shows, export market research, foreign website localization, and international digital advertising."
       },
       {
-        "q": "What is CDAP and can retailers use it?",
-        "a": "CDAP's Boost Your Business Technology stream provides a $15,000 grant to hire a certified digital advisor who will build a digital adoption plan. Retailers use this to fund Shopify migrations, ERP implementations, and loyalty platform setup."
+        "q": "Is CDAP still available for retail e-commerce websites?",
+        "a": "No — both federal CDAP grant streams closed to new applications. Retailers funding Shopify migrations, ERP rollouts, or loyalty platforms now use CSBFP financing (up to $150,000 for software/intangibles) or BDC financing alongside CanExport for international marketing."
       },
       {
         "q": "Is there funding to hire ecommerce or digital marketing staff?",
@@ -442,7 +412,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "title": "Global Ecommerce Expansion Stack",
       "overview": "Offset international localized advertising spend and backend system integrations.",
       "steps": [
-        "Build localized international web portals utilizing digital adoption vouchers.",
+        "Build localized international web portals using CSBFP software financing or regional productivity streams.",
         "Apply for trade expansion grants (CanExport or Global NY STEP) targeting new regional markets.",
         "Run localized ad campaigns on Google/Meta and claim a 50–70% cash reimbursement from export funds.",
         "Retrain warehouse staff to operate advanced ERP software using local skills credits."
@@ -502,14 +472,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Adopt advanced building information modeling (BIM) software and subsidize apprentice training costs.",
     "programIds": [
       "ontario-hiring-grant",
-      "csbfp",
-      "bdc-growth-loan",
-      "sred-tax-credit",
-      "irap-grant",
-      "sba-504",
-      "sba-7a-loans",
       "ohio-tech-cred",
-      "cdap",
+      "csbfp",
       "sif",
       "california-competes-tax-credit",
       "illinois-edge"
@@ -526,8 +490,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
         "a": "Yes — the Ontario Apprenticeship Training Tax Credit provides a 25–30% tax credit on wages paid to apprentices in eligible trades. The Canada Job Grant also covers up to 83% of apprentice training costs."
       },
       {
-        "q": "Can construction companies use CDAP?",
-        "a": "Yes — construction companies regularly use CDAP to fund digital advisor fees for BIM implementation, scheduling software (like Procore), and estimating tools like Bluebeam."
+        "q": "Can construction companies still use CDAP?",
+        "a": "No — both federal CDAP streams are closed to new applications. Contractors upgrading BIM software (like Procore), estimating systems, or field equipment now utilize CSBFP equipment/intangible loans or BDC financing alongside provincial training credits."
       },
       {
         "q": "Is there funding for sustainable green building practices?",
@@ -540,9 +504,9 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     ],
     "stackingPlaybook": {
       "title": "Construction Apprentice & BIM Stack",
-      "overview": "Stack digital modeling software vouchers with direct safety and apprenticeship credits.",
+      "overview": "Stack BIM software financing with direct safety training and apprenticeship credits.",
       "steps": [
-        "Apply for digital adoption programs to offset BIM software licensing and server configuration fees.",
+        "Use CSBFP intangible/equipment financing or BDC loans (since CDAP is closed) to fund BIM software and field hardware.",
         "Run core site supervisors through training programs, reclaiming 80%+ of tuition using SDF or TechCred.",
         "File for apprenticeship tax credits on payroll filings for registered tradespeople on staff.",
         "Apply for green infrastructure grants when installing district energy or low-carbon building systems."
@@ -559,13 +523,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "sred-tax-credit",
       "irap-grant",
       "csbfp",
-      "bdc-growth-loan",
-      "cdap",
-      "canexport",
-      "sba-7a-loans",
-      "sba-504",
-      "us-step-grant",
-      "doe-clean-energy"
+      "canexport"
     ],
     "quickFacts": {
       "fundingRange": "$20,000 – $350,000",
@@ -612,7 +570,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "sustainable-cap",
       "canexport",
       "sred-tax-credit",
-      "cdap"
+      "csbfp"
     ],
     "quickFacts": {
       "fundingRange": "$30,000 – $500,000",
@@ -643,7 +601,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
         "Submit plant layout modifications to regional CAP advisors for cost-sharing approval.",
-        "Deploy digital traceability software utilizing digital adoption grants.",
+        "Finance digital traceability software using CSBFP intangible loans or CAP productivity streams.",
         "Apply for CanExport to fund international food show presence and foreign label testing.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
@@ -656,7 +614,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Access funding to localize online storefronts for foreign markets, optimize warehouse inventory systems, and build automated shipping portals.",
     "subtext": "Boost international e-commerce revenue by matching digital advertising costs and translation fees.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport",
       "sred-tax-credit",
       "mitacs-accelerate"
@@ -673,8 +631,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
         "a": "Yes. CanExport SMEs reimburses up to 50% of localized search and social ad spend targeting new international markets where you have under $100K in sales."
       },
       {
-        "q": "Does CDAP fund Shopify development?",
-        "a": "Yes. The CDAP Boost Your Business Technology grant covers digital consultant fees to draft digital plans, unlocking zero-interest BDC loans for Shopify migrations."
+        "q": "Does CDAP still fund Shopify development?",
+        "a": "No — both federal CDAP grant streams closed to new applicants. E-commerce brands now use CSBFP intangible/working capital financing (up to $150K) or BDC loans for platform migrations and ERP integrations."
       },
       {
         "q": "What is the typical funding success rate for Retail & E-commerce Brands?",
@@ -689,7 +647,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "title": "Retail & E-commerce Brands Funding Stack",
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
-        "Acquire digital advisor validation through CDAP to design international database structure.",
+        "Use CSBFP intangible financing or BDC loans (since CDAP is closed) to modernize store infrastructure.",
         "File CanExport applications targeting specific foreign target markets (e.g. EU or US).",
         "Reclaim R&D credits on proprietary inventory forecasting engines developed in-house.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
@@ -703,7 +661,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Explore regional development funds, destination marketing grants, and seasonal worker training subsidies.",
     "subtext": "Fund lodge expansions, eco-friendly energy upgrades, and tourist experience localized marketing.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport",
       "mitacs-accelerate"
     ],
@@ -737,7 +695,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Pitch physical upgrades under regional development tourism schemes before active build.",
         "Leverage student co-ops during peak seasons to offset frontline employee payroll.",
-        "Migrate back-office accounting and booking systems with digital adoption vouchers.",
+        "Finance back-office accounting and booking systems via CSBFP equipment/intangible loans or provincial workforce grants.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -751,7 +709,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "irap-grant",
-      "cdap",
+      "csbfp",
       "mitacs-accelerate",
       "nsf-sbir"
     ],
@@ -799,12 +757,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "csbfp",
-      "bdc-growth-loan",
-      "mitacs-accelerate",
-      "cdap",
-      "canexport",
-      "sba-7a-loans",
-      "us-step-grant"
+      "canexport"
     ],
     "quickFacts": {
       "fundingRange": "$25,000 – $1,000,000+",
@@ -850,13 +803,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "irap-grant",
-      "ontario-hiring-grant",
       "csbfp",
-      "cdap",
-      "mitacs-accelerate",
-      "nsf-sbir",
-      "sba-growth-accelerator",
-      "sba-7a-loans"
+      "mitacs-accelerate"
     ],
     "quickFacts": {
       "fundingRange": "$15,000 – $300,000",
@@ -900,23 +848,23 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Upgrade firm advisory systems, train junior associates on AI tools, and fund international client development.",
     "subtext": "Improve firm operational efficiency by claiming digital consultant vouchers and regional skill incentives.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
-      "fundingRange": "$5,000 – $50,000",
+      "fundingRange": "$10,000 – $150,000",
       "programCount": 3,
-      "topProgram": "Canada Digital Adoption Program",
+      "topProgram": "CSBFP & Provincial Job Grants",
       "avgTimeline": "1–4 months"
     },
     "faqs": [
       {
         "q": "Can a consulting firm get government grants?",
-        "a": "Service firms typically qualify for digital adoption grants (CDAP), junior hire wage subsidies, and international expansion support (CanExport)."
+        "a": "Service firms typically access provincial workforce training subsidies, co-op wage grants, international expansion support (CanExport), and CSBFP financing for software upgrades (note: federal CDAP grants closed to new applicants)."
       },
       {
-        "q": "Is there funding for implementing CRM software?",
-        "a": "Yes. CDAP covers the fees of digital advisors to build CRM plans and unlocks interest-free implementation loans."
+        "q": "Is there financing for implementing CRM software now that CDAP is closed?",
+        "a": "Yes. Because CDAP is closed to new applicants, service firms use CSBFP intangible-asset financing (up to $150K) or BDC Technology Financing alongside provincial employer training grants."
       },
       {
         "q": "What is the typical funding success rate for Professional Services & Consulting?",
@@ -931,7 +879,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "title": "Professional Services & Consulting Funding Stack",
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
-        "Utilize CDAP grants to design a centralized secure client database system.",
+        "Use CSBFP intangible financing or BDC loans (post-CDAP) to fund centralized CRM and client systems.",
         "Apply for regional hiring subsidies to offset first-year associate salaries.",
         "Apply for CanExport if establishing advisory offices or client development in the US.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
@@ -1041,7 +989,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "ontario-hiring-grant",
       "sred-tax-credit",
-      "cdap",
+      "csbfp",
       "sif"
     ],
     "quickFacts": {
@@ -1074,7 +1022,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Apply for Ontario SDF funding during active intake windows to cover operator wages during training.",
         "Isolate technological challenges in product prototype trials to claim SR&ED.",
-        "Use CDAP to fund plant floor digital management planning.",
+        "Finance plant-floor software and equipment upgrades via CSBFP or FedDev Ontario (CDAP is closed).",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -1089,7 +1037,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "sred-tax-credit",
       "irap-grant",
       "ontario-hiring-grant",
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
@@ -1182,7 +1130,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Reclaim up to $10,000 per apprentice and offset heavy equipment training with Ontario ministry programs.",
     "programIds": [
       "ontario-hiring-grant",
-      "cdap"
+      "csbfp"
     ],
     "quickFacts": {
       "fundingRange": "$10,000 – $150,000",
@@ -1214,7 +1162,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Register apprentices with the Ontario College of Trades to lock in hiring subsidies.",
         "Apply for SDF grants to cover operator safety retraining programs.",
-        "Adopt digital workflow systems (BIM) with CDAP transformation loans.",
+        "Finance digital workflow systems (BIM) with CSBFP intangible loans or BDC financing (CDAP is closed).",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -1272,7 +1220,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "subtext": "Train drivers and purchase local electric cargo vans with cost-shared Ontario infrastructure grants.",
     "programIds": [
       "ontario-hiring-grant",
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
@@ -1305,7 +1253,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Apply for SDF driver upskilling allocations through regional transportation boards.",
         "Secure EV fleet delivery commitments matching federal iMHZEV rebate guidelines.",
-        "Apply digital routing algorithms to backend systems using CDAP grants.",
+        "Finance dispatch and routing software rollouts using CSBFP intangible financing or BDC loans (CDAP is closed).",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -1317,7 +1265,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Rebuild tourist infrastructure, fund international digital ads, and train hospitality staff using Ontario development grants.",
     "subtext": "Boost regional visitor traffic and upgrade heritage facilities with southern/northern Ontario funding.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport",
       "ontario-hiring-grant"
     ],
@@ -1351,7 +1299,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Define physical attraction upgrades matching regional FedDev directives.",
         "Hire local university hospitality students utilizing provincial student payroll rebates.",
-        "Implement automated digital guest tracking tools with CDAP.",
+        "Finance guest booking software with CSBFP loans or Canada-Ontario Job Grant upskilling (CDAP is closed).",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -1406,23 +1354,23 @@ export const industryDatabase: Record<string, IndustryProfile> = {
   "ontario-professional-services": {
     "name": "Ontario Professional Services",
     "identity": "a consultancy, law firm, accounting agency, or agency in Ontario",
-    "seoTitle": "Ontario Service Firms Grants & Digital Adoption Vouchers",
-    "description": "Access funding to modernize client management systems, implement AI accounting tools, and hire technical junior staff in Ontario.",
-    "subtext": "Build secure data repositories and retrain administrative staff with provincial skills vouchers.",
+    "seoTitle": "Ontario Service Firms Grants & Workforce Training Funds",
+    "description": "Access funding to train staff on client management tools, implement AI workflows, and hire technical junior staff in Ontario.",
+    "subtext": "Build secure systems and offset software training costs via CSBFP financing and Ontario skills grants.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "ontario-hiring-grant"
     ],
     "quickFacts": {
-      "fundingRange": "$5,000 – $40,000",
+      "fundingRange": "$10,000 – $150,000",
       "programCount": 3,
-      "topProgram": "Canada Digital Adoption Program",
+      "topProgram": "CSBFP Intangibles & COJG",
       "avgTimeline": "1–4 months"
     },
     "faqs": [
       {
         "q": "Can an Ontario law or accounting firm get hiring grants?",
-        "a": "Yes. Ontario hiring programs cover up to $7,500 of wages for university co-op students hired into technical or digital roles."
+        "a": "Yes. Ontario hiring programs cover up to $7,500 of wages for university co-op students hired into technical or digital roles, alongside Canada-Ontario Job Grant training subsidies (note: CDAP is closed)."
       },
       {
         "q": "What is the typical funding success rate for Ontario Professional Services?",
@@ -1441,7 +1389,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "title": "Ontario Professional Services Funding Stack",
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
-        "Request a CDAP digital assessment to design custom cloud client infrastructure.",
+        "Evaluate CSBFP intangible financing or BDC term loans (post-CDAP) for CRM and cloud rollouts.",
         "Hire local university co-op developers using provincial wage credits.",
         "Submit training budgets to the Ontario Job Grant to upskill staff on CRM tools.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
@@ -1457,7 +1405,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "irap-grant",
-      "cdap",
+      "csbfp",
       "canexport",
       "mitacs-accelerate"
     ],
@@ -1505,12 +1453,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "csbfp",
-      "bdc-growth-loan",
-      "mitacs-accelerate",
-      "cdap",
-      "canexport",
-      "sba-7a-loans",
-      "us-step-grant"
+      "canexport"
     ],
     "quickFacts": {
       "fundingRange": "$30,000 – $300,000",
@@ -1521,7 +1464,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "faqs": [
       {
         "q": "What is the BC Manufacturing Jobs Fund?",
-        "a": "A provincial grant program offering up to $10M in co-investment for manufacturing modernization, plant expansions, and regional job creation."
+        "a": "A provincial grant program supporting manufacturing modernization and regional job creation (check active BC intake status prior to applying)."
       },
       {
         "q": "What is the typical funding success rate for BC Manufacturing & Industrial?",
@@ -1540,8 +1483,8 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "title": "BC Manufacturing & Industrial Funding Stack",
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
-        "Submit capital upgrade proposals to the BC Manufacturing Jobs Fund.",
-        "Deploy operational digital tools using federal adoption grants.",
+        "Review PacifiCan BSP/regional industrial streams and active BC manufacturing modernization intakes.",
+        "Finance operational ERP and CAD systems using CSBFP equipment/intangible loans (CDAP is closed).",
         "Reclaim R&D credits on customized fabrication development.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
@@ -1599,7 +1542,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Rebuild wilderness facilities, run international targeted ad campaigns, and offset seasonal worker payroll in BC.",
     "subtext": "Develop unique outdoor attractions and eco-friendly lodges with BC regional development grants.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
@@ -1632,7 +1575,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Draft property upgrade plans matching PacifiCan priority regional zones.",
         "Secure student hiring wage subsidies to offset seasonal peak staff costs.",
-        "Implement CRM reservation software using digital adoption grants.",
+        "Implement CRM reservation software via CSBFP intangible financing and WorkBC Employer Training Grants (CDAP is closed).",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -1647,7 +1590,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "sustainable-cap",
       "canexport",
       "sred-tax-credit",
-      "cdap"
+      "csbfp"
     ],
     "quickFacts": {
       "fundingRange": "$20,000 – $400,000",
@@ -1678,7 +1621,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
         "Submit equipment acquisition budgets to BC CAP intake officers.",
-        "Unlock digital inventory management systems with CDAP vouchers.",
+        "Finance digital inventory management systems via CSBFP loans or BDC financing (CDAP is closed).",
         "Document novel fermentation or packaging trials to file for SR&ED refunds.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
@@ -1693,7 +1636,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "sred-tax-credit",
       "irap-grant",
-      "cdap",
+      "csbfp",
       "canexport",
       "mitacs-accelerate"
     ],
@@ -1875,26 +1818,26 @@ export const industryDatabase: Record<string, IndustryProfile> = {
   "alberta-saas": {
     "name": "Alberta SaaS & Tech Startups",
     "identity": "a SaaS company or software startup in Alberta",
-    "seoTitle": "Alberta SaaS Grants & Alberta Innovates Voucher Programs (2026)",
-    "description": "Offset developer salaries, cloud computing credits, and international market development for Alberta software firms.",
-    "subtext": "Secure technology vouchers to hire software developers and validate products in Calgary or Edmonton.",
+    "seoTitle": "Alberta SaaS Grants & Venture Development Grant Programs (2026)",
+    "description": "Offset developer salaries, commercialization milestones, and international market development for Alberta software firms.",
+    "subtext": "Target the consolidated Alberta Innovates Venture Development Grant (up to $150,000) alongside IRAP and SR&ED in Calgary or Edmonton.",
     "programIds": [
       "alberta-innovation-grant",
       "sred-tax-credit",
       "irap-grant",
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
       "fundingRange": "$30,000 – $250,000",
       "programCount": 6,
-      "topProgram": "Alberta Innovates Tech Vouchers",
+      "topProgram": "Alberta Innovates Venture Development Grant",
       "avgTimeline": "2–8 months"
     },
     "faqs": [
       {
-        "q": "How does the Alberta Innovates Voucher Program work?",
-        "a": "Vouchers provide up to $100,000 in matching funds to help early-stage Alberta tech companies hire contractors for engineering, IP, and business validation."
+        "q": "How does Alberta Innovates fund startups after closing its Voucher programs?",
+        "a": "Effective May 29, 2026, Alberta Innovates closed its legacy Micro-Voucher ($10K) and Innovation Voucher ($100K) streams to new applicants, consolidating startup commercialization support into the active Venture Development Grant (up to $150,000). Note that federal CDAP streams are also closed."
       },
       {
         "q": "What is the typical funding success rate for Alberta SaaS & Tech Startups?",
@@ -1913,7 +1856,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "title": "Alberta SaaS & Tech Startups Funding Stack",
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
-        "Apply for Alberta Innovates Vouchers to offset third-party software coding costs.",
+        "Target the consolidated Alberta Innovates Venture Development Grant (replaced legacy vouchers on May 29, 2026) for commercialization milestones.",
         "Hire computer science student interns co-funded under Mitacs Accelerate.",
         "Compile JIRA coding sprints contemporaneously to file for year-end SR&ED credits.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
@@ -1927,7 +1870,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Access hotel energy retrofits, international travel advertising, and seasonal worker training grants for Alberta tourism operators.",
     "subtext": "Develop unique guest experiences in the Rocky Mountain or badlands regions with Alberta regional support.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
@@ -1960,7 +1903,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Apply for PrairieCan regional development loans for physical property expansion.",
         "Hire seasonal staff utilizing federal summer hiring payroll offsets.",
-        "Implement back-office online booking engines using digital adoption grants.",
+        "Finance back-office online booking systems using CSBFP intangible financing or BDC loans (CDAP is closed).",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -1975,7 +1918,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "quebec-innovation-tax-credit",
       "sred-tax-credit",
       "irap-grant",
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
@@ -2022,7 +1965,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "programIds": [
       "quebec-innovation-tax-credit",
       "sred-tax-credit",
-      "cdap",
+      "csbfp",
       "sif"
     ],
     "quickFacts": {
@@ -2070,7 +2013,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "quebec-innovation-tax-credit",
       "sred-tax-credit",
       "irap-grant",
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
@@ -2115,7 +2058,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Access resort infrastructure funding, international marketing grants, and seasonal worker payroll subsidies in Quebec.",
     "subtext": "Develop unique winter or summer tourist attractions with Quebec regional programs.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport"
     ],
     "quickFacts": {
@@ -2148,7 +2091,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "steps": [
         "Draft property upgrade outlines aligning with regional CED tourism calls.",
         "Leverage student wage subsidies during peak winter or summer seasons.",
-        "Implement modern online reservation tools with digital adoption grants.",
+        "Finance modern online reservation tools using CSBFP intangible loans or Investissement Québec ESSOR (CDAP is closed).",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
     }
@@ -2163,7 +2106,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "sustainable-cap",
       "canexport",
       "sred-tax-credit",
-      "cdap"
+      "csbfp"
     ],
     "quickFacts": {
       "fundingRange": "$20,000 – $450,000",
@@ -2194,7 +2137,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
         "Submit equipment expansion specs to local MAPAQ agricultural officers.",
-        "Deploy advanced inventory management systems utilizing digital adoption vouchers.",
+        "Finance advanced inventory management systems using CSBFP loans or Investissement Québec programs (CDAP is closed).",
         "Record processing trial variables to claim retroactive RS&DE tax refunds.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
@@ -2207,18 +2150,18 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Access funding to modernize office software, train advisors on digital systems, and hire technical junior staff in Quebec.",
     "subtext": "Build secure data infrastructure and upskill advisors with Services Québec training vouchers.",
     "programIds": [
-      "cdap"
+      "csbfp"
     ],
     "quickFacts": {
-      "fundingRange": "$5,000 – $35,000",
+      "fundingRange": "$10,000 – $150,000",
       "programCount": 2,
-      "topProgram": "Canada Digital Adoption Program",
+      "topProgram": "CSBFP & Services Québec Support",
       "avgTimeline": "1–4 months"
     },
     "faqs": [
       {
         "q": "Are office staff training costs reimbursable in Quebec?",
-        "a": "Yes. Services Québec offers programs that cover up to 50% of employee retraining fees for digital tool implementation."
+        "a": "Yes. Services Québec offers programs that cover up to 50% of employee retraining fees for digital tool implementation (while federal CDAP grants are closed to new applicants)."
       },
       {
         "q": "What is the typical funding success rate for Quebec Professional Services?",
@@ -2237,7 +2180,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "title": "Quebec Professional Services Funding Stack",
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
-        "Request a CDAP assessment to design cloud management architectures.",
+        "Evaluate CSBFP intangible financing or Investissement Québec ESSOR for cloud and ERP deployments (CDAP is closed).",
         "Hire computer science interns utilizing provincial student wage credits.",
         "Submit training budgets to Services Québec to offset software training costs.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
@@ -2341,7 +2284,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
     "description": "Access Manitoba provincial grants for automated assembly lines, floor worker safety training, and advanced machining upgrades.",
     "subtext": "Stack provincial skills training credits with federal technology adoption programs.",
     "programIds": [
-      "cdap",
+      "csbfp",
       "canexport",
       "sred-tax-credit"
     ],
@@ -2374,7 +2317,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
         "Submit training program scopes to the Manitoba Job Grant to cover operator wages.",
-        "Deploy digital enterprise resource planning (ERP) systems utilizing CDAP.",
+        "Finance ERP and equipment systems using CSBFP or BDC financing (CDAP is closed).",
         "Record custom metal fabrication trials to claim retroactive R&D tax refunds.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]
@@ -2390,7 +2333,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "sustainable-cap",
       "canexport",
       "sred-tax-credit",
-      "cdap"
+      "csbfp"
     ],
     "quickFacts": {
       "fundingRange": "$20,000 – $350,000",
@@ -2421,7 +2364,7 @@ export const industryDatabase: Record<string, IndustryProfile> = {
       "overview": "Maximize non-dilutive capital by stacking provincial/state hiring vouchers with federal tax credits.",
       "steps": [
         "Submit equipment modernization plans to the Atlantic Fisheries Fund.",
-        "Deploy digital traceability and inventory software utilizing CDAP vouchers.",
+        "Pair digital traceability and ERP rollouts with Invest Nova Scotia PIVP vouchers ($15K–$25K) or CSBFP financing (CDAP is closed).",
         "Promote Nova Scotia seafood exports in the EU or Asia using CanExport.",
         "Ensure all consultant quotes are obtained at arm's-length and project budgets are compiled before filing."
       ]

@@ -4,8 +4,8 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 24,
   "slug": "canada-digital-ai-innovation-grants",
-  "title": "Canada Digital & AI Innovation Grants 2026 | $850M+ Funding | Scale AI & CDAP",
-  "excerpt": "Complete guide to Canadian digital and AI innovation grants. Access $850M+ funding through Scale AI, CDAP, AI research initiatives, and 25+ digital transformation programs.",
+  "title": "Canada Digital & AI Innovation Grants 2026 | Scale AI, IRAP & Post-CDAP Financing",
+  "excerpt": "Complete guide to Canadian digital and AI innovation funding. Access Scale AI, NRC-IRAP, SR&ED, CSBFP ($150K intangibles), and BDC LIFT (note: federal CDAP grants closed to new applicants).",
   "category": "Canada News",
   "categoryColor": "bg-red-100 text-red-800",
   "author": "Ashwani K.",
@@ -33,22 +33,22 @@ const post: BlogPost = {
   ],
   "content": "",
   "seo": {
-    "metaTitle": "Canada Digital & AI Innovation Grants 2026: Complete Guide",
-    "metaDescription": "Learn how to qualify and apply for Canada Digital & AI Innovation Grants in 2026. Access active government grants & loans. See if you qualify.",
+    "metaTitle": "Canada Digital & AI Innovation Grants 2026: Scale AI, IRAP & Post-CDAP Guide",
+    "metaDescription": "Qualify for Canadian digital and AI funding via Scale AI, NRC-IRAP, SR&ED, and CSBFP/BDC financing (CDAP streams closed to new applicants).",
     "intent": "innovation",
     "seoVersion": 1,
     "seoUpdatedAt": "2026-06-13T21:00:30.005Z"
   },
-  "shortAnswer": "Yes — Complete guide to Canadian digital and AI innovation grants. Access $850M+ funding through Scale AI, CDAP, AI research initiatives, and 25+ digital transformation programs. Funding available: up to $850M+.",
-  "shortAnswerQuestion": "What innovation and technology grants are available in 2026?",
+  "shortAnswer": "Canadian AI and digital companies access collaborative R&D funding through Scale AI, NRC-IRAP, and refundable SR&ED tax credits. Note: Federal CDAP streams ($15K grant & 0% loan) are closed to new applicants; active SMEs finance commercial software via CSBFP ($150K intangibles) and BDC Technology Financing.",
+  "shortAnswerQuestion": "What AI and digital innovation grants are active in Canada in 2026?",
   "faq": [
     {
-      "question": "What is the application deadline for Canada Digital & AI Innovation Grants  | + Funding | Scale AI & CDAP in 2026?",
-      "answer": "Deadlines typically vary by specific program tier. However, for 2026, many initiatives operate on a rolling intake basis until funds are depleted. Check the official portal for specific cutoffs."
+      "question": "Is CDAP still open as part of Canada Digital & AI Innovation Grants?",
+      "answer": "No. Both federal CDAP streams closed to new applicants (Boost closed Feb 19, 2024). Active companies pair Scale AI, NRC-IRAP, and SR&ED for AI R&D with CSBFP ($150K intangibles) or BDC financing for commercial software deployment."
     },
     {
-      "question": "How much funding can I get through Canada Digital & AI Innovation Grants  | + Funding | Scale AI & CDAP?",
-      "answer": "Funding amounts range depending on business size and scope. Top awards can reach $850M."
+      "question": "How much funding can I get through active Canadian AI R&D programs?",
+      "answer": "Scale AI and NRC-IRAP support projects ranging from tens of thousands of dollars (IRAP) to multi-million-dollar collaborative supply chain deployments (Scale AI), alongside 35% CCPC SR&ED credits."
     },
     {
       "question": "Do I have to give up equity for this program?",
@@ -64,37 +64,37 @@ const post: BlogPost = {
       "iconName": "Cpu"
     },
     {
-      "label": "CDAP",
-      "value": "$15k",
-      "description": "Digital Boost",
-      "color": "text-green-600",
+      "label": "CDAP Status",
+      "value": "Closed",
+      "description": "Replaced by CSBFP & BDC",
+      "color": "text-amber-600",
       "iconName": "Laptop"
     },
     {
-      "label": "Loan",
-      "value": "$100k",
-      "description": "0% Interest",
+      "label": "CSBFP Loan",
+      "value": "$150K",
+      "description": "Software & Intangibles",
       "color": "text-purple-600",
       "iconName": "CreditCard"
     },
     {
       "label": "Cyber",
       "value": "Secure",
-      "description": "Funding",
+      "description": "R&D & Compliance",
       "color": "text-orange-600",
       "iconName": "Shield"
     }
   ],
   "expertTip": {
-    "title": "Use CDAP for Strategy",
-    "type": "success",
-    "content": "The Canada Digital Adoption Program (CDAP) pays for a consultant to write your digital plan. <strong>Use this plan</strong> to unlock the $100k interest-free BDC loan."
+    "title": "Use CSBFP & BDC Instead of Closed CDAP",
+    "type": "warning",
+    "content": "Both federal <strong>CDAP</strong> streams are closed to new applicants. Use <strong>CSBFP intangible financing</strong> (up to $150K) or <strong>BDC Technology Financing</strong> for commercial software rollouts, and <strong>IRAP / Scale AI / SR&amp;ED</strong> for AI R&amp;D."
   },
   "comparisonTable": {
-    "title": "Canada Digital & AI Innovation Grants  | + Funding | Scale AI & CDAP Funding Options Overview",
+    "title": "Canada Digital & AI Innovation Programs Overview",
     "programs": [
       {
-        "program": "Core Canada Digital & AI Innovation Grants  | + Funding | Scale AI & CDAP Grant",
+        "program": "Scale AI / NRC-IRAP / CSBFP Stack",
         "amount": "$850M",
         "equity": "Non-dilutive",
         "bestFor": "Eligible Applicants",

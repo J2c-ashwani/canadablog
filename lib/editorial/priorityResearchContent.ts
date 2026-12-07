@@ -748,19 +748,19 @@ const content: Record<string, EditorialSection[]> = {
   ],
   '/blog/canada-technology-adoption-grants-guide': [
     {
-      heading: 'CDAP digital plans unlock BDC interest-free financing',
-      summary: 'Under the Canada Digital Adoption Program, obtaining a certified digital plan is the mandatory gateway to secondary funding. Once your digital roadmap is approved, your business can access up to $100,000 in interest-free loans from BDC and wage subsidies to hire tech students.',
-      bullets: ['CDAP digital plan is required for interest-free loans', 'Access up to $100,000 in zero-interest BDC financing', 'Secure wage subsidies to hire students for implementation']
+      heading: 'CDAP grants closed; digital modernization shifts to CSBFP & BDC financing',
+      summary: 'Both streams of the federal Canada Digital Adoption Program (Boost Your Business Technology closed Feb 19, 2024; Grow Your Business Online is also closed) no longer accept new applications. Canadian SMEs now finance software, cloud, and cybersecurity upgrades using the Canada Small Business Financing Program ($150K intangibles cap) and BDC LIFT / Technology Financing.',
+      bullets: ['Both federal CDAP grant streams are closed to new applicants', 'Pre-approved CDAP Boost contract holders must finish claims/BDC steps inside contract windows', 'Active digital adoption financing flows via BDC LIFT, CSBFP intangibles, and provincial training grants']
     },
     {
-      heading: 'Reimbursement is strictly retrospective',
-      summary: 'A common pitfall is paying vendor invoices before receiving official program approval. The CDAP Grow Your Business Online stream operates on a strict reimbursement model. You must receive your approval email first, execute the digital purchases, and then submit receipts for reimbursement.',
-      bullets: ['Wait for approval email before spending', 'Submit clean receipts and quotes for validation', 'Reimbursements are processed within 30 days of submittal']
+      heading: 'Obtain written approval before committing vendor expenses',
+      summary: 'Active federal and provincial productivity programs require formal pre-approval before signing vendor agreements or paying invoices. Retroactive reimbursement applies only to specific tax credit mechanisms such as SR&ED.',
+      bullets: ['Confirm grant vs loan terms before signing vendor contracts', 'Separate commercial software purchases from experimental R&D logs', 'Retain detailed invoices and vendor quotes for audit compliance']
     },
     {
-      heading: 'Hardware is excluded from digital adoption grants',
-      summary: 'Digital transformation grants target intangible assets like software licenses, e-commerce hosting fees, SEO services, and custom developer hours. Physical items like laptops, smartphones, and point-of-sale registers are strictly ineligible under federal guidelines.',
-      bullets: ['Grants cover software, SEO, and developer services', 'Physical hardware like laptops and smartphones are excluded', 'Pre-existing subscriptions cannot be claimed retrospectively']
+      heading: 'Scope eligible software vs hardware assets accurately',
+      summary: 'Under CSBFP and BDC technology loans, businesses can finance commercial software licenses, cybersecurity upgrades, SaaS implementations, and specialized leasehold or capital equipment, whereas routine working capital typically requires separate credit lines.',
+      bullets: ['CSBFP covers up to $150,000 for intangible assets and commercial software', 'Standard term loans cover machinery, IT hardware, and physical equipment', 'Verify lender-specific equity and personal guarantee limits']
     }
   ],
   '/blog/irap-industrial-research-assistance-program-innovation': [
@@ -790,9 +790,9 @@ const content: Record<string, EditorialSection[]> = {
       bullets: ['Consortium model requires 2+ Canadian partners', 'Grants cover up to 50% of eligible labor and subcontracts', 'Proprietary AI development must be central to the project']
     },
     {
-      heading: 'CDAP Boost Your Business Technology matching loans',
-      summary: 'CDAP provides up to $15,000 to hire a certified digital advisor who drafts a digital adoption plan. Once approved, the business unlocks a $100,000 interest-free loan from BDC over 5 years plus a $7,300 youth wage subsidy.',
-      bullets: ['Get up to $15,000 for digital advisory roadmap', 'Unlock $100,000 interest-free loan from BDC over 5 years', 'Reimbursements are processed after advisor invoice validation']
+      heading: 'Active financing alternatives after CDAP closure',
+      summary: 'Both federal CDAP grant streams closed to new applicants (Boost Your Business Technology closed Feb 19, 2024; Grow Your Business Online is also closed). Only pre-approved agreement holders still inside active windows complete BDC 0% claims; new SMEs pursue BDC LIFT, BDC Technology Financing, CSBFP intangibles ($150K), and NRC-IRAP.',
+      bullets: ['CDAP closed to new applicants (Boost closed Feb 19, 2024)', 'BDC LIFT offers specialized digital/AI advisory and preferential financing', 'CSBFP covers up to $150,000 for commercial software and intangibles']
     }
   ],
   '/blog/canada-agri-food-technology-innovation-grants': [

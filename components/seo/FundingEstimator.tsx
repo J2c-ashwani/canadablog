@@ -52,7 +52,7 @@ export function FundingEstimator({ defaultRegion = 'on', defaultIndustry = 'tech
       max = 250000;
       matches.push('Sustainable CAP Cost-Shared', 'ACT Clean Technology Grant');
     } else {
-      matches.push('Canada Job Grant (Wage Subsidy)', 'Digital Adoption Program');
+      matches.push('Provincial Job Grant (Wage Subsidy)', 'CSBFP Software & Equipment Financing');
     }
 
     if (revenue === '$500K-$2M') {

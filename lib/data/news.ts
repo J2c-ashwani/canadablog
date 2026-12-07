@@ -39,7 +39,8 @@ export const newsDatabase: NewsArticle[] = [
     category: 'Allocations',
     relatedProgramId: 'alberta-innovation-grant',
     content: `
-      <p>Alberta Innovates has announced a significant update to its popular Innovation Voucher Program. Starting this fiscal quarter, the maximum contribution limit per voucher has been increased from $50,000 to $100,000. The change is designed to accommodate the rising cost of advanced prototype printing, cybersecurity validation, and clinical research facilities.</p>
+      <p><strong>Subsequent Program Status Notice:</strong> Following this May 28, 2026 release, Alberta Innovates halted new applications for its legacy Innovation Voucher and Micro-Voucher streams effective May 29, 2026 at 4:00 p.m. MDT, consolidating startup commercialization support into the active <strong>Alberta Innovates Venture Development Grant</strong> (up to $150,000).</p>
+      <p>Alberta Innovates had announced an update to its Innovation Voucher Program increasing the maximum contribution limit per voucher from $50,000 to $100,000 prior to its May 29, 2026 consolidation.</p>
       
       <h3>Leveraging the Voucher Scheme</h3>
       <p>Vouchers are paid directly to qualified service providers rather than as a reimbursement to the startup. This structure is highly beneficial for early-stage SaaS, hardware, and agritech companies who struggle with cash flow. The matching ratio remains at 75%, meaning a business must contribute 25% of the project budget in cash.</p>
@@ -75,10 +76,11 @@ export const newsDatabase: NewsArticle[] = [
     category: 'Allocations',
     relatedProgramId: 'usda-reap',
     content: `
-      <p>The USDA is allocating an additional $145 million in funding for the Rural Energy for America Program (REAP). These funds, distributed through regional offices, will help agricultural producers and rural small businesses install solar panels, wind turbines, biomass digestors, and high-efficiency HVAC equipment.</p>
+      <p><strong>Current Status Update (December 2026):</strong> <strong>USDA REAP grant applications are currently paused</strong> awaiting a future Notice of Funding Opportunity (NOFO). Following an October 2026 final rule, future REAP grant awards transition to a post-construction reimbursement model requiring 12 months of operating data and capped at up to 25% of eligible costs (down from 50%). <strong>USDA REAP Guaranteed Loans remain open year-round</strong> through approved lenders.</p>
+      <p>Earlier in 2026, USDA Rural Development allocated additional funds from prior cycles for agricultural producers and rural small businesses installing solar arrays, wind turbines, biomass systems, and high-efficiency HVAC upgrades.</p>
       
-      <h3>50% Cost-Shared Matching Rules</h3>
-      <p>Under the Inflation Reduction Act provisions, the REAP grant match remains at up to 50% of the total project cost. For projects requesting over $20,000, a professional energy audit is required to prove historical energy usage savings. Guaranteed loans can also be stacked to cover the remaining cash requirements.</p>
+      <h3>Current Cost-Share &amp; Loan Rules</h3>
+      <p>Under current USDA Rural Development rules, prospective applicants should distinguish between paused grant rounds (subject to the 25% post-construction ceiling once reopened) and continuously open REAP Guaranteed Loans covering up to 75% of total eligible project costs.</p>
       
       <h3>Who Qualifies?</h3>
       <p>To qualify for the program, the business must either be a farm deriving 50% or more of its gross income from agriculture, or a rural small business located in a designated zip code with a population under 50,000. Virtual operations or entities with metropolitan HQs are excluded from the scheme.</p>

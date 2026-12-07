@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProgramBySlug, getAllPrograms } from '@/lib/data/programs';
 import { resolveOfficialProgramUrl } from '@/lib/programs/officialPortalResolver';
+import { getCatalogCounts } from '@/lib/data/catalog-counts';
 import { ProgramClientWrapper } from './ProgramClientWrapper';
 
 type ProgramPageProps = {
@@ -75,7 +76,8 @@ export default async function ProgramPage({ params, searchParams }: ProgramPageP
     officialWebsite: resolveOfficialProgramUrl(program),
   };
 
+  const { combinedTrackedPrograms } = getCatalogCounts();
   return (
-    <ProgramClientWrapper program={safeProgram} initialSearch={resolvedSearch} />
+    <ProgramClientWrapper program={safeProgram} initialSearch={resolvedSearch} trackedProgramsCount={combinedTrackedPrograms} />
   );
 }

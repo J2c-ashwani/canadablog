@@ -4,8 +4,8 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 3,
   "slug": "alberta-government-business-grants",
-  "title": "Alberta Government Business Grants 2026 | Provincial Energy & Innovation Funding Programs Guide",
-  "excerpt": "Complete guide to Alberta government business grants and provincial funding programs. Access Alberta Innovates, ERA programs, diversification initiatives, and energy sector funding for Alberta businesses.",
+  "title": "Alberta Government Business Grants 2026 | Venture Development, ERA & Energy Programs",
+  "excerpt": "Complete guide to Alberta government business grants: Alberta Innovates Venture Development Grant (up to $150K, replacing closed legacy vouchers May 29, 2026), ERA programs, and energy transition funding.",
   "category": "USA News",
   "categoryColor": "bg-blue-100 text-blue-800",
   "author": "Ashwani K.",
@@ -39,7 +39,7 @@ const post: BlogPost = {
     "seoVersion": 1,
     "seoUpdatedAt": "2026-06-30"
   },
-  "shortAnswer": "To apply for Alberta Government Business Grants 2026, start by reviewing the eligibility criteria and preparing a project proposal. Complete guide to Alberta government business grants and provincial funding programs. Access Alberta Innovates, ERA programs, diversification initiatives, and energy sector funding for Alberta.",
+  "shortAnswer": "Effective May 29, 2026, Alberta Innovates consolidated its legacy Micro-Voucher ($10K) and Innovation Voucher ($100K) streams into the active Alberta Innovates Venture Development Grant (up to $150,000), which complements Emissions Reduction Alberta (ERA) funding, the Canada-Alberta Job Grant, and federal IRAP/SR&ED programs.",
   "shortAnswerQuestion": "How can my business apply for Alberta Government Business Grants 2026 in 2026?",
   "faq": [
     {
@@ -57,9 +57,9 @@ const post: BlogPost = {
   ],
   "metrics": [
     {
-      "label": "Voucher",
-      "value": "$15k - $100k",
-      "description": "Alberta Innovates",
+      "label": "Venture Dev Grant",
+      "value": "Up to $150K",
+      "description": "Alberta Innovates (Replaced Vouchers)",
       "color": "text-blue-600",
       "iconName": "Zap"
     },
@@ -86,9 +86,9 @@ const post: BlogPost = {
     }
   ],
   "expertTip": {
-    "title": "Alberta Innovates is your First Stop",
+    "title": "Venture Development Grant Replaces Legacy Vouchers",
     "type": "success",
-    "content": "For most Alberta tech startups, the <strong>Alberta Innovates Voucher Program</strong> is the entry point. It pays service providers directly to help you build or market your product."
+    "content": "Effective May 29, 2026, Alberta Innovates retired its standalone Innovation Voucher and Micro-Voucher intakes and consolidated commercialization funding into the active <strong>Alberta Innovates Venture Development Grant</strong> (up to $150,000)."
   },
   "comparisonTable": {
     "title": "Alberta Government Business Grants  | Provincial Energy & Innovation Funding Programs Guide Funding Options Overview",

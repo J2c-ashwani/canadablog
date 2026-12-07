@@ -23,7 +23,7 @@ const post: BlogPost = {
     {
       "title": "Programs",
       "href": "/blog/canada-digital-ai-innovation-grants",
-      "description": "Complete guide to Canadian digital and AI innovation grants. Access $850M+ funding through Scale AI, CDAP, AI research i..."
+      "description": "Complete guide to Canadian digital and AI innovation grants. Access Scale AI, NRC-IRAP, SR&ED & post-CDAP financing..."
     },
     {
       "title": "Stack with SR&ED",

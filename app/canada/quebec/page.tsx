@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -265,7 +266,7 @@ export default function QuebecGrantsPage() {
                     </div>
 
                     {/* Grant Comparison Table */}
-                    <div className="mb-12">
+                    <div id="programs" className="mb-12 scroll-mt-28">
                         <GrantComparisonTable
                             grants={quebecGrants}
                             title="Quebec Business Grants Comparison"
@@ -359,28 +360,17 @@ export default function QuebecGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">Investissement Québec — The Engine of Quebec&apos;s Business Funding</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">Investissement Québec (IQ) is the province&apos;s primary economic development corporation, offering loans, loan guarantees, tax credits, and equity investments to Quebec businesses. Unlike most provincial agencies that primarily offer grants, IQ primarily provides financing tools — but these tools are often at subsidized rates with interest-free periods, making them economically equivalent to grants for growing businesses. IQ also administers several direct grant programs through the Quebec Ministry of Economy.</p>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm border-collapse">
-                                        <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Type</th></tr></thead>
-                                        <tbody>
-                                            {[
-                                                ["ESSOR Program", "$100K–$5M", "Strategic investment projects in manufacturing, processing, tourism — Quebec businesses creating/maintaining significant jobs", "Non-repayable contribution or loan supplement; competitive"],
-                                                ["Créativité Québec", "$100K–$5M", "Innovative Quebec companies purchasing new technologies or developing new products with commercialization potential", "Subordinated loan (favorable terms); often partially forgiven"],
-                                                ["PME en action", "$10K–$50K", "Quebec SMEs undertaking productivity improvement, digital transformation, or process optimization projects", "Non-repayable grant; multiple intake windows annually"],
-                                                ["Export assistance programs", "$5K–$50K", "Quebec exporters developing international market strategies, attending trade shows, or seeking market studies", "Non-repayable contribution; Ministry of Economy administration"],
-                                                ["Technoclimat", "$50K–$3M", "Quebec companies developing or deploying innovative energy efficiency and GHG reduction technologies", "Non-repayable; Transition Énergétique Québec administration"],
-                                                ["Quebec R&D Tax Credits (CDAE)", "14–30% of R&D", "Quebec companies doing eligible R&D — additional provincial credit stacked on federal SR&ED at 14% base (30% for specific fields)", "Refundable tax credit; annual filing via provincial return"],
-                                            ].map(([p, a, b, t], i) => (
-                                                <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                                                    <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                                                    <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                                                    <td className="p-3 text-gray-600 text-xs">{b}</td>
-                                                    <td className="p-3 text-gray-500 text-xs">{t}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ProvincialProgramsTable
+                                    headers={["Program", "Amount", "Best For", "Type"]}
+                                    rows={[
+                                        ["ESSOR Program", "$100K–$5M", "Strategic investment projects in manufacturing, processing, tourism — Quebec businesses creating/maintaining significant jobs", "Non-repayable contribution or loan supplement; competitive"],
+                                        ["Créativité Québec", "$100K–$5M", "Innovative Quebec companies purchasing new technologies or developing new products with commercialization potential", "Subordinated loan (favorable terms); often partially forgiven"],
+                                        ["PME en action", "$10K–$50K", "Quebec SMEs undertaking productivity improvement, digital transformation, or process optimization projects", "Non-repayable grant; multiple intake windows annually"],
+                                        ["Export assistance programs", "$5K–$50K", "Quebec exporters developing international market strategies, attending trade shows, or seeking market studies", "Non-repayable contribution; Ministry of Economy administration"],
+                                        ["Technoclimat", "$50K–$3M", "Quebec companies developing or deploying innovative energy efficiency and GHG reduction technologies", "Non-repayable; Transition Énergétique Québec administration"],
+                                        ["Quebec R&D Tax Credits (CDAE)", "14–30% of R&D", "Quebec companies doing eligible R&D — additional provincial credit stacked on federal SR&ED at 14% base (30% for specific fields)", "Refundable tax credit; annual filing via provincial return"],
+                                    ]}
+                                />
                             </CardContent>
                         </Card>
 
@@ -414,7 +404,7 @@ export default function QuebecGrantsPage() {
                                         { prog: "NRC-IRAP", val: "Up to $50K+", note: "Industrial R&D support; IRAP advisors in Montreal, Quebec City, Sherbrooke, and throughout Quebec" },
                                         { prog: "SR&ED + CDAE", val: "Up to 65%", note: "Combined federal/provincial R&D credit — Quebec&apos;s most powerful business support tool" },
                                         { prog: "CanExport SMEs", val: "Up to $50K", note: "Federal export development grants — Quebec exporters are strong CanExport users (bilingual international business)" },
-                                        { prog: "CDAP", val: "$15K", note: "Canada Digital Adoption Program for Quebec SMEs — applications available in French" },
+                                        { prog: "CSBFP & PME en action", val: "$10K–$150K", note: "Active digital/productivity modernization paths after federal CDAP closed to new applicants" },
                                         { prog: "BDC Quebec", val: "Flexible", note: "BDC has specific Quebec-focused financing, with multiple offices and French-language service throughout the province" },
                                     ].map(({ prog, val, note }) => (
                                         <div key={prog} className="bg-gray-50 rounded p-3 border border-gray-200">

@@ -136,7 +136,7 @@ export default function RelatedPosts({ currentPost, maxPosts = 3 }: RelatedPosts
                       <div className="flex items-center gap-3">
                         <div className="flex items-center">
                           <Calendar className="w-3 h-3 mr-1" />
-                          {new Date(post.date).toLocaleDateString()}
+                          {new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
                         </div>
                         <div className="flex items-center">
                           <Clock className="w-3 h-3 mr-1" />

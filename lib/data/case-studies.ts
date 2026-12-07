@@ -56,12 +56,12 @@ export const caseStudiesDatabase: CaseStudyDetails[] = [
     region: 'British Columbia',
     country: 'Canada',
     totalFundingMatch: '$75,000',
-    programsStacked: ['Mitacs Accelerate', 'NRC IRAP Youth Employment Program', 'CDAP Boost Your Business Technology'],
+    programsStacked: ['Mitacs Accelerate', 'NRC IRAP Youth Employment Program', 'CSBFP Intangible Financing'],
     challenge: 'A 9-person Vancouver SaaS startup building AI-powered workforce scheduling software needed to hire two intermediate machine learning engineers but was burning too fast to compete with enterprise salary offers. Standard bank financing required 2 years of revenue history they did not have.',
-    strategy: 'The CEO structured a co-funded hiring strategy using academic internship matching and federal youth employment subsidies to offset the first 12 months of engineering salary — buying enough runway to complete their Series Seed milestone.',
-    solution: 'Mitacs Accelerate paired the company with a UBC Computer Science PhD intern for 12 months, with Mitacs contributing $30,000 (50% of the stipend). The IRAP Youth Employment Program subsidized 50% of a second hire salary for 6 months ($30,000). CDAP added $15,000 in digital transformation support for cloud infrastructure tooling. Combined: $75,000 in non-dilutive salary and tech support, extending runway by 8 months.',
+    strategy: 'The CEO structured a co-funded hiring strategy using academic internship matching and federal youth employment subsidies to offset the first 12 months of engineering salary — pairing non-dilutive payroll offsets with CSBFP intangible financing for cloud software licensing.',
+    solution: 'Mitacs Accelerate paired the company with a UBC Computer Science PhD intern for 12 months, with Mitacs contributing $30,000 (50% of the stipend). The IRAP Youth Employment Program subsidized 50% of a second hire salary for 6 months ($30,000). CSBFP intangible financing added $15,000 in working capital for cloud infrastructure setup. Combined: $75,000 in non-dilutive salary offsets and backed software financing, extending runway by 8 months.',
     timeline: '3 months from academic partnership setup to first payroll subsidy received.',
-    disclaimer: 'This is an illustrative funding analysis modeling standard Mitacs Accelerate contribution rules, IRAP YEP salary subsidy parameters, and CDAP Boost eligibility for BC technology companies. Outcomes vary based on project scope and academic availability.',
+    disclaimer: 'This is an illustrative funding analysis modeling standard Mitacs Accelerate contribution rules, IRAP YEP salary subsidy parameters, and CSBFP intangible financing criteria for BC technology companies. Outcomes vary based on project scope and academic availability.',
     metrics: [
       { label: 'Salary Subsidized', value: '$75,000', description: 'Non-dilutive engineering support' },
       { label: 'Runway Extended', value: '+8 Months', description: 'Without additional equity dilution' },
@@ -122,15 +122,15 @@ export const caseStudiesDatabase: CaseStudyDetails[] = [
     region: 'Ontario',
     country: 'Canada',
     totalFundingMatch: '$62,000',
-    programsStacked: ['Women Entrepreneurship Strategy (WES) Loans', 'BDC Women in Technology Financing', 'Canada Digital Adoption Program (CDAP)'],
+    programsStacked: ['Women Entrepreneurship Strategy (WES) Loans', 'BDC Women in Technology Financing', 'Canada-Ontario Job Grant (COJG)'],
     challenge: 'A women-owned 7-person management consulting firm in Ottawa, specializing in federal procurement advisory, had grown revenue 38% year-over-year but was repeatedly declined for traditional bank credit lines due to having no physical asset collateral. They needed $55,000 to hire a senior proposal writer and implement a CRM platform to compete for larger government contracts.',
-    strategy: 'The firm qualified for multiple women-entrepreneur-specific funding streams — both loan-based and non-repayable — that are inaccessible through conventional bank channels. The strategy stacked a non-repayable CDAP digital adoption grant with subsidized WES financing to avoid full commercial interest rates on the entire capital need.',
-    solution: 'A WES ecosystem loan through a regional CFDC provided $35,000 in below-market-rate financing for the senior hire salary bridge. BDC Women in Technology program provided $10,000 in advisory credits and $15,000 in CRM implementation financing. CDAP Grow Your Business Online added $2,400 as a non-repayable digital adoption grant. Total capital accessed: $62,400, with $17,400 being non-repayable and the balance at subsidized rates averaging 4.2%.',
+    strategy: 'The firm qualified for multiple women-entrepreneur-specific funding streams — combining below-market WES ecosystem lending with BDC technology financing and provincial workforce training offsets rather than taking high-cost commercial credit.',
+    solution: 'A WES ecosystem loan through a regional CFDC provided $35,000 in below-market-rate financing for the senior hire salary bridge. BDC Women in Technology financing provided $20,000 in CRM and workflow implementation financing, while an employer training grant offset $7,000 in CRM systems upskilling costs. Total capital accessed: $62,000 across subsidized lending and training reimbursements.',
     timeline: '7 weeks from initial WES application submission to first financing disbursement.',
-    disclaimer: 'This is an illustrative funding analysis modeling standard WES CFDC loan parameters, BDC Women in Technology financing eligibility, and CDAP stream criteria for women-owned service businesses in Ontario.',
+    disclaimer: 'This is an illustrative funding analysis modeling standard WES CFDC loan parameters, BDC financing eligibility, and provincial employer training grant criteria for women-owned service businesses in Ontario.',
     metrics: [
-      { label: 'Capital Accessed', value: '$62,000', description: 'Loans + non-repayable grants' },
-      { label: 'Non-Repayable Portion', value: '$17,400', description: 'CDAP + BDC advisory credits' },
+      { label: 'Capital Accessed', value: '$62,000', description: 'Subsidized loans + training grants' },
+      { label: 'Training Reimbursed', value: '$7,000', description: 'Provincial upskilling offset' },
       { label: 'Average Rate', value: '4.2%', description: 'vs 8-12% commercial alternatives' }
     ]
   }

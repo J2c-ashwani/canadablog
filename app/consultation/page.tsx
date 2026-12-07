@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import ConsultationClient from "./ConsultationClient"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 
 export const metadata: Metadata = {
   title: "1-on-1 Business Funding Strategy Consultation | FSI Digital",
@@ -10,5 +11,6 @@ export const metadata: Metadata = {
 }
 
 export default function ConsultationPage() {
-  return <ConsultationClient />
+  const { combinedTrackedPrograms } = getCatalogCounts();
+  return <ConsultationClient trackedProgramsCount={combinedTrackedPrograms} />
 }

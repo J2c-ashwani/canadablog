@@ -1,4 +1,8 @@
 import type { Metadata } from "next"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
+import { programsDatabase } from "@/lib/data/programs"
+import { grantsDatabase } from "@/lib/grants-data"
+import { stateDetails } from "@/lib/data/stateDetails"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 import { Card, CardContent } from "@/components/ui/card"
@@ -73,24 +77,29 @@ const US_SOURCES = [
   },
 ]
 
+const counts = getCatalogCounts()
+const canadaGrantsCount = grantsDatabase.filter((g) => g.country === "Canada").length
+const usaGrantsCount = grantsDatabase.filter((g) => g.country === "USA").length
+const canadaProgramsTotal = programsDatabase.filter((p) => p.country === "Canada").length
+const canadaProgramsOpen = programsDatabase.filter((p) => p.country === "Canada" && p.status === "Open").length
+const usaProgramsTotal = programsDatabase.filter((p) => p.country === "USA").length
+const usaProgramsOpen = programsDatabase.filter((p) => p.country === "USA" && p.status === "Open").length
+const stateDirectoriesCount = Object.keys(stateDetails).length
+
 const STATS_BY_REGION = [
-  { region: "Federal (Canada)", count: 242 },
-  { region: "Ontario", count: 185 },
-  { region: "British Columbia", count: 142 },
-  { region: "Alberta", count: 96 },
-  { region: "Quebec", count: 112 },
-  { region: "Prairies (SK/MB)", count: 65 },
-  { region: "Atlantic Canada", count: 54 },
-  { region: "US Federal / SBIR", count: 120 },
+  { region: "Canada Federal & Flagship", count: canadaGrantsCount + canadaProgramsTotal },
+  { region: "USA Federal & Flagship", count: usaGrantsCount + usaProgramsTotal },
+  { region: `US State Listings (${stateDirectoriesCount} States)`, count: counts.stateProgramsTotal },
+  { region: "Combined Tracked Entries", count: counts.combinedTrackedPrograms },
 ]
 
 const CATEGORY_VERIFICATION = [
-  { category: "Scientific Research & Experimental Development (SR&ED)", count: "1 (Federal)", lastVerified: "June 12, 2026" },
-  { category: "Industrial Research Assistance Program (IRAP)", count: "4 streams", lastVerified: "June 15, 2026" },
-  { category: "Canada Digital Adoption Program (CDAP)", count: "2 streams", lastVerified: "June 10, 2026" },
-  { category: "CanExport SMEs & Exports", count: "3 streams", lastVerified: "June 14, 2026" },
-  { category: "Hiring & Wage Subsidies", count: "48 programs", lastVerified: "June 16, 2026" },
-  { category: "Provincial & Regional Growth Grants", count: "758 programs", lastVerified: "June 18, 2026" },
+  { category: "Canada Core Flagship Streams (SR&ED, IRAP, CSBFP, BDC, etc.)", count: `${canadaProgramsOpen} Open / ${canadaProgramsTotal} Tracked`, lastVerified: "June 2026" },
+  { category: "Canada Digital Adoption Program (CDAP)", count: "Closed (2 legacy streams)", lastVerified: "Closed Feb 19, 2024" },
+  { category: "Alberta Innovates Commercialization (Venture Development)", count: "1 Consolidated Stream (Replaces Vouchers)", lastVerified: "Consolidated May 29, 2026" },
+  { category: "USA Federal Flagship Streams (SBIR/STTR, SBA, DOE, etc.)", count: `${usaProgramsOpen} Open / ${usaProgramsTotal} Tracked`, lastVerified: "June 2026" },
+  { category: "USDA REAP Energy Program", count: "Grants Paused / Loans Open", lastVerified: "Oct 2026 Final Rule" },
+  { category: "US State & Regional Directory", count: `${counts.stateProgramsTotal} programs across ${stateDirectoriesCount} states`, lastVerified: "June 2026" },
 ]
 
 export default function DataSourcesPage() {
@@ -136,7 +145,7 @@ export default function DataSourcesPage() {
               {/* Database Statistics */}
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                  <BarChart3 className="w-6 h-6 text-emerald-600 shrink-0" /> Active Database Counts (By Region)
+                  <BarChart3 className="w-6 h-6 text-emerald-600 shrink-0" /> Tracked Database Counts (Calculated Live)
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {STATS_BY_REGION.map((stat, idx) => (

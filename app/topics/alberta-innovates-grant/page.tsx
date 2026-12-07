@@ -5,8 +5,8 @@ import type { Metadata } from "next"
 import { CheckCircle, ArrowRight, Calculator, Sparkles, Download, AlertCircle, Clock, DollarSign, Users, FileText } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Alberta Innovates Grant Guide 2026 | FSI Digital",
-  description: "Learn how to qualify for Alberta Innovates funding. Explore the 2026 guide to micro-vouchers, voucher programs, eligibility, and application steps.",
+  title: "Alberta Innovates Grant Guide 2026: Venture Development Grant & Closed Vouchers | FSI Digital",
+  description: "Alberta Innovates closed its legacy Micro-Voucher and Innovation Voucher streams on May 29, 2026 and launched the consolidated Venture Development Grant (up to $150K). Check eligibility here.",
   alternates: {
     canonical: "https://www.fsidigital.ca/topics/alberta-innovates-grant",
   },
@@ -121,7 +121,7 @@ export default function AlbertaInnovatesGrantPage() {
             "name": "How long does the voucher approval process take?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Intake is open year-round. Decisions typically take between 4 to 8 weeks after a completed proposal is submitted in the portal."
+              "text": "The legacy Alberta Innovates Micro-Voucher and Voucher intakes closed to new applications on May 29, 2026 and were consolidated into the Venture Development Grant (up to $150,000). Check active Venture Development intake timelines at albertainnovates.ca."
             }
           }
         ]
@@ -149,14 +149,14 @@ export default function AlbertaInnovatesGrantPage() {
               Alberta Innovates Grants: Scale Your Technology
             </h1>
             <p className="text-lg sm:text-xl text-slate-300 mb-8 leading-relaxed">
-              Accelerate your growth in Alberta. Access provincial vouchers up to $100,000, industry partner networks, and major federal programs. Read the definitive 2026 eligibility guide.
+              Program update: effective May 29, 2026, Alberta Innovates closed its legacy Micro-Voucher ($10K), Voucher ($100K), and Digital Traction streams and consolidated commercialization funding into the <strong>Venture Development Grant</strong> (up to $150,000).
             </p>
             <div className="flex flex-wrap gap-4">
               <Link
                 href="#alberta-grants"
                 className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md inline-flex items-center gap-2 hover:scale-[1.02]"
               >
-                Compare Voucher Streams <ArrowRight className="w-4 h-4" />
+                Compare Active &amp; Retired Streams <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/calculator"
@@ -199,7 +199,10 @@ export default function AlbertaInnovatesGrantPage() {
           <div className="grid lg:grid-cols-12 gap-12">
             
             {/* Detailed Content */}
-            <article className="lg:col-span-8 space-y-12">
+            <article className="min-w-0 lg:col-span-8 space-y-12">
+              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+                <strong>May 29, 2026 Program Consolidation:</strong> Alberta Innovates halted new applications for six legacy startup programs—including Micro-Voucher ($10K), Innovation Voucher ($100K), and Digital Traction—and consolidated support into the <strong>Venture Development Grant</strong> (up to $150,000). Previously signed agreements continue under their original terms.
+              </div>
               
               <section className="prose prose-slate max-w-none">
                 <p className="text-lg leading-relaxed text-slate-700">
@@ -212,28 +215,39 @@ export default function AlbertaInnovatesGrantPage() {
 
               {/* Programs */}
               <section id="alberta-grants" className="space-y-6">
-                <h2 className="text-3xl font-extrabold text-slate-950 tracking-tight">Alberta Innovates Voucher Streams</h2>
+                <h2 className="text-3xl font-extrabold text-slate-950 tracking-tight">Alberta Innovates Consolidated &amp; Legacy Streams</h2>
                 
                 <div className="space-y-6">
+                  {/* Active Replacement */}
+                  <div className="bg-white border-2 border-emerald-200 rounded-2xl p-6 hover:shadow-md transition-shadow space-y-3">
+                    <div className="flex justify-between items-start gap-4">
+                      <h3 className="font-bold text-slate-950 text-lg">Venture Development Grant (Active Replacement)</h3>
+                      <span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-bold shrink-0">Up to $150,000</span>
+                    </div>
+                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                      Introduced following the May 2026 consolidation, combining early commercialization, validation, and product demonstration funding into a single stream on albertainnovates.ca.
+                    </p>
+                  </div>
+
                   {/* Micro-Voucher */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-md transition-shadow space-y-3">
                     <div className="flex justify-between items-start gap-4">
-                      <h3 className="font-bold text-slate-950 text-lg">Micro-Voucher Program</h3>
-                      <span className="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0">Up to $10,000</span>
+                      <h3 className="font-bold text-slate-950 text-lg">Micro-Voucher Program (Closed May 29, 2026)</h3>
+                      <span className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 text-xs font-bold shrink-0">Legacy (Up to $10,000)</span>
                     </div>
                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                      Designed to support early-stage business validation and market research. Funding is used to contract registered service providers to perform market opportunity studies, regulatory path analyses, or basic feasibility testing.
+                      Formerly supported early-stage market research and feasibility studies with external service providers. Closed to new applicants on May 29, 2026 and folded into the Venture Development Grant.
                     </p>
                   </div>
 
                   {/* Voucher */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-md transition-shadow space-y-3">
                     <div className="flex justify-between items-start gap-4">
-                      <h3 className="font-bold text-slate-950 text-lg">Voucher Program</h3>
-                      <span className="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0">Up to $100,000</span>
+                      <h3 className="font-bold text-slate-950 text-lg">Voucher Program (Closed May 29, 2026)</h3>
+                      <span className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 text-xs font-bold shrink-0">Legacy (Up to $100,000)</span>
                     </div>
                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                      Supports advanced technology development, prototype fabrication, custom engineering, and validation testing. The program covers 75% of eligible project costs up to $100,000, with the applicant contributing the remaining 25% balance as cash.
+                      Formerly covered 75% of eligible external R&amp;D and prototype testing costs up to $100,000. Halted for new applicants on May 29, 2026 and replaced by the Venture Development Grant.
                     </p>
                   </div>
                 </div>
@@ -295,7 +309,7 @@ export default function AlbertaInnovatesGrantPage() {
                   <div className="bg-white border border-slate-200 rounded-2xl p-6">
                     <h3 className="font-bold text-slate-950 mb-2">How long does the voucher approval process take?</h3>
                     <p className="text-slate-600 text-sm leading-relaxed">
-                      Intake is open year-round. Decisions typically take between 4 to 8 weeks after a completed proposal is submitted in the portal.
+                      Alberta Innovates halted new Micro-Voucher and Voucher applications on May 29, 2026 and consolidated support into the Venture Development Grant (up to $150,000). Check active Venture Development timelines directly on albertainnovates.ca.
                     </p>
                   </div>
                 </div>
@@ -349,7 +363,7 @@ export default function AlbertaInnovatesGrantPage() {
                 {/* CTA 2: AI Finder */}
                 <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                   <Sparkles className="w-8 h-8 text-indigo-600 mb-4" />
-                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match 1,200+ grants</h3>
+                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match Active Regional Grants</h3>
                   <p className="text-slate-500 text-xs leading-relaxed mb-6">
                     Connect with our proprietary AI Funding Finder. Match your business coordinates to active regional, provincial, and national grant programs in seconds.
                   </p>

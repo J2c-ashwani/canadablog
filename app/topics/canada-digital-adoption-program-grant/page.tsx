@@ -5,8 +5,8 @@ import type { Metadata } from "next"
 import { CheckCircle, ArrowRight, Calculator, Sparkles, Download, AlertCircle, Clock, DollarSign, Users, FileText } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Canada Digital Adoption Program (CDAP) Grant Guide 2026 | FSI Digital",
-  description: "Learn how to qualify for the Canada Digital Adoption Program (CDAP). Read our expert guide to CDAP Grow Your Business Online and Boost Your Tech grants.",
+  title: "Canada Digital Adoption Program (CDAP) Closure & Alternatives Guide | FSI Digital",
+  description: "CDAP status update: both Boost Your Business Technology (closed Feb 19, 2024) and Grow Your Business Online are closed to new applicants. Compare active BDC LIFT, CSBFP, and IRAP alternatives.",
   alternates: {
     canonical: "https://www.fsidigital.ca/topics/canada-digital-adoption-program-grant",
   },
@@ -89,7 +89,7 @@ export default function CdapGrantsPage() {
             "name": "Is CDAP still open for applications in 2026?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, while funding allocations have evolved, CDAP program structures, BDC loan pipelines, and regional delivery matching remain active for qualified Canadian SMEs looking to digitize their operations."
+              "text": "No. Both CDAP streams—Boost Your Business Technology ($15,000 grant, closed February 19, 2024) and Grow Your Business Online ($2,400 micro-grant)—are closed to new applicants. Only previously approved agreement holders within active deadlines may complete claims or BDC loan steps; new SMEs should explore BDC LIFT, BDC Technology Financing, CSBFP, or NRC-IRAP."
             }
           }
         ]
@@ -110,21 +110,21 @@ export default function CdapGrantsPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(139,92,246,0.1),transparent)]" />
         <div className="container mx-auto px-4 max-w-6xl relative z-10">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-violet-500/10 border border-violet-400/20 text-violet-300 mb-6 uppercase tracking-wider">
-              Federal Digital Transformation Funding
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-500/20 border border-red-400/30 text-red-200 mb-6 uppercase tracking-wider">
+              Program Status: Closed to New Applications
             </span>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-              Canada Digital Adoption Program (CDAP) Grant
+              Canada Digital Adoption Program (CDAP): Status &amp; Alternatives
             </h1>
             <p className="text-lg sm:text-xl text-slate-300 mb-8 leading-relaxed">
-              Accelerate your digital growth. Access up to $15,000 in advisor grants, 0% interest BDC loans up to $100,000, and youth wage subsidies to modernize your business technology infrastructure.
+              Official status update: both federal CDAP grant streams—Boost Your Business Technology (closed Feb 19, 2024) and Grow Your Business Online—are closed to new applicants. Review existing contract rules and active alternatives including BDC LIFT, CSBFP, and IRAP.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link
                 href="#cdap-streams"
                 className="bg-violet-600 hover:bg-violet-500 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md shadow-violet-900/30 inline-flex items-center gap-2 hover:scale-[1.02]"
               >
-                Compare CDAP Streams <ArrowRight className="w-4 h-4" />
+                Review Stream Status &amp; Alternatives <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/calculator"
@@ -167,7 +167,10 @@ export default function CdapGrantsPage() {
           <div className="grid lg:grid-cols-12 gap-12">
             
             {/* Detailed Content */}
-            <article className="lg:col-span-8 space-y-12">
+            <article className="min-w-0 lg:col-span-8 space-y-12">
+              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+                <strong>Official Closure Disclosure:</strong> Both CDAP streams (<strong>Boost Your Business Technology</strong>, closed Feb 19, 2024; and <strong>Grow Your Business Online</strong>) are closed to new applications per ISED &amp; BDC. Pre-approved agreement holders still within contractual deadlines must verify claims directly via the official CDAP/BDC portals; new businesses should pursue active financing such as BDC LIFT, CSBFP intangibles ($150K), or provincial programs.
+              </div>
               
               <section className="prose prose-slate max-w-none">
                 <p className="text-lg leading-relaxed text-slate-700">
@@ -305,7 +308,7 @@ export default function CdapGrantsPage() {
                   <div className="bg-white border border-slate-200 rounded-2xl p-6">
                     <h3 className="font-bold text-slate-950 mb-2">Is CDAP still open for applications in 2026?</h3>
                     <p className="text-slate-600 text-sm leading-relaxed">
-                      Yes, while funding allocations have evolved, CDAP program structures, BDC loan pipelines, and regional delivery matching remain active for qualified Canadian SMEs looking to digitize their operations.
+                      No. Both CDAP streams—Boost Your Business Technology (closed February 19, 2024) and Grow Your Business Online—are closed to new applicants. Pre-approved participants within active contract windows should verify claim deadlines with BDC/ISED, while new applicants can explore BDC LIFT, BDC technology financing, CSBFP, or NRC-IRAP.
                     </p>
                   </div>
                 </div>
@@ -354,7 +357,7 @@ export default function CdapGrantsPage() {
                 {/* CTA 2: AI Finder */}
                 <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                   <Sparkles className="w-8 h-8 text-violet-600 mb-4" />
-                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match 1,200+ grants</h3>
+                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match Active Grants &amp; Alternatives</h3>
                   <p className="text-slate-500 text-xs leading-relaxed mb-6">
                     Connect with our proprietary AI Funding Finder. Match your business coordinates to active regional, provincial, and national grant programs in seconds.
                   </p>

@@ -268,7 +268,7 @@ export default async function ProvinceGrantHubPage({ params }: ProvincePageProps
                       </a>
                       <Link href="/grants" className="block p-3 rounded-lg bg-indigo-900/50 hover:bg-indigo-900 border border-indigo-800 transition-colors">
                         <span className="block text-xs font-bold">🗂️ Federal Grant Database →</span>
-                        <span className="block text-[10px] text-indigo-200 mt-0.5">Browse 500+ national incentives</span>
+                        <span className="block text-[10px] text-indigo-200 mt-0.5">Explore federal &amp; state funding directory</span>
                       </Link>
                     </div>
                   </div>

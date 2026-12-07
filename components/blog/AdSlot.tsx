@@ -75,20 +75,43 @@ export default function AdSlot({
 
   useEffect(() => {
     if (adPushed.current || !publisherId || !finalAdSlot || isPlaceholder) return;
-    try {
-      // @ts-ignore
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      adPushed.current = true;
-      window.gtag?.('event', 'adsense_slot_requested', {
-        ad_slot: finalAdSlot,
-        ad_format: adFormat,
-        page_path: window.location.pathname,
-        non_interaction: true,
-        send_to: measurementId,
-      });
-    } catch (err) {
-      console.log('AdSense error:', err);
-    }
+
+    const tryPushAd = () => {
+      if (adPushed.current) return true;
+      const el = containerRef.current;
+      // Avoid AdSense TagError: No slot size for availableWidth=0 when wrapped inside hidden/collapsed containers (e.g. hidden lg:block on mobile)
+      if (!el || el.offsetParent === null || el.getBoundingClientRect().width < 50) {
+        return false;
+      }
+      try {
+        // @ts-ignore
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        adPushed.current = true;
+        window.gtag?.('event', 'adsense_slot_requested', {
+          ad_slot: finalAdSlot,
+          ad_format: adFormat,
+          page_path: window.location.pathname,
+          non_interaction: true,
+          send_to: measurementId,
+        });
+        return true;
+      } catch (err) {
+        console.log('AdSense error:', err);
+        return true;
+      }
+    };
+
+    if (tryPushAd()) return;
+
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (tryPushAd()) {
+        observer.disconnect();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [publisherId, finalAdSlot, isPlaceholder, adFormat, measurementId]);
 
   useEffect(() => {

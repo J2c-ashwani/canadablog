@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -215,7 +216,7 @@ export default function OntarioGrantsPage() {
             <div className="mt-8 mb-4 text-left">
               <ShortAnswerBox
                 question="What government grants are available for Ontario businesses in 2026?"
-                content="Ontario businesses can access Starter Company Plus ($5,000–$10,000 non-repayable for early-stage companies), the Ontario Vehicle Innovation Network (OVIN, up to $250K for automotive and EV SMEs), NOHFC Northern Ontario grants (up to $1M), the Ontario Made Manufacturing Investment Tax Credit (10% of eligible capital), and federal programs stacked on top: IRAP, SR&ED, and CDAP. Ontario-based tech and manufacturing companies are among the best-funded businesses in Canada."
+                content="Ontario businesses can access Starter Company Plus ($5,000–$10,000 non-repayable for early-stage companies), the Ontario Vehicle Innovation Network (OVIN, up to $250K for automotive and EV SMEs), NOHFC Northern Ontario grants (up to $1M), the Ontario Made Manufacturing Investment Tax Credit (10% of eligible capital), and federal programs stacked on top: IRAP, SR&ED, CSBFP, and BDC LIFT (note: federal CDAP grants closed to new applicants)."
               />
             </div>
             <div className="flex justify-center mb-4">
@@ -287,7 +288,7 @@ export default function OntarioGrantsPage() {
           </div>
 
           {/* Grant Comparison Table */}
-          <div className="mb-12">
+          <div id="programs" className="mb-12 scroll-mt-28">
             <GrantComparisonTable
               grants={ontarioGrants}
               title="Ontario Business Grants Comparison"
@@ -381,28 +382,17 @@ export default function OntarioGrantsPage() {
               <CardHeader><CardTitle className="text-xl">Ontario&apos;s Innovation Funding Ecosystem — OCE, MEDJCT, and Ontario Tech</CardTitle></CardHeader>
               <CardContent className="text-gray-700 space-y-4">
                 <p className="leading-relaxed">Ontario is Canada&apos;s largest economy and offers the country&apos;s most diverse business grant ecosystem. The province funds innovation through Ontario Centres of Excellence (OCE), the Ontario Innovation Tax Credit (OITC), the Ontario Together Fund, and dozens of sector-specific programs administered through the Ministry of Economic Development, Job Creation and Trade (MEDJCT). Ontario&apos;s size means more programs, but also more competition — strong applications are critical.</p>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse">
-                    <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Type</th></tr></thead>
-                    <tbody>
-                      {[
-                        ["Ontario Together Fund", "$250K–$2.5M", "Ontario manufacturers and businesses strengthening supply chains and adapting to economic challenges", "Non-repayable grant; competitive"],
-                        ["Ontario Innovation Tax Credit (OITC)", "$10K–$500K", "Ontario CCPCs doing SR&ED — adds 10% provincial refundable tax credit on top of federal 15–35%", "Refundable tax credit; filed with SR&ED"],
-                        ["Ontario Scale-Up Vouchers", "$10K–$25K", "High-growth Ontario tech startups accessing specialized advisory services for scaling", "Non-repayable vouchers; quarterly intake"],
-                        ["Ontario Centres of Excellence (OCE)", "$50K–$500K", "Ontario tech companies doing collaborative R&D with universities; commercialization focus", "Non-repayable + industry match required"],
-                        ["Invest Ontario Fund", "$500K–$10M+", "Large-scale capital investments by companies creating significant Ontario jobs", "Negotiated contributions; major employers only"],
-                        ["Ontario Jobs Training Tax Credit", "Up to $2,000/person", "Ontario individuals + employers training workers in eligible skills — supports employer-sponsored training", "Refundable tax credit; annual filing"],
-                      ].map(([p, a, b, t], i) => (
-                        <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                          <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                          <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                          <td className="p-3 text-gray-600 text-xs">{b}</td>
-                          <td className="p-3 text-gray-500 text-xs">{t}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <ProvincialProgramsTable
+                  headers={["Program", "Amount", "Best For", "Type"]}
+                  rows={[
+                    ["Ontario Together Fund", "$250K–$2.5M", "Ontario manufacturers and businesses strengthening supply chains and adapting to economic challenges", "Non-repayable grant; competitive"],
+                    ["Ontario Innovation Tax Credit (OITC)", "$10K–$500K", "Ontario CCPCs doing SR&ED — adds 10% provincial refundable tax credit on top of federal 15–35%", "Refundable tax credit; filed with SR&ED"],
+                    ["Ontario Scale-Up Vouchers", "$10K–$25K", "High-growth Ontario tech startups accessing specialized advisory services for scaling", "Non-repayable vouchers; quarterly intake"],
+                    ["Ontario Centres of Excellence (OCE)", "$50K–$500K", "Ontario tech companies doing collaborative R&D with universities; commercialization focus", "Non-repayable + industry match required"],
+                    ["Invest Ontario Fund", "$500K–$10M+", "Large-scale capital investments by companies creating significant Ontario jobs", "Negotiated contributions; major employers only"],
+                    ["Ontario Jobs Training Tax Credit", "Up to $2,000/person", "Ontario individuals + employers training workers in eligible skills — supports employer-sponsored training", "Refundable tax credit; annual filing"],
+                  ]}
+                />
               </CardContent>
             </Card>
 
@@ -437,7 +427,7 @@ export default function OntarioGrantsPage() {
                     { prog: "NRC-IRAP", val: "Up to $50K+", note: "Industrial R&D support; IRAP advisors across Ontario including Toronto, Waterloo, Ottawa, Windsor" },
                     { prog: "SR&ED + OITC", val: "25–45% of R&D", note: "Ontario&apos;s combined federal/provincial R&D tax credit is among the highest in North America" },
                     { prog: "CanExport SMEs", val: "Up to $50K", note: "Federal export market development grants — Ontario exporters are the largest CanExport recipient group" },
-                    { prog: "CDAP", val: "$15K", note: "Canada Digital Adoption Program; Ontario small businesses widely utilize this for e-commerce and digital technology adoption" },
+                    { prog: "CSBFP & BDC Tech Loans", val: "Up to $150K+ intangibles", note: "Active financing options for digital upgrades after both federal CDAP grant streams closed to new applicants" },
                   ].map(({ prog, val, note }) => (
                     <div key={prog} className="bg-gray-50 rounded p-3 border border-gray-200">
                       <div className="font-semibold text-gray-900 text-xs mb-1">{prog}</div>

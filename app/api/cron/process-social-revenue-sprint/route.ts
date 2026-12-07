@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { isValidCronRequest } from '@/lib/admin/auth'
+import { acquireOperationLease, finishOperationLease } from '@/lib/growth-os/operations-store'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -11,37 +12,54 @@ export async function GET(request: NextRequest) {
   }
 
   // Exact-minute zero-delay bridge: when cron-job.org hits this endpoint and GITHUB_WORKFLOW_TOKEN is set,
-  // immediately dispatch the GitHub Actions Infinite Daily 2D Video Factory (0 Vercel bandwidth, 15-min timeout).
+  // acquire a short dispatch lease to prevent duplicate triggers and dispatch the GitHub Actions 2D Video Factory.
   const ghToken = process.env.GITHUB_WORKFLOW_TOKEN?.trim()
   if (ghToken) {
-    const repo = process.env.GITHUB_WORKFLOW_REPO?.trim() || 'J2c-ashwani/canadablog'
-    const workflowFile = 'daily-social-dispatch.yml'
-    const dispatchRes = await fetch(
-      `https://api.github.com/repos/${repo}/actions/workflows/${workflowFile}/dispatches`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${ghToken}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-          'X-GitHub-Api-Version': '2022-11-28',
-        },
-        body: JSON.stringify({ ref: 'main' }),
-      }
-    )
-    if (dispatchRes.ok) {
+    const lease = await acquireOperationLease('social-revenue-sprint-dispatch', 20 * 60 * 1000)
+    if (!lease.acquired) {
       return NextResponse.json({
         success: true,
-        mode: 'github-actions-infinite-video-factory',
-        workflow: workflowFile,
+        skipped: true,
+        reason: lease.reason || 'Social sprint dispatch already leased within dedupe window.',
         dispatchedAt: new Date().toISOString(),
       })
     }
-    const errText = await dispatchRes.text().catch(() => '')
-    return NextResponse.json(
-      { success: false, error: `GitHub workflow dispatch failed (${dispatchRes.status}): ${errText.slice(0, 200)}` },
-      { status: 502 }
-    )
+
+    const repo = process.env.GITHUB_WORKFLOW_REPO?.trim() || 'J2c-ashwani/canadablog'
+    const workflowFile = 'daily-social-dispatch.yml'
+    try {
+      const dispatchRes = await fetch(
+        `https://api.github.com/repos/${repo}/actions/workflows/${workflowFile}/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+            'X-GitHub-Api-Version': '2022-11-28',
+          },
+          body: JSON.stringify({ ref: 'main' }),
+        }
+      )
+      if (dispatchRes.ok) {
+        await finishOperationLease(lease, 'SUCCEEDED', `Dispatched ${workflowFile}`)
+        return NextResponse.json({
+          success: true,
+          mode: 'github-actions-infinite-video-factory',
+          workflow: workflowFile,
+          dispatchedAt: new Date().toISOString(),
+        })
+      }
+      const errText = await dispatchRes.text().catch(() => '')
+      await finishOperationLease(lease, 'FAILED', `GitHub dispatch failed (${dispatchRes.status})`)
+      return NextResponse.json(
+        { success: false, error: `GitHub workflow dispatch failed (${dispatchRes.status}): ${errText.slice(0, 200)}` },
+        { status: 502 }
+      )
+    } catch (error: any) {
+      await finishOperationLease(lease, 'FAILED', error?.message || 'GitHub dispatch error')
+      throw error
+    }
   }
 
   // If GITHUB_WORKFLOW_TOKEN is not configured on Vercel, do not attempt to run serverless video

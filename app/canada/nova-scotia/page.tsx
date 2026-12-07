@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -226,7 +227,7 @@ export default function NovaScotiaGrantsPage() {
                     </div>
 
                     {/* Grant Comparison Table */}
-                    <div className="mb-12">
+                    <div id="programs" className="mb-12 scroll-mt-28">
                         <GrantComparisonTable
                             grants={nsGrants}
                             title="Nova Scotia Business Grants Comparison"
@@ -308,28 +309,17 @@ export default function NovaScotiaGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">Invest Nova Scotia — Key Provincial Programs Explained</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">Invest Nova Scotia (formerly Nova Scotia Business Inc.) is the province&apos;s primary economic development agency, responsible for attracting, retaining, and growing businesses in Nova Scotia. The agency administers direct grant and contribution programs, provides advisory services, and connects NS businesses with federal funding available through ACOA (Atlantic Canada Opportunities Agency). No other province has as high a per-capita ACOA allocation as Nova Scotia — federal funding is as important as provincial for NS businesses.</p>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm border-collapse">
-                                        <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Status</th></tr></thead>
-                                        <tbody>
-                                            {[
-                                                ["Graduate to Opportunity (GTO)", "$10K–$50K", "NS businesses hiring recent post-secondary graduates — 25% salary subsidy (Year 1), 12.5% (Year 2), plus 5% bonus for diversity hires", "Rolling applications"],
-                                                ["Export Development Program", "$5K–$15K", "NS exporters covering trade show travel, international marketing, certifications, and market research for export activities", "Pre-approval required before travel"],
-                                                ["Small Business Loan Guarantee", "$10K–$500K", "NS small businesses, social enterprises, and co-ops needing access to credit through NS credit unions at favourable rates", "Ongoing through credit unions"],
-                                                ["Film &amp; Creative Industries NS", "Tax credits", "NS film, television, and digital media productions — 25% base labour tax credit + regional bonuses for rural productions", "Annual intake"],
-                                                ["Grow NS Fund", "$25K–$500K", "NS businesses in priority sectors (ocean tech, clean tech, aerospace, agri-food) needing growth capital", "Competitive intake — contact Invest NS"],
-                                                ["NS Equity Tax Credit", "35% of investment", "Investors in qualifying NS small businesses — 35% non-refundable provincial tax credit on eligible investments", "Ongoing — investor applies"],
-                                            ].map(([p, a, b, s], i) => (
-                                                <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                                                    <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                                                    <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                                                    <td className="p-3 text-gray-600 text-xs">{b}</td>
-                                                    <td className="p-3 text-gray-500 text-xs">{s}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ProvincialProgramsTable
+                                    headers={["Program", "Amount", "Best For", "Status"]}
+                                    rows={[
+                                        ["Graduate to Opportunity (GTO)", "$10K–$50K", "NS businesses hiring recent post-secondary graduates — 25% salary subsidy (Year 1), 12.5% (Year 2), plus 5% bonus for diversity hires", "Rolling applications"],
+                                        ["Export Development Program", "$5K–$15K", "NS exporters covering trade show travel, international marketing, certifications, and market research for export activities", "Pre-approval required before travel"],
+                                        ["Small Business Loan Guarantee", "$10K–$500K", "NS small businesses, social enterprises, and co-ops needing access to credit through NS credit unions at favourable rates", "Ongoing through credit unions"],
+                                        ["Film & Creative Industries NS", "Tax credits", "NS film, television, and digital media productions — 25% base labour tax credit + regional bonuses for rural productions", "Annual intake"],
+                                        ["Grow NS Fund", "$25K–$500K", "NS businesses in priority sectors (ocean tech, clean tech, aerospace, agri-food) needing growth capital", "Competitive intake — contact Invest NS"],
+                                        ["NS Equity Tax Credit", "35% of investment", "Investors in qualifying NS small businesses — 35% non-refundable provincial tax credit on eligible investments", "Ongoing — investor applies"],
+                                    ]}
+                                />
                             </CardContent>
                         </Card>
 

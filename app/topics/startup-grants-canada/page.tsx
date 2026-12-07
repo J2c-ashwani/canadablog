@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 import Link from "next/link"
+import { getCatalogCounts } from "@/lib/data/catalog-counts"
 import type { Metadata } from "next"
 import { CheckCircle, ArrowRight, Calculator, Sparkles, Download, AlertCircle, Clock, DollarSign, Users, FileText } from "lucide-react"
 import { InlineGrantChecker } from "@/components/blog/InlineGrantChecker"
@@ -74,7 +75,7 @@ export default function StartupGrantsEligibilityPage() {
             "name": "What government grants are available for Canadian startups?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Canadian startups can access several non-dilutive programs, including NRC IRAP (up to $500,000+ for R&D wage subsidies), the SR&ED tax credit (up to 35% refundable), Futurpreneur (up to $60,000 in co-investment loans), the Canada Digital Adoption Program (CDAP, up to $15,000), and CanExport Innovation (up to $75,000 for IP export)."
+              "text": "Canadian startups can access several non-dilutive and government-backed programs, including NRC IRAP (R&D wage subsidies), the SR&ED tax credit (up to 35% refundable), Futurpreneur (up to $75,000 in combined startup financing), CSBFP / BDC technology financing (CDAP digital grants are closed to new applicants), and CanExport Innovation."
             }
           },
           {
@@ -268,10 +269,10 @@ export default function StartupGrantsEligibilityPage() {
                   </div>
                   
                   <div className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-md transition-shadow">
-                    <span className="font-extrabold text-violet-600 text-xs sm:text-sm uppercase block mb-1">Digital Transformation</span>
-                    <h4 className="font-bold text-slate-950 text-base mb-2">Canada Digital Adoption Program</h4>
+                    <span className="font-extrabold text-violet-600 text-xs sm:text-sm uppercase block mb-1">Digital &amp; Software Financing</span>
+                    <h4 className="font-bold text-slate-950 text-base mb-2">CSBFP &amp; BDC Tech Loans (Post-CDAP)</h4>
                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                      Provides grants of up to **$15,000** to fund digital transformation consulting and business tools. Also grants access to interest-free BDC loans of up to $100,000 to execute your technology adoption strategy.
+                      Both federal CDAP grant streams are closed to new applicants. Startups upgrading commercial software, cybersecurity, and equipment can leverage CSBFP intangible financing (up to $150,000) and BDC LIFT / Technology loans.
                     </p>
                   </div>
                 </div>
@@ -339,7 +340,7 @@ export default function StartupGrantsEligibilityPage() {
                   <div className="bg-white border border-slate-200 rounded-2xl p-6">
                     <h3 className="font-bold text-slate-950 mb-2">What government grants are available for Canadian startups?</h3>
                     <p className="text-slate-600 text-sm leading-relaxed">
-                      Canadian startups can access several non-dilutive programs, including NRC IRAP (up to $500,000+ for R&D wage subsidies), the SR&ED tax credit (up to 35% refundable), Futurpreneur (up to $60,000 in co-investment loans), the Canada Digital Adoption Program (CDAP, up to $15,000), and CanExport Innovation (up to $75,000 for IP export).
+                      Canadian startups can access several non-dilutive and government-backed programs, including NRC IRAP (R&D wage subsidies), the SR&ED tax credit (up to 35% refundable), Futurpreneur (up to $75,000 combined startup loans), CSBFP / BDC technology financing (federal CDAP streams closed to new applicants), and CanExport Innovation (up to $75,000 for IP export).
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-2xl p-6">
@@ -424,7 +425,7 @@ export default function StartupGrantsEligibilityPage() {
                 {/* CTA 2: AI Finder */}
                 <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                   <Sparkles className="w-8 h-8 text-violet-600 mb-4" />
-                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match 1,200+ grants</h3>
+                  <h3 className="text-lg font-bold text-slate-950 mb-2">Match {getCatalogCounts().combinedTrackedPrograms}+ grants</h3>
                   <p className="text-slate-500 text-xs leading-relaxed mb-6">
                     Connect with our proprietary AI Funding Finder. Match your business coordinates to active regional, provincial, and national grant programs in seconds.
                   </p>

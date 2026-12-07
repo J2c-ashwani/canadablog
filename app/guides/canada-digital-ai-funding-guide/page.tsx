@@ -16,15 +16,15 @@ import AutoLink from '@/components/seo/AutoLink';
 import AdSlot from '@/components/blog/AdSlot';
 
 export const metadata: Metadata = {
-  title: "AI Startup Grants Canada 2026 – Funding up to $850M Available",
-  description: "Explore top ai startup grants canada offering up to $850M in funding. Check your eligibility, learn the exact application steps, and secure approval today.",
-  keywords: "AI funding Canada, Scale AI grants, CDAP application, machine learning grants, artificial intelligence funding, digital adoption grants, canada digital ai funding guide application checklist 2026, canada digital ai funding guide requirements and documents needed, canada digital ai funding guide approval timeline, canada digital ai funding guide application tips, CDAP application step by step guide, CDAP eligibility checker, best grants for small business Canada 2026, am I eligible for canada digital ai funding guide",
+  title: "AI Startup Grants Canada – Funding & R&D Strategy Guide",
+  description: "Explore top AI and technology funding programs in Canada including Scale AI, NRC-IRAP, SR&ED, CSBFP, and BDC LIFT. Check eligibility and application steps.",
+  keywords: "AI funding Canada, Scale AI grants, NRC IRAP AI, machine learning grants Canada, artificial intelligence funding, CSBFP software financing, BDC LIFT, CDAP closed alternatives, digital transformation financing Canada",
   alternates: {
     canonical: "https://www.fsidigital.ca/guides/canada-digital-ai-funding-guide",
   },
   openGraph: {
-    title: "AI Funding Canada 2026 | Scale AI & CDAP",
-    description: "Step-by-step guide to securing up to $5M in AI funding and digital adoption grants.",
+    title: "AI Funding Canada | Scale AI, IRAP & Active Alternatives to CDAP",
+    description: "Step-by-step guide to securing Scale AI grants, NRC-IRAP funding, SR&ED credits, and CSBFP/BDC digital financing.",
     url: "https://www.fsidigital.ca/guides/canada-digital-ai-funding-guide",
     images: ["/og-image.png"],
   },
@@ -92,7 +92,7 @@ export default function CanadaDigitalAIFundingGuide() {
               <div className="flex gap-6 overflow-x-auto no-scrollbar whitespace-nowrap mask-linear-fade">
                 <Link href="#programs" className="hover:text-indigo-700 transition-colors flex items-center gap-1"><Target className="w-3 h-3" /> Top Grants</Link>
                 <Link href="#scale-ai" className="hover:text-indigo-700 transition-colors flex items-center gap-1"><Database className="w-3 h-3" /> Scale AI</Link>
-                <Link href="#cdap" className="hover:text-indigo-700 transition-colors flex items-center gap-1"><Laptop className="w-3 h-3" /> CDAP</Link>
+                <Link href="#cdap" className="hover:text-indigo-700 transition-colors flex items-center gap-1"><Laptop className="w-3 h-3" /> Digital Financing (Post-CDAP)</Link>
                 <Link href="#process" className="hover:text-indigo-700 transition-colors flex items-center gap-1"><Clock className="w-3 h-3" /> Timeline</Link>
                 <Link href="#faq" className="hover:text-indigo-700 transition-colors flex items-center gap-1"><HelpCircle className="w-3 h-3" /> FAQs</Link>
               </div>
@@ -110,8 +110,8 @@ export default function CanadaDigitalAIFundingGuide() {
                   <div className="text-indigo-800 text-sm font-medium uppercase tracking-wide">Scale AI Max</div>
                 </div>
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-purple-600 mb-2">$100K</div>
-                  <div className="text-indigo-800 text-sm font-medium uppercase tracking-wide">CDAP Loan (0%)</div>
+                  <div className="text-3xl font-bold text-purple-600 mb-2">$150K</div>
+                  <div className="text-indigo-800 text-sm font-medium uppercase tracking-wide">CSBFP Intangibles (Post-CDAP)</div>
                 </div>
                 <div className="p-4">
                   <div className="text-3xl font-bold text-blue-600 mb-2">50%</div>
@@ -169,25 +169,25 @@ export default function CanadaDigitalAIFundingGuide() {
                   </CardContent>
                 </Card>
 
-                {/* CDAP */}
+                {/* Digital Financing (Post-CDAP Alternatives) */}
                 <Card id="cdap" className="border-l-4 border-l-purple-600 shadow-sm hover:shadow-md transition-shadow">
                   <CardHeader>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-3">
-                        <Laptop className="w-8 h-8 text-purple-600" />
-                        <CardTitle className="text-xl">CDAP (Digital Adoption)</CardTitle>
+                        <Laptop className="w-8 h-8 text-purple-600 shrink-0" />
+                        <CardTitle className="text-xl">Digital Transformation Financing (CDAP Closed)</CardTitle>
                       </div>
-                      <Badge variant="outline" className="border-purple-300 text-purple-700">SME Adoption</Badge>
+                      <Badge variant="outline" className="border-amber-300 text-amber-800 bg-amber-50">CDAP Closed — Active Alternatives</Badge>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-slate-600 mb-4">
-                      For SMEs looking to modernize. Get a grant to plan your AI/Digital strategy, then an interest-free loan to buy the tech.
+                      <strong>Program Status Update:</strong> Both federal <strong>Canada Digital Adoption Program (CDAP)</strong> grant streams (Boost Your Business Technology &amp; Grow Your Business Online) are <strong>closed to new applications</strong>. Canadian SMEs adopting commercial AI tools, cloud ERP, or software systems now utilize <strong>CSBFP intangible financing</strong>, <strong>BDC Technology / LIFT Financing</strong>, and provincial workforce training grants.
                     </p>
                     <div className="flex flex-wrap gap-2 mb-4">
-                      <Badge className="bg-purple-100 text-purple-800">$15K Advisor Grant</Badge>
-                      <Badge className="bg-purple-100 text-purple-800">$100K 0% Interest Loan</Badge>
-                      <Badge className="bg-purple-100 text-purple-800">$7,300 Hiring Subsidy</Badge>
+                      <Badge className="bg-purple-100 text-purple-800">CSBFP: Up to $150K Software &amp; Intangibles</Badge>
+                      <Badge className="bg-purple-100 text-purple-800">BDC LIFT &amp; Tech Term Loans</Badge>
+                      <Badge className="bg-slate-100 text-slate-700">CDAP: Closed to New Applicants</Badge>
                     </div>
                   </CardContent>
                 </Card>
@@ -332,8 +332,8 @@ export default function CanadaDigitalAIFundingGuide() {
                   <p className="text-slate-600 text-sm">Generally, federal grants (IRAP, Scale AI) require the employees to be on Canadian payroll and often physically present in Canada.</p>
                 </div>
                 <div className="py-4">
-                  <h3 className="font-bold text-slate-900 mb-2">Does CDAP pay for Microsoft Copilot fees?</h3>
-                  <p className="text-slate-600 text-sm">The 0% loan can cover software subscriptions for the first 12 months as part of the implementation. The grant covers the <em>advisor</em> to tell you to buy it.</p>
+                  <h3 className="font-bold text-slate-900 mb-2">Does CDAP still pay for AI software or Copilot fees?</h3>
+                  <p className="text-slate-600 text-sm">No — both federal <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">CDAP</a> grant streams are closed to new applicants. Commercial software licenses, cloud setups, and ERP deployments can instead be financed through CSBFP (up to $150,000 for intangible assets and working capital) or BDC Technology Financing.</p>
                 </div>
                 <div className="py-4">
                   <h3 className="font-bold text-slate-900 mb-2">What about SR&ED for AI?</h3>
@@ -352,44 +352,44 @@ export default function CanadaDigitalAIFundingGuide() {
 
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-3">1. Is the CDAP loan still available?</h3>
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">1. Is the CDAP grant or 0% loan still available?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    Yes. The <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">CDAP (Canada Digital Adoption Program)</a> "Boost Your Business Technology" stream is active. It offers a 0% interest loan of up to $100,000 with a 5-year repayment term.
+                    No. Both streams of the <a href="https://ised-isde.canada.ca/site/canada-digital-adoption-program/en" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Canada Digital Adoption Program (CDAP)</a> — Boost Your Business Technology (closed Feb 19, 2024) and Grow Your Business Online — are permanently closed to new applications. SMEs seeking digital implementation capital can use the <strong>Canada Small Business Financing Program (CSBFP)</strong> (up to $150,000 for software/intangibles) or <strong>BDC Technology Financing</strong>.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">2. Can I use ChatGPT for my project?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    Simply using ChatGPT prompts is not considered "R&D" for IRAP or SR&ED. However, building a <strong>proprietary application</strong> that integrates LLMs via API to solve a unique business problem <em>is</em> eligible for CDAP digital adoption funding.
+                    Simply using ChatGPT prompts is not considered &ldquo;R&amp;D&rdquo; for IRAP or SR&amp;ED. Because federal CDAP grants are closed, building a standard wrapper or API integration generally requires commercial financing (CSBFP or BDC LIFT), whereas solving genuine technical uncertainty qualifies for <strong>IRAP</strong> or <strong>SR&amp;ED</strong>.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">3. What is the minimum project size?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    For Scale AI, projects typically need to be over $1M to be worth the administrative effort. For CDAP, you need to have at least $500k in annual revenue to qualify for the loan.
+                    For Scale AI collaborative projects, consortia typically involve projects of $1M+ to justify multi-partner administration. For smaller AI R&amp;D teams, <strong>NRC-IRAP</strong> supports projects starting from tens of thousands of dollars, and <strong>BDC / CSBFP</strong> cover commercial software rollouts without consortium minimums.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">4. Do I need to be profitable?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    No, but you must be <strong>solvent</strong>. Lenders (BDC for CDAP) will check that you aren't bankrupt, but pre-profit startups can often qualify if they have investor backing.
+                    Not necessarily for R&amp;D grants, though financial runway matters. Lenders (under CSBFP or BDC) evaluate creditworthiness and cash-flow capacity, whereas pre-profit startups with strong technical merit and runway regularly qualify for NRC-IRAP and SR&amp;ED.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">5. Can I use funds for hardware?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    CDAP loans <strong>can</strong> be used for hardware (sensors, servers) if it's essential to the digital plan. IRAP generally covers <strong>labour</strong>, not capital equipment.
+                    <strong>CSBFP loans</strong> and <strong>BDC Equipment Financing</strong> cover hardware, servers, and commercial software rollouts, whereas NRC-IRAP generally funds internal technical labour and sub-contractors rather than capital equipment.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">6. How long does the approval take?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    CDAP grant approval is fast (2-4 weeks). The BDC loan portion takes another 4-6 weeks. Scale AI projects can take 3-6 months to negotiate.
+                    CSBFP lender underwriting typically takes 2–4 weeks depending on the participating bank, NRC-IRAP project approvals commonly take 6–12 weeks, and collaborative Scale AI consortium projects can take 3–6 months to finalize.
                   </p>
                 </div>
               </div>
@@ -437,7 +437,7 @@ export default function CanadaDigitalAIFundingGuide() {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">Accelerate Your AI Roadmap</h2>
             <p className="text-lg text-indigo-100 mb-8 max-w-2xl mx-auto">
-              Our team includes CDAP advisors and Scale AI grant writers. We help you structure the consortium and the data plan.
+              Our specialists help you stack NRC-IRAP, SR&amp;ED, Scale AI, CSBFP, and BDC financing cleanly without relying on closed programs.
             </p>
             <Button size="lg" className="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-900/50" asChild>
               <Link href="/contact?service=ai-expert-help">

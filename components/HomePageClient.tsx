@@ -21,7 +21,7 @@ const AI_FAQS = [
   { question: "Can pre-revenue startups apply for government grants?", answer: "Yes. While scaling grants often require revenue, many federal and provincial R&D grants are specifically designed to fund pre-revenue technology startups developing new intellectual property." },
 ];
 
-export default function HomePageClient() {
+export default function HomePageClient({ trackedProgramsCount }: { trackedProgramsCount?: number } = {}) {
     return (
         <div className="min-h-screen bg-white">
             <Header />
@@ -103,8 +103,8 @@ export default function HomePageClient() {
                             <div className="text-gray-600 text-sm sm:text-base">Tracked Funding</div>
                         </div>
                         <div className="text-center">
-                            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-secondary mb-2">1,200+</div>
-                            <div className="text-gray-600 text-sm sm:text-base">Active Programs</div>
+                            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-secondary mb-2">{trackedProgramsCount ? `${trackedProgramsCount}+` : 'Curated'}</div>
+                            <div className="text-gray-600 text-sm sm:text-base">Tracked Programs</div>
                         </div>
                         <div className="text-center">
                             <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-2">250+</div>
@@ -228,7 +228,7 @@ export default function HomePageClient() {
                     <div className="text-center mt-8 sm:mt-12">
                         <Button size="lg" variant="outline" asChild>
                             <Link href="/grants">
-                                View All 1,200+ Grants <ArrowRight className="w-5 h-5 ml-2" />
+                                {trackedProgramsCount ? `View All ${trackedProgramsCount}+ Tracked Grants` : 'Browse Tracked Grants'} <ArrowRight className="w-5 h-5 ml-2" />
                             </Link>
                         </Button>
                     </div>

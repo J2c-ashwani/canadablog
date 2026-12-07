@@ -16,6 +16,7 @@ export function EngagedReaderProductCTA() {
   const pathname = usePathname() || '/';
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(true);
+  const [avoidOverlap, setAvoidOverlap] = useState(false);
   const offer = useMemo(() => selectDistributedOffer(pathname, 'bundle'), [pathname]);
   const eligible = isPaidDistributionContentRoute(pathname);
 
@@ -50,9 +51,25 @@ export function EngagedReaderProductCTA() {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    const overlapTargets = Array.from(
+      document.querySelectorAll('footer, [data-cohort-revenue-cta], #programs, [data-primary-cta]')
+    );
+    let observer: IntersectionObserver | null = null;
+    if (overlapTargets.length > 0 && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          setAvoidOverlap(entries.some((entry) => entry.isIntersecting));
+        },
+        { threshold: 0.05 }
+      );
+      overlapTargets.forEach((target) => observer?.observe(target));
+    }
+
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
     };
   }, [eligible, pathname]);
 
@@ -87,7 +104,7 @@ export function EngagedReaderProductCTA() {
     }).catch(() => {});
   }, [dismissed, eligible, offer.id, pathname, visible]);
 
-  if (!eligible || dismissed || !visible) return null;
+  if (!eligible || dismissed || !visible || avoidOverlap) return null;
 
   const params = new URLSearchParams({
     surface: 'engaged-reader',
@@ -99,7 +116,7 @@ export function EngagedReaderProductCTA() {
   return (
     <aside
       aria-label="Recommended self-serve funding product"
-      className="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-emerald-400/50 bg-slate-950 p-4 text-white shadow-2xl md:inset-x-auto md:bottom-6 md:right-6 md:w-[370px] md:p-5"
+      className="fixed inset-x-3 bottom-16 z-40 rounded-2xl border border-emerald-400/50 bg-slate-950 p-3.5 text-white shadow-2xl md:inset-x-auto md:bottom-6 md:right-6 md:w-[370px] md:p-5"
     >
       <button
         type="button"

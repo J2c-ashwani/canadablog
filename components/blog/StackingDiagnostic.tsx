@@ -31,12 +31,12 @@ export default function StackingDiagnostic() {
       if (grantType === 'digital') {
         return {
           title: 'Quebec Digital Integration Stack',
-          combination: ['CDAP Grow Your Business Online ($2.4K)', 'Investissement Québec ESSOR Stream 1 (30-50% subsidy)', 'CDAE Tax Credit (if software-related)'],
+          combination: ['CSBFP Intangibles / Software Financing (up to $150K)', 'Investissement Québec ESSOR Stream 1 (30-50% subsidy)', 'CDAE Tax Credit (if software-related)'],
           maxStackRate: 'Max 75% of total eligible expenses stacked across provincial and federal sources.',
           rules: [
-            'Language Compliance (Bill 96) is mandatory; application must be in French.',
-            'Requires a detailed digital action plan certified by an approved advisor.',
-            'BDC interest-free tech scaling loans (up to $100K) can stack on top.'
+            'Language Compliance (Bill 96) applies; submit French documentation.',
+            'Federal CDAP grants are closed to new applicants; CSBFP and BDC technology loans serve as active digital adoption financing.',
+            'Confirm matching capital requirements before incurring vendor expenses.'
           ],
           ctaText: 'Calculate Quebec Stack Limits',
           ctaHref: '/portfolio?focus=quebec'
@@ -60,12 +60,12 @@ export default function StackingDiagnostic() {
       if (grantType === 'digital') {
         return {
           title: 'Ontario Tech Adoption Stack',
-          combination: ['CDAP Grow Your Business Online ($2.4K)', 'OITC (Ontario Innovation Tax Credit)', 'BDC Tech Loan (interest-free)'],
-          maxStackRate: 'Stacking ceiling matches total actual cash flow outlay of software integration.',
+          combination: ['CSBFP Intangible Financing (up to $150K)', 'OITC (Ontario Innovation Tax Credit, 8–10%)', 'BDC Technology / LIFT Financing'],
+          maxStackRate: 'Financing and R&D credits coordinate alongside provincial training subsidies.',
           rules: [
-            'Software tools must be deployed and hosted within Canada or US.',
-            'In-house developer contracts must state intellectual property ownership.',
-            'Minimum annual revenue of $50,000 required for BDC loan stacking.'
+            'Software tools must be deployed for eligible Ontario business operations.',
+            'Federal CDAP grant intakes are closed; evaluate CSBFP or BDC LIFT for digital infrastructure.',
+            'Coordinate R&D vs commercial software claims cleanly with your tax advisor.'
           ],
           ctaText: 'Calculate Ontario Stack Limits',
           ctaHref: '/portfolio?focus=canada'

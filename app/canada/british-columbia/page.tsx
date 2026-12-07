@@ -7,6 +7,7 @@ import InlineCTA from "@/components/blog/InlineCTA"
 import { Footer } from "@/components/Footer"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { GrantComparisonTable } from "@/components/grant-comparison-table"
+import { ProvincialProgramsTable } from "@/components/ProvincialProgramsTable"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, DollarSign, Users, TrendingUp } from "lucide-react"
@@ -282,7 +283,7 @@ export default function BritishColumbiaGrantsPage() {
                     </div>
 
                     {/* Grant Comparison Table */}
-                    <div className="mb-12">
+                    <div id="programs" className="mb-12 scroll-mt-28">
                         <GrantComparisonTable
                             grants={bcGrants}
                             title="BC Business Grants Comparison"
@@ -371,28 +372,17 @@ export default function BritishColumbiaGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">Innovate BC — British Columbia&apos;s Primary Innovation Agency</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">Innovate BC is the province&apos;s central innovation funding agency, connecting BC-based companies and researchers with funding, programs, and networks that accelerate commercialization and technology adoption. BC&apos;s tech sector — the third largest in Canada after Ontario and Quebec — benefits from a rich ecosystem of provincial, federal, and private funding stacked on top of each other.</p>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm border-collapse">
-                                        <thead><tr className="bg-blue-800 text-white"><th className="text-left p-3">Program</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Best For</th><th className="text-left p-3">Structure</th></tr></thead>
-                                        <tbody>
-                                            {[
-                                                ["Ignite R&D Program", "$100K–$300K", "Collaborative R&D projects between BC companies and post-secondary institutions", "50% non-repayable grant; 50% from industry partners"],
-                                                ["Innovate BC Venture Acceleration", "$50K", "Pre-seed BC tech startups needing structured go-to-market support", "Non-dilutive funding + 8-month program"],
-                                                ["BC Employer Training Grant", "$1K–$300K", "BC employers training employees in high-demand skills (tech, trades, health)", "Up to 80% of training costs covered"],
-                                                ["CleanBC Industry Fund", "$100K–$5M", "Industrial facilities in BC reducing GHG emissions through tech investment", "Competitive; project must demonstrate measurable emissions reduction"],
-                                                ["Buy BC Partnership Program", "$5K–$75K", "BC food, beverage, and agriculture companies promoting products in-province or for export", "50% cost-share; marketing, labeling, promotion eligible"],
-                                                ["BC Tech Fund", "Varies", "BC-based technology companies seeking scale-up capital through institutional channels", "Investment via BC Tech Fund LPs; not a direct grant"],
-                                            ].map(([p, a, b, s], i) => (
-                                                <tr key={p} className={i % 2 === 0 ? "bg-white" : "bg-blue-50"}>
-                                                    <td className="p-3 font-semibold text-blue-900 text-xs">{p}</td>
-                                                    <td className="p-3 text-green-700 font-medium text-xs">{a}</td>
-                                                    <td className="p-3 text-gray-600 text-xs">{b}</td>
-                                                    <td className="p-3 text-gray-500 text-xs">{s}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ProvincialProgramsTable
+                                    headers={["Program", "Amount", "Best For", "Structure"]}
+                                    rows={[
+                                        ["Ignite R&D Program", "$100K–$300K", "Collaborative R&D projects between BC companies and post-secondary institutions", "50% non-repayable grant; 50% from industry partners"],
+                                        ["Innovate BC Venture Acceleration", "$50K", "Pre-seed BC tech startups needing structured go-to-market support", "Non-dilutive funding + 8-month program"],
+                                        ["BC Employer Training Grant", "$1K–$300K", "BC employers training employees in high-demand skills (tech, trades, health)", "Up to 80% of training costs covered"],
+                                        ["CleanBC Industry Fund", "$100K–$5M", "Industrial facilities in BC reducing GHG emissions through tech investment", "Competitive; project must demonstrate measurable emissions reduction"],
+                                        ["Buy BC Partnership Program", "$5K–$75K", "BC food, beverage, and agriculture companies promoting products in-province or for export", "50% cost-share; marketing, labeling, promotion eligible"],
+                                        ["BC Tech Fund", "Varies", "BC-based technology companies seeking scale-up capital through institutional channels", "Investment via BC Tech Fund LPs; not a direct grant"],
+                                    ]}
+                                />
                             </CardContent>
                         </Card>
 

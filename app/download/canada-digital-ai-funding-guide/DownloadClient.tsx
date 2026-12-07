@@ -82,9 +82,8 @@ export default function CanadaDigitalAIFundingDownloadPage() {
                 Canada AI Grants Application Toolkit
               </h1>
               <p className="text-xl text-blue-100 mb-8">
-                Get instant access to comprehensive artificial intelligence funding guide with Scale AI application templates, 
-                CDAP digital adoption resources, machine learning project frameworks, and AI ROI calculators used by startups 
-                to secure $85M+ across 25+ deep learning and computer vision programs.
+                Get instant access to our comprehensive Canadian artificial intelligence funding guide with Scale AI application templates,
+                NRC-IRAP &amp; SR&amp;ED R&amp;D checklists, CSBFP/BDC digital financing frameworks (replacing closed CDAP grants), and AI ROI calculators.
               </p>
             </div>
           </div>
@@ -132,14 +131,14 @@ export default function CanadaDigitalAIFundingDownloadPage() {
                       <CardHeader>
                         <div className="flex items-center">
                           <Code className="w-6 h-6 text-purple-600 mr-3" />
-                          <CardTitle className="text-purple-700">CDAP AI Tools Application Kit</CardTitle>
+                          <CardTitle className="text-purple-700">CSBFP &amp; BDC Digital Financing Kit (Post-CDAP)</CardTitle>
                         </div>
                       </CardHeader>
                       <CardContent>
                         <ul className="space-y-2 text-gray-700">
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                            <span>CDAP digital adoption plan template ($15K grant)</span>
+                            <span>CSBFP software &amp; intangible financing checklist (up to $150K)</span>
                           </li>
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
@@ -147,11 +146,11 @@ export default function CanadaDigitalAIFundingDownloadPage() {
                           </li>
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                            <span>Chatbot and NLP implementation checklist</span>
+                            <span>Cloud &amp; LLM integration project scoping template</span>
                           </li>
                           <li className="flex items-center">
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                            <span>Digital advisor engagement strategies</span>
+                            <span>BDC LIFT &amp; NRC-IRAP eligibility comparison (CDAP closed Feb 2024)</span>
                           </li>
                         </ul>
                       </CardContent>
@@ -510,16 +509,15 @@ export default function CanadaDigitalAIFundingDownloadPage() {
                 </div>
                 <div className="bg-white p-6 rounded-lg shadow">
                   <p className="text-gray-700 mb-4 italic">
-                    "The CDAP AI tools guide and ROI calculator made it easy to justify our $115K 
-                    chatbot and NLP implementation. We got approved in 3 weeks."
+                    "The R&amp;D project scoping templates and SR&amp;ED/IRAP alignment framework helped us separate routine software integration from qualifying experimental AI work cleanly."
                   </p>
                   <div className="flex items-center">
                     <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
                       <Code className="w-5 h-5 text-blue-600" />
                     </div>
                     <div>
-                      <div className="font-semibold">Marcus Thompson</div>
-                      <div className="text-sm text-gray-500">CEO, ConversaAI Inc.</div>
+                      <div className="font-semibold">Illustrative Founder Feedback</div>
+                      <div className="text-sm text-gray-500">Canadian SaaS &amp; AI Applicant</div>
                     </div>
                   </div>
                 </div>

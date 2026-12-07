@@ -11,9 +11,10 @@ interface BookingClientProps {
   prefilledEmail?: string
   prefilledName?: string
   token?: string
+  trackedProgramsCount?: number
 }
 
-export default function BookingClient({ prefilledEmail = '', prefilledName = '', token = '' }: BookingClientProps) {
+export default function BookingClient({ prefilledEmail = '', prefilledName = '', token = '', trackedProgramsCount }: BookingClientProps) {
   const [loading, setLoading] = useState(true);
   const [isSuccess, setIsSuccess] = useState(false);
   const [email, setEmail] = useState(prefilledEmail);
@@ -461,7 +462,7 @@ export default function BookingClient({ prefilledEmail = '', prefilledName = '',
                 </h2>
                 <ol className="space-y-3">
                   {[
-                    { step: '1', label: 'Analyst Research (Right Now)', desc: 'Your advisor begins a 2-hour custom eligibility review of 1,200+ active programs against your business profile.' },
+                    { step: '1', label: 'Analyst Research (Right Now)', desc: `Your advisor begins a 2-hour custom eligibility review across ${trackedProgramsCount ? `${trackedProgramsCount}+ tracked` : 'our curated'} federal, provincial & state programs.` },
                     { step: '2', label: 'Report Delivered (24h Before Call)', desc: 'A custom Funding Eligibility Report PDF is sent to your inbox before the call so you can review it in advance.' },
                     { step: '3', label: '30-Min Strategy Call', desc: 'Walk through your top 3 matched programs, application sequence, and funding stacking strategy with your advisor.' },
                     { step: '4', label: 'Post-Call Summary', desc: 'A written roadmap of your recommended programs, timelines, and next steps — delivered within 24h of the call.' },
@@ -609,7 +610,7 @@ export default function BookingClient({ prefilledEmail = '', prefilledName = '',
                     Complete Audit Deposit to Unlock Booking Slots
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                    1-on-1 Strategy Session slots are reserved for confirmed audit clients. Each session includes 2 hours of dedicated pre-call analyst research against 1,200+ government programs.
+                    1-on-1 Strategy Session slots are reserved for confirmed audit clients. Each session includes 2 hours of dedicated pre-call analyst research across {trackedProgramsCount ? `${trackedProgramsCount}+ tracked` : 'curated'} government programs.
                   </p>
                   
                   <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-left space-y-2 mb-6 text-xs">

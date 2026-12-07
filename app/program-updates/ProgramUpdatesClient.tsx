@@ -36,7 +36,7 @@ const CHANGELOG: MonthBlock[] = [
     id: 'may-2026',
     month: 'May 2026',
     entries: [
-      { type: 'UPDATED', text: 'CDAP intake deadline extended to August 2026' },
+      { type: 'REMOVED', text: 'Alberta Innovates closed legacy Micro-Voucher and Voucher streams (May 29, 2026); replaced by consolidated Venture Development Grant' },
       { type: 'ADDED', text: '18 Quebec tech-sector programs (C2 Innovation stream)' },
       { type: 'REMOVED', text: '4 closed BC programs (deadlines lapsed, no renewal announced)' },
       { type: 'UPDATED', text: 'CanExport SME funding cap revised to $75,000' },
@@ -61,7 +61,7 @@ const CHANGELOG: MonthBlock[] = [
       { type: 'ADDED', text: 'Mitacs Accelerate new university partnership clusters' },
       { type: 'UPDATED', text: 'SR&ED T661 form updated for FY2025 filings' },
       { type: 'ADDED', text: 'BC Tech Talent Fund — new provincial program' },
-      { type: 'UPDATED', text: 'CDAP Digital Advisor list refreshed' },
+      { type: 'UPDATED', text: 'CDAP streams confirmed closed to new applicants; active digital support transitioned to BDC LIFT & CSBFP' },
       { type: 'ADDED', text: '12 new agricultural funding programs (Prairie provinces)' },
     ],
   },
@@ -80,7 +80,7 @@ const CHANGELOG: MonthBlock[] = [
     id: 'january-2026',
     month: 'January 2026',
     entries: [
-      { type: 'ADDED', text: 'Initial 2026 database build: 1,200+ active programs catalogued' },
+      { type: 'ADDED', text: '2026 structured database refreshed with federal, provincial, and state program profiles' },
       { type: 'UPDATED', text: 'All provincial program amounts updated for 2026 fiscal year' },
       { type: 'ADDED', text: 'US SBIR/STTR programs added for cross-border founders' },
       { type: 'UPDATED', text: 'IRAP and SR&ED stacking guidance refreshed' },
@@ -245,7 +245,7 @@ export default function ProgramUpdatesClient() {
               }}
             >
               <RefreshCw style={{ width: 11, height: 11 }} />
-              Last updated: June 2026
+              Curated from official government portals
             </p>
           </div>
         </section>

@@ -21,7 +21,7 @@ const post: BlogPost = {
       "description": "Complete guide to private foundation grants for women entrepreneurs. Discover 50+ foundations offering grants up to $250..."
     },
     {
-      "title": "Stack CDAP with Wage Subsidies",
+      "title": "Post-CDAP Software & Hiring Stack",
       "href": "/guides/edc-women-trade-export-financing-guide",
       "description": "Export Development Canada financing and support for women exporters...."
     },

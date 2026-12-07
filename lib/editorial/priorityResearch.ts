@@ -601,44 +601,44 @@ const profiles: Record<string, PriorityResearchProfile> = {
     },
     relatedPath: {
       currentPathTitle: "Canada Startup Funding",
-      nextStepTitle: "Canada Technology Adoption Grants Guide",
+      nextStepTitle: "Canada Technology Adoption & Financing Guide",
       nextStepLink: "/blog/canada-technology-adoption-grants-guide",
-      nextStepDescription: "Explore CDAP micro-grants and interest-free technology scaling loans.",
+      nextStepDescription: "Review active software/tech financing (CSBFP, BDC LIFT) and provincial digital credits following CDAP closure.",
       stepType: "Program Guide"
     },
   },
   '/blog/canada-technology-adoption-grants-guide': {
     route: '/blog/canada-technology-adoption-grants-guide',
-    seoTitle: 'Canada Technology Adoption Grants 2026: CDAP & Regional Funds',
-    seoDescription: 'Complete guide to technology adoption grants in Canada for 2026. Compare CDAP, provincial digital transformation credits, and cybersecurity funds.',
+    seoTitle: 'Canada Technology Adoption & Digital Financing 2026: Post-CDAP Guide',
+    seoDescription: 'Updated guide to technology adoption financing in Canada. Learn how CDAP closure shifted digital upgrades to BDC LIFT, CSBFP intangibles, and provincial incentives.',
     expectedIntent: 'medium',
     reviewedBy: REVIEWED_BY,
     reviewerRole: REVIEWER_ROLE,
     lastVerified: '2026-07-12',
     programStatus: 'Multiple active programs',
-    statusSummary: 'Canada support for technology adoption spans federal CDAP micro-grants, provincial upskilling funds, interest-free BDC tech loans, and cybersecurity grants.',
-    decisionSummary: 'Apply for CDAP Grow Your Business first to access interest-free BDC financing and wage subsidies. Confirm program windows and quote rules before spending.',
-    shortAnswerQuestion: 'What grants fund technology adoption and digital transformation in Canada?',
-    shortAnswer: 'Canadian businesses can access federal CDAP Grow Your Business Online grants (up to $2,400) for websites and SEO, and provincial upskilling incentives like Ontario\'s Digital Main Street. High-growth tech adopters can qualify for interest-free BDC technology loans up to $100,000 once a certified digital plan is approved.',
+    statusSummary: 'Both federal CDAP grant streams closed to new applicants; active support flows via CSBFP intangible financing, BDC LIFT/Technology loans, SR&ED, and provincial training funds.',
+    decisionSummary: 'With both CDAP grant streams closed to new applications, direct digital modernization projects to BDC Technology/LIFT financing, CSBFP ($150K intangibles cap), and provincial workforce training grants.',
+    shortAnswerQuestion: 'What programs fund technology adoption and digital transformation in Canada?',
+    shortAnswer: 'Following the closure of both federal CDAP streams (Boost Your Business Technology closed Feb 19, 2024; Grow Your Business Online is also closed), Canadian SMEs fund technology adoption using the Canada Small Business Financing Program (up to $150,000 for software/intangibles), BDC LIFT and technology loans, provincial upskilling grants, and SR&ED for experimental R&D.',
     verificationNotes: [
-      'Federal CDAP Boost Your Business stream is currently closed; Grow Your Business Online remains active.',
-      'Reimbursements are strictly retrospective; do not pay vendors before receiving the official approval email.',
-      'Eligible expenses include new software licenses, consultant fees, and SEO services, but exclude physical hardware.'
+      'Both federal CDAP streams (Boost Your Business Technology and Grow Your Business Online) are closed to new applicants per ISED and BDC.',
+      'Pre-approved CDAP Boost holders within existing contractual timelines may still complete claims and BDC loan paperwork directly via program portals.',
+      'Active alternatives for new projects include BDC LIFT/technology financing, CSBFP intangible loans, and provincial skills/innovation subsidies.'
     ],
     officialSources: [
       {
-        name: 'Canada Digital Adoption Program (CDAP)',
-        url: 'https://www.ic.gc.ca/eic/site/152.nsf/eng/home',
-        description: 'Official federal directory for CDAP applications and eligibility.'
+        name: 'BDC CDAP Status & LIFT Alternative',
+        url: 'https://www.bdc.ca/en/special-support/cdap',
+        description: 'Official BDC guidance on CDAP closure and active BDC digital/AI advisory alternatives.'
       }
     ],
     cta: {
-      eyebrow: 'Digital transformation grants',
-      title: 'Analyze Your Digital Technology Stacking Stack',
-      description: 'Check which CDAP micro-grants, BDC loans, and provincial digital credits your business qualifies for in 60 seconds.',
+      eyebrow: 'Digital transformation financing',
+      title: 'Analyze Your Technology Funding Stack',
+      description: 'Check which BDC financing, CSBFP intangible loans, and provincial digital credits your business qualifies for in 60 seconds.',
       buttonText: 'Digital Adoption Stacking Check',
       href: '/portfolio?focus=canada',
-      supportingPoints: ['CDAP Grow Your Business Online eligibility', 'BDC interest-free loan rules', 'Regional digital credits stacking']
+      supportingPoints: ['CDAP closure status & active BDC alternatives', 'CSBFP $150K intangible financing rules', 'Regional digital credits stacking']
     },
     relatedPath: {
       currentPathTitle: "Canada Technology Adoption",
@@ -1652,20 +1652,20 @@ const profiles: Record<string, PriorityResearchProfile> = {
   },
   '/blog/canada-digital-ai-innovation-grants': {
     route: '/blog/canada-digital-ai-innovation-grants',
-    seoTitle: 'Canada Digital & AI Innovation Grants 2026: $1.2B+ Funding',
-    seoDescription: 'Access active Canadian digital transformation & AI grants. Compare CDAP, Scale AI, and supercluster funding parameters.',
+    seoTitle: 'Canada Digital & AI Innovation Grants 2026: Scale AI & BDC Alternatives',
+    seoDescription: 'Access active Canadian digital transformation & AI grants. Compare Scale AI, NRC-IRAP, BDC LIFT, and post-CDAP financing parameters.',
     expectedIntent: 'high',
     reviewedBy: 'Funding Analyst',
     reviewerRole: 'Analyst Reviewed | Funding Intelligence Team',
     lastVerified: '2026-07-10',
     programStatus: 'Multiple active programs',
-    statusSummary: 'Scale AI and CDAP Intakes Active for 2026',
-    decisionSummary: 'Scale AI offers up to 50% matching co-investment for AI integration projects. CDAP provides up to $15K digital advisory planning grants and $100K interest-free BDC loans.',
+    statusSummary: 'Scale AI and NRC-IRAP Active; Both Federal CDAP Streams Closed',
+    decisionSummary: 'Scale AI offers up to 50% matching co-investment for eligible AI supply-chain projects. With both federal CDAP grant streams closed, digital/AI adopters combine NRC-IRAP, SR&ED, and BDC LIFT/Technology loans.',
     shortAnswerQuestion: 'How can Canadian companies fund AI and digital adoption?',
-    shortAnswer: 'SMEs can leverage Scale AI matching funds for proprietary AI development, or secure a $100,000 interest-free BDC loan plus a $15,000 digital planning grant through CDAP to upgrade software, cybersecurity (SOC2), and cloud systems.',
+    shortAnswer: 'SMEs can leverage Scale AI matching funds or NRC-IRAP contributions for proprietary AI development, while non-R&D software adoption shifts to BDC LIFT, BDC Technology Financing, and CSBFP loans (both federal CDAP grant streams closed to new applicants).',
     verificationNotes: [
       'Scale AI projects require collaboration with Canadian academic or industry consortium partners.',
-      'CDAP BDC loans require at least $500,000 in gross revenue in one of the previous 3 tax years.'
+      'Both federal CDAP streams (Boost Your Business Technology, closed Feb 19, 2024, and Grow Your Business Online) are closed to new applications.'
     ],
     officialSources: [
       {
@@ -1674,23 +1674,23 @@ const profiles: Record<string, PriorityResearchProfile> = {
         description: 'Canada\'s artificial intelligence supercluster matching fund portal.'
       },
       {
-        name: 'Canada Digital Adoption Program (CDAP)',
-        url: 'https://www.ic.gc.ca/eic/site/152.nsf/eng/home',
-        description: 'Official federal directory for the Boost Your Business Technology stream.'
+        name: 'BDC CDAP Closure & LIFT Guidance',
+        url: 'https://www.bdc.ca/en/special-support/cdap',
+        description: 'Official BDC guidance confirming CDAP closure and active BDC technology alternatives.'
       }
     ],
     cta: {
       eyebrow: 'AI & Digital Stacking',
       title: 'Check AI Grant Eligibility',
-      description: 'See if your technology roadmap qualifies for Scale AI co-investment or CDAP BDC loan structures.',
+      description: 'See if your technology roadmap qualifies for Scale AI co-investment, NRC-IRAP, or BDC financing.',
       buttonText: 'Evaluate Digital Grants',
       href: '/calculator',
-      supportingPoints: ['Scale AI cost-share parameters', 'CDAP interest-free loan criteria', 'SR&ED R&D credit matching']
+      supportingPoints: ['Scale AI cost-share parameters', 'BDC LIFT & CSBFP financing (post-CDAP)', 'SR&ED R&D credit matching']
     },
     faq: [
       {
         question: "Is CDAP still accepting applications in 2026?",
-        answer: "Yes, active CDAP registrations and BDC interest-free financing routes are open for qualified Canadian private corporations."
+        answer: "No. Both CDAP streams (Boost Your Business Technology, closed Feb 19, 2024, and Grow Your Business Online) are closed to new applicants. Pre-approved Boost holders finishing within contract deadlines may use existing BDC portal instructions; new applicants should consider BDC LIFT or CSBFP."
       }
     ],
     interactiveTool: "trl"
@@ -1778,25 +1778,25 @@ const profiles: Record<string, PriorityResearchProfile> = {
   '/blog/alberta-innovation-grants': {
     route: '/blog/alberta-innovation-grants',
     seoTitle: 'Alberta Business Grants & Tech Incentives (2026 Guide)',
-    seoDescription: 'Find active Alberta government grants and startup incentives. Learn how to apply for Alberta Innovates vouchers and wage subsidies.',
+    seoDescription: 'Find active Alberta government grants and startup incentives including the Alberta Innovates Venture Development Grant (replacing closed Vouchers), PrairiesCan, and wage subsidies.',
     expectedIntent: 'medium',
     reviewedBy: 'Funding Analyst',
     reviewerRole: 'Analyst Reviewed | Funding Intelligence Team',
     lastVerified: '2026-07-14',
     programStatus: 'Multiple active programs',
-    statusSummary: 'Alberta Innovates Vouchers & PrairiesCan Active',
-    decisionSummary: 'Alberta businesses should leverage Alberta Innovates vouchers for early stage development, stacked with federal PrairiesCan matching options.',
+    statusSummary: 'Alberta Innovates Venture Development Grant & PrairiesCan Active (Legacy Vouchers Closed May 29, 2026)',
+    decisionSummary: 'Alberta tech SMEs should pursue the consolidated Alberta Innovates Venture Development Grant (up to $150K, replacing closed Micro-Voucher, Voucher, and Digital Traction streams on May 29, 2026), stacked with PrairiesCan.',
     shortAnswerQuestion: 'What small business grants are available in Alberta?',
-    shortAnswer: 'Alberta startups can secure Alberta Innovates Vouchers (up to $100K) to fund product development, stacked with Canada-Alberta Job Grants to cover up to 66% of employee training costs.',
+    shortAnswer: 'Following Alberta Innovates\' May 29, 2026 consolidation that closed legacy Micro-Voucher and Voucher streams, startups pursue the consolidated Venture Development Grant (up to $150K) alongside Canada-Alberta Job Grants and federal PrairiesCan funding.',
     verificationNotes: [
-      'Alberta Innovates requires the provider/contractor to be located in Alberta.',
-      'SMEs must maintain active corporate status in Alberta.'
+      'Alberta Innovates formally closed Micro-Voucher, Voucher, Digital Traction, and Product Demonstration intakes effective May 29, 2026, consolidating into the Venture Development Grant.',
+      'SMEs must maintain active corporate registration in Alberta.'
     ],
     officialSources: [
       {
         name: 'Alberta Innovates',
         url: 'https://albertainnovates.ca/',
-        description: 'Official provincial portal for technology development vouchers.'
+        description: 'Official provincial portal for the Venture Development Grant and active streams.'
       },
       {
         name: 'Prairies Economic Development Canada (PrairiesCan)',
@@ -1807,15 +1807,15 @@ const profiles: Record<string, PriorityResearchProfile> = {
     cta: {
       eyebrow: 'Alberta Growth Strategy',
       title: 'Analyze Alberta Grant Match Limits',
-      description: 'Check your eligibility for Alberta Innovates tech vouchers or PrairiesCan business funding.',
+      description: 'Check your eligibility for the Alberta Innovates Venture Development Grant or PrairiesCan business funding.',
       buttonText: 'Evaluate Alberta Grants',
       href: '/calculator',
-      supportingPoints: ['Alberta Innovates voucher criteria', 'Canada-Alberta Job Grant rules', 'PrairiesCan scaling limits']
+      supportingPoints: ['Venture Development Grant criteria', 'Canada-Alberta Job Grant rules', 'PrairiesCan scaling limits']
     },
     faq: [
       {
-        question: "Who qualifies for Alberta Innovates Vouchers?",
-        answer: "Incorporated Alberta-based technology companies developing innovative software, hardware, or process innovations with fewer than 50 employees."
+        question: "Are Alberta Innovates Innovation Vouchers still open?",
+        answer: "No. Effective May 29, 2026, Alberta Innovates closed its legacy Micro-Voucher ($10K) and Innovation Voucher ($100K) streams and consolidated commercialization funding into the Venture Development Grant (up to $150,000)."
       }
     ],
     interactiveTool: "checklist"

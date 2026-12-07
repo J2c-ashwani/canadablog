@@ -113,8 +113,8 @@ export default function ApplyFederalGrantsGuide() {
                   <div className="text-gray-600">Federal Agencies</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-purple-600 mb-2">1,200+</div>
-                  <div className="text-gray-600">Grant Programs Available</div>
+                  <div className="text-3xl font-bold text-purple-600 mb-2">Grants.gov</div>
+                  <div className="text-gray-600">Central Federal Portal</div>
                 </div>
                 <div>
                   <div className="text-3xl font-bold text-orange-600 mb-2">15%</div>

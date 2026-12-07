@@ -4,8 +4,8 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 2043,
   "slug": "october-2026-last-chance",
-  "title": "October 2026: Last Chance Grant Deadlines Before Year-End",
-  "excerpt": "⏰ Urgent funding alert! Key federal and provincial grant programs closing this month. Don't miss out on over $15M in expiring opportunities.",
+  "title": "Canadian Grant Intake & Status Updates: Active Windows vs. Closed Programs",
+  "excerpt": "Important program corrections for Canadian founders: federal CDAP and Alberta Innovates legacy Vouchers are closed to new applicants. See which active alternatives remain open.",
   "category": "Funding Alerts",
   "categoryColor": "bg-red-100 text-red-800",
   "author": "Ashwani K.",
@@ -34,72 +34,62 @@ const post: BlogPost = {
   "content": "",
   "seo": {
     "keywords": [
-      "grant deadlines October 2026",
-      "expiring grants Canada",
-      "last chance business funding",
-      "urgent grant alerts",
-      "CDAP deadline",
-      "Ontario Scale-Up Vouchers"
+      "active canadian grant deadlines",
+      "closed cdap alternatives canada",
+      "alberta innovates venture development grant",
+      "canadian government funding status updates"
     ]
   },
-  "shortAnswer": "Yes — ⏰ Urgent funding alert! Key federal and provincial grant programs closing this month. Don't miss out on over $15M in expiring opportunities. Apply as early as possible since programs run on a rolling intake basis until funds are depleted. Funding available: up to $15M.",
-  "shortAnswerQuestion": "What government grant deadlines are closing soon in October 2026?",
+  "shortAnswer": "Important Status Correction: The federal Canada Digital Adoption Program (CDAP) closed permanently to new applicants (Boost closed February 19, 2024), and Alberta Innovates retired its legacy Micro-Voucher ($10K) and Voucher ($100K) intakes on May 29, 2026 in favor of the consolidated Venture Development Grant ($150K cap). Founders should verify active portal windows on official agency websites rather than relying on expired countdown lists.",
+  "shortAnswerQuestion": "Which Canadian business funding programs are actually active right now vs. closed?",
   "faq": [
     {
-      "question": "What is the easiest October grant to apply for?",
-      "answer": "The <strong>Canada Digital Adoption Program (CDAP)</strong> is the easiest with a 68% approval rate. A Digital Advisor handles most of the application for you — you just provide your business information and financial statements."
+      "question": "Is the Canada Digital Adoption Program (CDAP) still accepting applications?",
+      "answer": "No. Both federal CDAP streams (Boost Your Business Technology and Grow Your Business Online) are closed to new applicants. Active Canadian SMEs seeking software and systems financing instead evaluate CSBFP intangible financing (up to $150,000) or BDC Technology Financing."
     },
     {
-      "question": "Can I still apply if the deadline is in a few days?",
-      "answer": "Yes, for programs like CDAP and IRAP Youth Employment. CDAP advisors often accommodate urgent timelines, and IRAP has a 71% approval rate with 2-3 week turnaround. However, avoid rushing programs that require detailed project proposals like FedDev Ontario."
+      "question": "What replaced the Alberta Innovates Voucher and Micro-Voucher streams?",
+      "answer": "Effective May 29, 2026 at 4:00 p.m. MDT, Alberta Innovates halted new Voucher and Micro-Voucher applications and consolidated early-stage commercialization support into the active Alberta Innovates Venture Development Grant (up to $150,000)."
     },
     {
-      "question": "What happens if I miss the October deadline?",
-      "answer": "Most federal programs reopen in Q1 2027, but funding pools shrink as the fiscal year progresses. Provincial programs vary — some have continuous intake while others only open once per year. The CDAP program specifically may not reopen."
-    },
-    {
-      "question": "Which provinces have the most October grants closing?",
-      "answer": "Ontario leads with $312M in closing programs including Scale-Up Vouchers and the Ontario Together Fund. British Columbia ($189M) and Alberta ($156M) follow with programs like the BC Innovator Skills Initiative and Alberta Innovates Digital Innovation."
-    },
-    {
-      "question": "Do I need matching funds for these grants?",
-      "answer": "It depends on the program. CDAP requires no matching funds. Ontario Scale-Up Vouchers require 1:1 matching. Alberta Innovates requires 50% cost-sharing. IRAP Youth Employment and Women Entrepreneurship Fund require no matching from the employer."
+      "question": "How can businesses avoid wasting time on closed grant windows?",
+      "answer": "Always confirm intake dates directly on the administering agency portal (NRC-IRAP, CSBFP, BDC, Alberta Innovates, or your provincial ministry) before preparing consultant quotes or third-party vendor deposits."
     }
   ],
   "metrics": [
     {
-      "label": "Closing",
-      "value": "12",
-      "description": "Grants Ending",
-      "color": "text-red-600",
-      "iconName": "Clock"
+      "label": "CDAP Status",
+      "value": "Closed",
+      "description": "Boost closed Feb 19, 2024",
+      "color": "text-amber-600",
+      "iconName": "AlertCircle"
     },
     {
-      "label": "Value",
-      "value": "$920M",
-      "description": "Total Available",
-      "color": "text-green-600",
-      "iconName": "DollarSign"
-    },
-    {
-      "label": "Programs",
-      "value": "8+",
-      "description": "Active Deadlines",
+      "label": "AB Vouchers",
+      "value": "Consolidated",
+      "description": "Replaced May 29, 2026 by VDG ($150K)",
       "color": "text-blue-600",
       "iconName": "List"
     },
     {
-      "label": "Approval",
-      "value": "68%",
-      "description": "CDAP Rate",
+      "label": "CSBFP Loans",
+      "value": "$150K Intangibles",
+      "description": "Active software/working capital",
+      "color": "text-green-600",
+      "iconName": "DollarSign"
+    },
+    {
+      "label": "IRAP & SR&ED",
+      "value": "Active",
+      "description": "Verify agency advisor intake",
       "color": "text-purple-600",
       "iconName": "Target"
     }
   ],
   "expertTip": {
-    "title": "Submit Early",
+    "title": "Confirm Official Agency Intakes First",
     "type": "warning",
-    "content": "Government portals frequently crash on deadline days due to high traffic. Aim to submit at least <strong>48 hours before</strong> the official cutoff. For CDAP specifically, register with your Digital Advisor immediately — they handle most of the application."
+    "content": "Do not prepare applications for closed programs such as CDAP or legacy Alberta Innovates Vouchers. Verify open intakes directly on official agency portals such as NRC-IRAP, CSBFP, BDC, and Alberta Innovates Venture Development Grant."
   },
   "comparisonTable": {
     "title": "October : Last Chance Grant Deadlines Funding Options Overview",

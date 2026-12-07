@@ -86,9 +86,9 @@ const post: BlogPost = {
     }
   ],
   "expertTip": {
-    "title": "Stack Programs for Maximum Impact",
+    "title": "Stack Active Programs for Maximum Impact",
     "type": "success",
-    "content": "Alberta allows <strong>stacking multiple programs</strong>. Combine Alberta Innovates vouchers with ERA funding and federal SR&ED credits to maximize your non-dilutive capital."
+    "content": "Alberta startups stack the active <strong>Alberta Innovates Venture Development Grant</strong> (up to $150,000, which replaced legacy Micro-Voucher and Voucher intakes on May 29, 2026) with ERA clean-tech awards and federal SR&ED credits."
   },
   "comparisonTable": {
     "title": "Alberta Innovation Grants & Funding  | + Energy Transition, AI & CleanTech Support Funding Options Overview",
