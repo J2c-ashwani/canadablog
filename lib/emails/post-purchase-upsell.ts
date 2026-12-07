@@ -168,7 +168,7 @@ export async function sendFeedbackEmail({
     </p>
     <div style="text-align:center;margin:28px 0;">
       <a href="${feedbackUrl}" style="background-color:#0f172a;color:white;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:14px;">
-        Share 2-Minute Feedback &rarr;
+        Share Brief Feedback &rarr;
       </a>
     </div>
   `, loginToken, firstName);

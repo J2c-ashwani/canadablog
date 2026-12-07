@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: ComparePageProps): Promise<Me
   const canonical = `https://www.fsidigital.ca/compare/${comparison.slug}`
   const shortTitle = comparison.title.includes(':') ? comparison.title.split(':')[0].trim() : comparison.title;
   const title = `${shortTitle}${amountSnippet} — 2026 Guide`;
-  const description = `${comparison.description.slice(0, 110)}... Compare eligibility, amounts, and timelines. Check eligibility in 2 minutes.`;
+  const description = `${comparison.description.slice(0, 110)}... Compare eligibility, amounts, and timelines. Check your funding eligibility.`;
 
   return {
     title,

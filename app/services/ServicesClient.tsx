@@ -327,7 +327,7 @@ export default function ServicesClient({ trackedProgramsCount: _trackedProgramsC
                 </Link>
                 <Link href="/calculator">
                   <span className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer shadow-sm">
-                    Free Grant Calculator (60s)
+                    Free Grant Calculator
                   </span>
                 </Link>
                 <Link href="/contact">

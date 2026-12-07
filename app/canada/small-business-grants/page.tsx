@@ -13,11 +13,11 @@ import { VideoBriefingEmbed } from "@/components/videos/VideoBriefingEmbed"
 
 export const metadata: Metadata = {
   title: "$10K–$500K Small Business Grants in Canada — 18 Programs Open (2026)",
-  description: "Apply for Canada small business grants: IRAP ($500K), SR&ED (up to 70% back), CSBFP ($1M), and provincial hiring subsidies. Check eligibility in 2 minutes.",
+  description: "Apply for Canada small business grants: IRAP ($500K), SR&ED (up to 70% back), CSBFP ($1M), and provincial hiring subsidies. Check your funding eligibility.",
   keywords: "Canadian small business grants, Canada SME funding, small business grants Canada, federal business grants, provincial SME support",
   openGraph: {
     title: "$10K–$500K Small Business Grants in Canada — 18 Programs Open (2026)",
-    description: "Apply for Canada small business grants: IRAP ($500K), SR&ED (up to 70% back), CSBFP ($1M), and provincial hiring subsidies. Check eligibility in 2 minutes.",
+    description: "Apply for Canada small business grants: IRAP ($500K), SR&ED (up to 70% back), CSBFP ($1M), and provincial hiring subsidies. Check your funding eligibility.",
     url: "https://www.fsidigital.ca/canada/small-business-grants",
     images: ["/og-image.png"],
   },
@@ -134,13 +134,13 @@ export default function CanadianSmallBusinessGrants() {
           <div className="max-w-4xl mx-auto space-y-4">
             <ShortAnswerBox 
               content="Canadian small businesses can access IRAP (up to $500K), CSBFP loan guarantees ($1M), BDC financing, provincial grants, and SR&ED tax credits. Combined federal and provincial support exceeds $5B annually for SMEs with fewer than 500 employees." 
-              ctaText="Check your small business funding eligibility in 60s"
+              ctaText="Check your small business funding eligibility"
               ctaHref="/calculator"
               ctaContext="smallbiz-pilot"
             />
             <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-03-01" />
             <EligibleCheck 
-              title="Check if your business qualifies for Canadian funding in under 60 seconds." 
+              title="Check if your business qualifies for Canadian funding." 
               description="Answering these 2 baseline questions will show if you meet baseline incorporation and revenue requirements for Canada SME grants." 
             />
             <VideoBriefingEmbed
@@ -154,7 +154,7 @@ export default function CanadianSmallBusinessGrants() {
                 "Zero duplicate claims: Deduct direct assistance first to stay 100% CRA audit compliant",
                 "Eligible Canadian tech CCPCs recover $87,000+ in non-dilutive capital per $100K salary"
               ]}
-              ctaText="Calculate Your Grant Stack in 60s →"
+              ctaText="Calculate Your Grant Stack →"
               ctaHref="/calculator"
               guideAnchorText="View Canadian Small Business Grant Programs"
               guideAnchorHref="/canada/small-business-grants"

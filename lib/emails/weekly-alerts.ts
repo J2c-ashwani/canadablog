@@ -48,7 +48,7 @@ export async function sendWeeklyDeltaAlertEmail({
         </div>
         <p style="font-size:15px;color:#334155;font-weight:500;">Hi ${firstName},</p>
         <p style="font-size:15px;color:#334155;line-height:1.6;margin:16px 0;">
-          Our intelligence engine detected new or updated funding opportunities matching ${cleanCompany ? `<strong>${cleanCompany}</strong>` : 'your business'} this week.
+          Our Funding Matcher detected new or updated funding opportunities matching ${cleanCompany ? `<strong>${cleanCompany}</strong>` : 'your business'} this week.
         </p>
         
         <div style="margin:24px 0;">
@@ -73,7 +73,7 @@ export async function sendWeeklyDeltaAlertEmail({
     </div>
   `;
 
-  const text = `Hi ${firstName},\n\nOur intelligence engine detected new or updated funding opportunities matching ${cleanCompany || 'your business'} this week.\n\n${deltas.map(d => `[${d.deltaType}] ${d.name} (${d.fundingAmount})`).join("\n")}\n\nAccess dashboard to review matches:\n${dashboardUrl}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
+  const text = `Hi ${firstName},\n\nOur Funding Matcher detected new or updated funding opportunities matching ${cleanCompany || 'your business'} this week.\n\n${deltas.map(d => `[${d.deltaType}] ${d.name} (${d.fundingAmount})`).join("\n")}\n\nAccess dashboard to review matches:\n${dashboardUrl}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
 
   return sendEmail({ to, subject, html, text, tagType: 'weekly-alerts', companyName: cleanCompany });
 }

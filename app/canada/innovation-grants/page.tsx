@@ -14,11 +14,11 @@ import { VideoBriefingEmbed } from "@/components/videos/VideoBriefingEmbed"
 
 export const metadata: Metadata = {
   title: "$50K–$2M Innovation & R&D Grants in Canada — 2026 Directory",
-  description: "Apply for Canadian innovation grants: SR&ED tax credits, NRC-IRAP ($500K), Strategic Innovation Fund, and NSERC. Check eligibility in 2 minutes.",
+  description: "Apply for Canadian innovation grants: SR&ED tax credits, NRC-IRAP ($500K), Strategic Innovation Fund, and NSERC. Check your funding eligibility.",
   keywords: "Canada innovation grants, R&D funding Canada, SR&ED tax credits, IRAP grants, Strategic Innovation Fund, NSERC funding, technology commercialization Canada",
   openGraph: {
     title: "$50K–$2M Innovation & R&D Grants in Canada — 2026 Directory",
-    description: "Apply for Canadian innovation grants: SR&ED tax credits, NRC-IRAP ($500K), Strategic Innovation Fund, and NSERC. Check eligibility in 2 minutes.",
+    description: "Apply for Canadian innovation grants: SR&ED tax credits, NRC-IRAP ($500K), Strategic Innovation Fund, and NSERC. Check your funding eligibility.",
     url: "https://www.fsidigital.ca/canada/innovation-grants",
     images: ["/og-image.png"],
   },
@@ -145,7 +145,7 @@ export default function CanadaInnovationGrantsPage() {
                 "Scale AI & Regional Innovation streams fund up to 50% of advanced commercialization costs",
                 "Stack digital adoption capital with SR&ED for custom technical architecture development"
               ]}
-              ctaText="Check Tech & Innovation Eligibility in 60s →"
+              ctaText="Check Tech & Innovation Eligibility →"
               ctaHref="/calculator?industry=technology"
               guideAnchorText="Explore Canadian Innovation & R&D Grant Programs"
               guideAnchorHref="/canada/innovation-grants"

@@ -150,7 +150,7 @@ export function EngagedReaderProductCTA() {
           href="/calculator?utm_source=engaged_reader&utm_medium=popup"
           className="inline-flex w-full items-center justify-center rounded-lg border border-slate-700 px-3 py-2 text-center text-[11px] font-bold text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300"
         >
-          Or check free grant eligibility first (60s) &rarr;
+          Or check free grant eligibility first &rarr;
         </a>
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">

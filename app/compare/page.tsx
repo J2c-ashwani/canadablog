@@ -94,7 +94,7 @@ export default function CompareDirectoryPage() {
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Uncertain Which Program Fits?</p>
-                  <p className="text-xs text-slate-300">Run our free 2-minute diagnostic tool to match active programs.</p>
+                  <p className="text-xs text-slate-300">Run our free eligibility calculator to match active programs.</p>
                 </div>
                 <Link
                   href="/calculator"

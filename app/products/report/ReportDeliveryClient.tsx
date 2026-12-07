@@ -463,7 +463,7 @@ function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number
             <Sparkles className="w-5 h-5 text-indigo-600" /> Want a Custom Stacking Grant Report?
           </h4>
           <p className="text-xs text-slate-650 leading-relaxed font-semibold">
-            Run our free 60-second calculator to map out your federal and provincial grant opportunities, estimated funding ranges, and stacking strategy. It will automatically link your results to this dashboard!
+            Run our free eligibility calculator to map out your federal and provincial grant opportunities, estimated funding ranges, and stacking strategy. It will automatically link your results to this dashboard!
           </p>
           <Button className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs" asChild>
             <Link href="/calculator">

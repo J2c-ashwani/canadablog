@@ -3248,7 +3248,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                         </li>
                                     </ol>
                                     <p className="text-[10px] text-slate-500 mt-2.5 italic">
-                                        Average access time: less than 60 seconds
+                                        Instant digital access after checkout
                                     </p>
                                 </div>
 

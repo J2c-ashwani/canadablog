@@ -87,7 +87,7 @@ export default function FederalGrantsApplicationTipsGuide() {
               "Reviewers treat applications like risk audits — quantify jobs, revenue, and economic impact",
               "Verify your matching co-financing (20% to 50%) before starting portal paperwork"
             ]}
-            ctaText="Run the 60-Second Grant Screener →"
+            ctaText="Check Your Grant Eligibility →"
             ctaHref="/calculator"
           />
         </div>

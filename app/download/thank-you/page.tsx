@@ -43,7 +43,7 @@ function ThankYouContent() {
                 <div>
                   <h4 className="font-bold text-slate-900 text-sm">Check your inbox</h4>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    We have dispatched a copy of this guide to your registered email address. If you do not see it within 2 minutes, please verify your spam or promotions folder.
+                    We have dispatched a copy of this guide to your registered email address. If you do not see it shortly, please verify your spam or promotions folder.
                   </p>
                 </div>
               </div>
@@ -69,7 +69,7 @@ function ThankYouContent() {
                   Recommended Next Step
                 </Badge>
                 <h3 className="font-bold text-slate-900 text-lg leading-tight">
-                  Calculate Your Small Business Grant Match in 60 Seconds
+                  Calculate Your Small Business Grant Match
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
                   Now that you have the guide, let our interactive calculator scan $3.2B+ in active federal and regional programs to identify your exact funding opportunities.

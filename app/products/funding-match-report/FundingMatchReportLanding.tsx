@@ -37,7 +37,7 @@ export function FundingMatchReportLanding({ trackedProgramsCount }: { trackedPro
 
             {/* Trust Row */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400 border-t border-slate-800 pt-4">
-              <span className="flex items-center gap-1.5"><Zap className="w-4 h-4 text-emerald-400" /> Instant Delivery (&lt;60s)</span>
+              <span className="flex items-center gap-1.5"><Zap className="w-4 h-4 text-emerald-400" /> Instant Digital Access</span>
               <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-emerald-400" /> One-Time Purchase</span>
               <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-emerald-400" /> No Subscription</span>
             </div>

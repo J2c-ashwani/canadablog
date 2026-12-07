@@ -608,7 +608,7 @@ export default async function ProgrammaticPartnerPage({ params }: { params: Prom
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
               <div>
-                <p className="text-sm font-bold uppercase tracking-wide text-emerald-300">Lead Sourcing Engine</p>
+                <p className="text-sm font-bold uppercase tracking-wide text-emerald-300">Lead Sourcing Platform</p>
                 <h2 className="mt-3 text-3xl font-bold sm:text-4xl">How We Acquire Verified Search Intent</h2>
                 <p className="mt-4 text-lg leading-8 text-gray-300 font-light">
                   Our leads are acquired directly through search engine traffic. Business owners searching for grants, SBA loans, MCA financing, or tax write-offs find our calculators, calendar deadlines, and editorial guides, submitting structured applications with explicit consent to receive third-party advisor matches.

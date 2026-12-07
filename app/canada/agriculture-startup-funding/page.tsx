@@ -161,7 +161,7 @@ export default function AgricultureGrantsPage() {
                           "Sustainable CAP allocates $2.5B to provincial cost-share programs requiring an Environmental Farm Plan",
                           "FCC Young Farmer Loans offer producers under 40 up to $2M with zero loan processing fees"
                         ]}
-                        ctaText="Check Agri-Food Funding Eligibility in 60s →"
+                        ctaText="Check Agri-Food Funding Eligibility →"
                         ctaHref="/calculator?industry=agriculture"
                         guideAnchorText="Jump to Sustainable CAP Stacking Strategy"
                         guideAnchorHref="#sustainable-cap-architecture"

@@ -18,10 +18,10 @@ import ChecklistDiagnostic from "@/components/blog/ChecklistDiagnostic"
 
 export const metadata: Metadata = {
     title: "$25K–$350K Indigenous Entrepreneur Grants in Canada — 2026 Directory",
-    description: "Access the Aboriginal Entrepreneurship Program (AEP), NACCA financing, Métis Capital, and federal 5% procurement set-asides. Check eligibility in 2 minutes.",
+    description: "Access the Aboriginal Entrepreneurship Program (AEP), NACCA financing, Métis Capital, and federal 5% procurement set-asides. Check your funding eligibility.",
     keywords: "Indigenous entrepreneur grants Canada 2026, Aboriginal Entrepreneurship Program, NACCA grants, First Nations business grants, Métis entrepreneur funding, Inuit entrepreneur grants, Indigenous Small Business Financing, AEP Canada, Indigenous procurement Canada",
     alternates: { canonical: "https://www.fsidigital.ca/canada/indigenous-entrepreneur-grants" },
-    openGraph: { title: "$25K–$350K Indigenous Entrepreneur Grants in Canada — 2026 Directory", description: "Access the Aboriginal Entrepreneurship Program (AEP), NACCA financing, Métis Capital, and federal 5% procurement set-asides. Check eligibility in 2 minutes.", url: "https://www.fsidigital.ca/canada/indigenous-entrepreneur-grants" },
+    openGraph: { title: "$25K–$350K Indigenous Entrepreneur Grants in Canada — 2026 Directory", description: "Access the Aboriginal Entrepreneurship Program (AEP), NACCA financing, Métis Capital, and federal 5% procurement set-asides. Check your funding eligibility.", url: "https://www.fsidigital.ca/canada/indigenous-entrepreneur-grants" },
 }
 
 const faqs = [

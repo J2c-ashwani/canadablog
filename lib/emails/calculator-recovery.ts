@@ -310,7 +310,7 @@ export async function sendCalculatorRecoveryEmail3({
       Most tech businesses don't have a revenue problem. They have a capital leakage problem.
     </p>
     <p style="margin: 0 0 16px 0;">
-      A generic list of government grants is useless. That's why our engine mapped your operational parameters in <strong>${escapeHtml(cleanProvince)}</strong> against active non-dilutive allocations.
+      A generic list of government grants is useless. That's why our Funding Eligibility Calculator mapped your operational parameters in <strong>${escapeHtml(cleanProvince)}</strong> against active non-dilutive allocations.
     </p>
     
     <p style="margin: 16px 0 8px 0; font-weight:600; color:#0f172a;">

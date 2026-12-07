@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
         `${funding} ${state.name} Business Grants — ${count} Programs Open (2026)`;
 
     const description = researchProfile?.seoDescription ||
-        `Apply for ${state.name} business grants: ${p1} & ${p2}. Compare ${count} programs, eligibility, and deadlines. Check eligibility in 2 minutes.`;
+        `Apply for ${state.name} business grants: ${p1} & ${p2}. Compare ${count} programs, eligibility, and deadlines. Check your funding eligibility.`;
 
     return {
         title: researchProfile?.seoTitle || title,

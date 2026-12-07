@@ -35,7 +35,7 @@ export async function sendMCAAbandonmentEmail({
           </p>
 
           <div style="background-color:#f0f9ff;border-left:4px solid #0284c7;padding:16px;margin:20px 0;border-radius:4px;font-size:14px;color:#0369a1;">
-            <strong>Good news:</strong> You do <em>not</em> need to upload bank statements to submit your application. You can complete your profile in under 60 seconds.
+            <strong>Good news:</strong> You do <em>not</em> need to upload bank statements to submit your application. You can complete your profile in a few steps.
           </div>
 
           <p style="margin: 0 0 16px 0;">
@@ -60,11 +60,11 @@ export async function sendMCAAbandonmentEmail({
     </div>
   `;
 
-  const text = `Hi ${firstName},\n\nWe noticed you started your business funding application for ${cleanCompany} but didn't complete the final step.\n\nGood news: You do NOT need to upload bank statements to submit your application. You can complete your profile in under 60 seconds.\n\nResume Application: ${resumeUrl}\n\nBest regards,\nFunding Intelligence Team\nFSI Digital Canada`;
+  const text = `Hi ${firstName},\n\nWe noticed you started your business funding application for ${cleanCompany} but didn't complete the final step.\n\nGood news: You do NOT need to upload bank statements to submit your application. You can complete your profile in a few steps.\n\nResume Application: ${resumeUrl}\n\nBest regards,\nFunding Intelligence Team\nFSI Digital Canada`;
 
   return sendEmail({
     to,
-    subject: `Finish your funding application for ${cleanCompany} (60 seconds left)`,
+    subject: `Finish your funding application for ${cleanCompany} (almost complete)`,
     html,
     text,
     tagType: 'mca-abandonment-1',
@@ -103,7 +103,7 @@ export async function sendMCAAbandonmentEmail2({
 
           <div style="text-align:center;margin:28px 0;">
             <a href="${resumeUrl}" style="background-color:#0284c7;color:white;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:14px;box-shadow:0 4px 6px -1px rgba(2,132,199,0.2);">
-              Submit Profile in 60 Seconds &rarr;
+              Complete Your Profile &rarr;
             </a>
           </div>
         </div>

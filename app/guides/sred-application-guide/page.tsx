@@ -77,7 +77,7 @@ export default function SREDApplicationGuide() {
               "100% refundable for Canadian CCPCs even with $0 in revenue or profit",
               "Deduct IRAP assistance first, then claim remaining 20% + Prescribed Proxy overhead"
             ]}
-            ctaText="Estimate Your SR&ED Refund in 60s →"
+            ctaText="Estimate Your SR&ED Refund →"
             ctaHref="/calculator"
             guideAnchorText="View full program specifications"
             guideAnchorHref="/programs/sred-tax-credit"

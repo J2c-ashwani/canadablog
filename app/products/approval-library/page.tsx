@@ -119,7 +119,7 @@ export default function ApprovalLibraryPage() {
                 <Clock className="w-4 h-4 text-indigo-400 shrink-0" />
                 <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider leading-tight">
                   Delivery Time<br/>
-                  <span className="text-slate-205 text-[11px] font-black">instant download (&lt;60s)</span>
+                  <span className="text-slate-205 text-[11px] font-black">instant digital download</span>
                 </div>
               </div>
             </div>

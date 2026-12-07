@@ -14,11 +14,11 @@ import { VideoBriefingEmbed } from "@/components/videos/VideoBriefingEmbed"
 
 export const metadata: Metadata = {
   title: "$5K–$5M Canadian Government Grants for Business — Open Intakes (2026)",
-  description: "Comprehensive directory of Canadian business grants: SIF ($5M+), NRC-IRAP, regional agency funding, and tax credits. Check eligibility in 2 minutes.",
+  description: "Comprehensive directory of Canadian business grants: SIF ($5M+), NRC-IRAP, regional agency funding, and tax credits. Check your funding eligibility.",
   keywords: "Canadian government grants, Canada business funding, federal grants Canada, provincial grants, startup funding Canada, Strategic Innovation Fund, IRAP",
   openGraph: {
     title: "$5K–$5M Canadian Government Grants for Business — Open Intakes (2026)",
-    description: "Comprehensive directory of Canadian business grants: SIF ($5M+), NRC-IRAP, regional agency funding, and tax credits. Check eligibility in 2 minutes.",
+    description: "Comprehensive directory of Canadian business grants: SIF ($5M+), NRC-IRAP, regional agency funding, and tax credits. Check your funding eligibility.",
     url: "https://www.fsidigital.ca/canada/government-grants",
     images: ["/og-image.png"],
   },

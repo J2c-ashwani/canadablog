@@ -28,7 +28,7 @@ export function VideoBriefingEmbed({
   duration = "0:58",
   topic,
   keyTakeaways,
-  ctaText = "Check Eligibility in 60s →",
+  ctaText = "Check Eligibility Free →",
   ctaHref = "/calculator",
   guideAnchorText,
   guideAnchorHref,

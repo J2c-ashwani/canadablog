@@ -55,7 +55,7 @@ export default function CalculatorPage() {
                         Canada Grant Eligibility Calculator
                     </h1>
                     <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
-                        Over $3.2 Billion in government funding is available for Canadian businesses this year. Take our 60-second assessment to see how much you qualify for.
+                        Over $3.2 Billion in government funding is available for Canadian businesses this year. Complete our interactive assessment to see which programs fit your profile.
                     </p>
                 </div>
 

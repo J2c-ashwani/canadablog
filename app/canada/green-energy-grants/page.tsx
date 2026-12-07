@@ -119,7 +119,7 @@ export default function GreenEnergyGrantsPage() {
                           "Clean Investment Tax Credits provide up to 30% refundable cash back on equipment",
                           "Technical eligibility requires quantified emissions reduction models & verification"
                         ]}
-                        ctaText="Check CleanTech Grant Eligibility in 60s →"
+                        ctaText="Check CleanTech Grant Eligibility →"
                         ctaHref="/calculator?industry=clean-energy"
                       />
                     </div>

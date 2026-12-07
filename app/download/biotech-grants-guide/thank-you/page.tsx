@@ -46,7 +46,7 @@ export default function BiotechLifeSciencesGrantsGuideDownloadThankYouPage() {
                         <ul className="space-y-2 text-sm text-teal-800">
                           <li className="flex items-start">
                             <Clock className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
-                            <span><strong>In 2 minutes:</strong> Email arrives with download link to your guide</span>
+                            <span><strong>Email Delivery:</strong> Your inbox receives a download link to your guide</span>
                           </li>
                           <li className="flex items-start">
                             <Download className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />

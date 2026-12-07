@@ -86,7 +86,7 @@ export default function IRAPApplicationGuide() {
               "100% non-repayable cash grant with zero equity dilution",
               "Legally stackable with SR&ED tax credits on eligible remaining payroll"
             ]}
-            ctaText="Calculate Your IRAP Wage Match in 60s →"
+            ctaText="Calculate Your IRAP Wage Match →"
             ctaHref="/calculator"
             guideAnchorText="View full program specifications"
             guideAnchorHref="/programs/irap-grant"

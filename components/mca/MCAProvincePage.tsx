@@ -105,7 +105,7 @@ export function MCAProvincePage({
           <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-xs text-left">
             <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-black text-lg mb-4">1</div>
             <h4 className="font-bold text-gray-900 text-base mb-2">Check Eligibility</h4>
-            <p className="text-gray-500 text-xs leading-relaxed">Fill out our quick 2-minute pre-qualification form with your basic company details.</p>
+            <p className="text-gray-500 text-xs leading-relaxed">Fill out our pre-qualification form with your basic company details.</p>
           </div>
           <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-xs text-left">
             <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-black text-lg mb-4">2</div>

@@ -419,7 +419,7 @@ export function ProgramClientWrapper({ program, initialSearch, trackedProgramsCo
                       "100% non-repayable cash grant with zero equity dilution",
                       "Legally stackable with SR&ED tax credits on eligible remaining payroll",
                     ]}
-                    ctaText="Calculate Your IRAP Wage Match in 60s →"
+                    ctaText="Calculate Your IRAP Wage Match →"
                     ctaHref="/calculator"
                     guideAnchorText="Read in-depth IRAP application guide"
                     guideAnchorHref="/guides/apply-irap-grants"
@@ -438,7 +438,7 @@ export function ProgramClientWrapper({ program, initialSearch, trackedProgramsCo
                       "100% refundable for Canadian CCPCs even with $0 in revenue or profit",
                       "Deduct IRAP assistance first, then claim remaining 20% + Prescribed Proxy overhead",
                     ]}
-                    ctaText="Estimate Your SR&ED Refund in 60s →"
+                    ctaText="Estimate Your SR&ED Refund →"
                     ctaHref="/calculator"
                     guideAnchorText="Read in-depth SR&ED claim guide"
                     guideAnchorHref="/guides/sred-application-guide"

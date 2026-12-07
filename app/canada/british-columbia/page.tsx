@@ -240,7 +240,7 @@ export default function BritishColumbiaGrantsPage() {
                                 "Eligible for international trade shows, travel, marketing translation, and foreign IP protection",
                                 "Target markets must be outside Canada; non-repayable grant with rolling intake review"
                               ]}
-                              ctaText="Check Your Export Grant Eligibility in 60s →"
+                              ctaText="Check Your Export Grant Eligibility →"
                               ctaHref="/calculator?goal=expansion"
                               guideAnchorText="Explore British Columbia Business Grants"
                               guideAnchorHref="/canada/british-columbia"

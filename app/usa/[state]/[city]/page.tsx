@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
     const topProg = progs[0]?.name || `${state.name} State Incentives`;
 
     const title = `${cityData.city}, ${state.abbreviation || state.name} Business Grants — ${count} Programs Open (2026)`;
-    const description = `Apply for ${cityData.city} business grants, ${topProg}, and ${state.name} funding. Compare ${count} programs and deadlines. Check eligibility in 2 minutes.`;
+    const description = `Apply for ${cityData.city} business grants, ${topProg}, and ${state.name} funding. Compare ${count} programs and deadlines. Check your funding eligibility.`;
 
     return {
         title,

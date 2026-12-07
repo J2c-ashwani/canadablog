@@ -170,7 +170,7 @@ export default function EligibleCheck({
                             {leadSaved ? (
                                 <div className="space-y-3">
                                     <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
-                                        ✓ Sent! Check your inbox for your matched funding list, or run the 60-second calculator for your exact funding estimate:
+                                        ✓ Sent! Check your inbox for your matched funding list, or run our Grant &amp; Funding Eligibility Calculator for your tailored funding estimate:
                                     </p>
                                     <Link
                                         href={`/calculator?email=${encodeURIComponent(leadEmail.trim())}&utm_source=eligible_check_quiz`}
@@ -210,7 +210,7 @@ export default function EligibleCheck({
                                     </div>
                                     <div>
                                         <Link href="/calculator" className="text-xs font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
-                                            Or run the 60-second Funding Calculator directly →
+                                            Or run the full Funding Calculator directly →
                                         </Link>
                                     </div>
                                 </form>

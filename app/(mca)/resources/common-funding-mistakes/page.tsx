@@ -3,7 +3,7 @@ import { MCAResourcePage } from '@/components/mca/MCAResourcePage';
 export const metadata = {
   title: 'Common Small Business Funding Mistakes | Underwriting Declines',
   description:
-    'Learn the top 5 mistakes Canadian business owners make when applying for funding, and how to avoid them to guarantee approval.',
+    'Learn the top 5 mistakes Canadian business owners make when applying for funding, and how to avoid them to strengthen your funding application.',
   alternates: {
     canonical: 'https://www.fsidigital.ca/resources/common-funding-mistakes',
   },

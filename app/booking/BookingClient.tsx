@@ -318,7 +318,7 @@ export default function BookingClient({ prefilledEmail = '', prefilledName = '',
                   <h2 className="text-base font-bold text-slate-900">3-Minute Pre-Call Questionnaire</h2>
                 </div>
                 <p className="text-xs text-slate-500 mb-5">
-                  Help your analyst prepare a sharper report. Takes 60 seconds — answers go directly to your advisor before the call.
+                  Help your analyst prepare a sharper report — answers go directly to your advisor before the call.
                 </p>
 
                 {qSubmitted ? (

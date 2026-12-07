@@ -159,7 +159,7 @@ export default function MethodologyPage() {
                     </li>
                     <li>
                       <strong>Priority 2: Retroactive Tax Credits (e.g., SR&ED)</strong>
-                      <p className="text-xs text-slate-500 mt-0.5">At the end of your fiscal year, you claim tax credits on the remaining out-of-pocket development expenses. The matching engine automatically calculates the government &ldquo;grind&rdquo; (deducting Priority 1 subsidies from the R&D pool) so you claim only eligible net expenses, keeping claims fully compliant.</p>
+                      <p className="text-xs text-slate-500 mt-0.5">At the end of your fiscal year, you claim tax credits on the remaining out-of-pocket development expenses. Our Funding Eligibility Calculator accounts for the government &ldquo;grind&rdquo; (deducting Priority 1 subsidies from the R&D pool) so you estimate only eligible net expenses, keeping claims compliant.</p>
                     </li>
                     <li>
                       <strong>Priority 3: Market Expansion &amp; Export Grants (e.g., CanExport)</strong>

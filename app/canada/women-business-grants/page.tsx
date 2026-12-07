@@ -14,11 +14,11 @@ import { VideoBriefingEmbed } from "@/components/videos/VideoBriefingEmbed"
 
 export const metadata: Metadata = {
   title: "$10K–$150K Grants for Women Entrepreneurs in Canada — 2026 Guide",
-  description: "Explore WES grants ($60K), BDC Women in Tech, WELF microloans ($50K), and provincial funding for female founders in Canada. Check eligibility in 2 minutes.",
+  description: "Explore WES grants ($60K), BDC Women in Tech, WELF microloans ($50K), and provincial funding for female founders in Canada. Check your funding eligibility.",
   keywords: "women-owned business grants canada, women entrepreneurs canada, grants for women in business canada, canadian grants for women entrepreneurs, funding for women entrepreneurs, women business loans Canada, ladies business loan",
   openGraph: {
     title: "$10K–$150K Grants for Women Entrepreneurs in Canada — 2026 Guide",
-    description: "Explore WES grants ($60K), BDC Women in Tech, WELF microloans ($50K), and provincial funding for female founders in Canada. Check eligibility in 2 minutes.",
+    description: "Explore WES grants ($60K), BDC Women in Tech, WELF microloans ($50K), and provincial funding for female founders in Canada. Check your funding eligibility.",
     url: "https://www.fsidigital.ca/canada/women-business-grants",
     images: ["/og-image.png"],
   },
@@ -143,7 +143,7 @@ export default function WomenBusinessGrantsCanadaPage() {
                 "Eligibility requires 51%+ female equity ownership or executive operational control",
                 "Programs can be stacked with wage subsidies and provincial market-entry vouchers"
               ]}
-              ctaText="Check Women Grant Eligibility in 60s →"
+              ctaText="Check Women Grant Eligibility →"
               ctaHref="/calculator"
               guideAnchorText="Explore Application Toolkit ($29)"
               guideAnchorHref="/products/toolkit"

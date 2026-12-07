@@ -770,7 +770,7 @@ export default function ReportClient() {
             <h2 className="text-lg font-black text-slate-900 tracking-tight">6. Excluded Programs Analysis</h2>
           </div>
           <p className="text-xs text-slate-600 font-semibold leading-relaxed">
-            Our engine evaluated {allPrograms.length} federal, provincial, tax-credit, wage subsidy, export, and innovation funding programs against your profile and excluded opportunities that do not currently align with your business.
+            Our Funding Eligibility Calculator evaluated {allPrograms.length} federal, provincial, tax-credit, wage subsidy, export, and innovation funding programs against your profile and excluded opportunities that do not currently align with your business.
           </p>
 
           <div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl print-card print:bg-slate-50/50">

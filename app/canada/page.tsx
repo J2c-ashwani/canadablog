@@ -55,7 +55,7 @@ export default function CanadaGrantsPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-semibold" asChild>
                 <Link href="/calculator">
-                  Check Grant Eligibility (Free 60s)
+                  Check Grant Eligibility
                 </Link>
               </Button>
               <Button size="lg" variant="outline" className="bg-white/10 border-white/30 text-white hover:bg-white/20" asChild>
@@ -560,7 +560,7 @@ export default function CanadaGrantsPage() {
       <section className="py-16 bg-gradient-to-r from-red-700 to-red-900 text-white text-center">
         <div className="container mx-auto px-4 max-w-3xl space-y-6">
           <Badge className="bg-white/20 text-white border-white/30 text-xs">
-            Free 60-Second Diagnostic
+            Free Eligibility Check
           </Badge>
           <h2 className="text-3xl sm:text-4xl font-black">
             Calculate Your Government Grant Eligibility

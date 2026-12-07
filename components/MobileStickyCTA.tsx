@@ -84,7 +84,7 @@ export function MobileStickyCTA() {
                 <div className="pr-7">
                     <div className="flex items-center gap-1.5 mb-1">
                         <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <h4 className="text-xs font-bold text-gray-900">Free 60s Grant Eligibility Check</h4>
+                        <h4 className="text-xs font-bold text-gray-900">Free Grant Eligibility Check</h4>
                     </div>
                     <Link
                         href={`/calculator?utm_source=mobile_sticky&utm_medium=onsite&utm_campaign=${encodeURIComponent(pathname || 'blog')}`}

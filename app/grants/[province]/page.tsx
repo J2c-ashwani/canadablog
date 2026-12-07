@@ -256,7 +256,7 @@ export default async function ProvinceGrantHubPage({ params }: ProvincePageProps
                     <div className="space-y-3">
                       <Link href="/calculator" className="block p-3 rounded-lg bg-indigo-900/50 hover:bg-indigo-900 border border-indigo-800 transition-colors">
                         <span className="block text-xs font-bold">📊 Free Grant Calculator →</span>
-                        <span className="block text-[10px] text-indigo-200 mt-0.5">Find matching funding in 2 minutes</span>
+                        <span className="block text-[10px] text-indigo-200 mt-0.5">Find matching funding for your business</span>
                       </Link>
                       <a href={`/api/growth-os/onsite-click?surface=province-page&context=${encodeURIComponent(resolvedParams.province)}&offer=bundle`} className="block p-3 rounded-lg bg-indigo-900/50 hover:bg-indigo-900 border border-indigo-800 transition-colors">
                         <span className="block text-xs font-bold">🧭 $79 Complete Funding Blueprint →</span>

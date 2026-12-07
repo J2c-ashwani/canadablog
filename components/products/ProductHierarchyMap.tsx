@@ -158,7 +158,7 @@ export function ProductHierarchyMap({ currentTier }: ProductHierarchyMapProps) {
       <div className="mt-8 p-6 bg-slate-950/80 border border-slate-800 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
         <div>
           <h4 className="text-sm font-bold text-slate-200">Not sure which package fits your business?</h4>
-          <p className="text-xs text-slate-400 mt-0.5">Run our free 60-second eligibility intake to get a personalized recommendation.</p>
+          <p className="text-xs text-slate-400 mt-0.5">Run our free eligibility calculator to get a personalized recommendation.</p>
         </div>
         <Link
           href="/calculator"
