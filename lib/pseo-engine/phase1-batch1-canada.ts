@@ -1056,8 +1056,8 @@ export const PHASE1_CANADA_GUIDES: Record<string, Phase1DeepGuide> = {
         program: 'Federal + BC SR&ED Tax Credits',
         administeringBody: 'CRA & BC Ministry of Finance',
         instrumentType: 'Tax Credit',
-        maxCap: '35% Federal CCPC refundable + 10% BC refundable (45% combined ITC headline rate on qualifying expenses)',
-        cashOutlayRule: 'Filed annually with T2 return; relies on contemporaneous engineering uncertainty logs and Canadian T4 R&D wages',
+        maxCap: '35% Federal CCPC refundable up to $6M QRE (tax years starting on/after Dec 16, 2024; $3M for prior years) + 10% BC refundable',
+        cashOutlayRule: 'Federal $6M limit phases out between $15M and $75M prior-year taxable capital; 15% non-refundable above limit or for non-CCPCs; relies on Canadian T4 logs',
         localFit: 'Core year-round cash recovery engine for every Chilliwack software, hardware, or agri-tech CCPC.',
       },
       {
@@ -1108,11 +1108,11 @@ export const PHASE1_CANADA_GUIDES: Record<string, Phase1DeepGuide> = {
         name: 'BC 10% Refundable SR&ED Tax Credit + Federal 35% CCPC SR&ED',
         agency: 'Canada Revenue Agency (CRA) & BC Ministry of Finance',
         instrument: 'Annual Refundable R&D Tax Credits on Eligible T4 Salaries & Materials',
-        fundingCap: '35% enhanced Federal ITC (first $3M QRE for CCPCs) + 10% BC refundable credit',
+        fundingCap: '35% enhanced Federal ITC up to $6M QRE for tax years beginning on/after Dec 16, 2024 ($3M for prior years; $15M–$75M capital phase-out) + 10% BC refundable credit',
         officialUrl: 'https://www2.gov.bc.ca/gov/content/taxes/income-taxes/corporate/credits/scientific-research-development',
-        linkLabel: 'BC SR&ED Official Tax Credit Portal',
+        linkLabel: 'BC SR&ED Official Tax Credit Portal (Verified 2026-12-07)',
         howItActuallyWorks:
-          'Unlike competitive grants with fixed portals, SR&ED is a statutory entitlement when your Chilliwack corporation conducts systematic investigation to resolve genuine technological uncertainty. Eligible T4 engineering wages, materials consumed in prototypes, and qualifying arm’s-length Canadian subcontractor costs generate direct cash refunds for Canadian-Controlled Private Corporations (CCPCs)—though note any direct grants received (like NRC-IRAP) reduce your eligible SR&ED expenditure base dollar-for-dollar on that project.',
+          'Unlike competitive grants with fixed portals, SR&ED is a statutory entitlement when your Chilliwack corporation conducts systematic investigation to resolve genuine technological uncertainty. For taxation years beginning on or after December 16, 2024, enacted federal modernization rules doubled the CCPC annual expenditure limit for the 35% refundable credit from $3M to $6M (with the prior-year taxable-capital phase-out widened from $10M–$50M to $15M–$75M; expenditures above the limit or by non-CCPCs earn the 15% basic credit). Paired with BC’s 10% refundable CCPC credit on BC-based R&D wages and materials, eligible work generates direct cash refunds—though any direct grants received (like NRC-IRAP) reduce your eligible SR&ED expenditure base dollar-for-dollar on that project.',
         citySpecificAngle:
           'Fraser Valley firms building IoT precision irrigation, greenhouse robotics, cold-chain telemetry, or custom industrial machinery frequently underestimate how much iterative prototype debugging qualifies when dated Git commits, test failure logs, and lab notebooks exist.',
         watchOutTrap:

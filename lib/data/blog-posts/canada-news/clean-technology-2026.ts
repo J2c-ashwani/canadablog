@@ -4,150 +4,160 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 1015,
   "slug": "clean-technology-2026",
-  "title": "Clean Technology 2026: Canada's $9.1B Green Funding Guide",
-  "excerpt": "🇨🇦 The definitive guide to Canada's Clean Technology funding landscape for 2026. Discover the Net Zero Accelerator, SDTC grants, and provincial green incentives worth over $9 billion.",
+  "title": "Clean Technology Funding in Canada (2026–2027 Post-SDTC Transition & ITC Guide)",
+  "excerpt": "Verified Canadian CleanTech funding map for 2026–2027: SDTC's integration into NRC-IRAP ($100K–$500K SME stream), CRA Clean Tech & CCUS Investment Tax Credits, ERA, and CleanBC.",
   "category": "Canada News",
   "categoryColor": "bg-green-100 text-green-800",
   "author": "Ashwani K.",
-  "date": "2026-01-20",
-  "readTime": "15 min read",
+  "date": "2026-12-07",
+  "readTime": "12 min read",
   "image": "/images/blog/clean-tech-grants-2026.png",
   "featured": true,
   "type": "expert-insight",
   "relatedLinks": [
     {
-      "title": "REDC Priority",
+      "title": "Canada Regional Development Agencies (RDAs)",
       "href": "/blog/canada-regional-development-2026",
-      "description": "🇨🇦 The 7 Regional Development Agencies (RDAs) are a primary source of business funding. Learn which agency covers your..."
+      "description": "Understand 0% repayable vs. non-repayable financing across PacifiCan, PrairiesCan, FedDev Ontario, CED Quebec, and ACOA."
     },
     {
-      "title": "CA Guarantee vs SBA",
-      "href": "/guides/apply-ontario-business-grants",
-      "description": "Complete guide to accessing provincial business grants and incentives in Ontario...."
+      "title": "SR&ED Tax Credits Canada Guide",
+      "href": "/blog/sred-tax-credits-2026",
+      "description": "Recover federal 35% CCPC R&D tax credits (updated $6M expenditure threshold for tax years starting Dec 16, 2024+) alongside green provincial credits."
     },
     {
-      "title": "Apply via Partners",
-      "href": "/guides/nserc-research-grants-guide",
-      "description": "How to apply for Natural Sciences and Engineering Research Council grants...."
+      "title": "Canada CSBFP Small Business Financing",
+      "href": "/blog/small-business-financing-2026",
+      "description": "Access up to $1.15M in government-guaranteed lender loans and credit lines for Canadian commercial equipment and property."
     }
   ],
   "content": "",
   "seo": {
-    "metaTitle": "Clean Technology 2026: Get Up to $9.1B — Apply Now",
-    "metaDescription": "Learn how to qualify and apply for Clean Technology in 2026. Access up to $9.1B in non-dilutive funding. See if you qualify.",
+    "metaTitle": "Clean Technology Funding Canada 2026–2027: Post-SDTC NRC-IRAP, ITCs & Provincial Funds",
+    "metaDescription": "Accurate Canadian clean-tech funding guide (verified Dec 2026): SDTC transition to NRC-IRAP ($100K–$500K), federal Clean Tech ITCs, ERA Alberta, and CleanBC.",
+    "keywords": [
+      "Canada clean technology grants 2026",
+      "SDTC NRC-IRAP transition",
+      "Clean Technology Investment Tax Credit",
+      "Emissions Reduction Alberta ERA",
+      "CleanBC Clean Industry Fund"
+    ],
     "intent": "grant",
-    "seoVersion": 1,
-    "seoUpdatedAt": "2026-06-30"
+    "seoVersion": 2,
+    "seoUpdatedAt": "2026-12-07"
   },
-  "shortAnswer": "Yes — 🇨🇦 The definitive guide to Canada's Clean Technology funding landscape for 2026. Discover the Net Zero Accelerator, SDTC grants, and provincial green incentives worth over $9 billion. Funding available: up to $9.1B (with related programs offering $9).",
-  "shortAnswerQuestion": "What innovation and technology grants are available in 2026?",
+  "shortAnswer": "Canadian CleanTech funding shifted fundamentally after Sustainable Development Technology Canada (SDTC) funding was frozen in June 2024 and absorbed into NRC-IRAP (which runs targeted $100K–$500K SME clean-tech contributions alongside core R&D payroll support). Commercial deployers stack federal refundable Clean Technology, Clean Electricity, and CCUS Investment Tax Credits (ITCs) via CRA alongside provincial engines including Emissions Reduction Alberta (ERA), CleanBC Clean Industry Fund, and federal SR&ED.",
+  "shortAnswerQuestion": "What happened to SDTC and which Canadian CleanTech grants are active in 2026–2027?",
   "faq": [
     {
-      "question": "Does my project need to be profitable?",
-      "answer": "Eventually, yes. But for R&D and pilot stages (financed by SDTC or IRAP), you do not need to be profitable yet. You do need to show a clear path to commercial viability."
+      "question": "Is SDTC still accepting standalone $2M–$5M grant applications?",
+      "answer": "No. Following the June 2024 freeze and federal governance overhaul, SDTC was dismantled as a standalone agency and its ongoing CleanTech SME support mandate transitioned under the National Research Council of Canada (NRC-IRAP), focusing on targeted SME clean-tech R&D contributions ($100K–$500K streams) and ITA-led R&D projects."
     },
     {
-      "question": "Can I stack tax credits with grants?",
-      "answer": "Yes! You can typically claim <strong>SR&ED (Scientific Research and Experimental Development)</strong> tax credits on the portion of your expenses NOT covered by the grant. You cannot 'double dip' (get paid twice for the same dollar), but you can stack to cover different percentages."
+      "question": "How do Canada's Clean Technology Investment Tax Credits (ITCs) work?",
+      "answer": "Administered through CRA rather than a competitive grant board, the federal Clean Technology ITC offers a refundable tax credit (up to 30% on qualifying clean-energy generation, stationary storage, and zero-emission industrial equipment, subject to labour compliance conditions)."
     },
     {
-      "question": "What is the difference between Clean Tech and Climate Tech?",
-      "answer": "They are often used interchangeably. However, 'Clean Tech' traditionally refers to hardware and industrial processes (energy, waste, water), while 'Climate Tech' is broader and can include software, carbon markets, and adaptation technologies."
-    },
-    {
-      "question": "Are there grants for solar panel installation?",
-      "answer": "For businesses, yes. The <strong>Refundable Investment Tax Credit for Clean Technologies</strong> covers up to 30% of the capital cost of solar, wind, and storage equipment. There are also specific retrofitting grants like the Greener Neighbourhoods Pilot."
-    },
-    {
-      "question": "How long is the SDTC application process?",
-      "answer": "It is lengthy. Expect a 2-phase process taking 6 to 9 months. Phase 1 is an initial screening proposal. Phase 2 involves detailed due diligence and a presentation to the investment committee."
-    },
-    {
-      "question": "Do I need patents to apply?",
-      "answer": "While strict patents aren't always mandatory, you must own the <strong>Intellectual Property (IP)</strong> or have a clear license to exploit it. Government funders want to ensure the economic benefits (jobs, profits) stay in Canada."
+      "question": "Can I combine CleanTech grants with CRA SR&ED tax credits?",
+      "answer": "Yes. Non-repayable government assistance reduces the eligible expenditure pool for SR&ED dollar-for-dollar on the subsidized portion, while unsubsidized Canadian R&D wages and materials remain eligible for SR&ED recovery (now up to a $6M federal CCPC expenditure limit for tax years starting Dec 16, 2024+)."
     }
   ],
   "metrics": [
     {
-      "label": "Total",
-      "value": "$9.1B",
-      "description": "Available Funding",
-      "color": "text-green-600",
-      "iconName": "Globe"
-    },
-    {
-      "label": "Jobs",
-      "value": "50k+",
-      "description": "Green Jobs",
-      "color": "text-blue-600",
-      "iconName": "Users"
-    },
-    {
-      "label": "Goal",
-      "value": "NetZero",
-      "description": "By 2050",
-      "color": "text-purple-600",
-      "iconName": "Leaf"
-    },
-    {
-      "label": "Reach",
-      "value": "National",
-      "description": "All Provinces",
+      "label": "SDTC Status",
+      "value": "NRC-IRAP",
+      "description": "Transferred Post-2024",
       "color": "text-orange-600",
-      "iconName": "Map"
+      "iconName": "AlertCircle"
+    },
+    {
+      "label": "Clean Tech ITC",
+      "value": "Up to 30%",
+      "description": "CRA Refundable Tax Credit",
+      "color": "text-green-600",
+      "iconName": "DollarSign"
+    },
+    {
+      "label": "IRAP CleanTech",
+      "value": "$100K–$500K",
+      "description": "SME Commercialization R&D",
+      "color": "text-blue-600",
+      "iconName": "Zap"
+    },
+    {
+      "label": "SR&ED CCPC Cap",
+      "value": "$6M",
+      "description": "Tax Years Dec 16, 2024+",
+      "color": "text-purple-600",
+      "iconName": "CheckCircle"
     }
   ],
   "expertTip": {
-    "title": "Clean Technology Strategy",
+    "title": "Distinguish Tax Credits, Repayable RDA Loans & Direct CleanTech Grants",
     "type": "success",
-    "content": "Register for the <strong>Clean Growth Hub</strong> immediately. It is a free concierge service from the federal government that reviews your technology and points you to every available grant across 16 federal departments."
+    "content": "Consult the federal <strong>Clean Growth Hub</strong> first and verify whether your expenditure fits a <strong>non-competitive CRA Investment Tax Credit</strong> (no waiting on grant panels), a <strong>0% repayable RDA contribution</strong>, or an open <strong>ERA / NRC-IRAP</strong> call."
   },
   "comparisonTable": {
-    "title": "Clean Technology : Canadas .1B Green Funding Guide Funding Options Overview",
+    "title": "Verified Canadian CleanTech Instruments Comparison (2026-12-07)",
     "programs": [
       {
-        "program": "Core Clean Technology : Canadas .1B Green Funding Guide Grant",
-        "amount": "$9",
-        "equity": "Non-dilutive",
-        "bestFor": "Eligible Applicants",
-        "timeline": "Standard Review"
+        "program": "NRC-IRAP (Incl. CleanTech SME Stream)",
+        "amount": "$100K–$500K typical CleanTech SME range",
+        "equity": "Non-Repayable R&D Cost-Share",
+        "bestFor": "Incorporated Canadian CleanTech SMEs (<500 staff)",
+        "timeline": "ITA Engagement & Fiscal Windows"
       },
       {
-        "program": "Related Provincial Match",
-        "amount": "Up to 50%",
-        "equity": "0%",
-        "bestFor": "Expansion Projects",
-        "timeline": "45 Days"
+        "program": "Federal Clean Technology ITC (CRA)",
+        "amount": "Up to 30% capital cost (labour rules apply)",
+        "equity": "Refundable Corporate Tax Credit",
+        "bestFor": "Businesses deploying qualifying solar, storage & heat pumps",
+        "timeline": "Filed via Corporate T2 Tax Return"
       },
       {
-        "program": "Federal Support Program",
-        "amount": "Varies",
-        "equity": "Non-dilutive",
-        "bestFor": "Scaling Businesses",
-        "timeline": "90 Days"
+        "program": "Emissions Reduction Alberta (ERA)",
+        "amount": "Up to 50% project cost-share (call caps vary)",
+        "equity": "Non-Repayable Grant Contribution",
+        "bestFor": "Alberta industrial, clean-freight & energy tech pilots",
+        "timeline": "Competitive Open Calls"
+      },
+      {
+        "program": "CleanBC Clean Industry Fund",
+        "amount": "Call-specific emissions project co-funding",
+        "equity": "Cost-Shared Grant",
+        "bestFor": "BC OBPS-regulated large industrial operations",
+        "timeline": "Periodic Ministry Windows"
       }
     ]
   },
   "jumpLinks": [
     {
-      "title": "Overview",
+      "title": "Post-SDTC Landscape",
       "id": "overview"
     },
     {
-      "title": "Eligibility Requirements",
-      "id": "eligibility"
+      "title": "Federal ITCs & NRC-IRAP",
+      "id": "federal-programs"
     },
     {
-      "title": "How to Apply",
-      "id": "how-to-apply"
+      "title": "Provincial CleanTech Hubs",
+      "id": "provincial-programs"
+    },
+    {
+      "title": "TRL & Stacking Rules",
+      "id": "trl-stacking"
+    },
+    {
+      "title": "FAQ",
+      "id": "faq"
     }
   ],
   "eligibleCheck": true,
   "inlineCTA": {
-    "title": "Need expert help applying for grants?",
-    "description": "Our funding specialists can help you navigate government programs and maximize your funding potential.",
-    "buttonText": "Get Funding Assistance",
-    "buttonLink": "/contact"
+    "title": "Audit Your CleanTech Grant vs. Tax Credit Stack",
+    "description": "Compare NRC-IRAP, CRA Investment Tax Credits, provincial industrial funds, and SR&ED eligibility cleanly.",
+    "buttonText": "Launch Canadian Funding Finder",
+    "buttonLink": "/grant-finder"
   }
 };
 

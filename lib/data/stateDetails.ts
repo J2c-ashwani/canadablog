@@ -9494,13 +9494,13 @@ The state is strategically located for logistics, reaching 50% of the US populat
         region: 'Southeast',
 
         heroStats: {
-            totalFunding: '$800M+',
-            programCount: '25+',
-            successRate: '35-45%',
-            avgProcessingTime: '30-45 days'
+            totalFunding: 'Statutory + Council Pools',
+            programCount: 'Multi-Tier State & County',
+            successRate: 'Statutory / Discretionary',
+            avgProcessingTime: '30-45 days (review)'
         },
 
-        shortAnswer: "South Carolina offers $800M+ via the Closing Fund (Governor discretionary grants), Job Tax Credits, and ReadySC free workforce training. Tie the fastest state in the South for grant approval: 30-45 days.",
+        shortAnswer: "Verified 2026-12-07: South Carolina commercial and industrial projects rely on discretionary Coordinating Council Job Development Credits (withholding-tax reimbursements for approved capital outlays—not upfront grants), Economic Development Set-Aside / Closing Fund infrastructure grants awarded through local governments, readySC custom workforce training, and SC Launch seed capital via SCRA.",
         eligibleCheck: true,
         inlineCTA: {
             title: "Need expert help applying for South Carolina grants?",
@@ -9533,104 +9533,104 @@ Exporting is easy here—the Port of Charleston is the most productive port in N
         topPrograms: [
             {
                 name: 'Job Development Credits (JDC)',
-                agency: 'Coordinating Council for Economic Development',
-                fundingAmount: 'Quarterly Cash Refund (2% - 5% of payroll)',
-                fundingType: 'Grant',
+                agency: 'SC Coordinating Council for Economic Development',
+                fundingAmount: 'Quarterly Withholding Rebate (Reimbursing Capital Costs)',
+                fundingType: 'Tax Credit',
                 eligibility: [
-                    'Create 10 net new jobs',
-                    'Pay wages above county average',
-                    'Strategic industry',
-                    'Must pass cost-benefit analysis'
+                    'Create 10+ qualifying net new jobs',
+                    'Meet county wage and capital investment floors',
+                    'Manufacturing, distribution, R&D or HQ focus',
+                    'Pre-approval Revitalization Agreement required'
                 ],
                 industries: ['Manufacturing', 'Tech', 'HQ', 'R&D'],
                 deadline: 'Rolling',
-                applicationProcess: 'Apply to Coordinating Council. Competitive. Must show "But-For".',
-                successRate: 'Selective',
-                website: 'https://www.sccommerce.com/incentives/tax-incentives/job-development-credits',
-                description: `JDCs are the most valuable incentive. They allow companies to collect a portion of the state withholding tax from their employees' paychecks and, instead of sending it to the state, keep it to reimburse themselves for eligible capital costs. It acts as a quarterly cash grant.`
+                applicationProcess: 'Apply through local county & SC Commerce before project commitment ("But-For" determination).',
+                successRate: 'Discretionary (Council Approval)',
+                website: 'https://www.sccommerce.com/',
+                description: `Discretionary performance-based payroll withholding rebate administered by the Coordinating Council. Approved expanding firms retain a statutory share of new employees' state income tax withholdings specifically to reimburse approved site, real-estate, or capital project expenses—not an unconditional upfront cash grant.`
             },
             {
-                name: 'Economic Development Set-Aside Fund',
-                agency: 'Coordinating Council',
-                fundingAmount: 'Cash Grant for Infrastructure',
+                name: 'Closing Fund & Economic Development Set-Aside Grants',
+                agency: 'SC Coordinating Council for Economic Development',
+                fundingAmount: 'Competitive Infrastructure Cash Grants (Via Local Gov)',
                 fundingType: 'Grant',
                 eligibility: [
-                    'Locate/Expand in SC',
-                    'Require road, water, sewer improvements',
-                    'Significant job creation'
+                    'Competitive SC capital & job creation project',
+                    'Eligible site prep, road, water, or sewer costs',
+                    'Local city/county acts as grant applicant'
                 ],
-                industries: ['Industrial'],
+                industries: ['Industrial', 'Manufacturing'],
                 deadline: 'Rolling',
-                applicationProcess: 'Local county applies on behalf of company.',
-                successRate: 'Selective',
-                website: 'https://www.sccommerce.com/incentives/grants/set-aside-program',
-                description: `This discretionary fund helps local governments provide the infrastructure needed for a new company. It pays for road access, site preparation, or utility extensions. It is often the "closer" in a deal.`
+                applicationProcess: 'Local county economic development authority applies to Coordinating Council.',
+                successRate: 'Discretionary (Site & Job Thresholds)',
+                website: 'https://www.sccommerce.com/',
+                description: `Discretionary infrastructure funding awarded to local county or municipal governments on behalf of competitive expanding projects to offset road access, utility upgrades, or public site preparation expenses.`
             },
             {
-                name: 'readySC',
-                agency: 'SC Tech College System',
-                fundingAmount: '100% Custom Training',
+                name: 'readySC Workforce Recruitment & Training',
+                agency: 'SC Technical College System / SC Commerce',
+                fundingAmount: 'Customized Recruitment & Training Services',
                 fundingType: 'Grant',
                 eligibility: [
-                    'Create significant number of new jobs',
-                    'Full-time positions',
-                    'Competitive wages'
+                    'Qualified job creation in manufacturing, distribution, or strategic sectors',
+                    'Full-time competitive wage positions',
+                    'Early coordination before hiring launch'
                 ],
-                industries: ['Manufacturing', 'Distribution'],
+                industries: ['Manufacturing', 'Distribution', 'Aerospace'],
                 deadline: 'Rolling',
-                applicationProcess: 'Negotiated with readySC project managers.',
-                successRate: 'High',
+                applicationProcess: 'Scoped directly alongside readySC and SC Commerce project managers.',
+                successRate: 'Approved Per Qualifying Project',
                 website: 'https://www.readysc.org/',
-                description: `readySC is legendary. The state will go out, recruit your workers, screen them, and train them on your specific equipment (often building a temp training center) at NO cost to you. It de-risks the startup phase of a factory.`
+                description: `State-funded division under the SC Technical College System delivering custom candidate recruiting, screening, and equipment-specific training for expanding industrial employers at no direct instructional tuition charge.`
             },
             {
-                name: 'SC Launch',
-                agency: 'SCRA',
-                fundingAmount: 'Investment up to $200k - $300k',
+                name: 'SC Launch (SCRA Early-Stage Capital & Mentoring)',
+                agency: 'South Carolina Research Authority (SCRA)',
+                fundingAmount: 'Convertible Investments & Match Grants',
                 fundingType: 'Hybrid',
                 eligibility: [
-                    'SC-based startup',
-                    'Advanced materials, Life Science, Tech',
-                    'Member of SC Launch program'
+                    'SC-based tech, advanced materials, or life science startup',
+                    'Accepted into SC Launch member portfolio',
+                    'Scalable commercialization plan'
                 ],
                 industries: ['Technology', 'Life Sciences'],
                 deadline: 'Rolling',
-                applicationProcess: 'Join SC Launch -> Mentoring -> Investment consideration.',
-                successRate: 'Competitive',
-                website: 'https://www.scra.org/sclaunch/',
-                description: `SC Launch (run by SCRA) provides direct investment (convertible notes) to high-tech startups. They also provide grants for proof-of-concept and relocation. It is the primary seed funder in the state.`
+                applicationProcess: 'Join SC Launch -> Advisory Milestones -> Investment/Grant review.',
+                successRate: 'Cohort & Diligence Selected',
+                website: 'https://www.scra.org/',
+                description: `Associated with SCRA, SC Launch supports South Carolina technology startups through mentoring, commercialization readiness, and early-stage investments or milestone grants.`
             },
             {
                 name: 'Port Volume Increase Credit',
-                agency: 'Dept of Revenue',
-                fundingAmount: 'Tax credit against income tax',
+                agency: 'SC Dept of Revenue / SC Ports Authority',
+                fundingAmount: 'Tax credit against income/withholding tax',
                 fundingType: 'Tax Credit',
                 eligibility: [
-                    'Increase cargo volume through SC ports by 5%',
-                    'Based on base-year cargo'
+                    'Increase qualifying cargo volume through SC ports by 5%+',
+                    'Certification by Coordinating Council / Ports Authority'
                 ],
                 industries: ['Logistics', 'Manufacturing'],
                 deadline: 'Annual Filing',
-                applicationProcess: 'Apply to State Ports Authority for certification.',
-                successRate: '100% for eligible',
-                website: 'https://www.sccommerce.com/incentives/tax-incentives/port-volume-increase-credit',
-                description: `Rewards companies that use the Port of Charleston. If you increase your container volume by 5% year-over-year, you get a tax credit. This credit can be transferred or sold if you don't have tax liability.`
+                applicationProcess: 'Submit cargo volume certification through SC Commerce & Ports Authority.',
+                successRate: 'Statutory Upon Ports Certification',
+                website: 'https://www.sccommerce.com/',
+                description: `Statutory tax credit rewarding manufacturers and distributors that increase qualifying cargo shipped through South Carolina state ports year-over-year.`
             },
             {
-                name: 'Research & Development Tax Credit',
-                agency: 'Dept of Revenue',
-                fundingAmount: '5% of Qualified Expenditure',
+                name: 'SC Research & Development Tax Credit',
+                agency: 'SC Dept of Revenue',
+                fundingAmount: '5% of Qualified SC Research Expenditures',
                 fundingType: 'Tax Credit',
                 eligibility: [
-                    'Qualified under Section 41 (federal)',
-                    'Claiming federal R&D credit'
+                    'Qualified under Federal IRC Section 41',
+                    'Filing South Carolina corporate tax return'
                 ],
                 industries: ['R&D', 'Tech'],
                 deadline: 'Tax Filing',
-                applicationProcess: 'Statutory. Claim on TC-18.',
-                successRate: '100% if Federal qualified',
+                applicationProcess: 'Claimed statutory credit on Form TC-18.',
+                successRate: 'Statutory Upon Section 41 Qualification',
                 website: 'https://dor.sc.gov/tax-credits',
-                description: `South Carolina allows a state credit equal to 5% of the taxpayer's qualified research expenses in the state. It essentially piggybacks on the federal credit.`
+                description: `Statutory credit equal to 5% of qualified R&D expenses incurred inside South Carolina alongside federal Section 41 R&D tax claims (Last verified 2026-12-07).`
             }
         ],
 
@@ -9827,56 +9827,54 @@ Exporting is easy here—the Port of Charleston is the most productive port in N
         ],
 
         metrics: [
-            { label: 'Funding', value: '$800M+', description: 'Incentive pool', color: 'text-green-600', iconName: 'DollarSign' },
-            { label: 'Auto', value: '#1', description: 'Exporter', color: 'text-blue-600', iconName: 'Truck' },
-            { label: 'Cash', value: 'JDC', description: 'Quarterly Refund', color: 'text-purple-600', iconName: 'RefreshCw' },
-            { label: 'Train', value: 'Free', description: 'readySC', color: 'text-orange-600', iconName: 'BookOpen' }
+            { label: 'Withholding Rebate', value: 'JDC', description: 'Quarterly Reimbursement', color: 'text-purple-600', iconName: 'RefreshCw' },
+            { label: 'Workforce', value: 'readySC', description: 'State-Funded Training', color: 'text-orange-600', iconName: 'BookOpen' },
+            { label: 'Local Grant', value: 'Closing Fund', description: 'Via City/County Infra', color: 'text-green-600', iconName: 'DollarSign' },
+            { label: 'R&D / Port', value: '5% R&D', description: 'SC DOR Tax Credits', color: 'text-blue-600', iconName: 'Truck' }
         ],
 
         seoKeywords: [
             'south carolina business grants',
             'job development credits sc',
             'readysc training',
-            'sc launch grants',
+            'sc launch scra',
             'south carolina commerce incentives',
-            'small business grants charleston',
+            'closing fund south carolina',
             'filot agreement sc',
-            'port volume increase credit',
-            'sc startup funding',
-            'set-aside grant south carolina'
+            'port volume increase credit'
         ],
 
-        metaDescription: 'Complete guide to South Carolina business grants and funding in 2026. Access $800M+ via Job Development Credits (cash refunds), readySC training, and SC Launch.',
+        metaDescription: 'Verified South Carolina incentive guide (2026-12-07): Job Development Credits (withholding reimbursements), Closing Fund local grants, readySC training, and SCRA SC Launch.',
         comparisonTable: {
-                "title": "Top South Carolina Business Grant Programs",
+                "title": "Top South Carolina Business Incentive Instruments (Verified 2026-12-07)",
                 "programs": [
                     {
                         "program": "Job Development Credits (JDC)",
-                        "amount": "Quarterly Cash Refund (2-5% of payroll)",
-                        "equity": "None",
-                        "bestFor": "New job creation in manufacturing, tech, HQ, R&D",
-                        "timeline": "Rolling"
+                        "amount": "Quarterly Payroll Withholding Rebate",
+                        "equity": "Tax Credit / Reimbursement",
+                        "bestFor": "Manufacturing, tech, HQ & R&D capital recovery",
+                        "timeline": "Quarterly post-Revitalization Agreement"
                     },
                     {
-                        "program": "Economic Development Set-Aside Fund",
-                        "amount": "Cash Grant for Infrastructure",
-                        "equity": "None",
-                        "bestFor": "Infrastructure for significant job creation",
-                        "timeline": "Rolling"
+                        "program": "Closing Fund / Set-Aside Infrastructure Grants",
+                        "amount": "Discretionary Municipal Infra Grant",
+                        "equity": "Grant (via Local Gov)",
+                        "bestFor": "Road, water & sewer site readiness for large job creators",
+                        "timeline": "Coordinating Council review"
                     },
                     {
-                        "program": "readySC",
-                        "amount": "100% Custom Training",
-                        "equity": "None",
-                        "bestFor": "Workforce training for new manufacturing & distribution jobs",
-                        "timeline": "Rolling"
+                        "program": "readySC Workforce Training",
+                        "amount": "Custom Recruitment & Training Service",
+                        "equity": "Non-Cash State Program",
+                        "bestFor": "New manufacturing & distribution hires",
+                        "timeline": "Coordinated pre-launch"
                     },
                     {
-                        "program": "Job Development Credits (JDC)",
-                        "amount": "Quarterly Cash Refund (2-5% of payroll)",
-                        "equity": "None",
-                        "bestFor": "New job creation in manufacturing, tech, HQ, R&D",
-                        "timeline": "Rolling"
+                        "program": "SC Launch (SCRA)",
+                        "amount": "Seed Capital & Milestone Grants",
+                        "equity": "Convertible Note / Grant",
+                        "bestFor": "High-growth SC life-science & technology startups",
+                        "timeline": "Membership & diligence"
                     }
                 ]
             }
@@ -9889,13 +9887,13 @@ Exporting is easy here—the Port of Charleston is the most productive port in N
         region: 'Southeast',
 
         heroStats: {
-            totalFunding: '$850M+',
-            programCount: '20+',
-            successRate: '30-40%',
-            avgProcessingTime: '45-60 days'
+            totalFunding: 'Jobs Act + SSBCI Capital',
+            programCount: 'Statutory & Innovation Tiers',
+            successRate: 'Statutory / Competitive',
+            avgProcessingTime: '45-60 days (review)'
         },
 
-        shortAnswer: "Alabama distributes $850M+ through the Alabama AIDT workforce training (100% free), the Jobs Credit Act incentives, and the Innovation Award for small manufacturers. Processing: 45-60 days.",
+        shortAnswer: "Verified 2026-12-07: Alabama commercial incentives combine the statutory Alabama Jobs Act (up to 3% annual payroll cash rebate for 10 years plus 1.5% annual capital investment tax credits over 10–15 years), custom pre-employment recruiting and training via AIDT, and Innovate Alabama small-business SSBCI capital programs (InvestAL & LendAL).",
         eligibleCheck: true,
         inlineCTA: {
             title: "Need expert help applying for Alabama grants?",
@@ -9927,105 +9925,104 @@ The state offers a predictable, statutory incentive package via the "Jobs Act" a
 
         topPrograms: [
             {
-                name: 'Jobs Act Investment Credit',
+                name: 'Alabama Jobs Act — Investment Credit',
                 agency: 'Alabama Dept of Commerce',
-                fundingAmount: '1.5% of Capital Investment / Year (for 10 Years)',
+                fundingAmount: 'Up to 1.5% Capital Credit / Year (10 yrs; 15 yrs targeted/rural)',
                 fundingType: 'Tax Credit',
                 eligibility: [
-                    'Qualified project (Manufacturing, HQ, Tech)',
-                    'Create 50 jobs (fewer in rural)',
-                    'Capital investment threshold'
+                    'Qualified project agreement with Dept of Commerce',
+                    'Eligible manufacturing, HQ, R&D, or warehouse sectors',
+                    'Minimum job & capital expenditure thresholds'
                 ],
                 industries: ['Manufacturing', 'Tech', 'Warehouse'],
-                deadline: 'Rolling',
-                applicationProcess: 'Project agreement with Commerce. Credit can be taken for 10 years.',
-                successRate: 'High',
-                website: 'https://www.madeinalabama.com/incentives/tax-incentives/',
-                description: `This is the primary capital incentive. Companies get a tax credit equal to 1.5% of their qualified capital investment annually for 10 years. That totals 15% of the project cost. The credit can offset income tax, insurance premium tax, or utility tax.`
+                deadline: 'Rolling (Before Project Commitment)',
+                applicationProcess: 'Inducement & Project Agreement executed with Alabama Dept of Commerce.',
+                successRate: 'Statutory Upon Project Agreement',
+                website: 'https://www.madeinalabama.com/',
+                description: `Capital investment credit providing up to 1.5% annually of qualified capital expenditure for 10 years (or up to 15 years in targeted/rural Alabama counties) offsetting state income, utility, or financial institution taxes.`
             },
             {
-                name: 'Jobs Act Job Credit',
+                name: 'Alabama Jobs Act — Jobs Credit',
                 agency: 'Alabama Dept of Commerce',
-                fundingAmount: 'Cash Refund (3% of Payroll / Year)',
-                fundingType: 'Grant',
+                fundingAmount: 'Up to 3% Payroll Rebate / Year (10 Yrs; Higher Rural/Tech)',
+                fundingType: 'Tax Credit',
                 eligibility: [
-                    'New full-time jobs',
-                    'Pay average wage',
-                    'Qualified project type'
+                    'New full-time qualifying Alabama positions',
+                    'Wage targets under signed Project Agreement',
+                    'Eligible Jobs Act industry classification'
                 ],
-                industries: ['All Eligible'],
+                industries: ['Manufacturing', 'Tech', 'Aerospace', 'R&D'],
                 deadline: 'Rolling',
-                applicationProcess: 'Claimed quarterly/annually against utility taxes. Refundable.',
-                successRate: 'High',
-                website: 'https://www.madeinalabama.com/incentives/tax-incentives/',
-                description: `A direct cash benefit. Companies receive a refund of 3% of the previous year's gross payroll for new eligible employees. In rural counties, this jumps to 4%. It is paid out for 10 years.`
+                applicationProcess: 'Performance-based cash rebate claimed annually against prior-year gross payroll & taxes.',
+                successRate: 'Performance-Based Rebate',
+                website: 'https://www.madeinalabama.com/',
+                description: `Performance-based cash rebate of up to 3% of prior-year gross payroll for eligible new hires over 10 years (higher percentage tiers apply in targeted rural counties and qualifying tech/innovation activities)—claimed upon verified job performance rather than paid as an upfront grant.`
             },
             {
                 name: 'AIDT (Alabama Industrial Development Training)',
-                agency: 'AIDT',
-                fundingAmount: '100% Training Costs',
+                agency: 'AIDT / Alabama Dept of Commerce',
+                fundingAmount: 'Pre-Employment Recruiting & Custom Training',
                 fundingType: 'Grant',
                 eligibility: [
-                    'Creating new jobs',
-                    'Manufacturing or industrial focus',
-                    'Requires training plan'
+                    'New or expanding manufacturing, aerospace & industrial operations',
+                    'Negotiated hiring & training scope',
+                    'Alabama facility commitment'
                 ],
-                industries: ['Manufacturing', 'Aerospace'],
+                industries: ['Manufacturing', 'Aerospace', 'Biotech'],
                 deadline: 'Rolling',
-                applicationProcess: 'Negotiated. AIDT builds the plan with you.',
-                successRate: 'High',
+                applicationProcess: 'Coordinated directly through AIDT regional project teams.',
+                successRate: 'Project-Agreed Workforce Support',
                 website: 'https://www.aidt.edu/',
-                description: `AIDT is the gold standard. They will recruit, screen, and train your workforce before you even open your doors. They have mobile training units (semi-trucks classrooms) they bring to your site.`
+                description: `State-funded industrial training agency providing customized candidate recruiting, screening, mobile-classroom training, and post-hire support tailored to expanding manufacturers and technology employers.`
             },
             {
-                name: 'Innovate Alabama Tax Credit',
+                name: 'Innovate Alabama & SSBCI Programs (InvestAL / LendAL)',
                 agency: 'Innovate Alabama',
-                fundingAmount: 'Tax Credit for Economic Development',
-                fundingType: 'Tax Credit',
+                fundingAmount: 'SSBCI Venture/Lending Access + R&D Support',
+                fundingType: 'Loan Support',
                 eligibility: [
-                    'Small business or accelerator',
-                    'Innovative technology',
-                    'Underrepresented founders focus'
+                    'Alabama-headquartered small businesses & early-stage startups',
+                    'Application via participating LendAL lenders or InvestAL partners',
+                    'Innovation & state ecosystem criteria'
                 ],
-                industries: ['Tech', 'Innovation'],
-                deadline: 'Competitive Rounds',
-                applicationProcess: 'Application to Innovate Alabama board.',
-                successRate: 'Competitive',
+                industries: ['Tech', 'Innovation', 'Small Business'],
+                deadline: 'Rolling / Program Cycles',
+                applicationProcess: 'Engaged via Innovate Alabama & participating Alabama SSBCI partners.',
+                successRate: 'Underwriting / Program Review',
                 website: 'https://innovatealabama.org/',
-                description: `Newer program designed to boost the tech ecosystem. It provides tax credits to accelerators and economic development organizations, which then deploy resources to startups.`
+                description: `Administers Alabama's State Small Business Credit Initiative (InvestAL equity co-investment & LendAL credit support) alongside entrepreneurship & R&D matching programs for growing startups.`
             },
             {
-                name: 'Growing Alabama Credit',
+                name: 'Growing Alabama Tax Credit',
                 agency: 'Alabama Dept of Commerce',
-                fundingAmount: '50% income tax offset',
+                fundingAmount: 'Tax Credit Offset via Approved EDO Site Prep',
                 fundingType: 'Tax Credit',
                 eligibility: [
-                    'Donation to Economic Development Organization (EDO)',
-                    'Approved site prep or tech park project'
+                    'Funding contribution to approved Economic Development Organization',
+                    'Approved industrial site prep or incubator project'
                 ],
                 industries: ['Developers', 'Investors'],
-                deadline: 'Annual',
-                applicationProcess: 'Application to Commerce.',
-                successRate: 'Selective',
-                website: 'https://www.madeinalabama.com/incentives/growing-alabama/',
-                description: `Allows companies to donate to a local EDO for site preparation work and receive a dollar-for-dollar tax credit. It effectively lets companies direct their tax dollars to prepare their own industrial sites.`
+                deadline: 'Annual Allocation Cap',
+                applicationProcess: 'Application through Alabama Dept of Commerce / EDO.',
+                successRate: 'Competitive Annual Allocation',
+                website: 'https://www.madeinalabama.com/',
+                description: `Statutory tax credit mechanism supporting industrial site readiness, tech-park infrastructure, and accelerators across Alabama.`
             },
             {
-                name: 'Port Credit',
+                name: 'Alabama Port Credit',
                 agency: 'Alabama Dept of Commerce',
-                fundingAmount: 'Tax credit for cargo',
+                fundingAmount: 'Tax credit tied to Port of Mobile cargo growth',
                 fundingType: 'Tax Credit',
                 eligibility: [
-                    'Use Port of Mobile',
-                    'Wait/Jobs condition',
-                    'New cargo volume'
+                    'New qualifying cargo volume via Port of Mobile',
+                    'Minimum volume & Jobs Act/Commerce conditions'
                 ],
                 industries: ['Logistics'],
                 deadline: 'Annual',
-                applicationProcess: 'Certification of volume.',
-                successRate: 'High',
-                website: 'https://www.madeinalabama.com/incentives/tax-incentives/',
-                description: `Incentivizes use of the Port of Mobile. Companies investing in port facilities or increasing cargo can earn discretionary credits.`
+                applicationProcess: 'Volume certification through Commerce and Port Authority.',
+                successRate: 'Volume Certification Required',
+                website: 'https://www.madeinalabama.com/',
+                description: `Statutory credit encouraging exporters and distributors to expand cargo throughput via Alabama's Port of Mobile (Last verified 2026-12-07).`
             }
         ],
 
@@ -10222,56 +10219,53 @@ The state offers a predictable, statutory incentive package via the "Jobs Act" a
         ],
 
         metrics: [
-            { label: 'Funding', value: '$850M+', description: 'Incentive pool', color: 'text-green-600', iconName: 'DollarSign' },
-            { label: 'Training', value: '#1', description: 'AIDT Rank', color: 'text-blue-600', iconName: 'Award' },
-            { label: 'Credit', value: '15%', description: '10yr Inv. Credit', color: 'text-purple-600', iconName: 'PieChart' },
-            { label: 'Refund', value: '3%', description: 'Payroll Cash', color: 'text-orange-600', iconName: 'RefreshCw' }
+            { label: 'Jobs Credit', value: 'Up to 3%', description: '10-Yr Payroll Rebate', color: 'text-orange-600', iconName: 'RefreshCw' },
+            { label: 'Capital Credit', value: '1.5% / Yr', description: '10–15 Yr Inv. Credit', color: 'text-purple-600', iconName: 'PieChart' },
+            { label: 'Training', value: 'AIDT', description: 'Pre-Hire Recruiting', color: 'text-blue-600', iconName: 'Award' },
+            { label: 'Startup SSBCI', value: 'InvestAL', description: 'LendAL & Equity Access', color: 'text-green-600', iconName: 'DollarSign' }
         ],
 
         seoKeywords: [
             'alabama business grants',
-            'jobs act incentives alabama',
-            'aidt training',
-            'innovate alabama tax credit',
-            'alabama industrial development training',
-            'small business grants birmingham',
-            'huntsville business incentives',
+            'alabama jobs act credits',
+            'aidt workforce training',
+            'innovate alabama ssbci',
+            'investal lendal alabama',
             'growing alabama credit',
-            'alabama automotive manufacturing',
-            'made in alabama'
+            'made in alabama incentives'
         ],
 
-        metaDescription: 'Complete guide to Alabama business grants and funding in 2026. Access $850M+ via Jobs Act Credits, AIDT Training, and Innovate Alabama.',
+        metaDescription: 'Verified Alabama business incentive guide (2026-12-07): Alabama Jobs Act (3% payroll cash rebate & 1.5% capital credit), AIDT workforce training, and Innovate Alabama SSBCI capital.',
         comparisonTable: {
-                "title": "Top Alabama Business Grant & Incentive Programs",
+                "title": "Top Alabama Business Incentive Instruments (Verified 2026-12-07)",
                 "programs": [
                     {
                         "program": "Jobs Act Investment Credit",
-                        "amount": "1.5% of Capital Investment/Year (10 yrs)",
-                        "equity": "No equity required",
-                        "bestFor": "Large capital projects, manufacturing, tech",
-                        "timeline": "Rolling, 10-year credit period"
+                        "amount": "Up to 1.5% of Capital Investment/Yr (10–15 yrs)",
+                        "equity": "Tax Credit (Income/Utility Offset)",
+                        "bestFor": "Manufacturing, logistics, tech & HQ capital builds",
+                        "timeline": "Rolling prior to project commitment"
                     },
                     {
                         "program": "Jobs Act Job Credit",
-                        "amount": "3-4% of New Payroll (10 yrs)",
-                        "equity": "No equity required",
-                        "bestFor": "New job creation across eligible industries",
-                        "timeline": "Rolling, 10-year refund period"
+                        "amount": "Up to 3% Payroll Rebate/Yr (10 yrs; higher rural)",
+                        "equity": "Refundable Tax Rebate",
+                        "bestFor": "Qualifying new full-time job creation",
+                        "timeline": "Annual performance claim"
                     },
                     {
-                        "program": "AIDT Workforce Training",
-                        "amount": "100% Training Costs Covered",
-                        "equity": "No equity required",
-                        "bestFor": "Workforce recruitment, screening & training",
-                        "timeline": "Rolling, Negotiated"
+                        "program": "AIDT Workforce Recruitment & Training",
+                        "amount": "Custom State-Delivered Training",
+                        "equity": "Non-Cash State Benefit",
+                        "bestFor": "Pre-employment recruitment & plant training",
+                        "timeline": "Negotiated 3–6 mo pre-launch"
                     },
                     {
-                        "program": "Innovate Alabama Tax Credit",
-                        "amount": "Varies (e.g., % of R&D or investment)",
-                        "equity": "No equity required",
-                        "bestFor": "Innovation, R&D, tech development",
-                        "timeline": "Rolling (inferred)"
+                        "program": "Innovate Alabama SSBCI (InvestAL / LendAL)",
+                        "amount": "Loan Support & Venture Co-Investment",
+                        "equity": "Debt Guarantee / Venture Match",
+                        "bestFor": "Early-stage startups & expanding Alabama SMBs",
+                        "timeline": "Via participating SSBCI lenders"
                     }
                 ]
             }

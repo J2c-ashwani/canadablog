@@ -142,7 +142,7 @@ const ALL_TOPICS: Record<string, TopicItem> = {
   'futurpreneur-startup-funding': {
     slug: 'futurpreneur-startup-funding',
     label: 'Futurpreneur Startup Loans',
-    desc: 'Unsecured financing up to $60K for founders under 40',
+    desc: 'Collateral-free financing up to $75K ($25K Futurpreneur + $50K BDC) for ages 18–39',
     color: 'hover:border-violet-400',
     dot: 'bg-violet-600'
   },

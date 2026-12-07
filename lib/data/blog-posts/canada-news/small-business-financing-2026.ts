@@ -4,150 +4,160 @@ import type { BlogPost } from '../../blogPosts';
 const post: BlogPost = {
   "id": 1016,
   "slug": "small-business-financing-2026",
-  "title": "Small Business Financing 2026: Canada's $250M Expansion Guide",
-  "excerpt": "🇨🇦 The complete guide to Canada's expanded Small Business Financing Program (CSBFP). Learn about the $250M funding injection, new eligibility rules for 2026, and how to secure up to $1.15M for your business.",
+  "title": "Canada Small Business Financing Program (CSBFP) Guide: $1.15M Loan & Line of Credit Limits",
+  "excerpt": "Verified ISED statutory breakdown of Canada's CSBFP loan guarantee up to $1.15M ($1M term loans + $150K line of credit) including the $500K equipment/leasehold and $150K intangible/working-capital sub-limits.",
   "category": "Canada News",
   "categoryColor": "bg-red-100 text-red-800",
   "author": "Ashwani K.",
-  "date": "2026-01-15",
-  "readTime": "12 min read",
-  "image": "/images/blog/usa-grants-theme.png",
+  "date": "2026-12-07",
+  "readTime": "10 min read",
+  "image": "/images/blog/canada-grants-theme.png",
   "featured": true,
   "type": "expert-insight",
   "relatedLinks": [
     {
-      "title": "Dual-Use Strategy",
-      "href": "/blog/doe-sbir-clean-energy-grants",
-      "description": "Complete 2026-2027 guide to DOE SBIR/STTR grants for clean energy startups. Phase I up to $200K, Phase II up to $1.85M f..."
+      "title": "CSBFP Statutory Program Overview",
+      "href": "/blog/csbfp-canada-small-business-financing-program",
+      "description": "Deep-dive on CSBFP eligibility, registration fees, and participating Canadian bank & credit union workflows."
     },
     {
-      "title": "Partner Up",
-      "href": "/blog/epa-environmental-justice-2026",
-      "description": "🇺🇸 Funding for communities and non-profits fighting pollution and climate change in underserved areas. Application gui..."
+      "title": "Futurpreneur & BDC Youth Startup Loans",
+      "href": "/guides/apply-youth-entrepreneurship-funding",
+      "description": "Pair collateral-free Futurpreneur financing (up to $75K for ages 18–39) with commercial asset lending."
     },
     {
-      "title": "Microloan Benefits",
-      "href": "/blog/women-entrepreneurship-strategy-canada",
-      "description": "Complete guide to Canada..."
+      "title": "Canada Regional Development Agencies (RDAs)",
+      "href": "/blog/canada-regional-development-2026",
+      "description": "Compare guaranteed commercial bank debt against 0% repayable RDA growth contributions."
     }
   ],
   "content": "",
   "seo": {
-    "metaTitle": "Small Business Financing 2026: Complete Guide — Apply Now",
-    "metaDescription": "Learn how to qualify and apply for Small Business Financing in 2026. Access active government grants & loans. See if you qualify.",
-    "intent": "grant",
-    "seoVersion": 1,
-    "seoUpdatedAt": "2026-06-13T21:00:30.005Z"
+    "metaTitle": "Canada Small Business Financing Program (CSBFP): $1.15M Statutory Rules",
+    "metaDescription": "Accurate guide to CSBFP financing via ISED: $1M term loans (max $500K equipment/leaseholds, $150K intangibles) plus $150K working-capital lines of credit for firms <=$10M revenue.",
+    "keywords": [
+      "CSBFP loan limits",
+      "Canada Small Business Financing Program",
+      "CSBFP $1.15 million limit",
+      "CSBFP working capital line of credit",
+      "ISED small business loan guarantee"
+    ],
+    "intent": "loan",
+    "seoVersion": 2,
+    "seoUpdatedAt": "2026-12-07"
   },
-  "shortAnswer": "Yes — 🇨🇦 The complete guide to Canada's expanded Small Business Financing Program (CSBFP). Learn about the $250M funding injection, new eligibility rules for 2026, and how to secure up to $1.15M for your. Funding available: up to $250M (with related programs offering $1.15M).",
-  "shortAnswerQuestion": "What small business grants are available in 2026?",
+  "shortAnswer": "The Canada Small Business Financing Program (CSBFP) is a federal government loan-loss sharing guarantee (not a grant) administered by ISED through Canadian banks, credit unions, and caisses populaires. Eligible businesses with $10M or less in gross annual revenue can borrow up to $1,150,000 combined: up to $1,000,000 in term loans (with sub-caps of $500,000 for equipment/leaseholds and $150,000 for intangibles/working capital) plus up to $150,000 as a working-capital line of credit.",
+  "shortAnswerQuestion": "What are the exact statutory limits and rules under Canada's CSBFP?",
   "faq": [
     {
-      "question": "Is the CSBFP a grant or a loan?",
-      "answer": "The CSBFP is a <strong>loan</strong>, not a grant. It must be repaid. However, it is government-backed, meaning the government guarantees a portion of the loan to the bank, making it easier for you to qualify than a standard commercial loan."
+      "question": "Is the CSBFP a free government grant or a repayable loan?",
+      "answer": "CSBFP is strictly a repayable commercial loan guaranteed in part by the Government of Canada (ISED) to your bank or credit union. You repay 100% of principal plus regulated interest and a 2% federal registration fee."
     },
     {
-      "question": "Can I use CSBFP to buy a business?",
-      "answer": "Yes, you can use CSBFP funds to purchase the <strong>assets</strong> of an existing business (equipment, inventory, property). However, you cannot use it to purchase shares or 'goodwill' required for the acquisition."
+      "question": "What are the exact statutory sub-limits inside the $1.15M CSBFP cap?",
+      "answer": "Per ISED rules, total financing per borrower is capped at $1,150,000: up to $1,000,000 in term loans (primarily real property; max $500,000 for equipment and leasehold improvements, within which max $150,000 can fund intangible assets and term working capital) PLUS up to $150,000 on a working-capital line of credit."
     },
     {
-      "question": "Do I need a personal guarantee?",
-      "answer": "Yes, lenders typically require a personal guarantee for 100% of the loan amount. However, for CSBFP loans, the personal guarantee is often unsecured or limited to the assets financed, providing some protection for your personal home."
-    },
-    {
-      "question": "Can I pay off the loan early?",
-      "answer": "Yes, CSBFP loans can be prepaid at any time without penalty. This is a significant advantage over some commercial fixed-rate loans which carry heavy prepayment penalties."
-    },
-    {
-      "question": "What is the new Working Capital limit?",
-      "answer": "As of the 2026 update, the Working Capital loan limit has been increased to <strong>$150,000</strong> for intangible assets and working capital costs like marketing and payroll, up from the previous lower limits."
-    },
-    {
-      "question": "How long does approval take?",
-      "answer": "Since decisions are made by the local financial institution, approval can be relatively fast—often within 2 to 4 weeks, provided your business plan and documentation are complete."
+      "question": "Do farming businesses or non-profits qualify for CSBFP?",
+      "answer": "Both for-profit small businesses AND not-for-profit / charitable social enterprises with $10M or less in gross annual revenues can qualify under expanded ISED CSBFP rules, whereas primary farming businesses are excluded and directed instead to Farm Credit Canada / CALA guarantees."
     }
   ],
   "metrics": [
     {
-      "label": "Pool",
-      "value": "$250M",
-      "description": "2026 Allocation",
-      "color": "text-green-600",
+      "label": "Total Limit",
+      "value": "$1.15M",
+      "description": "$1M Term + $150K LOC",
+      "color": "text-blue-600",
       "iconName": "DollarSign"
     },
     {
-      "label": "Max Loan",
-      "value": "$1.15M",
-      "description": "Combined Limit",
-      "color": "text-blue-600",
-      "iconName": "CreditCard"
-    },
-    {
-      "label": "Coverage",
-      "value": "100%",
-      "description": "Eligible Costs",
-      "color": "text-purple-600",
+      "label": "Equip/Buildout",
+      "value": "$500K Max",
+      "description": "Inside $1M Term Cap",
+      "color": "text-green-600",
       "iconName": "CheckCircle"
     },
     {
-      "label": "Term",
-      "value": "15 Yrs",
-      "description": "Max Amortization",
+      "label": "Working Cap",
+      "value": "$150K LOC",
+      "description": "+$150K Intangibles Cap",
+      "color": "text-purple-600",
+      "iconName": "CreditCard"
+    },
+    {
+      "label": "Revenue Cap",
+      "value": "<=$10M",
+      "description": "For-Profit & Non-Profit",
       "color": "text-orange-600",
-      "iconName": "Calendar"
+      "iconName": "Users"
     }
   ],
   "expertTip": {
-    "title": "Maximizing Your Approval Odds",
+    "title": "Separate Asset Term Quotes from Working Capital LOC Needs",
     "type": "tip",
-    "content": "Lenders look for <strong>Cash Flow Coverage</strong>. Ensure your financial projections show a Debt Service Coverage Ratio (DSCR) of at least 1.25x. This means for every $1 of debt payment, your business generates $1.25 in net operating income."
+    "content": "Canadian branch managers cannot approve 100% blind cash requests under CSBFP—bring vendor invoices/estimates for real property, equipment, or leaseholds (max <strong>$500K equipment/leasehold</strong>) and isolate day-to-day inventory/payroll in the separate <strong>$150K line of credit</strong>."
   },
   "comparisonTable": {
-    "title": "Small Business Financing : Canadas  Expansion Guide Funding Options Overview",
+    "title": "CSBFP Statutory Class Caps vs. Other Canadian Debt Channels (Verified 2026-12-07)",
     "programs": [
       {
-        "program": "Core Small Business Financing : Canadas  Expansion Guide Grant",
-        "amount": "$250M",
-        "equity": "Non-dilutive",
-        "bestFor": "Eligible Applicants",
-        "timeline": "Standard Review"
+        "program": "CSBFP Term Loan — Real Property",
+        "amount": "Up to $1,000,000 total term cap",
+        "equity": "Government-Guaranteed Bank Loan",
+        "bestFor": "Commercial land & business buildings",
+        "timeline": "2–6 weeks at bank/credit union"
       },
       {
-        "program": "Related Provincial Match",
-        "amount": "Up to 50%",
-        "equity": "0%",
-        "bestFor": "Expansion Projects",
-        "timeline": "45 Days"
+        "program": "CSBFP Term Loan — Equipment & Leaseholds",
+        "amount": "Max $500,000 within the $1M term limit",
+        "equity": "Government-Guaranteed Bank Loan",
+        "bestFor": "Machinery, commercial vehicles & buildouts",
+        "timeline": "2–4 weeks with vendor quotes"
       },
       {
-        "program": "Federal Support Program",
-        "amount": "Varies",
-        "equity": "Non-dilutive",
-        "bestFor": "Scaling Businesses",
-        "timeline": "90 Days"
+        "program": "CSBFP Line of Credit & Intangibles",
+        "amount": "Up to $150K LOC + max $150K term intangibles",
+        "equity": "Revolving Credit / Term Guarantee",
+        "bestFor": "Franchise fees, software, working capital",
+        "timeline": "Bank underwriting discretion"
+      },
+      {
+        "program": "Futurpreneur + BDC Startup Co-Lending",
+        "amount": "Up to $75,000 ($25K + $50K BDC)",
+        "equity": "Collateral-Free Term Loan (Ages 18–39)",
+        "bestFor": "Young Canadian startup founders",
+        "timeline": "4–8 weeks with business plan"
       }
     ]
   },
   "jumpLinks": [
     {
-      "title": "Overview",
-      "id": "overview"
+      "title": "Exact Statutory $1.15M Limits",
+      "id": "limits"
     },
     {
       "title": "Eligibility Requirements",
       "id": "eligibility"
     },
     {
-      "title": "How to Apply",
+      "title": "Lender Application Steps",
       "id": "how-to-apply"
+    },
+    {
+      "title": "Rates & 2% Registration Fee",
+      "id": "rates"
+    },
+    {
+      "title": "FAQ",
+      "id": "faq"
     }
   ],
   "eligibleCheck": true,
   "inlineCTA": {
-    "title": "Need expert help applying for grants?",
-    "description": "Our funding specialists can help you navigate government programs and maximize your funding potential.",
-    "buttonText": "Get Funding Assistance",
-    "buttonLink": "/contact"
+    "title": "Compare CSBFP Loans vs. Non-Repayable Canadian Grants",
+    "description": "Verify whether your Canadian project fits CSBFP commercial guarantees, 0% RDA contributions, or provincial training reimbursements.",
+    "buttonText": "Open Canadian Grant & Loan Finder",
+    "buttonLink": "/grant-finder"
   }
 };
 

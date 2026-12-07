@@ -16,11 +16,11 @@ import AutoLink from "@/components/seo/AutoLink"
 import ProvincialCityMesh from "@/components/pseo/ProvincialCityMesh"
 
 export const metadata: Metadata = {
-    title: "$10K–$500K Nova Scotia Business Grants (2026 Directory) — Open Intakes",
+    title: "Nova Scotia Business Grants, Loans & Tax Credits Directory (Verified Dec 2026)",
     description:
-        "Apply for Nova Scotia business grants: Invest Nova Scotia export funding, Small Business Loan Guarantee ($500K), ACOA grants, and hiring subsidies. Check eligibility.",
+        "Verified Nova Scotia funding guide: Invest Nova Scotia Export Development ($15K–$25K), Credit Union Small Business Loan Guarantee (up to $500K loan guarantee), Graduate to Opportunity subsidies, ACOA BDP, and 35% NS Equity Tax Credit.",
     keywords:
-        "Nova Scotia business grants, Nova Scotia government funding, provincial grants NS, Halifax business grants, Invest Nova Scotia",
+        "Nova Scotia business grants, Invest Nova Scotia Export Development, Nova Scotia Small Business Loan Guarantee, ACOA BDP Halifax, Graduate to Opportunity",
     alternates: {
         canonical: "https://www.fsidigital.ca/canada/nova-scotia",
     },
@@ -30,60 +30,60 @@ export const metadata: Metadata = {
 const nsGrants: Grant[] = [
     {
         id: "ns-export",
-        name: "Export Development Program",
+        name: "Invest NS Export Development Program",
         fundingMin: 5000,
-        fundingMax: 15000,
-        eligibility: ["Export-ready NS businesses", "SMEs"],
-        deadline: "Rolling",
-        applicationLink: "https://investnovascotia.ca/export/export-development-program",
+        fundingMax: 25000,
+        eligibility: ["Export-ready NS businesses", "Priority sector firms >$100K revenue qualify up to $25K"],
+        deadline: "Rolling (Pre-approval mandatory)",
+        applicationLink: "https://investnovascotia.ca/",
         description:
-            "Reimbursable grants up to $15,000 supporting Nova Scotia businesses expanding into new international markets.",
+            "Non-repayable export reimbursement up to $15,000/year (+$10,000 enhancement in priority sectors such as ocean tech, clean tech, agri-food, and aerospace).",
         country: "Canada",
         region: "Nova Scotia",
         category: "Export",
         agency: "Invest Nova Scotia",
         status: "Active",
-        tags: ["Export", "Marketing"],
-        requirements: ["Export plan", "Travel budget"],
-        lastUpdated: "2026-01-01"
+        tags: ["Export", "Non-Repayable Grant"],
+        requirements: ["Pre-approval before international travel", "Export market plan"],
+        lastUpdated: "2026-12-07"
     },
     {
         id: "ns-loan-guarantee",
-        name: "Small Business Loan Guarantee",
+        name: "Small Business Loan Guarantee Program",
         fundingMin: 10000,
         fundingMax: 500000,
-        eligibility: ["Small businesses", "Social enterprises", "Co-ops"],
-        deadline: "Ongoing",
-        applicationLink: "https://cuc.cu/business/small-business-loan-guarantee-program/",
+        eligibility: ["NS small businesses", "Social enterprises", "Co-ops"],
+        deadline: "Ongoing via NS Credit Unions",
+        applicationLink: "https://novascotia.ca/",
         description:
-            "Provincially-backed financing up to $500,000 for Nova Scotia small businesses, startups, and social enterprises.",
+            "Government-guaranteed credit union financing (term loans, working capital, and lines of credit up to $500,000)—repayable debt rather than a cash grant.",
         country: "Canada",
         region: "Nova Scotia",
-        category: "Small Business",
-        agency: "Credit Unions / Prov NS",
+        category: "Loan Guarantee",
+        agency: "NS Credit Unions / Prov NS",
         status: "Active",
-        tags: ["Loan", "Small Business"],
-        requirements: ["Business plan", "Credit union application"],
-        lastUpdated: "2026-01-01"
+        tags: ["Loan Guarantee", "Small Business"],
+        requirements: ["Business plan", "NS credit union underwriting"],
+        lastUpdated: "2026-12-07"
     },
     {
         id: "ns-gto",
-        name: "Graduate to Opportunity",
+        name: "Graduate to Opportunity (GTO)",
         fundingMin: 10000,
         fundingMax: 50000,
         eligibility: ["Employers hiring recent grads", "Nova Scotia businesses"],
-        deadline: "Ongoing",
+        deadline: "Apply before employee start date",
         applicationLink: "https://novascotia.ca/programs/graduate-to-opportunity/",
         description:
-            "Wage subsidies covering up to 25% of first-year salaries and 12.5% of second-year salaries for hiring recent post-secondary grads.",
+            "Salary subsidy reimbursing 25% of first-year wages and 12.5% of second-year wages (+5% diversity bonus) when hiring recent post-secondary graduates.",
         country: "Canada",
         region: "Nova Scotia",
         category: "Workforce",
         agency: "Government of Nova Scotia",
         status: "Active",
-        tags: ["Hiring", "Youth"],
-        requirements: ["New hire details"],
-        lastUpdated: "2026-01-01"
+        tags: ["Hiring Subsidy", "Wage Rebate"],
+        requirements: ["Pre-approval prior to start date"],
+        lastUpdated: "2026-12-07"
     },
 ]
 
@@ -95,8 +95,8 @@ export default function NovaScotiaGrantsPage() {
                 "@type": "WebPage",
                 "@id": "https://www.fsidigital.ca/canada/nova-scotia",
                 "url": "https://www.fsidigital.ca/canada/nova-scotia",
-                "name": "$10K–$500K Nova Scotia Business Grants (2026 Directory) — Open Intakes",
-                "description": "Apply for Nova Scotia business grants: Invest Nova Scotia export funding, Small Business Loan Guarantee ($500K), ACOA grants, and hiring subsidies. Check eligibility.",
+                "name": "Nova Scotia Business Grants, Loans & Tax Credits Directory (Verified Dec 2026)",
+                "description": "Verified guide separating non-repayable Nova Scotia grants (Invest NS Export, GTO hiring subsidies), up to $500K Credit Union Loan Guarantees, ACOA BDP repayable contributions, and tax credits.",
                 "inLanguage": "en-CA"
             },
             {
@@ -172,33 +172,20 @@ export default function NovaScotiaGrantsPage() {
                                 Nova Scotia Provincial Funding
                             </Badge>
                         </div>
-                        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">$10K–$500K Nova Scotia Business Grants (2026)</h1>
+                        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Nova Scotia Business Grants, Loans &amp; Tax Credits</h1>
                         <div className="mt-6">
                             <CTRTrap />
                         </div>
 
             <div className="mt-8 mb-4 text-left">
               <ShortAnswerBox
-                question="What government grants are available for Nova Scotia businesses in 2026?"
-                content="Nova Scotia businesses can access Invest Nova Scotia innovation grants ($25K–$250K), ACOA federal contributions for Atlantic Canada SMEs (up to $1M for scaling projects), the NS Workplace Innovations & Productivity Skills Incentive ($5K–$50K for training), and the NS Digital Investment Fund for tech sector development. Combined with federal SR&ED and IRAP programs, Nova Scotia SMEs — particularly in ocean tech, defense, and agri-food — have strong funding pathways."
+                question="What grants and financing programs operate for Nova Scotia businesses?"
+                content="Nova Scotia business funding separates non-repayable subsidies from repayable financing: non-repayable support includes Invest Nova Scotia Export Development ($15,000 standard, up to $25,000 in priority sectors) and Graduate to Opportunity salary subsidies (25% Year 1 / 12.5% Year 2 + 5% diversity bonus). Larger capital expansion relies on the Credit Union Small Business Loan Guarantee (up to $500,000 repayable credit) and federal ACOA Business Development Program (interest-free repayable contributions up to 50% of capital costs or 75% for growth/training), paired with CRA SR&ED and the 35% NS Equity Tax Credit."
               />
             </div>
             <div className="flex justify-center mb-4">
-              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-02-09" />
+              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-12-07" />
             </div>
-            <div className="mt-8 mb-4 text-left">
-              
-            </div>
-            <div className="flex justify-center mb-4">
-              
-            </div>
-                        
-                        <div className="mt-4">
-                            
-                        </div>
-                        <div className="mt-4 mb-8 flex justify-center">
-                            
-                        </div>
                         <div className="mt-8 mb-8">
                             <EligibleCheck />
                         </div>
@@ -208,32 +195,32 @@ export default function NovaScotiaGrantsPage() {
                     <div className="grid md:grid-cols-3 gap-6 mb-12">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Total Available Funding</CardTitle>
+                                <CardTitle className="text-sm font-medium">Loan Guarantee Cap</CardTitle>
                                 <DollarSign className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-primary">$40M+</div>
-                                <p className="text-xs text-muted-foreground">Annual provincial programs</p>
+                                <div className="text-2xl font-bold text-primary">Up to $500K</div>
+                                <p className="text-xs text-muted-foreground">NS Credit Union Guarantee (Repayable Debt)</p>
                             </CardContent>
                         </Card>
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Active Programs</CardTitle>
+                                <CardTitle className="text-sm font-medium">Export Grant Cap</CardTitle>
                                 <Users className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-primary">15+</div>
-                                <p className="text-xs text-muted-foreground">Provincial grant programs</p>
+                                <div className="text-2xl font-bold text-primary">$15K–$25K</div>
+                                <p className="text-xs text-muted-foreground">Invest NS Export Development</p>
                             </CardContent>
                         </Card>
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
+                                <CardTitle className="text-sm font-medium">ACOA Capital Share</CardTitle>
                                 <TrendingUp className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-primary">45%</div>
-                                <p className="text-xs text-muted-foreground">Average approval rate</p>
+                                <div className="text-2xl font-bold text-primary">50%–75%</div>
+                                <p className="text-xs text-muted-foreground">BDP 0% Repayable / Growth Support</p>
                             </CardContent>
                         </Card>
                     </div>
@@ -350,21 +337,21 @@ export default function NovaScotiaGrantsPage() {
                             <CardHeader><CardTitle className="text-xl">ACOA — The Most Important Funder for Nova Scotia Businesses</CardTitle></CardHeader>
                             <CardContent className="text-gray-700 space-y-4">
                                 <p className="leading-relaxed">The Atlantic Canada Opportunities Agency (ACOA) is the single most important funding source for Nova Scotia businesses — larger in total dollar value than all provincial programs combined. ACOA administers the Business Development Program (BDP) from its Halifax office, providing non-repayable and repayable contributions to NS businesses for innovation, trade development, and business growth. NS businesses that don&apos;t have a relationship with ACOA are leaving their largest available funding source untapped.</p>
-                                <div className="grid sm:grid-cols-2 gap-4">
+                                    <div className="grid sm:grid-cols-2 gap-4">
                                     {[
-                                        { name: "ACOA Business Development Program (BDP)", amount: "$25K–$3M", desc: "ACOA&apos;s core program for Atlantic businesses. Non-repayable and repayable contributions for innovation, productivity improvement, trade development, and business establishment. Priority sectors: ocean technology, clean energy, agri-food, ICT. Apply through ACOA Halifax office." },
-                                        { name: "ACOA Regional Relief and Recovery Fund (RRRF)", amount: "Varies", desc: "ACOA emergency and recovery funding for Atlantic businesses facing economic challenges. Provides bridge financing, working capital support, and loan relief. Activated during economic downturns — monitor ACOA announcements for program availability." },
-                                        { name: "ACOA Women in Business Initiative", amount: "$5K–$100K", desc: "ACOA&apos;s national WBI program is particularly active in Nova Scotia — supporting women entrepreneurs in Atlantic Canada with targeted advisory services, networking, and some direct funding through regional partners. Administered through NS women&apos;s business organizations." },
-                                        { name: "ACOA Atlantic Trade and Investment Partnership", amount: "Varies", desc: "ACOA trade development supports Nova Scotia exporters through market intelligence, trade missions, and bilateral agreements that create preferential access for Atlantic Canadian businesses in international markets." },
+                                        { name: "ACOA Business Development Program (BDP)", amount: "Up to 50% Capital / 75% Growth", desc: "ACOA's core Atlantic financing tool. Unsecured, interest-free repayable contributions up to 50% of commercial capital expansion costs and up to 75% for workforce training, marketing, or productivity upgrades. Priority sectors: ocean tech, clean tech, agri-food, defense." },
+                                        { name: "ACOA Regional Economic Growth Through Innovation (REGI)", amount: "Project-Scoped (0% Repayable)", desc: "Supports established SMEs adopting advanced automation, commercializing intellectual property, and scaling clean-growth production across Atlantic Canada. (Note: pandemic-era RRRF bridge loans closed post-COVID.)" },
+                                        { name: "ACOA Women in Business / Centre for Women in Business (CWB)", amount: "Advisory + Ecosystem Loans", desc: "Delivered via Atlantic Women's Enterprise partners including the Centre for Women in Business at Mount Saint Vincent University in Halifax—pairing technical advisory with BDC/CBDC capital pathways." },
+                                        { name: "Launch Export Atlantic & Trade Missions", amount: "~$15K Coaching Cohort + Travel", desc: "Coordinated across ACOA and Invest Nova Scotia to prepare Atlantic Canadian SMEs for cross-border trade shows and US/EU market entry." },
                                     ].map(({ name, amount, desc }) => (
                                         <div key={name} className="bg-blue-50 rounded-lg p-4 border border-blue-200">
                                             <div className="font-semibold text-blue-900 text-sm mb-1">{name}</div>
-                                            <div className="text-xs text-green-700 font-medium mb-1">💰 {amount}</div>
+                                            <div className="text-xs text-green-700 font-medium mb-1">Verified Structure: {amount}</div>
                                             <div className="text-xs text-gray-600 leading-relaxed">{desc}</div>
                                         </div>
                                     ))}
                                 </div>
-                                <p className="text-xs text-gray-600">Contact ACOA Halifax at acoa-apeca.gc.ca or visit their Halifax office — ACOA program officers work directly with NS business applicants to identify the best program fit before the application is submitted.</p>
+                                <p className="text-xs text-gray-600">Verify official Atlantic Canada federal rules at <a href="https://www.canada.ca/en/atlantic-canada-opportunities.html" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">canada.ca/en/atlantic-canada-opportunities.html</a> and provincial portals at <a href="https://investnovascotia.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">investnovascotia.ca</a> (Last verified 2026-12-07).</p>
                             </CardContent>
                         </Card>
 
@@ -394,8 +381,8 @@ export default function NovaScotiaGrantsPage() {
                                     { q: "What is ACOA and how does it help Nova Scotia businesses?", a: "ACOA (Atlantic Canada Opportunities Agency) is the federal government&apos;s regional development agency for Atlantic Canada. For Nova Scotia businesses, ACOA is typically the largest available funding source — considerably larger than most provincial programs. ACOA&apos;s Business Development Program (BDP) provides non-repayable and repayable contributions from $25K to $3M+ for NS businesses in priority sectors. ACOA also supports export development, innovation, and business growth. Contact the ACOA Halifax office to discuss your project before applying." },
                                     { q: "Does Nova Scotia have grants for ocean technology businesses?", a: "Yes — ocean technology is one of Nova Scotia&apos;s strategic priority sectors. Invest Nova Scotia&apos;s Grow NS Fund targets ocean tech companies. ACOA specifically prioritizes ocean-related businesses in Atlantic Canada. The Ocean Supercluster (a federal-funded industry supercluster) is headquartered in Halifax and provides additional funding for ocean technology innovators. NS ocean tech companies can often access 3–4 different programs simultaneously — Invest NS + ACOA + Ocean Supercluster + SR&ED." },
                                     { q: "Are there Nova Scotia grants for tourism and hospitality businesses?", a: "Yes — Tourism Nova Scotia supports tourism operators through various programs including the Tourism Development Fund, regional tourism marketing co-ops, and business development support. ACOA BDP also funds tourism infrastructure and business development. For accommodations, restaurants, and attractions, the Hospitality industry has access to both provincial tourism programs and general business programs like GTO (for new staff) and the Export Development Program (for international tourism marketing)." },
-                                    { q: "How do I find all active Nova Scotia grant programs?", a: "The best sources for current NS programs: (1) Invest Nova Scotia website (investnovascotia.ca) — the primary provincial program portal; (2) ACOA (acoa-apeca.gc.ca) — federal programs with Halifax office contact; (3) Nova Scotia government portal (novascotia.ca) — ministry-specific programs; (4) Community Futures Nova Scotia (cfns.ca) — rural business support. There is no single consolidated NS grant database — checking all four sources quarterly is the most effective approach. Signing up for Invest NS and ACOA newsletters provides program updates as they are announced." },
-                                    { q: "Can an NS business access both ACOA grants and provincial grants on the same project?", a: "Yes — Nova Scotia businesses can and should stack ACOA and provincial programs on the same project. Total government funding typically cannot exceed 50–75% of eligible project costs, but within that ceiling, combining ACOA BDP + Invest NS Grow NS Fund + federal programs (SR&ED, CDAP) is standard practice for well-advised NS businesses. Disclose all funding sources in each application — this is required by both ACOA and provincial programs for compliance." },
+                                    { q: "How do I find all active Nova Scotia grant programs?", a: "Check official primary sources directly: (1) Invest Nova Scotia (investnovascotia.ca) for Export Development ($15K–$25K) and commercialization programs; (2) ACOA (canada.ca/en/atlantic-canada-opportunities.html) for 0% repayable BDP capital; (3) Nova Scotia government (novascotia.ca) for Graduate to Opportunity and tax credits; and (4) Nova Scotia CBDC offices for rural lending up to $150K+." },
+                                    { q: "Can an NS business access both ACOA contributions and provincial grants on the same project?", a: "Yes—Nova Scotia companies routinely layer ACOA 0% repayable contributions alongside Invest Nova Scotia grants, Graduate to Opportunity subsidies, NRC-IRAP R&D support, and federal CRA SR&ED credits, subject to standard public stacking ceilings (commonly 75% max public assistance) and full disclosure. Note that the former federal CDAP Boost grant closed February 19, 2024." },
                                     { q: "What businesses thrive in Nova Scotia&apos;s funding ecosystem?", a: "The most funded sectors in Nova Scotia: Ocean technology and marine sciences — multiple dedicated programs. Agri-food and fisheries — both NS and ACOA programs. ICT and digital innovation — ACOA and Invest NS priority. Clean energy and environment — NS and federal clean economy programs. Arts and culture — NS&apos;s NS Film Tax Credit, Foundation for Arts funding. Businesses in Halifax have access to the full ecosystem; rural NS businesses benefit from Community Futures and ACOA regional office support specific to rural economic development." },
                                     { q: "Are there Nova Scotia grants for women or youth entrepreneurs?", a: "Yes — ACOA administers a Women in Business Initiative with NS partners providing advisory support and some direct funding. Futurpreneur Canada (for entrepreneurs 18–39) operates in Nova Scotia. Nova Scotia Community College (NSCC) supports student and youth entrepreneurs through its Sandpit program. The Province&apos;s LaunchPad program historically supported youth entrepreneurs (check current availability at investnovascotia.ca). The NS Equity Tax Credit also makes it easier for women entrepreneurs to attract angel investment by providing investors with a 35% provincial tax credit." },
                                 ].map((item, i) => (

@@ -18,12 +18,15 @@ import AdSlot from '@/components/blog/AdSlot';
 import AutoLink from '@/components/seo/AutoLink';
 
 export const metadata: Metadata = {
-  title: "Canada Manufacturing & Industry Grants 2026 | $3.1B+ Advanced Manufacturing Funding Programs Guide",
-  description: "Complete guide to Canada's manufacturing and industry grants. Access NGen funding, Advanced Manufacturing Investment Strategy, productivity programs, and 38+ programs offering $3.1B+ for manufacturing excellence.",
-  keywords: "Canada manufacturing grants, advanced manufacturing funding, NGen grants, manufacturing productivity programs, industry 4.0 funding Canada 2026, how to apply for NGen grants 2026, NGen eligibility requirements, how to apply for canada manufacturing industry grants guide, canada manufacturing industry grants guide eligibility 2026, step by step canada manufacturing industry grants guide application guide, best canada manufacturing industry grants guide for small business Canada, am I eligible for canada manufacturing industry grants guide, canada manufacturing industry grants guide deadline 2026",
+  title: "Canada Manufacturing & Industry Grants Guide: NGen, O-AMP, IRAP & SR&ED",
+  description: "Verified guide to Canadian manufacturing funding: NGen consortium projects (~40% cost-share), Ontario O-AMP ($150K auto parts), NRC-IRAP R&D, CRA SR&ED ($6M CCPC cap), and 0% RDA repayable contributions.",
+  keywords: "Canada manufacturing grants, advanced manufacturing funding, NGen grants, O-AMP Ontario, NRC-IRAP manufacturing, industry 4.0 funding Canada",
+  alternates: {
+    canonical: "https://www.fsidigital.ca/blog/canada-manufacturing-industry-grants-guide",
+  },
   openGraph: {
-    title: "Canada Manufacturing & Industry Grants 2026 | $3.1B+ Advanced Manufacturing Funding Guide",
-    description: "Comprehensive guide to Canada's manufacturing and industry funding ecosystem with 38+ programs offering $3.1B+ for productivity, automation, and competitiveness.",
+    title: "Canada Manufacturing & Industry Grants Guide: NGen, O-AMP, IRAP & SR&ED",
+    description: "Verified breakdown of Canadian manufacturing grants, 0% repayable RDA financing, and CRA SR&ED / CleanTech investment tax credits.",
     url: "https://www.fsidigital.ca/blog/canada-manufacturing-industry-grants-guide",
     images: ["/og-image.png"],
   },
@@ -71,7 +74,7 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                 Canada Manufacturing & Industry Grants Guide
               </h1>
               <p className="text-xl text-gray-100 mb-8">
-                Access Canada's comprehensive manufacturing and industry funding ecosystem with $3.1B+ available annually through 38+ federal and provincial programs. From NGen advanced manufacturing to Industry 4.0 automation - accelerate productivity, competitiveness, and innovation in Canada's manufacturing sector.
+                Understand which Canadian manufacturing programs offer non-repayable grants (NGen consortia, Ontario O-AMP, NRC-IRAP) versus 0% interest-free repayable Regional Development Agency loans, CSBFP equipment guarantees, and refundable CRA tax credits.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="lg" className="bg-white text-gray-700 hover:bg-gray-100" asChild>
@@ -143,8 +146,9 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
 
         <section className="py-2">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date={postData?.date || "2025-12-01"} />
+            <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">
+              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-12-07" />
+              <LastVerifiedBadge date="2026-12-07" />
             </div>
           </div>
         </section>
@@ -156,33 +160,33 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
 
 
 
-        {/* Manufacturing Funding Statistics */}
+        {/* Manufacturing Funding Summary */}
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
               <div className="grid md:grid-cols-4 gap-8 text-center mb-12">
                 <div>
-                  <div className="text-3xl font-bold text-gray-600 mb-2">$3.1B+</div>
-                  <div className="text-gray-600">Annual Manufacturing Funding</div>
+                  <div className="text-3xl font-bold text-gray-700 mb-2">~40% Rate</div>
+                  <div className="text-gray-600">NGen Consortium Share</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-green-600 mb-2">38+</div>
-                  <div className="text-gray-600">Active Manufacturing Programs</div>
+                  <div className="text-3xl font-bold text-green-600 mb-2">Up to $150K</div>
+                  <div className="text-gray-600">Ontario O-AMP (50%)</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-purple-600 mb-2">$87.5M</div>
-                  <div className="text-gray-600">NGen Investment 2026</div>
+                  <div className="text-3xl font-bold text-purple-600 mb-2">$6M Cap</div>
+                  <div className="text-gray-600">SR&amp;ED CCPC (Dec 2024+)</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-orange-600 mb-2">40%</div>
-                  <div className="text-gray-600">Maximum Funding Rate</div>
+                  <div className="text-3xl font-bold text-orange-600 mb-2">Closed</div>
+                  <div className="text-gray-600">CDAP Boost (Feb 2024)</div>
                 </div>
               </div>
 
               <div className="bg-white rounded-lg shadow-sm p-8 mb-8">
-                <h2 className="text-3xl font-bold text-gray-900 mb-6">Why is Canada an Advanced Manufacturing Leader?</h2>
+                <h2 className="text-3xl font-bold text-gray-900 mb-6">How Canadian Manufacturing Funding Is Structured</h2>
                 <p className="text-lg text-gray-700 mb-6">
-                  Canada operates one of North America's most comprehensive manufacturing support ecosystems, with over $3.1 billion available annually through federal and provincial programs targeting productivity improvements, automation adoption, Industry 4.0 transformation, and advanced manufacturing capabilities. From the Next Generation Manufacturing Canada (NGen) supercluster to provincial advanced manufacturing investment strategies, Canada provides unparalleled support for manufacturing excellence across all sectors and company sizes.
+                  Canadian manufacturers operate inside a multi-instrument capital stack rather than a single grant pot. Non-repayable cash goes primarily toward collaborative pre-commercial R&amp;D (NGen consortia, NRC-IRAP), targeted provincial modernization streams (such as Ontario&apos;s O-AMP for automotive OEM suppliers), and post-filing R&amp;D/CleanTech tax credits (CRA SR&amp;ED and Clean Technology ITCs). Single-plant equipment acquisitions rely predominantly on 0% repayable RDA financing and CSBFP bank loan guarantees—and note that the former federal CDAP Boost Your Business Technology $15,000 grant closed to new applications on February 19, 2024.
                 </p>
 
                 <div className="grid md:grid-cols-2 gap-6">
@@ -230,103 +234,103 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                     <div className="grid md:grid-cols-4 gap-4 mb-4">
                       <div className="flex items-center">
                         <DollarSign className="w-5 h-5 text-green-600 mr-2" />
-                        <span><strong>$87.5M Investment</strong></span>
+                        <span><strong>~40% Cost-Share</strong></span>
                       </div>
                       <div className="flex items-center">
                         <Clock className="w-5 h-5 text-blue-600 mr-2" />
-                        <span><strong>Supercluster</strong></span>
+                        <span><strong>Innovation Cluster</strong></span>
                       </div>
                       <div className="flex items-center">
                         <Target className="w-5 h-5 text-purple-600 mr-2" />
-                        <span><strong>40% Funding</strong></span>
+                        <span><strong>Collaborative</strong></span>
                       </div>
                       <div className="flex items-center">
                         <Users className="w-5 h-5 text-orange-600 mr-2" />
-                        <span><strong>Collaborative</strong></span>
+                        <span><strong>Min 2 Partners</strong></span>
                       </div>
                     </div>
                     <p className="text-gray-700 mb-4">
-                      Canada's advanced manufacturing innovation supercluster co-investing $87.5M in 2026 for collaborative projects that accelerate advanced manufacturing capabilities, digitalization, and global competitiveness.
+                      Canada&apos;s Global Innovation Cluster for Advanced Manufacturing (<a href="https://www.ngen.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">ngen.ca</a>) co-invests in collaborative industry-led projects rather than single-company capital purchases. Non-dilutive cost sharing typically reaches ~40% during active challenge calls when partners commercialize AI, robotics, and Industry 4.0 capabilities in Canada.
                     </p>
                     <div className="grid md:grid-cols-3 gap-4">
                       <div>
-                        <h5 className="font-semibold mb-2">2026 Program Focus:</h5>
+                        <h5 className="font-semibold mb-2">Cluster Guidelines:</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• Advanced Manufacturing Technology Program</li>
-                          <li>• Collaborative projects $1.5M - $8M</li>
-                          <li>• 40% funding rate of eligible costs</li>
-                          <li>• Projects completed by Jan 31, 2028</li>
+                          <li>• Advanced Manufacturing Technology Calls</li>
+                          <li>• Typical ~40% non-dilutive cost share</li>
+                          <li>• Milestone reimbursement structure</li>
+                          <li>• Active calls listed directly on NGen.ca</li>
                         </ul>
                       </div>
                       <div>
                         <h5 className="font-semibold mb-2">Eligible Technologies:</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
                           <li>• Automation and robotics systems</li>
-                          <li>• Advanced materials and processes</li>
+                          <li>• AI for manufacturing &amp; quality inspection</li>
                           <li>• Digital manufacturing and Industry 4.0</li>
-                          <li>• Additive manufacturing and 3D printing</li>
+                          <li>• Advanced materials and additive processes</li>
                         </ul>
                       </div>
                       <div>
-                        <h5 className="font-semibold mb-2">Collaboration Requirements:</h5>
+                        <h5 className="font-semibold mb-2">Mandatory Consortium Rule:</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• Minimum 2 unassociated Canadian industry partners</li>
-                          <li>• At least one SME partner required</li>
-                          <li>• Academic/research organization inclusion encouraged</li>
-                          <li>• IP development and retention in Canada</li>
+                          <li>• Minimum 2 unrelated Canadian industry partners</li>
+                          <li>• At least one SME (&lt;500 employees) required</li>
+                          <li>• Research institutions encouraged</li>
+                          <li>• Canadian IP commercialization benefits</li>
                         </ul>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                {/* Advanced Manufacturing Investment Strategy (AMIS) */}
+                {/* Ontario Automotive Modernization Program (O-AMP) */}
                 <Card className="border-green-200">
                   <CardHeader>
                     <div className="flex items-center mb-2">
                       <Factory className="w-6 h-6 text-green-600 mr-3" />
-                      <CardTitle className="text-green-700">Advanced Manufacturing Investment Strategy (AMIS) - Ontario</CardTitle>
+                      <CardTitle className="text-green-700">Ontario Automotive Modernization Program (O-AMP) &amp; Provincial Funds</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <div className="grid md:grid-cols-4 gap-4 mb-4">
                       <div className="flex items-center">
                         <DollarSign className="w-5 h-5 text-green-600 mr-2" />
-                        <span><strong>Up to $10M</strong></span>
+                        <span><strong>Up to $150,000</strong></span>
                       </div>
                       <div className="flex items-center">
                         <Clock className="w-5 h-5 text-blue-600 mr-2" />
-                        <span><strong>Investment</strong></span>
+                        <span><strong>Cost-Shared Grant</strong></span>
                       </div>
                       <div className="flex items-center">
                         <Target className="w-5 h-5 text-purple-600 mr-2" />
-                        <span><strong>30% Funding</strong></span>
+                        <span><strong>50% Match</strong></span>
                       </div>
                       <div className="flex items-center">
                         <Users className="w-5 h-5 text-orange-600 mr-2" />
-                        <span><strong>Ontario Focus</strong></span>
+                        <span><strong>Auto OEM SMEs</strong></span>
                       </div>
                     </div>
                     <p className="text-gray-700 mb-4">
-                      Ontario's flagship advanced manufacturing program supporting large-scale investments in productivity improvements, automation, and advanced manufacturing capabilities for southern Ontario manufacturers.
+                      Administered by the Government of Ontario (<a href="https://www.ontario.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">ontario.ca</a>), O-AMP supports small and medium-sized Ontario automotive parts manufacturers (&lt;500 Ontario staff) generating at least 50% of revenue from the OEM automotive supply chain—covering up to 50% of project costs to $150,000 across periodic application rounds.
                     </p>
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <h5 className="font-semibold mb-2 text-green-700">Program Objectives:</h5>
+                        <h5 className="font-semibold mb-2 text-green-700">O-AMP Requirements:</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• <strong>Productivity:</strong> Equipment and process improvements</li>
-                          <li>• <strong>Automation:</strong> Advanced manufacturing technology adoption</li>
-                          <li>• <strong>Market Expansion:</strong> Capacity building for growth</li>
-                          <li>• <strong>Jobs:</strong> High-value employment creation and retention</li>
+                          <li>• <strong>Ontario Plant:</strong> For-profit OEM parts supplier in Ontario</li>
+                          <li>• <strong>Revenue Test:</strong> &gt;=50% sales from automotive OEM supply chain (aftermarket excluded)</li>
+                          <li>• <strong>Financial Proof:</strong> Minimum 2 years accountant/auditor-reviewed statements</li>
+                          <li>• <strong>Other Provinces:</strong> Compare Investissement Québec ESSOR &amp; BC Manufacturing streams</li>
                         </ul>
                       </div>
                       <div>
                         <h5 className="font-semibold mb-2 text-blue-700">Eligible Investments:</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• Manufacturing equipment and machinery</li>
-                          <li>• Automation systems and robotics</li>
-                          <li>• Digital manufacturing technologies</li>
-                          <li>• Facility improvements and infrastructure</li>
+                          <li>• Process hardware, ERP &amp; shop-floor tracking software</li>
+                          <li>• CAD/CAM, FEA &amp; New Product Introduction tools</li>
+                          <li>• Lean manufacturing consulting &amp; integration</li>
+                          <li>• Staff training tied to modernization deployment</li>
                         </ul>
                       </div>
                     </div>
@@ -365,12 +369,12 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                     </p>
                     <div className="grid md:grid-cols-3 gap-4">
                       <div>
-                        <h5 className="font-semibold mb-2">Federal Programs:</h5>
+                        <h5 className="font-semibold mb-2">Federal Programs (Active vs. Closed):</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• <strong>CDAP:</strong> Digital technology adoption up to $100K</li>
-                          <li>• <strong>IRAP:</strong> Technology innovation up to $500K</li>
-                          <li>• <strong>CanExport:</strong> Market expansion support</li>
-                          <li>• <strong>EDC:</strong> Export financing and insurance</li>
+                          <li>• <strong>NRC-IRAP:</strong> Non-repayable R&amp;D payroll &amp; contractor support (&lt;500 staff)</li>
+                          <li>• <strong>CRA SR&amp;ED:</strong> 35% CCPC refundable credit up to $6M (tax years Dec 16, 2024+)</li>
+                          <li>• <strong>CSBFP Loans:</strong> Guaranteed bank credit up to $1.15M ($500K equipment sub-cap)</li>
+                          <li>• <strong>CDAP Boost (Closed):</strong> Stopped accepting applications Feb 19, 2024</li>
                         </ul>
                       </div>
                       <div>
@@ -437,13 +441,12 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                         </ul>
                       </div>
                       <div>
-                        <h5 className="font-semibold mb-2 text-blue-700">Program Examples:</h5>
+                        <h5 className="font-semibold mb-2 text-blue-700">Active Financing &amp; R&amp;D Paths:</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• <strong>CDAP Manufacturing Stream:</strong> Digital adoption support</li>
-                          <li>• <strong>NGen Digital Projects:</strong> Collaborative technology development</li>
-                          <li>• <strong>Provincial Innovation Programs:</strong> Smart manufacturing initiatives</li>
-                          <li>• <strong>PRIMA Hub:</strong> Advanced materials and digital integration</li>
-                          <li>• <strong>Synchronex:</strong> Technology transfer and adoption</li>
+                          <li>• <strong>NGen Collaborative Calls:</strong> Consortia adopting robotics &amp; AI</li>
+                          <li>• <strong>Ontario O-AMP:</strong> Up to $150K OEM parts modernization</li>
+                          <li>• <strong>CSBFP Equipment Loans:</strong> Max $500K inside $1M term limit via banks</li>
+                          <li>• <strong>Note on CDAP:</strong> Federal Boost grant closed Feb 19, 2024</li>
                         </ul>
                       </div>
                     </div>
@@ -478,7 +481,7 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                       </div>
                     </div>
                     <p className="text-gray-700 mb-4">
-                      Comprehensive regional development programs delivered through federal-provincial partnerships supporting manufacturing growth, competitiveness, and economic development across Canada's diverse manufacturing regions.
+                      Regional Development Agencies deliver targeted business scale-up financing across every Canadian region. For commercial for-profit manufacturers, most capital equipment and facility modernization contributions are structured as <strong>0% interest-free repayable contributions</strong> rather than forgivable grants.
                     </p>
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
@@ -518,7 +521,7 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                     <div className="grid md:grid-cols-4 gap-4 mb-4">
                       <div className="flex items-center">
                         <DollarSign className="w-5 h-5 text-green-600 mr-2" />
-                        <span><strong>Up to $20M</strong></span>
+                        <span><strong>Up to 30% ITC</strong></span>
                       </div>
                       <div className="flex items-center">
                         <Clock className="w-5 h-5 text-blue-600 mr-2" />
@@ -534,16 +537,16 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                       </div>
                     </div>
                     <p className="text-gray-700 mb-4">
-                      Comprehensive environmental and sustainability programs supporting green manufacturing, circular economy adoption, energy efficiency, and clean technology integration across Canadian manufacturing operations.
+                      Manufacturers decarbonizing plant boilers, fleets, or industrial heat pair federal refundable CRA Clean Technology Investment Tax Credits (up to 30% of capital cost when labour requirements are met) with provincial industrial emissions programs—note that standalone SDTC grants transitioned under NRC-IRAP.
                     </p>
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <h5 className="font-semibold mb-2 text-green-700">Major Environmental Programs:</h5>
+                        <h5 className="font-semibold mb-2 text-green-700">Verified Environmental Programs:</h5>
                         <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• <strong>Green Industrial Facilities:</strong> Energy efficiency up to $20M</li>
-                          <li>• <strong>ÉcoPerformance Quebec:</strong> Large industrial projects 75% funding</li>
-                          <li>• <strong>CleanBC Manufacturing:</strong> Clean technology adoption</li>
-                          <li>• <strong>GHG Challenge Program:</strong> Emission reduction up to $50M</li>
+                          <li>• <strong>CRA Clean Tech ITC:</strong> Refundable 30% corporate tax credit</li>
+                          <li>• <strong>Emissions Reduction Alberta (ERA):</strong> Up to 50% industrial calls</li>
+                          <li>• <strong>CleanBC Clean Industry Fund:</strong> OBPS facility decarbonization</li>
+                          <li>• <strong>Quebec ÉcoPerformance:</strong> Industrial thermal &amp; energy retrofits</li>
                         </ul>
                       </div>
                       <div>
@@ -707,22 +710,35 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
           </div>
         </section>
 
-        {/* Dual CTA Section */}
+        {/* Official Verification Sources & Dual CTA Section */}
+        <section className="py-12 bg-white border-t border-gray-200">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl mx-auto">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Official Source Verification (Verified 2026-12-07)</h3>
+              <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
+                <li><a href="https://www.ngen.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">NGen (Next Generation Manufacturing Canada)</a> — Confirmed consortium partnership rule (&gt;=2 unrelated firms incl. &gt;=1 SME &lt;500 staff) and ~40% cost-share framework.</li>
+                <li><a href="https://www.ontario.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Government of Ontario (O-AMP)</a> — Confirmed 50% up to $150,000 auto-parts modernization parameters.</li>
+                <li><a href="https://nrc.canada.ca/en/support-technology-innovation" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">NRC-IRAP Official Portal</a> &amp; <a href="https://ised-isde.canada.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">ISED CSBFP Guidelines</a> — Confirmed IRAP R&amp;D contributions, closed CDAP status (Feb 19, 2024), and CSBFP $1.15M statutory loan guarantee limits.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
         <section className="py-16 bg-gradient-to-r from-gray-700 to-gray-900">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto text-center text-white">
               <h2 className="text-3xl font-bold mb-6">
-                Ready to Access Canada's $3.1B+ Manufacturing Funding Ecosystem?
+                Structure Your Canadian Manufacturing Grant &amp; Credit Stack
               </h2>
               <p className="text-xl text-gray-100 mb-8">
-                Get our complete manufacturing funding strategy guide or work with our manufacturing specialists who have secured over $18M in manufacturing grants with 89% success rate across all major programs.
+                Separate collaborative NGen/IRAP R&amp;D grants from 0% repayable RDA financing, provincial modernization awards, and CRA SR&amp;ED recoveries before submitting vendor deposits.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-6 justify-center">
                 <div className="bg-white/10 rounded-lg p-6 flex-1 max-w-md">
-                  <h4 className="font-semibold text-white mb-2">DIY Manufacturing Approach</h4>
+                  <h4 className="font-semibold text-white mb-2">DIY Manufacturing Playbook</h4>
                   <p className="text-gray-100 text-sm mb-4">
-                    Get our comprehensive manufacturing funding guide with program-specific templates and strategies.
+                    Review program rules, stacking checklists, and application readiness documentation in our manufacturing guide.
                   </p>
                   <Button size="lg" className="w-full bg-white text-gray-700 hover:bg-gray-100" asChild>
                     <Link href="/guides/canada-manufacturing-funding-guide">
@@ -733,21 +749,17 @@ export default function CanadaManufacturingIndustryGrantsGuidePage() {
                 </div>
 
                 <div className="bg-yellow-500/20 border-2 border-yellow-400 rounded-lg p-6 flex-1 max-w-md">
-                  <h4 className="font-semibold text-white mb-2">Expert Manufacturing Support</h4>
+                  <h4 className="font-semibold text-white mb-2">Manufacturing Funding Assessment</h4>
                   <p className="text-yellow-100 text-sm mb-4">
-                    Work with manufacturing specialists who have secured $18M+ with 89% success rate across NGen, AMIS, and provincial programs.
+                    Request a structured review matching your province, equipment quotes, and R&amp;D headcount to open federal and provincial channels.
                   </p>
                   <Button size="lg" className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-semibold" asChild>
                     <Link href="/contact?service=manufacturing-expert-help">
-                      Get Manufacturing Expert Help
+                      Request Program Review
                     </Link>
                   </Button>
                 </div>
               </div>
-
-              <p className="text-gray-200 text-sm mt-6">
-                89% success rate for manufacturing applications • Average funding secured: $485K • Multi-program expertise
-              </p>
             </div>
           </div>
         </section>

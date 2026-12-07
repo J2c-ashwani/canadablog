@@ -77,7 +77,7 @@ export default function BritishColumbiaBusinessGrantsGuide() {
         <section className="py-6 bg-emerald-50 dark:bg-emerald-950/20 mt-4 mb-4">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
-              <ShortAnswerBox content="The short answer: Applying for this grant requires demonstrating clear alignment with program objectives, registering with the specific portals, and preparing a comprehensive financial package. Approval times vary by funding stream." />
+              <ShortAnswerBox content="British Columbia business funding splits across WorkBC's B.C. Employer Training Grant (reimbursing up to 80% of training costs to $10,000 per employee and $300K/year cap), Innovate BC technology hiring/commercialization programs, CleanBC's Clean Industry Fund for OBPS-regulated operations, and federal PacifiCan + BC 10% SR&ED tax credits. Note that the federal CDAP digital grant closed February 19, 2024 and the BC Manufacturing Jobs Fund is currently paused between intakes following a $30M renewal commitment." />
             </div>
           </div>
         </section>
@@ -93,8 +93,8 @@ export default function BritishColumbiaBusinessGrantsGuide() {
         <section className="py-6">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
-              <ExpertTipBox type="tip" title="Expert Strategy">
-                <p>Always align your proposal with the funding agency's core policy objectives, such as job creation, environmental sustainability, or regional economic development. Provide concrete metrics to substantiate your claims.</p>
+              <ExpertTipBox type="tip" title="Verify Active BC Intake Status & Pre-Approval Rules First">
+                <p>Both WorkBC&apos;s Employer Training Grant and CleanBC commercial programs prohibit retroactive claims on expenses paid before approval—and always confirm whether specific Innovate BC or BC Manufacturing Jobs Fund windows are open prior to locking capital schedules.</p>
               </ExpertTipBox>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function BritishColumbiaBusinessGrantsGuide() {
         <section className="py-2 mb-8">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
-              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-03-01" />
+              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-12-07" />
             </div>
           </div>
         </section>
@@ -117,20 +117,20 @@ export default function BritishColumbiaBusinessGrantsGuide() {
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-4 gap-8 text-center">
                 <div>
-                  <div className="text-3xl font-bold text-blue-600 mb-2">6-14 Weeks</div>
-                  <div className="text-gray-600">Average Application Process</div>
+                  <div className="text-3xl font-bold text-blue-600 mb-2">80% Match</div>
+                  <div className="text-gray-600">WorkBC ETG ($10K/Staff)</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-green-600 mb-2">40+ Programs</div>
-                  <div className="text-gray-600">BC Provincial Streams</div>
+                  <div className="text-3xl font-bold text-green-600 mb-2">10% Credit</div>
+                  <div className="text-gray-600">BC SR&amp;ED R&amp;D Credit</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-purple-600 mb-2">$5M Max</div>
-                  <div className="text-gray-600">Manufacturing Jobs Fund</div>
+                  <div className="text-3xl font-bold text-purple-600 mb-2">Up to $10K</div>
+                  <div className="text-gray-600">Innovator Skills Initiative</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-orange-600 mb-2">Asia-Pacific</div>
-                  <div className="text-gray-600">Gateway Advantage</div>
+                  <div className="text-3xl font-bold text-amber-600 mb-2">Between Rounds</div>
+                  <div className="text-gray-600">BC Mfg Jobs Fund Status</div>
                 </div>
               </div>
             </div>
@@ -277,8 +277,7 @@ export default function BritishColumbiaBusinessGrantsGuide() {
                       </div>
                     </div>
                     <div className="bg-white p-3 rounded border border-green-100 text-sm">
-                      <strong className="text-green-800">Pro Tip:</strong> CleanBC incentives can often be combined with
-                      federal programs like the Canada Greener Homes Grant. Stack for maximum benefit.
+                      <strong className="text-green-800">Verified Status Note:</strong> Industrial facilities regulated under BC&apos;s Output-Based Pricing System (OBPS) target the Clean Industry Fund (emissions performance, innovation accelerator, and feasibility streams). Note that the former federal Canada Greener Homes Grant closed to new applicants in 2024; stack commercial BC incentives instead with federal CRA Clean Technology ITCs (up to 30%).
                     </div>
                   </div>
 
@@ -318,31 +317,30 @@ export default function BritishColumbiaBusinessGrantsGuide() {
                     </div>
                   </div>
 
-                  {/* BC Manufacturing Jobs Fund */}
-                  <div className="border border-orange-200 rounded-lg p-6 bg-orange-50/30">
+                  {/* BC Manufacturing Jobs Fund (Paused Between Intakes) */}
+                  <div className="border border-amber-200 rounded-lg p-6 bg-amber-50/40">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-bold text-xl text-orange-700 flex items-center">
+                      <h3 className="font-bold text-xl text-amber-800 flex items-center">
                         <Building className="w-5 h-5 mr-2" />
-                        BC Manufacturing Jobs Fund
+                        BC Manufacturing Jobs Fund (Intake Paused Between Rounds)
                       </h3>
-                      <Badge className="bg-orange-100 text-orange-800">Up to $5M</Badge>
+                      <Badge className="bg-amber-100 text-amber-800">Awaiting Next Window</Badge>
                     </div>
                     <p className="text-gray-700 mb-4 leading-relaxed">
-                      Supports capital investments in manufacturing expansion, equipment modernization, and productivity
-                      improvements. Provides grants covering up to 25% of eligible project costs.
+                      While B.C. announced an additional $30M commitment to support forestry-transition and manufacturing resilience, active intake windows are currently closed pending updated program notices (verify with <span className="font-mono text-xs">ManufacturingJobsFund@gov.bc.ca</span>). Historically, the Capital Investment Stream covered up to 20% of eligible costs (up to $10M max).
                     </p>
                     <div className="grid md:grid-cols-3 gap-4">
                       <div className="bg-white p-3 rounded">
-                        <h5 className="font-semibold text-gray-900 mb-1 text-sm">Eligible Projects</h5>
-                        <p className="text-xs text-gray-600">New facilities, equipment upgrades, automation investments</p>
+                        <h5 className="font-semibold text-gray-900 mb-1 text-sm">Streams</h5>
+                        <p className="text-xs text-gray-600">Capital Investment (up to 20% / $10M) &amp; Project Readiness</p>
                       </div>
                       <div className="bg-white p-3 rounded">
-                        <h5 className="font-semibold text-gray-900 mb-1 text-sm">Funding Level</h5>
-                        <p className="text-xs text-gray-600">Up to 25% of eligible costs, max $5 million</p>
+                        <h5 className="font-semibold text-gray-900 mb-1 text-sm">Active Alternative</h5>
+                        <p className="text-xs text-gray-600">WorkBC Employer Training Grant (80% up to $10K/employee)</p>
                       </div>
                       <div className="bg-white p-3 rounded">
-                        <h5 className="font-semibold text-gray-900 mb-1 text-sm">Key Requirement</h5>
-                        <p className="text-xs text-gray-600">Must create or retain BC manufacturing jobs</p>
+                        <h5 className="font-semibold text-gray-900 mb-1 text-sm">Credit Stack</h5>
+                        <p className="text-xs text-gray-600">CSBFP equipment loans ($500K sub-cap) &amp; PacifiCan BSP</p>
                       </div>
                     </div>
                   </div>
@@ -571,8 +569,8 @@ export default function BritishColumbiaBusinessGrantsGuide() {
                     <p className="text-gray-600 text-sm">Very important for many Innovate BC programs. BC positions itself as the Pacific Gateway, so demonstrating export potential to Asian markets strengthens applications significantly.</p>
                   </div>
                   <div className="bg-white rounded-lg p-6 shadow-sm">
-                    <h3 className="font-bold text-gray-900 mb-2">6. Does BC support digital adoption?</h3>
-                    <p className="text-gray-600 text-sm">Yes. In addition to the federal CDAP, BC organizations like Innovate BC often have specific streams or partnerships to support digital transformation and technology adoption for traditional industries.</p>
+                    <h3 className="font-bold text-gray-900 mb-2">6. Does BC still pair with federal CDAP grants?</h3>
+                    <p className="text-gray-600 text-sm">No—the federal CDAP Boost Your Business Technology $15,000 grant closed permanently to new applications on February 19, 2024. BC businesses now offset staff technical adoption and software training using the B.C. Employer Training Grant (WorkBC ETG, covering up to 80% to $10,000 per employee) or CSBFP equipment/intangible financing.</p>
                   </div>
                 </div>
               </div>
@@ -646,17 +644,25 @@ export default function BritishColumbiaBusinessGrantsGuide() {
                 </div>
               </div>
 
-              {/* CTA Section */}
+              {/* Official Verification & CTA Section */}
+              <div className="bg-slate-50 rounded-xl border border-slate-200 p-6 mb-8">
+                <h3 className="text-lg font-bold text-gray-900 mb-2">Primary Official Verification Sources (Verified 2026-12-07)</h3>
+                <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
+                  <li><a href="https://www.workbc.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">WorkBC — B.C. Employer Training Grant (ETG)</a> (80% up to $10,000/employee, $300K annual employer cap).</li>
+                  <li><a href="https://innovatebc.ca/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Innovate BC</a> — Innovator Skills Initiative ($10,000 placement subsidy) &amp; Ignite/VAP programs.</li>
+                  <li><a href="https://www2.gov.bc.ca/gov/content/employment-business/business/small-business" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Government of B.C. Small Business &amp; Clean Industry Fund</a> — Clean Industry Fund &amp; BC Manufacturing Jobs Fund status.</li>
+                </ul>
+              </div>
+
               <div className="bg-gradient-to-r from-blue-700 to-blue-800 rounded-xl p-8 text-white text-center">
-                <h3 className="text-2xl font-bold mb-4">Need Help with Your BC Application?</h3>
+                <h3 className="text-2xl font-bold mb-4">Need Help Structuring Your BC Funding Stack?</h3>
                 <p className="text-blue-100 mb-6 max-w-xl mx-auto">
-                  Our BC funding specialists have helped secure over $8M in provincial funding.
-                  Get expert guidance through Innovate BC, CleanBC, and Creative BC applications.
+                  Separate WorkBC training grants, Clean Industry Fund decarbonization support, Innovate BC hiring subsidies, and federal PacifiCan + SR&amp;ED financing before filing.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Button size="lg" className="bg-white text-blue-800 hover:bg-blue-50 font-semibold" asChild>
                     <Link href="/contact?service=bc-business-expert-help">
-                      Get Expert Help
+                      Request BC Funding Review
                     </Link>
                   </Button>
                   <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10" asChild>

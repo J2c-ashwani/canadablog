@@ -15,15 +15,15 @@ import AutoLink from '@/components/seo/AutoLink';
 import AdSlot from '@/components/blog/AdSlot';
 
 export const metadata: Metadata = {
-  title: "Agri-Food Grants Canada 2026 – Funding up to $2.3B Available",
-  description: "Explore top agri-food grants canada offering up to $2.3B in funding. Check your eligibility, learn the exact application steps, and secure approval today.",
-  keywords: "agri-food grants Canada, food processing funding, agritech grants, AgriInnovate application, food automation grants, sustainable food production funding, canada agri food funding guide application checklist 2026, canada agri food funding guide requirements and documents needed, canada agri food funding guide approval timeline, canada agri food funding guide application tips, AgriInnovate application step by step guide, AgriInnovate eligibility checker, best grants for small business Canada 2026, am I eligible for canada agri food funding guide",
+  title: "Canada Agri-Food & Food Processing Funding Guide: AgriInnovate, Sustainable CAP & RDAs",
+  description: "Verified guide to Canadian agri-food funding under the $3.5B Sustainable Canadian Agricultural Partnership (2023–2028): AgriInnovate ($5M repayable), Ag Clean Tech, and SMPIF status.",
+  keywords: "agri-food grants Canada, food processing funding, agritech grants, AgriInnovate application, Sustainable CAP funding",
   alternates: {
     canonical: "https://www.fsidigital.ca/guides/canada-agri-food-funding-guide",
   },
   openGraph: {
-    title: "Agri-Food & AgriTech Grants Canada 2026 | Funding Guide",
-    description: "Step-by-step guide to securing grants for food processing, agritech innovation, and value-added agriculture.",
+    title: "Canada Agri-Food & AgriTech Funding Guide (Sustainable CAP 2023–2028)",
+    description: "Verified guide to AAFC repayable contributions (AgriInnovate up to $5M), provincial Sustainable CAP cost-shares, and SMPIF closure status.",
     url: "https://www.fsidigital.ca/guides/canada-agri-food-funding-guide",
     images: ["/og-image.png"],
   },
@@ -59,8 +59,8 @@ export default function CanadaAgriFoodFundingGuide() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="bg-emerald-800/50 border-emerald-400/30 text-emerald-100 hover:bg-emerald-800/80 backdrop-blur-sm" asChild>
-                  <Link href="/guides/canada-agri-food-funding-guide">
-                    Processing Insights
+                  <Link href="/grant-finder?category=agriculture-agrifood">
+                    Match Agri-Food Programs
                   </Link>
                 </Button>
               </div>
@@ -70,14 +70,15 @@ export default function CanadaAgriFoodFundingGuide() {
 
         {/* EEAT ENRICHMENT COMPONENTS (5 POINTS) */}
         <StickyTOC links={[
-    { id: "process", title: "Application Process" },
+    { id: "programs", title: "Agri-Food Streams" },
+    { id: "processing", title: "Strategic Themes" },
     { id: "faq", title: "FAQ" }
   ]} />
         
         <section className="py-6 bg-emerald-50 dark:bg-emerald-950/20 mt-4 mb-4">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
-              <ShortAnswerBox content="The short answer: Applying for this grant requires demonstrating clear alignment with program objectives, registering with the specific portals, and preparing a comprehensive financial package. Approval times vary by funding stream." />
+              <ShortAnswerBox content="Under the $3.5B federal-provincial-territorial Sustainable Canadian Agricultural Partnership (Sustainable CAP, 2023–2028), for-profit Canadian food processors primarily use AAFC AgriInnovate (repayable contributions up to $5 million covering 50% of project costs, or 60% for underrepresented-owned firms) alongside provincial Sustainable CAP cost-share grants and 0% RDA expansion loans. Note that AAFC's Supply Management Processing Investment Fund (SMPIF) closed to new intakes due to high demand." />
             </div>
           </div>
         </section>
@@ -93,8 +94,8 @@ export default function CanadaAgriFoodFundingGuide() {
         <section className="py-6">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
-              <ExpertTipBox type="tip" title="Expert Strategy">
-                <p>Always align your proposal with the funding agency's core policy objectives, such as job creation, environmental sustainability, or regional economic development. Provide concrete metrics to substantiate your claims.</p>
+              <ExpertTipBox type="tip" title="Separate Repayable Commercialization from Non-Repayable Grants">
+                <p>AgriInnovate is an interest-free repayable contribution (capped at $5M), not a free cash grant. Commercial automation buyers also ineligible for closed SMPIF windows combine provincial Sustainable CAP food-processing grants with CSBFP equipment guarantees, SR&amp;ED tax credits, and 0% Regional Development Agency loans.</p>
               </ExpertTipBox>
             </div>
           </div>
@@ -103,7 +104,7 @@ export default function CanadaAgriFoodFundingGuide() {
         <section className="py-2 mb-8">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
-              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-03-01" />
+              <EEATBadge authorName="Ashwani K." authorImage="/author-ashwani.jpg" date="2026-12-07" />
             </div>
           </div>
         </section>
@@ -117,20 +118,20 @@ export default function CanadaAgriFoodFundingGuide() {
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-4 gap-8 text-center divide-x divide-emerald-50">
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-emerald-600 mb-2">$10M</div>
-                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">Max Funding Deal</div>
+                  <div className="text-3xl font-bold text-emerald-600 mb-2">$5M Cap</div>
+                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">AgriInnovate Repayable</div>
                 </div>
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-green-600 mb-2">50%</div>
-                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">Capital Coverage</div>
+                  <div className="text-3xl font-bold text-green-600 mb-2">50%–60%</div>
+                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">AgriInnovate Cost Share</div>
                 </div>
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-teal-600 mb-2">Auto</div>
-                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">Robotics Focus</div>
+                  <div className="text-3xl font-bold text-teal-600 mb-2">$3.5B</div>
+                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">Sustainable CAP (2023–28)</div>
                 </div>
                 <div className="p-4">
-                  <div className="text-3xl font-bold text-emerald-700 mb-2">32+</div>
-                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">Active Streams</div>
+                  <div className="text-3xl font-bold text-amber-700 mb-2">Closed</div>
+                  <div className="text-emerald-800 text-sm font-medium uppercase tracking-wide">SMPIF New Intakes</div>
                 </div>
               </div>
             </div>
@@ -150,30 +151,30 @@ export default function CanadaAgriFoodFundingGuide() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <Sprout className="w-8 h-8 text-emerald-600" />
-                        <CardTitle className="text-xl">AgriInnovate Program</CardTitle>
+                        <CardTitle className="text-xl">AgriInnovate Program (Sustainable CAP)</CardTitle>
                       </div>
-                      <Badge variant="outline" className="border-emerald-300 text-emerald-700">Commercialization</Badge>
+                      <Badge variant="outline" className="border-emerald-300 text-emerald-700">Repayable Loan</Badge>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-slate-600 mb-4">
-                      For companies adopting or demonstrating <strong>new-to-sector</strong> or <strong>new-to-Canada</strong> technologies.
+                      Administered by Agriculture and Agri-Food Canada through <strong>March 31, 2028</strong> for for-profit companies commercializing or adopting <strong>innovative</strong> technologies and automation in Canadian agriculture and agri-food.
                     </p>
                     <div className="grid md:grid-cols-2 gap-4 bg-white border border-emerald-100 p-4 rounded-lg text-sm">
                       <div>
-                        <strong className="block text-emerald-900 mb-2">The Offer:</strong>
+                        <strong className="block text-emerald-900 mb-2">Verified Parameters:</strong>
                         <ul className="list-disc list-inside text-slate-600 space-y-1">
-                          <li>Up to $10 Million</li>
-                          <li>Repayable Contribution (0% interest)</li>
-                          <li>10-year repayment term</li>
+                          <li>Up to $5 Million per project (interest-free repayable)</li>
+                          <li>Up to 50% cost share (60% underrepresented groups)</li>
+                          <li>Runs under Sustainable CAP (2023–2028)</li>
                         </ul>
                       </div>
                       <div>
                         <strong className="block text-emerald-900 mb-2">Ideal For:</strong>
                         <ul className="list-disc list-inside text-slate-600 space-y-1">
-                          <li>Scale-up of innovative processing</li>
-                          <li>First-in-kind automation lines</li>
-                          <li>Global export expansion</li>
+                          <li>Scale-up of innovative processing robotics</li>
+                          <li>Commercial-ready clean agri-food adoption</li>
+                          <li>Domestic &amp; export competitiveness</li>
                         </ul>
                       </div>
                     </div>
@@ -181,35 +182,35 @@ export default function CanadaAgriFoodFundingGuide() {
                 </Card>
 
                 {/* SMPIF */}
-                <Card className="border-l-4 border-l-blue-600 shadow-sm hover:shadow-md transition-shadow">
+                <Card className="border-l-4 border-l-amber-500 shadow-sm">
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <Factory className="w-8 h-8 text-blue-600" />
-                        <CardTitle className="text-xl">Supply Management Processing Fund</CardTitle>
+                        <Factory className="w-8 h-8 text-amber-600" />
+                        <CardTitle className="text-xl">Supply Management Processing Investment Fund (SMPIF) — Intake Closed</CardTitle>
                       </div>
-                      <Badge variant="outline" className="border-blue-300 text-blue-700">Sector Specific</Badge>
+                      <Badge variant="outline" className="border-amber-300 text-amber-800 bg-amber-50">Closed Due to Demand</Badge>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-slate-600 mb-4">
-                      Dedicated funding for <strong>Dairy, Poultry, and Egg</strong> processors to improve productivity and competitiveness.
+                      <strong>Status Update (Verified Dec 2026):</strong> While the $397.5M AAFC program runs through March 31, 2028 for already-funded agreements, <strong>SMPIF is closed to new applications due to high demand</strong>. Dairy, poultry, and egg processors should not budget around new SMPIF grants and should evaluate provincial Sustainable CAP streams, CRA Clean Tech ITCs, or CSBFP equipment loans instead.
                     </p>
-                    <div className="grid md:grid-cols-2 gap-4 bg-white border border-blue-100 p-4 rounded-lg text-sm">
+                    <div className="grid md:grid-cols-2 gap-4 bg-white border border-amber-100 p-4 rounded-lg text-sm">
                       <div>
-                        <strong className="block text-blue-900 mb-2">The Offer:</strong>
+                        <strong className="block text-amber-900 mb-2">Historical Structure:</strong>
                         <ul className="list-disc list-inside text-slate-600 space-y-1">
-                          <li>Up to $5 Million</li>
-                          <li><strong>Non-Repayable</strong> (Grant)</li>
-                          <li>Up to 50% project costs</li>
+                          <li>$397.5M federal envelope (2022–2028)</li>
+                          <li>Non-repayable contributions for facility automation</li>
+                          <li>Application portal closed to new submissions</li>
                         </ul>
                       </div>
                       <div>
-                        <strong className="block text-blue-900 mb-2">Eligible Projects:</strong>
+                        <strong className="block text-amber-900 mb-2">Active Alternatives:</strong>
                         <ul className="list-disc list-inside text-slate-600 space-y-1">
-                          <li>Automation equipment</li>
-                          <li>Robotic packaging lines</li>
-                          <li>ERP/Production software</li>
+                          <li>Provincial Sustainable CAP food-processing grants</li>
+                          <li>0% repayable RDA modernization loans</li>
+                          <li>AgriInnovate (up to $5M repayable contribution)</li>
                         </ul>
                       </div>
                     </div>
@@ -400,35 +401,35 @@ export default function CanadaAgriFoodFundingGuide() {
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">2. Can I buy standard equipment?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    AgriInnovate requires the technology to be <strong>innovative</strong> (new to Canada or the sector). If you are just buying a standard oven that your competitors already use, you won't qualify. However, SMPIF (Supply Management Processing Investment Fund) is more flexible for automation upgrades.
+                    AgriInnovate requires the technology to be <strong>innovative</strong> (new to Canada or commercially novel in the sector)—standard replacement ovens do not qualify. Processors seeking off-the-shelf equipment should evaluate provincial Sustainable CAP food-processing cost-shares or CSBFP equipment loans, noting that federal SMPIF intakes are currently closed.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">3. What is the funding limit?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    AgriInnovate offers up to <strong>$10 million</strong> per project, repayable over 10 years at 0% interest. SMPIF offers up to $5 million as a non-repayable grant (contribution) for supply-managed sectors (dairy, poultry, eggs).
+                    Under the 2023–2028 Sustainable CAP framework, AgriInnovate contributions normally cap at <strong>$5 million</strong> per project (50% eligible cost share, or 60% for businesses majority-owned/led by underrepresented groups) as an interest-free repayable contribution.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">4. Can I use it for building construction?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    It depends. Expansion of a facility to install new line equipment is often eligible, but general real estate purchases are not.
+                    Site-specific leasehold modifications tied directly to qualifying innovative equipment may be eligible depending on program guidelines, while passive commercial real estate purchases rely on CSBFP or BDC financing.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-3">5. Do I need to pay it back?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    AgriInnovate is a <strong>repayable contribution</strong> (0% loan). SMPIF is a <strong>non-repayable grant</strong>. Always check if the program says "repayable" or "non-repayable".
+                    Yes for AgriInnovate—it is a <strong>repayable contribution</strong> (an interest-free loan). By contrast, provincial Sustainable CAP productivity streams and NRC-IRAP R&amp;D payroll support typically deploy non-repayable contributions. Always confirm the legal instrument wording before signing agreements.
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-3">6. What is the deadline?</h3>
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">6. What are the active timelines?</h3>
                   <p className="text-slate-600 leading-relaxed">
-                    AgriInnovate accepts applications on a continuous basis until funding runs out. SMPIF has specific intake windows, so check the AAFC website for the next opening.
+                    The Sustainable CAP AgriInnovate program runs through March 31, 2028 (verify active AAFC intake notices at <a href="https://agriculture.canada.ca/en/programs/agriinnovate" target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">agriculture.canada.ca</a>). SMPIF is closed to new applications due to high demand.
                   </p>
                 </div>
               </div>
@@ -474,13 +475,13 @@ export default function CanadaAgriFoodFundingGuide() {
         {/* CTA */}
         <section className="py-20 bg-gradient-to-r from-emerald-900 to-green-900 text-white text-center">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">Scale Your Processing Plant</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">Structure Your Agri-Food &amp; Processing Capital</h2>
             <p className="text-lg text-emerald-100 mb-8 max-w-2xl mx-auto">
-              We know the difference between CFIA compliance and BRC certification. Our experts are food industry veterans.
+              Verified 2026-12-07 against official Agriculture and Agri-Food Canada (AAFC) and Sustainable CAP frameworks. Request an intake review covering AgriInnovate, provincial grants, and equipment financing.
             </p>
             <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold shadow-lg shadow-emerald-900/50" asChild>
               <Link href="/contact?service=food-processing-expert-help">
-                Get Processing Funding
+                Request Agri-Food Program Review
               </Link>
             </Button>
           </div>

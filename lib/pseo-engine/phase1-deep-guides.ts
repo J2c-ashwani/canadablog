@@ -96,12 +96,16 @@ import { PHASE1_CANADA_GUIDES } from './phase1-batch1-canada';
 import { PHASE1_USA_GUIDES } from './phase1-batch2-usa';
 import { PHASE2A_CANADA_GUIDES } from './phase2a-batch1-canada';
 import { PHASE2A_USA_GUIDES } from './phase2a-batch2-usa';
+import { PHASE3_CANADA_GUIDES } from './phase3-batch1-canada';
+import { PHASE3_USA_GUIDES } from './phase3-batch2-usa';
 
 const PHASE1_ALL_GUIDES: Record<string, Phase1DeepGuide> = {
   ...PHASE1_CANADA_GUIDES,
   ...PHASE1_USA_GUIDES,
   ...PHASE2A_CANADA_GUIDES,
   ...PHASE2A_USA_GUIDES,
+  ...PHASE3_CANADA_GUIDES,
+  ...PHASE3_USA_GUIDES,
 };
 
 export function getPhase1DeepGuide(path: string): Phase1DeepGuide | undefined {
