@@ -465,43 +465,96 @@ export const guidesDatabase: Guide[] = [
   },
   {
     id: 'california-loan-guarantee-guide',
-    title: 'California Small Business Loan Guarantee Program Guide',
+    title: 'California Small Business Loan Guarantee Program Guide (IBank SBLGP & CalCAP)',
     slug: 'california-loan-guarantee-guide',
-    description: 'Complete guide to accessing California state loan guarantees for small businesses.',
+    description: 'Authoritative 2026 guide to California IBank Small Business Loan Guarantee Program (loans up to $20M, up to 80% / $5M state guarantee) and CalCAP SSBCI Collateral Support.',
     category: 'USA',
-    tags: ['California', 'State Grants', 'Loan Guarantee'],
-    readTime: '10 min',
+    tags: ['California', 'IBank SBLGP', 'CalCAP SSBCI', 'Loan Guarantee'],
+    readTime: '12 min',
     difficulty: 'Intermediate',
     featured: false,
     highlights: [
-      'California program eligibility',
-      'Application process',
-      'Lender requirements'
+      'IBank SBLGP: Up to 80% guarantee (max $5M on $20M loans)',
+      'CalCAP / SSBCI Collateral Support up to $20M transactions',
+      'Financial Development Corporation (FDC) lender workflow'
     ],
     relatedLinks: [
-    { title: "CA Guarantee vs SBA", href: "/guides/apply-strategic-innovation-fund", description: "How to apply for large-scale innovation funding through Canada\\..." },
-    { title: "The ", href: "/guides/apply-federal-grants", description: "Complete step-by-step guide for navigating the US federal grant application process including Grants.gov registration an..." },
-    { title: "Target ", href: "/guides/apply-alberta-business-grants", description: "Complete guide to Alberta provincial business funding and economic development programs...." }
-  ],
-  lastUpdated: '2025-09-08',
+      { title: "SBA 7(a) & 504 Loan Guide", href: "/guides/apply-sba-loans", description: "Compare California state guarantees against SBA 7(a) working capital and CDC/504 real-estate financing." },
+      { title: "US Small Business Grants Strategy", href: "/guides/apply-small-business-grants", description: "Pair bankable guaranteed debt with non-dilutive federal and state grant programs." },
+      { title: "Federal Grants Application Process", href: "/guides/apply-federal-grants", description: "Complete walkthrough for SAM.gov UEI validation and Grants.gov Workspace submissions." },
+      { title: "California Clean Energy Funding", href: "/programs/ca-clean-energy", description: "Explore CEC CalSEED, FPIP, CARB HVIP vouchers, and IBank Climate Catalyst financing." }
+    ],
+    lastUpdated: '2026-07-01',
     metrics: [
-      { label: 'State', value: 'California', description: 'CA only', color: 'text-blue-600', iconName: 'MapPin' },
-      { label: 'Max', value: '$2.5M', description: 'Guarantee amount', color: 'text-green-600', iconName: 'DollarSign' },
-      { label: 'Fee', value: 'Low', description: 'State subsidy', color: 'text-purple-600', iconName: 'Award' },
-      { label: 'Type', value: 'Guarantee', description: 'Backs lender', color: 'text-orange-600', iconName: 'Shield' }
+      { label: 'Max Guarantee', value: 'Up to $5M', description: 'Up to 80% loss coverage', color: 'text-green-600', iconName: 'Shield' },
+      { label: 'Max Loan Size', value: 'Up to $20M', description: 'SBLGP & CalCAP SSBCI cap', color: 'text-blue-600', iconName: 'DollarSign' },
+      { label: 'Delivery Channel', value: 'Regional FDCs', description: 'Nonprofit guarantee corp partners', color: 'text-purple-600', iconName: 'Award' },
+      { label: 'Jurisdiction', value: 'California', description: 'Approved partner lenders', color: 'text-orange-600', iconName: 'MapPin' }
     ],
     expertTip: {
-      title: "CA Guarantee vs SBA",
+      title: "Apply Through Your Bank or CDFI—Not Directly to IBank",
       type: 'tip',
-      content: "California's program has <strong>looser credit requirements</strong> than SBA 7(a) but lower maximum amounts. Try CA first if you have credit challenges."
+      content: "Business owners do <strong>not</strong> submit applications directly to California IBank in Sacramento. You apply to a participating commercial bank or mission-driven CDFI, which underwrites your deal and partners with a regional Financial Development Corporation (FDC) to attach the state guarantee."
     },
-    shortAnswer: "The California Small Business Loan Guarantee Program (SBLGP) guarantees up to 80% of loans from $20K to $1.25M. This dramatically reduces lender risk, making it easier for startups and small businesses to get bank financing they'd otherwise be denied.",
+    shortAnswer: "The California Infrastructure and Economic Development Bank (IBank) Small Business Loan Guarantee Program (SBLGP) backs bank and CDFI loans of up to $20 million with a state guarantee of up to 80% of the lender's principal exposure (capped at $5 million in guarantee coverage), supplemented by CPCFA's CalCAP Collateral Support program under federal SSBCI funding.",
     jumpLinks: [
-      { title: 'Loans', id: 'loans' }, { title: 'Eligibility', id: 'eligibility' }, { title: 'Application', id: 'application' }, { title: 'FAQ', id: 'faq' }
+      { title: 'Program Caps', id: 'loans' }, { title: 'Eligibility', id: 'eligibility' }, { title: 'FDC Application Workflow', id: 'application' }, { title: 'FAQ', id: 'faq' }
     ],
+    content: `
+      <div class="not-prose bg-slate-900 text-white rounded-2xl p-6 mb-8">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Practitioner Credit Guide • Reviewed by Ashwani K.</p>
+        <p class="text-slate-200 text-base leading-7">When California banks decline a viable expansion because of short operating history, thin collateral margins, or leasehold-heavy capital budgets, business owners rarely fail because of cash-flow math—they fail on bank collateral ratios. California solves that gap through two distinct state-backed credit enhancement engines: <strong>IBank's Small Business Loan Guarantee Program (SBLGP)</strong> and the State Treasurer's <strong>CalCAP / SSBCI Collateral Support Program</strong>.</p>
+      </div>
+
+      <h2 id="loans">1. Understanding California SBLGP vs. CalCAP SSBCI Limits</h2>
+      <p>Outdated blog summaries still quote legacy $1.25M or $2.5M loan ceilings from earlier program cycles. Under current California Small Business Finance Center and federal State Small Business Credit Initiative (SSBCI) rules, participating lenders operate with significantly broader capacity:</p>
+      <ul>
+        <li><strong>IBank Small Business Loan Guarantee Program (SBLGP):</strong> Supports total loans or lines of credit up to <strong>$20 million</strong>. IBank guarantees up to <strong>80% of eligible principal loss</strong> up to a maximum state guarantee of <strong>$5 million per borrower</strong>, typically running up to a 7-year guarantee term (even on longer-amortized commercial facilities).</li>
+        <li><strong>CalCAP for Small Business (Loan Loss Reserve):</strong> Administered by the California Pollution Control Financing Authority (CPCFA), CalCAP creates a pledged pooled cash reserve with the lender for enrolled loans, ideal for smaller working-capital, equipment, or clean-fleet financing tiers.</li>
+        <li><strong>CalCAP / SSBCI Collateral Support Program:</strong> Instead of promising post-default reimbursement later, Collateral Support deposits actual pledged state cash with the participating lender at loan closing (supporting transaction sizes scaling up to <strong>$20 million</strong>), directly filling appraisal shortfalls on equipment, real estate, or contract receivables.</li>
+        <li><strong>Jump Start MicroLoan Program:</strong> Companion CDFI-delivered technical assistance and guarantees ranging from <strong>$500 to $10,000</strong> tailored specifically for underserved, women-owned, veteran, and low-to-moderate income California founders establishing first commercial credit.</li>
+      </ul>
+
+      <h2 id="eligibility">2. Strict Statutory Eligibility &amp; Geographic Qualification</h2>
+      <p>Both SBLGP and CalCAP target productive operating businesses creating or retaining California payroll—not passive investment shelters:</p>
+      <ul>
+        <li><strong>SBA Small Business Definition &amp; Headcount:</strong> Generally up to 750 employees for state-funded guarantee tracks (and up to 500–750 employees depending on specific SSBCI tranche rules), operated for profit (nonprofits may qualify under specialized SBLGP carve-outs) in good standing with the California Secretary of State and Franchise Tax Board.</li>
+        <li><strong>California Nexus Requirement:</strong> Business operations, jobs funded, and primary collateral assets must generate direct economic impact inside California.</li>
+        <li><strong>Credit Turndown or Enhancement Need:</strong> The participating lender documents why conventional unenhanced credit would not be approved on comparable terms without the state guarantee or collateral deposit—for instance, tenant improvements with low liquidation value, seasonal agricultural concentration, or post-launch revenue under two full tax years.</li>
+        <li><strong>Ineligible Activities:</strong> Passive real estate holding for speculation, pyramid schemes, adult entertainment, predatory lending, gambling, and purely lobbying organizations are excluded under state and Treasury SSBCI rules.</li>
+      </ul>
+
+      <h2 id="application">3. How the Financial Development Corporation (FDC) Workflow Works</h2>
+      <p>A common tactical mistake is emailing IBank in Sacramento hoping for direct underwriting. SBLGP runs through certified nonprofit <strong>Financial Development Corporations (FDCs)</strong> embedded statewide across California's regions (Bay Area, Los Angeles / Southern California, Central Valley, Inland Empire, Sacramento, San Diego, and Rural/Coastal networks). Execute the process in this order:</p>
+      <ol>
+        <li><strong>Confirm a Participating CDFI or Community Bank First:</strong> Not every national branch officer is enrolled in SBLGP or CalCAP. Approach mission-driven California CDFIs (such as Pacific Coast Regional, TMC Financing, CDC Small Business Finance, Main Street Launch, Working Solutions, or Valley Small Business Development Corp.) or enrolled regional commercial banks.</li>
+        <li><strong>Assemble a Bank-Grade Credit File Before Intake:</strong> Bring two years of corporate and personal tax returns (or projections + signed contracts for startups under 24 months), current interim P&amp;L and balance sheet within 90 days, an itemized Use of Funds quote, Personal Financial Statements (PFS) for 20%+ owners, and a brief narrative explaining job retention or California expansion impact.</li>
+        <li><strong>Joint Lender + FDC Guarantee Issuance:</strong> Once your lender's internal credit committee approves the deal <em>contingent</em> on the state guarantee, the loan officer submits the guarantee request to the regional FDC (often turning around credit-enhanced approvals in 2–4 weeks), executes fee disclosures, and funds closing.</li>
+      </ol>
+
+      <h3>Cost vs. SBA 7(a): Choosing the Right Guarantee Engine</h3>
+      <p>Unlike SBA 7(a) loans capped at $5 million maximum total loan size—which carry mandatory federal guarantee fees tied to loan maturity and require extensive franchise/affiliation documentation—California SBLGP lets participating banks insure loans up to $20 million (up to $5M guaranteed exposure) with competitive FDC administrative guarantee fees, faster regional turnaround, and the flexibility to wrap working-capital lines of credit alongside equipment purchases. However, borrowers seeking 10- to 25-year owner-occupied commercial real estate amortization often achieve lower monthly debt service by pairing an <a href="/guides/apply-sba-loans">SBA 504 CDC debenture</a> with California CalCAP Collateral Support where secondary bridging is needed.</p>
+
+      <h2 id="faq">4. Common Practitioner Mistakes That Stall California Loan Closings</h2>
+      <ul>
+        <li><strong>Letting Secretary of State or FTB Filings Lapse:</strong> An \"FTB Suspended\" entity notice freezes guarantee issuance at closing regardless of strong cash flow. Pull a fresh Statement of Information before submitting.</li>
+        <li><strong>Underestimating Environmental Clearance for Real Estate Deals:</strong> Gas stations, auto shops, dry cleaners, and older light-industrial parcels require Phase I Environmental Site Assessments prior to FDC sign-off.</li>
+        <li><strong>Unclear Use of Funds Mixing Personal Refinancing:</strong> SSBCI-funded guarantees prohibit bailing out unrelated unperfected insider debt or funding speculative equity buyouts without productive job/capacity justification.</li>
+      </ul>
+
+      <h3>5. Document Vault Before Calling a California FDC Partner</h3>
+      <p>Prepare one unified PDF binder before booking your first lender consultation so FDC review clears inside two to three weeks instead of dragging across quarters:</p>
+      <ul>
+        <li><strong>Corporate Good Standing Packet:</strong> California Articles of Organization/Incorporation, active Statement of Information, EIN confirmation (CP 575), Bylaws or Operating Agreement listing every 20%+ member, and active city business tax certificate.</li>
+        <li><strong>Financial &amp; Tax Alignment:</strong> Three years of federal and California Form 100/568 corporate returns (where operating), YTD Profit &amp; Loss and Balance Sheet dated within 60 days, and Personal Financial Statements (SBA Form 413 style) plus three years personal 1040 returns for 20%+ owners.</li>
+        <li><strong>Use-of-Funds Proof &amp; Job Narrative:</strong> Vendor pro-forma invoices for machinery/leasehold buildouts, commercial lease draft (confirming landlord consent for UCC filings), and a 1-page California jobs retained/created schedule tied to your regional Economic Development priority.</li>
+      </ul>
+    `,
     eligibleCheck: true,
     inlineCTA: {
-      description: "Need expert help with your grant application? Our funding specialists guide you through every step.",
+      description: "Compare California SBLGP/CalCAP partner debt with non-dilutive state clean-energy, training, and R&D grants.",
+      buttonText: "Check California Eligibility",
+      buttonLink: "/calculator"
     }
   },
 
@@ -854,84 +907,185 @@ export const guidesDatabase: Guide[] = [
   },
   {
     id: 'women-entrepreneurship-loan-fund-guide',
-    title: 'Women Entrepreneurship Loan Fund Guide',
+    title: 'Women Entrepreneurship Loan Fund (WELF) & WEGF Co-Lending Guide Canada',
     slug: 'women-entrepreneurship-loan-fund-guide',
-    description: 'Access low-interest loans through the Women Entrepreneurship Loan Fund program.',
+    description: 'Complete Canadian guide to the WEOC Women Entrepreneurship Loan Fund (up to $50,000 term loans) and Women Entrepreneur Growth Financing (up to $200,000 combined with BDC).',
     category: 'Canada',
-    tags: ['Women', 'Loans', 'BDC'],
-    readTime: '9 min',
-    difficulty: 'Beginner',
-    featured: false,
-    highlights: [
-      'Loan terms',
-      'Application process',
-      'BDC partnership'
-    ],
-    relatedLinks: [
-    { title: "The ITA Relationship is Key", href: "/guides/sred-application-guide", description: "How to claim Scientific Research & Experimental Development tax credits in Canada...." },
-    { title: "Stack CDAP with Wage Subsidies", href: "/guides/edc-women-trade-export-financing-guide", description: "Export Development Canada financing and support for women exporters...." },
-    { title: "Indigenous Set-Asides Have Priority", href: "/guides/apply-ontario-business-grants", description: "Complete guide to accessing provincial business grants and incentives in Ontario...." }
-  ],
-  lastUpdated: '2025-09-18',
-    metrics: [
-      { label: 'Loan', value: '$50K', description: 'Max amount', color: 'text-green-600', iconName: 'DollarSign' },
-      { label: 'Admin', value: 'Partners', description: 'Distributed by WEOs', color: 'text-blue-600', iconName: 'Handshake' },
-      { label: 'Terms', value: 'Flexible', description: 'Low interest', color: 'text-purple-600', iconName: 'Smile' },
-      { label: 'Focus', value: 'Startups', description: 'Women-owned/led', color: 'text-orange-600', iconName: 'Users' }
-    ],
-    expertTip: {
-      title: "Apply via Partners",
-      type: 'tip',
-      content: "You don't apply to the government directly. Apply through <strong>Women's Enterprise Organizations (WEOs)</strong> like WEOC or Coralus. Each has different criteria."
-    },
-    shortAnswer: "The Women Entrepreneurship Loan Fund provides loans up to $100K at below-market rates through participating organizations. Unlike traditional bank loans, it requires no collateral for amounts under $50K and includes free business advisory services.",
-    jumpLinks: [
-      { title: 'Loans', id: 'loans' }, { title: 'Eligibility', id: 'eligibility' }, { title: 'Application', id: 'application' }, { title: 'FAQ', id: 'faq' }
-    ],
-    eligibleCheck: true,
-    inlineCTA: {
-      description: "Women-owned business? Our funding specialists help you access the right grants, loans, and support programs.",
-    }
-  },
-  {
-    id: 'apply-youth-entrepreneurship-funding',
-    title: 'Youth Entrepreneurship Funding Application Guide',
-    slug: 'apply-youth-entrepreneurship-funding',
-    description: 'How young entrepreneurs can access government funding programs in Canada.',
-    category: 'Canada',
-    tags: ['Youth', 'Entrepreneurship', 'Young Founders'],
+    tags: ['Women Founders', 'WEOC WELF', 'BDC WEGF', 'Loans'],
     readTime: '11 min',
     difficulty: 'Beginner',
     featured: false,
     highlights: [
-      'Age eligibility',
-      'Futurpreneur programs',
-      'Mentorship support'
+      'Up to $50,000 via WEOC National Loan Program (max Prime + 4%)',
+      'Up to $200,000 combined via WEGF ($50K WEOC + $150K BDC)',
+      'Delivered via regional Women\'s Enterprise Organizations across Canada'
     ],
     relatedLinks: [
-    { title: "SDTC Environmental Impact", href: "/guides/canada-digital-ai-funding-guide", description: "Funding opportunities for digital transformation and AI development projects...." },
-    { title: "Target ", href: "/guides/apply-alberta-business-grants", description: "Complete guide to Alberta provincial business funding and economic development programs...." },
-    { title: "Call First, Apply Later", href: "/guides/irap-innovation-application-guide", description: "Strategic guide for accessing IRAP innovation funding and technical advisory services...." }
-  ],
-  lastUpdated: '2025-09-14',
+      { title: "BDC Women Entrepreneurs Financing", href: "/guides/bdc-women-entrepreneurs-financing-guide", description: "Compare BDC direct growth loans, Thrive Venture Fund, and co-lending structures for Canadian women founders." },
+      { title: "Women Entrepreneurship Fund (WES)", href: "/guides/women-entrepreneurship-fund-guide", description: "Navigate federal Women Entrepreneurship Strategy ecosystem partners, non-repayable supports, and provincial streams." },
+      { title: "EDC Women in Trade Financing", href: "/guides/edc-women-trade-export-financing-guide", description: "Pair working capital guarantees and export risk coverage once selling beyond Canada." },
+      { title: "CSBFP Small Business Financing", href: "/guides/apply-csbfp-loans", description: "Borrow up to $1.15M via charter banks for leasehold upgrades, equipment, and up to $150K intangibles." }
+    ],
+    lastUpdated: '2026-07-01',
     metrics: [
-      { label: 'Loan', value: '$60k', description: 'Futurpreneur + BDC', color: 'text-blue-600', iconName: 'DollarSign' },
-      { label: 'Age', value: '18 - 39', description: 'Eligibility Range', color: 'text-green-600', iconName: 'User' },
-      { label: 'Mentor', value: 'Included', description: '2 Years Support', color: 'text-purple-600', iconName: 'Users' },
-      { label: 'Credit', value: 'Flexible', description: 'No credit history ok', color: 'text-orange-600', iconName: 'ThumbsUp' }
+      { label: 'WEOC WELF Max', value: '$50,000', description: 'Up to 5-year term loan', color: 'text-green-600', iconName: 'DollarSign' },
+      { label: 'Combined WEGF', value: 'Up to $200K', description: '$50K WEOC + $150K BDC', color: 'text-blue-600', iconName: 'Handshake' },
+      { label: 'Rate Ceiling', value: 'Max Prime + 4%', description: 'Fixed term rate option', color: 'text-purple-600', iconName: 'Smile' },
+      { label: 'Revenue Cap', value: '<$2M Annual', description: '>50% women / non-binary owned', color: 'text-orange-600', iconName: 'Users' }
     ],
     expertTip: {
-      title: "The Mentor is the Key",
-      type: 'success',
-      content: "Futurpreneur isn't just money; it's a mentorship program. Showing that you are <strong>coachable</strong> during the interview is just as important as your business plan."
+      title: "Work With Your Regional WEOC Delivery Partner Before Submitting",
+      type: 'tip',
+      content: "Federal WELF funds are delivered regionally through partners such as <strong>WeBC</strong> (BC), <strong>Alberta Women Entrepreneurs (AWE)</strong>, <strong>WeMB</strong> (Manitoba), <strong>PARO Centre</strong>, <strong>NWO Innovation Centre</strong>, and national WEOC intake. Pre-screening cash flows with your regional advisor cuts underwriting revisions sharply."
     },
-    shortAnswer: "Futurpreneur Canada offers $20K in startup loans plus $40K from BDC for entrepreneurs aged 18-39. It includes 2 years of free mentorship. You need a business plan — use their free Business Plan Writer tool at futurpreneur.ca to start.",
+    shortAnswer: "The WEOC National Loan Program—backed by Canada's federal Women Entrepreneurship Loan Fund (WELF)—provides term loans of up to $50,000 (up to 5 years, capped at Prime + 4%) for businesses over 50% owned and led by women or non-binary founders under $2M annual revenue. Businesses scaling past $50,000 can layer Women Entrepreneur Growth Financing (WEGF) with BDC for up to $150,000 extra ($200,000 total).",
     jumpLinks: [
-      { title: 'Overview', id: 'overview' }, { title: 'Eligibility', id: 'eligibility' }, { title: 'How to Apply', id: 'how-to-apply' }, { title: 'Tips', id: 'tips' }
+      { title: 'Loan Structure', id: 'loans' }, { title: 'Eligibility', id: 'eligibility' }, { title: 'Application Process', id: 'application' }, { title: 'FAQ', id: 'faq' }
     ],
+    content: `
+      <div class="not-prose bg-slate-900 text-white rounded-2xl p-6 mb-8">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Canadian Practitioner Guide • Reviewed by Ashwani K.</p>
+        <p class="text-slate-200 text-base leading-7">Too many web summaries conflate WEOC's $50,000 microloan ceiling with $100,000–$150,000 bank loans or point women founders toward closed CDAP links. Here is the clean structural breakdown of how the <strong>Women Entrepreneurship Loan Fund (WELF)</strong>, <strong>WEOC National Loan Program</strong>, and <strong>BDC Women Entrepreneur Growth Financing (WEGF)</strong> actually work in 2026.</p>
+      </div>
+
+      <h2 id="loans">1. Two-Tier Funding Architecture: $50K WELF vs. $200K Combined WEGF</h2>
+      <p>The federal Women Entrepreneurship Strategy capitalized partner organizations—led nationally by Women's Enterprise Organizations of Canada (WEOC) alongside Northumberland CFDC (DELIA), Coralus, NACCA (Indigenous women), and Evol (Quebec)—so founders lacking traditional bank collateral can access transparent fixed-rate capital:</p>
+      <ul>
+        <li><strong>WEOC National Loan Program (WELF Core Tier):</strong> Term loans of <strong>up to $50,000</strong> repaid over terms of up to 5 years. Interest rates are fixed at execution (capped at <strong>Prime + 4%</strong>), with typical loan administration fees up to 2% (capped at $1,000). Eligible uses explicitly include working capital, initial inventory, website/e-commerce builds, equipment, software licenses, leasehold improvements, and professional services.</li>
+        <li><strong>Women Entrepreneur Growth Financing (WEGF — Combined with BDC):</strong> For businesses outgrowing a $50,000 microloan that are still short of charter-bank covenant ratios, WEOC and BDC co-lend by stacking a WEOC loan (up to <strong>$50,000</strong>) with complementary BDC financing (up to <strong>$150,000</strong>)—unlocking <strong>up to $200,000 combined</strong> under one coordinated advisory track.</li>
+        <li><strong>Ecosystem Companion Funds:</strong> Depending on your founder background and province, specialized WES streams operate alongside WEOC: **NACCA** delivers culturally grounded loans and non-repayable contributions for Indigenous women founders, **Evol** operates impact-linked loans across Quebec, and regional CFDC/Community Futures offices run parallel local small-business facilities.</li>
+      </ul>
+
+      <h2 id="eligibility">2. Strict Ownership, Control &amp; Revenue Eligibility Rules</h2>
+      <p>Committees scrutinize corporate minute books and operational control closely to protect mandate integrity:</p>
+      <ul>
+        <li><strong>Ownership &amp; Day-to-Day Control:</strong> Must be <strong>over 50% owned</strong> (majority equity/voting shares) and actively managed/controlled by women or non-binary entrepreneurs. Silent nominal share transfers to a spouse without signing authority and operational control do not qualify.</li>
+        <li><strong>Revenue &amp; Size Thresholds:</strong> Typically <strong>under $2 million in gross annual revenue</strong> for the WEOC National Loan Program, operating legally as a sole proprietorship, partnership, or incorporated for-profit entity residing in Canada (Canadian citizen or permanent resident age 18/19+ depending on province).</li>
+        <li><strong>Two-Year Viability Case:</strong> Applicants must prepare a practical business plan backed by <strong>month-by-month 24-month cash-flow projections</strong> proving net operating cash flow comfortably covers monthly debt service plus reasonable founder draw.</li>
+        <li><strong>Acceptable Personal Credit Context:</strong> While mission lenders evaluate applicants declined by Schedule I banks and do not require spotless 800-score prime histories or hard real-estate liens under $50,000, active undischarged bankruptcies or unresolved CRA GST/HST arrears remain immediate holds until cleared.</li>
+      </ul>
+
+      <h2 id="application">3. Step-by-Step Regional Partner Application &amp; Approval Timeline</h2>
+      <ol>
+        <li><strong>Route Through Your Provincial WEO Partner:</strong> Connect first with your territorial/provincial partner—such as <strong>WeBC</strong> (British Columbia), <strong>Alberta Women Entrepreneurs (AWE)</strong>, <strong>WESK</strong> (Saskatchewan), <strong>WeMB</strong> (Manitoba), <strong>PARO Centre for Women's Enterprise</strong> or **Delphinium** / WEOC direct in Ontario, **CWE** in Atlantic Canada, or **Evol** in Quebec—before creating duplicate portals.</li>
+        <li><strong>Stress-Test Your Cash Flow Sensitivity Model:</strong> Committee underwriters consistently flag two fatal spreadsheets errors: assuming 100% Day-1 customer capacity utilization and omitting CRA payroll remittances / inventory replenishment lag from Month 1–6 working capital. Build conservative ramp assumptions and show how the loan explicitly increases gross margin or unit output.</li>
+        <li><strong>Combine Training Grants for Team Onboarding:</strong> Because loan dollars still have to be repaid, never spend WELF principal on staff digital or leadership training that could be subsidized 50%–83% via non-repayable provincial job grants (COJG, WorkBC ETG, CAJG, or Services Québec MFOR). Stack non-repayable training subsidies first and reserve WEOC/BDC capital strictly for revenue-generating working capital, inventory, or equipment.</li>
+      </ol>
+
+      <h2 id="faq">4. Critical Disqualifiers &amp; Capital Layering Mistakes</h2>
+      <ul>
+        <li><strong>Expecting WELF to Act as a Non-Repayable Grant:</strong> WELF/WEOC provides repayable term loans with fixed monthly amortization—treat borrowed funds strictly as ROI-generating debt, not free grant cash.</li>
+        <li><strong>Refinancing High-Interest Merchant Cash Advances (MCAs) Without Growth Thesis:</strong> Regional loan committees resist funding pure debt consolidation unless restructured margins create unambiguous positive cash flow.</li>
+        <li><strong>Overlooking Companion CSBFP Options for Heavy Equipment:</strong> If you require $250,000+ for bakery ovens, salon buildouts, or manufacturing assets, pair or compare CSBFP bank financing up to $1.15M via <a href="/guides/apply-csbfp-loans">our CSBFP guide</a> rather than stretching microloan cash too thin.</li>
+      </ul>
+
+      <h3>5. Regional WEOC Partner Routing &amp; Pre-Application Checklist</h3>
+      <p>Before booking intake with your regional loan partner—<strong>WeBC</strong> in British Columbia, <strong>Alberta Women Entrepreneurs (AWE)</strong>, <strong>WESK</strong> in Saskatchewan, <strong>WeMB</strong> in Manitoba, <strong>PARO Centre</strong> / regional delivery in Ontario, <strong>CWE</strong> in Atlantic Canada, or <strong>Evol</strong> across Quebec—assemble four verification items:</p>
+      <ul>
+        <li><strong>Share Register Verification:</strong> Corporate share register or partnership agreement clearly showing &gt;50% voting ownership and active signing authority held by women or non-binary founders.</li>
+        <li><strong>24-Month Cash Flow Spread With Assumptions:</strong> Seasonality-adjusted monthly revenue ramp, COGS/inventory replenishment lead time, GST/HST remittance reserves, and exact debt-service coverage ratios above 1.25x post-ramp.</li>
+        <li><strong>Clean CRA Business Account Printout:</strong> Confirm zero overdue HST, corporate T2, or source-deduction payroll arrears on My Business Account before credit underwriting begins.</li>
+        <li><strong>Non-Repayable Training Pairings Identified:</strong> Separate any third-party staff upskilling invoices onto COJG / WorkBC ETG / CAJG / MFOR grants before finalizing borrowed principal amounts.</li>
+      </ul>
+    `,
     eligibleCheck: true,
     inlineCTA: {
-      description: "Need expert help with your grant application? Our funding specialists guide you through every step.",
+      description: "See whether WEOC WELF, BDC WEGF, provincial grants, or CSBFP fits your exact revenue stage and province.",
+      buttonText: "Run Women Founder Match",
+      buttonLink: "/calculator"
+    }
+  },
+  {
+    id: 'apply-youth-entrepreneurship-funding',
+    title: 'Youth Entrepreneurship Funding Guide Canada (Futurpreneur Up to $75K + BDC)',
+    slug: 'apply-youth-entrepreneurship-funding',
+    description: 'Updated 2026 Canadian guide to Futurpreneur startup financing (up to $75,000 combined: $25K Futurpreneur + $50K BDC), ages 18–39, 2-year mentorship, and specialized streams.',
+    category: 'Canada',
+    tags: ['Youth Founders', 'Futurpreneur', 'BDC', 'Startup Financing'],
+    readTime: '12 min',
+    difficulty: 'Beginner',
+    featured: false,
+    highlights: [
+      'Up to $75,000 collateral-free startup loans ($25K Core + $50K BDC)',
+      'Canadian founders aged 18 to 39 launching, buying, or side-hustling',
+      'Mandatory 2 years of 1:1 matched executive mentorship'
+    ],
+    relatedLinks: [
+      { title: "CSBFP Small Business Financing", href: "/guides/apply-csbfp-loans", description: "Compare collateral-free youth capital against charter-bank CSBFP loans up to $1.15M for heavy buildouts." },
+      { title: "NRC-IRAP Innovation Funding", href: "/guides/apply-irap-grants", description: "Pair young-founder R&D payroll subsidies with Futurpreneur once your incorporated startup builds novel tech." },
+      { title: "Regional Development Agencies", href: "/guides/apply-regional-development-agencies", description: "Locate Youth / Next-Gen regional innovation programs across ACOA, FedDev, PacifiCan, PrairiesCan, and CED." },
+      { title: "Women Entrepreneurship Loan Fund", href: "/guides/women-entrepreneurship-loan-fund-guide", description: "Combine youth options with WEOC WELF ($50K) and BDC WEGF for qualifying women founders." }
+    ],
+    lastUpdated: '2026-07-01',
+    metrics: [
+      { label: 'Max Startup Loan', value: 'Up to $75K', description: '$25K Futurpreneur + $50K BDC', color: 'text-blue-600', iconName: 'DollarSign' },
+      { label: 'Age Window', value: '18 – 39', description: 'Canadian citizens & PRs', color: 'text-green-600', iconName: 'User' },
+      { label: 'Mentorship', value: '24 Months', description: '1:1 matched mentor included', color: 'text-purple-600', iconName: 'Users' },
+      { label: 'Collateral', value: 'None', description: 'Unsecured character-based underwriting', color: 'text-orange-600', iconName: 'ThumbsUp' }
+    ],
+    expertTip: {
+      title: "Coachability & Cash-Flow Hygiene Matter More Than Shiny Pitch Decks",
+      type: 'success',
+      content: "Futurpreneur increased its combined cap from $60K to <strong>up to $75,000 ($25K core + $50K BDC)</strong>. Approvals hinge on a realistic 24-month cash flow plus your genuine willingness to meet your volunteer business mentor two hours a month for two years."
+    },
+    shortAnswer: "Futurpreneur Canada provides entrepreneurs aged 18–39 up to $75,000 in collateral-free startup financing—comprising up to $25,000 directly from Futurpreneur plus up to $50,000 in BDC co-financing—paired with 24 months of 1:1 executive mentorship. Specialized Black Entrepreneur Startup and Indigenous Entrepreneur Startup streams also operate under the framework.",
+    jumpLinks: [
+      { title: 'Updated $75K Structure', id: 'overview' }, { title: 'Eligibility & Specialized Streams', id: 'eligibility' }, { title: 'How to Apply & Stack', id: 'how-to-apply' }, { title: 'Approval Tips', id: 'tips' }
+    ],
+    content: `
+      <div class="not-prose bg-slate-900 text-white rounded-2xl p-6 mb-8">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Canadian Practitioner Guide • Reviewed by Ashwani K.</p>
+        <p class="text-slate-200 text-base leading-7">For founders aged 18 to 39 across Canada, <strong>Futurpreneur Canada</strong> remains the single most accessible bridge over the commercial banking \"two-year financial statement catch-22.\" Traditional charter banks demand personal home equity or two profitable corporate tax years before advancing $50,000+; Futurpreneur replaces hard collateral with character underwriting, structured 24-month cash-flow modeling, and two mandatory years of 1:1 executive mentorship.</p>
+      </div>
+
+      <h2 id="overview">1. What Changed: Up to $75,000 Combined Capital (Core + BDC)</h2>
+      <p>Outdated guides still quote Futurpreneur's older $60,000 ceiling ($20K + $40K BDC). Under its expanded national structure, eligible applicants aged 18–39 can apply for up to <strong>$75,000 in collateral-free term loans</strong> without giving up a single percentage point of equity:</p>
+      <ul>
+        <li><strong>Core Startup Loan ($5,000 to $25,000 direct from Futurpreneur):</strong> Structured over a 5-year term with interest-only payment flexibility during the initial launch year in standard tracks so early marketing and inventory don't suffocate Month 2 cash flow.</li>
+        <li><strong>BDC Co-Financing (Up to $50,000 Additional Term Loan):</strong> Once Futurpreneur approves your core application, the Business Development Bank of Canada (BDC) co-lends up to twice Futurpreneur's commitment (up to $50,000 extra) under aligned onboarding—bringing total combined startup capital to <strong>$75,000</strong>.</li>
+        <li><strong>Micro-Loan &amp; Side Hustle Options:</strong> Founders launching part-time businesses alongside day employment—or buying an existing profitable Canadian business rather than building from scratch—qualify under dedicated Side Hustle (smaller entry capital) and Business Acquisition tracks rather than standard full-time-only hurdles.</li>
+      </ul>
+
+      <h2 id="eligibility">2. Age, Citizenship, Full-Time &amp; Credit Requirements + Specialized Streams</h2>
+      <p>Verify every gatekeeper requirement before drafting 20 pages of financials:</p>
+      <ul>
+        <li><strong>Age &amp; Status:</strong> Between <strong>18 and 39 years old</strong> at application submission, Canadian citizen or permanent resident living in Canada. (Wait: for multi-partner companies, check whether majority ownership meets the age rule—co-founders over 39 can hold minority shares provided eligible youth founders hold required control.)</li>
+        <li><strong>Business Stage:</strong> Pre-launch up to <strong>24 months of full-time commercial operations</strong> (having incorporation papers over 24 months ago without full-time revenue may still qualify—verify launch date with a regional business development manager). Side-hustle exceptions allow transition paths before quitting day employment.</li>
+        <li><strong>Clean Personal Standing &amp; Character Credit Check:</strong> Futurpreneur tolerates thin or new credit files better than retail banks, <strong>provided there are no active undischarged bankruptcies, consumer proposals, or defaulted collections showing avoidance</strong>. Small paid collections with written explanation letters rarely block approval if current cash flow works.</li>
+        <li><strong>Specialized National Streams:</strong> Dedicated culturally tailored onboarding, specialized business plan support, and community-matched mentors run continuously through Futurpreneur's <strong>Black Entrepreneur Startup Program (BESP)</strong> (also connecting to FACE ecosystem capital up to $250K!) and <strong>Indigenous Entrepreneur Startup Program (IESP)</strong>.</li>
+        <li><strong>Ineligible Industries:</strong> Pure speculative real estate investing, pure commission-only MLM reselling, cannabis retail/cultivation where prohibited under lending covenants, and charitable non-profits (use for-profit corporate structures) fall outside core lending eligibility.</li>
+      </ul>
+
+      <h2 id="how-to-apply">3. Four-Step Application Execution &amp; Stacking Grants Safely</h2>
+      <ol>
+        <li><strong>Lock a Local Community Partner or Regional Manager Early:</strong> Futurpreneur works alongside local delivery organizations across every province—Small Business Centres in Ontario, Community Futures offices in BC/Prairies/Atlantic, PME MTL or SADC in Quebec. Call a regional officer before finalizing your business plan so they confirm exact stream fit.</li>
+        <li><strong>Build Realistic Cash Flows Using Futurpreneur's Template:</strong> Underwriters review two things immediately: customer validation evidence (signed LOIs, pilot sales, competitor price benchmarks, not wishful top-down "1% of a $10B market" spreadsheets) and realistic 24-month monthly expense schedules covering inventory lag, CRA HST/GST remittances, and personal living survival outside the business.</li>
+        <li><strong>Pass the Character Interview &amp; Mentor Matching:</strong> Every approved borrower gets hand-matched with an experienced volunteer mentor for 24 months (minimum ~2 hours/month contact). Treat the interview seriously—founders who resist critical feedback during the screen fail underwriting even with tidy spreadsheets.</li>
+        <li><strong>Layer Provincial Wage Subsidies &amp; Tech Grants First:</strong> Never waste repayable $75K loan principal paying full salary for student hires or staff digital training when <strong>Canada Summer Jobs</strong>, <strong>Mitacs</strong>, **Student Work Placement Program (SWPP — 50%–70% wage subsidies)**, or provincial job grants (<a href="/blog/digital-transformation-2026">COJG, WorkBC ETG, CAJG</a>) pay non-repayable cash toward those hires. Also pair youth technology startups with <a href="/guides/apply-irap-grants">NRC-IRAP advisory funding</a> as soon as you generate initial revenue and T4 R&amp;D payroll.</li>
+      </ol>
+
+      <h2 id="tips">4. Four Approval Traps That Reject Otherwise Solid Young Founders</h2>
+      <ul>
+        <li><strong>Forgetting the 24-Month Operating Cap:</strong> Waiting until Year 3 of active commercial sales disqualifies standard Futurpreneur entry—apply while under 24 months of full-time trading.</li>
+        <li><strong>Leaving Zero Personal Financial Runway:</strong> If your Year 1 cash flow demands drawing $6,000/month owner salary starting in Month 1 before sales ramp, underwriters will cut or decline the deal. Show external savings, spouse income, or transitional cash reserves covering personal overhead during ramp months.</li>
+        <li><strong>Vague Use-of-Funds Line Items:</strong> Writing "$35,000 marketing" fails review. Break costs down into specific equipment quotes, trade-show deposits, website build milestones, and initial SKUs.</li>
+        <li><strong>Submitting Stale Applications Built Around Closed Programs:</strong> Make sure projections do not count on retired programs like the $15,000 CDAP boost (closed in Feb 2024)—model open provincial job grants, Futurpreneur/BDC $75K, or CSBFP equipment loans honestly.</li>
+      </ul>
+
+      <h3>5. Pre-Submission Package Checklist (Underwriting + BDC Co-Lending)</h3>
+      <p>Organizing these five files before calling your regional Futurpreneur Business Development Manager shaves weeks off credit and BDC review:</p>
+      <ul>
+        <li><strong>Futurpreneur Cash Flow Template (24 Months):</strong> Completed Excel workbook separating Startup Costs, Working Capital Buffer, Owner Draw Assumptions, and Year 1–2 Monthly Operating Projections.</li>
+        <li><strong>Customer Validation Proof:</strong> Signed pre-orders, pilot letters of intent (LOIs), marketplace waitlist conversions, or initial T2/sole-proprietor sales invoices proving paying market demand beyond family and friends.</li>
+        <li><strong>Written Credit Explanations:</strong> Proactive 1-paragraph context letters for any past resolved collection item or temporary credit utilization spike, paired with current Equifax/TransUnion pull.</li>
+        <li><strong>Itemized Quote &amp; Match Breakdown:</strong> Vendor quotes supporting the full $25K Futurpreneur + $50K BDC request alongside any personal capital or founder-time contribution.</li>
+      </ul>
+    `,
+    eligibleCheck: true,
+    inlineCTA: {
+      description: "Check Futurpreneur $75K eligibility alongside provincial youth wage subsidies, CSBFP, and BDC co-lending options.",
+      buttonText: "Run Youth Founder Calculator",
+      buttonLink: "/calculator"
     }
   },
   {

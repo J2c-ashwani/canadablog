@@ -1285,44 +1285,48 @@ const profiles: Record<string, PriorityResearchProfile> = {
   '/blog/sred-tax-credits-2026': {
   "route": "/blog/sred-tax-credits-2026",
   "seoTitle": "SR&ED Tax Credits Canada 2026: Maximize Your R&D Refund",
-  "seoDescription": "Maximize your SR&ED tax credit recovery. Learn eligibility criteria, refundable tax rates up to 35% for CCPCs, and filing deadlines.",
+  "seoDescription": "Maximize your 2026 SR&ED tax credit recovery: 35% refundable CCPC rate (up to $6M spend limit), 55% proxy overhead, provincial credits like Ontario OITC & Quebec CRIC, and audit defense.",
   "expectedIntent": "high",
-  "reviewedBy": "Funding Analyst",
-  "reviewerRole": "Analyst Reviewed | Funding Intelligence Team",
-  "lastVerified": "2026-06-28",
+  "reviewedBy": "Ashwani K.",
+  "reviewerRole": "Authoritative Practitioner Review | FSI Digital",
+  "lastVerified": "2026-07-01",
   "programStatus": "Open or rolling",
-  "statusSummary": "Active Filing Intake & Retrospective Claims",
-  "decisionSummary": "SR&ED is Canada's largest R&D tax incentive, returning up to 35% refundable credits on qualifying salaries, materials, and contracts.",
-  "shortAnswerQuestion": "Why Companies Choose Guided Funding Planning for SR&ED?",
-  "shortAnswer": "Filing for SR&ED involves rigorous technical descriptions and cost audits. Inadequate documentation or incorrect claim structures can trigger CRA audits. Guided planning ensures compliance and maximizes claim size.",
+  "statusSummary": "Active Annual T2 Filing & 18-Month Statutory Claim Window",
+  "decisionSummary": "SR&ED is Canada's largest non-dilutive R&D incentive, returning 35% refundable federal credits for qualifying CCPCs up to the expanded $6M annual expenditure limit alongside provincial R&D top-ups.",
+  "shortAnswerQuestion": "How much can Canadian startups and manufacturers recover through SR&ED in 2026?",
+  "shortAnswer": "Qualifying Canadian-Controlled Private Corporations (CCPCs) recover a 35% refundable federal Investment Tax Credit on up to $6 million of annual eligible R&D expenditures (for tax years starting on or after Dec 16, 2024; max $2.1M cash refund), plus a 55% Prescribed Proxy Amount for overhead and provincial stacks (Ontario 8% OITC + 3.5% ORDTC, BC 10%, Quebec 30% CRIC up to $1M). All claims face a strict 18-month post-fiscal-year-end deadline.",
   "verificationNotes": [
-    "Exclusion: Unincorporated sole proprietorships or companies with no technological uncertainty cannot claim.",
-    "Lifecycle Timeline: Claims filed with tax returns take 8-12 weeks; retrospective claims take 12-24 weeks.",
-    "Typical preparation: Collect logs (2-5 days), Application prep (1-3 weeks), Decision timeline (8-12 weeks)."
+    "Exclusion: Foreign-performed engineering work, offshore contractors, routine software configuration, and sole proprietorships lacking incorporated tax status are ineligible for the CCPC refundable credit.",
+    "Proxy Rate Check: CRA's Prescribed Proxy Amount multiplier is 55% of eligible SR&ED T4 salaries—not historical 65%/60% rates from pre-2014 tax years.",
+    "Hard Cutoff: Form T661 and Schedule T2SCH31 must reach CRA within 18 months after fiscal year-end with zero extensions; routine filing at 6 months with your T2 speeds refund turnaround."
   ],
   "officialSources": [
     {
       "name": "CRA SR&ED Tax Incentive Program",
       "url": "https://www.canada.ca/en/revenue-agency/services/scientific-research-experimental-development-tax-incentive-program.html",
-      "description": "Official guidelines for SR&ED claims. This guide is independently prepared by FSI Digital and is not affiliated with any government agency."
+      "description": "Official CRA guidelines, Form T661 instructions, and eligibility policy documents. Prepared independently by FSI Digital."
     }
   ],
   "cta": {
-    "eyebrow": "SR&ED Strategy",
-    "title": "Calculate Your Expected R&D Refund",
-    "description": "Find out how much of your technical salaries, contractor fees, and materials you can recover retrospectively.",
+    "eyebrow": "SR&ED & IRAP Strategy",
+    "title": "Calculate Your Expected R&D Refund Stack",
+    "description": "Model Canadian T4 salaries, Canadian subcontractors, IRAP grant deductions, and provincial tax credit stacking before T2 filing.",
     "buttonText": "Run SR&ED Refund Calculator",
     "href": "/calculator",
     "supportingPoints": [
-      "Salaries & contract rates",
-      "CCPC status check",
-      "Filing deadline warnings"
+      "55% Proxy overhead math",
+      "CCPC $6M limit & taxable capital check",
+      "18-month deadline compliance"
     ]
   },
   "faq": [
     {
       "question": "Who should NOT apply for SR&ED?",
-      "answer": "Companies that do not conduct scientific research or experimental development (e.g. routine engineering), and businesses that lack contemporaneous documentation of technical trials."
+      "answer": "Companies conducting routine commercial engineering (such as configuring standard SaaS/ERP tools or building boilerplate websites), businesses delegating R&D to offshore contractors outside Canada, and teams without dated, contemporaneous records of systematic experimentation."
+    },
+    {
+      "question": "Did the CCPC expenditure limit really double from $3M to $6M?",
+      "answer": "Yes. Federal modernization legislation (enacted for taxation years beginning on or after December 16, 2024) raised the annual CCPC enhanced expenditure limit for the 35% refundable credit from $3 million to $6 million and expanded the taxable-capital phase-out window to $15M–$75M."
     }
   ]
 },

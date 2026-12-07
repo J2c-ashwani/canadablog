@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ProgramTabs } from "@/components/seo/ProgramTabs"
+import { ProgramDeepBriefing } from "@/components/programs/ProgramDeepBriefing"
 import { VideoBriefingEmbed } from "@/components/videos/VideoBriefingEmbed"
 import EEATBadge from "@/components/blog/EEATBadge"
 import { DynamicInternalLinkEngine } from "@/components/seo/DynamicInternalLinkEngine"
@@ -448,6 +449,9 @@ export function ProgramClientWrapper({ program, initialSearch }: ProgramClientWr
               <Card className="border border-slate-200 bg-white shadow-sm rounded-2xl overflow-hidden p-6">
                 <ProgramTabs program={program} />
               </Card>
+
+              {/* Authoritative State Program Deep Briefing (targeted routes only) */}
+              <ProgramDeepBriefing slug={program.slug} />
 
               {/* Related Industry Guides */}
               {matchingIndustries.length > 0 && (

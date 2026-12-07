@@ -583,12 +583,66 @@ const content: Record<string, EditorialSection[]> = {
 ],
   '/blog/sred-tax-credits-2026': [
   {
-    "heading": "Scientific Research & Experimental Development parameters",
-    "summary": "The SR&ED program is a retrospective tax credit, returning up to 35% refundable credits for Canadian Controlled Private Corporations (CCPCs) on R&D costs. Qualifying expenses include technical salaries, subcontracts, materials, and overhead. Retrospective claims are permitted up to 18 months from your fiscal year-end.",
+    "heading": "2026 Federal SR&ED Rates & The $6 Million CCPC Expenditure Limit",
+    "summary": "Administered by the Canada Revenue Agency (CRA), SR&ED remains Canada's largest non-dilutive R&D tax incentive, returning cash refunds or tax offsets after your fiscal year closes rather than requiring a pre-approved grant competition. For tax years beginning on or after December 16, 2024 (enacted under federal modernization legislation), qualifying Canadian-Controlled Private Corporations (CCPCs) earn an enhanced 35% refundable Investment Tax Credit (ITC) on up to $6 million in qualified annual expenditures—doubled from the long-standing $3 million ceiling—creating up to $2.1 million per year in refundable federal cash even when your company is pre-profit. Meanwhile, the enhanced expenditure limit phase-out window widened from $10M–$50M to $15M–$75M in prior-year taxable capital employed in Canada. Non-CCPCs (foreign subsidiaries, public companies, and large CCPCs above thresholds) earn a 15% non-refundable ITC usable against Part I tax, carried back 3 years or carried forward 20 years.",
     "bullets": [
-      "Determine if your activity constitutes systematic investigation",
-      "Log hours and test results contemporaneously to defend claims",
-      "Identify eligible contracts and separate local vs foreign spending"
+      "35% refundable CCPC credit up to $6M qualified annual spend ($2.1M max federal refund)",
+      "Widened phase-out window: $15M to $75M prior-year associated taxable capital",
+      "15% non-refundable basic federal rate for foreign-owned or public corporations"
+    ]
+  },
+  {
+    "heading": "The Three CRA Eligibility Gatekeepers: Why Failure Proves SR&ED",
+    "summary": "Commercial success, revenue growth, and product launches earn zero SR&ED points—what CRA technical reviewers (Research and Technology Advisors, or RTAs) audit on Form T661 is scientific or technological uncertainty combined with disciplined experimentation. Your project qualifies only when three cumulative tests hold across your internal engineering logs: first, Technological Uncertainty—standard off-the-shelf libraries, public documentation, or routine domain practice could not tell a competent professional how to achieve the needed reliability, latency, yield, or chemistry; second, Systematic Investigation—you formulated testable hypotheses, ran controlled trials, measured why iterations failed, and adapted parameters iteratively; and third, Technological Advancement—your team generated new internal technical knowledge explaining why a boundary fails or succeeds. Crucially, canceled prototypes and negative test results remain fully claimable provided systematic hypotheses and measurements exist.",
+    "bullets": [
+      "Document why standard APIs, CAD tolerances, or materials failed before custom R&D started",
+      "Isolate experimental hypotheses and parameter benchmarks from routine UI or bug-fix tickets",
+      "Separate routine engineering vs. systematic investigation explicitly inside T661 Part 2 narratives"
+    ]
+  },
+  {
+    "heading": "Eligible Costs, The 55% Prescribed Proxy Method & Contractor Residency Rules",
+    "summary": "Two line-item rules determine whether your claim maximizes recovery or triggers a CRA financial review: how you elect overhead and who touches your codebase or lab bench. First, on Canadian T4 salaries for staff directly engaged in R&D, claimants can elect either the Traditional Method (tracking granular directly attributable incremental overhead) or the streamlined Proxy Method using CRA's Prescribed Proxy Amount (PPA)—calculated at 55% of your eligible SR&ED salary base (note: outdated articles still quote historical 65% or 60% rates that expired after 2013). Second, third-party Canadian arm's-length subcontractors qualify at 80% of billed fees, while offshore contractors working outside Canada and Canadian non-residents are 100% excluded—even if you are incorporated in Toronto or Vancouver and supervise them daily. Retain signed vendor statements of work showing Canadian execution, materials consumed or transformed in trials, and intellectual property ownership.",
+    "bullets": [
+      "Proxy Method adds 55% notional overhead onto eligible Canadian T4 SR&ED salary base",
+      "Canadian arm's-length technical contractors qualify at 80%; foreign developers earn 0%",
+      "Apply Specified Employee limits (capped at 5x YMPE / proration) for 10%+ owner-operators"
+    ]
+  },
+  {
+    "heading": "Provincial SR&ED Top-Ups & Quebec's New 30% CRIC Framework",
+    "summary": "Stacking provincial R&D credits alongside the federal 35% CCPC rate pushes combined recovery to roughly 43%–55%+ of eligible R&D payroll depending on province of permanent establishment. In Ontario, qualifying CCPCs pair the 8% refundable Ontario Innovation Tax Credit (OITC) with the 3.5% Ontario Research and Development Tax Credit (ORDTC). British Columbia provides a 10% refundable BC SR&ED credit for CCPCs on BC-performed work. Alberta rewards incremental R&D growth above a two-year rolling base through its Innovation Employment Grant (up to 20% within annual caps). In Quebec, Budget 2025–2026 consolidated legacy wage and university R&D credits into the new Tax Credit for Research, Innovation and Commercialization (CRIC) for tax years beginning after March 25, 2025—providing a 30% fully refundable credit on the first $1M above the $50K (or prorated salary) exclusion threshold and 20% above $1M, uniquely expanding eligibility to R&D capital equipment and Quebec-based pre-commercialization testing.",
+    "bullets": [
+      "Ontario CCPCs combine 8% refundable OITC + 3.5% ORDTC atop 35% federal ITC",
+      "Quebec CRIC (post-Mar 25, 2025): 30% refundable on first $1M above threshold + pre-commercialization",
+      "Alberta IEG pays up to 20% refundable on incremental R&D spending above baseline"
+    ]
+  },
+  {
+    "heading": "Stacking SR&ED With NRC-IRAP & Provincial Assistance Without Audit Clawbacks",
+    "summary": "You can legally stack upfront non-repayable R&D grants such as NRC-IRAP with year-end SR&ED claims—and doing so almost always improves net cash flow because IRAP puts 60%–80% cash into payroll mid-year before your T2 return is filed. However, CRA requires strict government assistance deduction arithmetic: every dollar of IRAP contribution, Mitacs subsidy, or provincial wage/R&D grant attributable to SR&ED work reduces your eligible SR&ED expenditure base dollar-for-dollar before applying the 35% federal rate (and also trims your proxy overhead pool). Additionally, note that the federal Canada Digital Adoption Program (CDAP) closed permanently to new applicants in February 2024, so modern software transformation stacks pair NRC-IRAP with COJG/WorkBC training grants and SR&ED solely on genuinely novel technical engineering—never off-the-shelf ERP setup.",
+    "bullets": [
+      "Deduct NRC-IRAP and provincial grant receipts directly from eligible SR&ED expenditure pools",
+      "Standard SaaS configuration or Shopify/NetSuite setup never qualifies as SR&ED uncertainty",
+      "Keep clean project-code separation between commercial client work and grant-assisted R&D"
+    ]
+  },
+  {
+    "heading": "Contemporaneous Documentation & Surviving a CRA RTA Technical Audit",
+    "summary": "Most SR&ED adjustments happen not because engineering lacked innovation, but because teams tried to reconstruct twelve months of logs three weeks before filing. CRA Field Guidelines treat dated, contemporaneous records created during trial execution as primary evidence: Git commit diffs linked to architectural bottleneck tickets, failed benchmark tables, CAD revision histories, lab calibration logs, time-tracking allocations separating maintenance from experimental prototypes, and board/Slack engineering post-mortems. Keep Form T661 narratives concise (respecting CRA's strict line/word limits per section: Problem, Uncertainties, Work Performed, and Advancements) and anchor every paragraph with dates, quantitative measurements, and variable isolation.",
+    "bullets": [
+      "Export dated Git commits, Jira/Linear experiment tickets, and quantitative benchmark logs monthly",
+      "Reconcile employee timesheets cleanly across commercial maintenance vs. R&D hours",
+      "Cite exact measurable variables tested—never marketing buzzwords—inside T661 narratives"
+    ]
+  },
+  {
+    "heading": "The Hard 18-Month Filing Deadline & First-Time Claimant Review Strategy",
+    "summary": "SR&ED operates on a statutory cliff: Form T661 and Schedule T2SCH31 must be filed no later than 18 months after the end of the taxation year in which expenditures occurred (17.5 months for certain trust/partnership alignments). If your fiscal year ended December 31, 2025, your absolute filing cutoff is June 30, 2027—even one day late permanently forfeits the claim with zero CRA discretionary extension. Most growth firms target filing alongside their T2 return within 6 months of year-end to receive direct deposit refunds faster. First-time claimants frequently receive CRA's First-Time Claimant Advisory Service (FTCAS)—treat FTCAS as a free dry-run compliance coaching visit by organizing project binders and timesheets well ahead of submission.",
+    "bullets": [
+      "18-month post fiscal year-end statutory cutoff—zero CRA extensions permitted if missed",
+      "Standard T2 filing within 6 months accelerates cash refund turnaround to ~60–120 days",
+      "Prepare clean timesheets, IP contracts, and experiment evidence ahead of FTCAS review"
     ]
   }
 ],
