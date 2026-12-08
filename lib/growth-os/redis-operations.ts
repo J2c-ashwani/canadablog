@@ -332,3 +332,49 @@ export async function getRedisOperationalState<T>(key: string): Promise<T | null
     return null;
   }
 }
+
+const LEAD_PENDING_QUEUE_KEY = () => `${getPrefix()}:leads:pending_writes`;
+const LEAD_PENDING_QUEUE_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+export async function enqueueDurableLeadWrite<T>(payload: T): Promise<boolean> {
+  const client = redis();
+  if (!client) return false;
+  try {
+    const queueKey = LEAD_PENDING_QUEUE_KEY();
+    await Promise.all([
+      client.rpush(queueKey, JSON.stringify(payload)),
+      client.expire(queueKey, LEAD_PENDING_QUEUE_TTL_SECONDS),
+    ]);
+    return true;
+  } catch (err) {
+    markRedisQuotaExhaustedIfApplicable(err);
+    console.warn('⚠️ Failed to enqueue lead write to Redis durable fallback:', err);
+    return false;
+  }
+}
+
+export async function dequeueDurableLeadWrites<T>(limit = 10): Promise<T[]> {
+  const client = redis();
+  if (!client) return [];
+  const items: T[] = [];
+  const queueKey = LEAD_PENDING_QUEUE_KEY();
+  try {
+    for (let i = 0; i < limit; i++) {
+      const raw = await client.lpop<string | T>(queueKey);
+      if (!raw) break;
+      if (typeof raw === 'string') {
+        try {
+          items.push(JSON.parse(raw) as T);
+        } catch {
+          // Skip malformed entries safely
+        }
+      } else {
+        items.push(raw as T);
+      }
+    }
+  } catch (err) {
+    markRedisQuotaExhaustedIfApplicable(err);
+    console.warn('⚠️ Failed to dequeue lead writes from Redis fallback:', err);
+  }
+  return items;
+}

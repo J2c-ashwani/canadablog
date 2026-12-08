@@ -4,6 +4,7 @@ import { validateEmail } from "@/lib/email-validator"
 import { validatePhone } from "@/lib/phone-validator"
 import { sendPartnerReceiptEmail } from "@/lib/emails/partner-inquiry"
 import { applyRateLimit } from "@/lib/rate-limit"
+import { recordLeadCaptureAudit } from "@/lib/leads/lead-capture-audit"
 
 export async function POST(request: NextRequest) {
   // Rate Limit: 5 requests / 5 minutes
@@ -38,6 +39,12 @@ export async function POST(request: NextRequest) {
     // 1. Spam Honeypot validation
     if (website_hp && website_hp.trim().length > 0) {
       console.warn("⚠️ Spam submission blocked via honeypot.")
+      await recordLeadCaptureAudit({
+        endpoint: "/api/partners/inquiry",
+        outcome: "bot_blocked",
+        classification: "high_confidence_bot",
+        ruleId: "honeypot",
+      })
       return NextResponse.json({ error: "Spam detected." }, { status: 400 })
     }
 
@@ -100,11 +107,24 @@ export async function POST(request: NextRequest) {
 
 
     if (!result.success) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/partners/inquiry",
+        outcome: "persist_failed",
+        classification: "system_error",
+        ruleId: "partner_save_failed",
+      })
       return NextResponse.json(
         { error: "Internal error saving inquiry. Please try again." },
         { status: 500 }
       )
     }
+
+    await recordLeadCaptureAudit({
+      endpoint: "/api/partners/inquiry",
+      outcome: "persisted",
+      classification: "human_candidate",
+      ruleId: "partner_inquiry_saved",
+    })
 
     // 6. Trigger B2B email sequence - Send instant receipt email (Email 1)
     sendPartnerReceiptEmail({

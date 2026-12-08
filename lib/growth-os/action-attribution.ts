@@ -196,22 +196,28 @@ export function isLikelyAutomatedRequest(
     return { automated: true, reason: 'proxy_or_cloud_ip' } as const;
   }
 
+  const acceptLanguage = (request.headers.get('accept-language') || '').trim();
   const country = (
     request.headers.get('cf-ipcountry') ||
     request.headers.get('x-appengine-country') ||
     request.headers.get('x-vercel-ip-country') ||
     ''
   ).trim().toUpperCase();
-  if (country && AUTOMATED_COUNTRY_CODES.has(country)) {
-    return { automated: true, reason: 'automated_proxy_geo' } as const;
-  }
-
-  if (options?.timezone && isLikelyProxyTimezone(options.timezone)) {
-    return { automated: true, reason: 'proxy_timezone' } as const;
-  }
+  const hasGeoOrTimezoneRisk =
+    Boolean(country && AUTOMATED_COUNTRY_CODES.has(country)) ||
+    Boolean(options?.timezone && isLikelyProxyTimezone(options.timezone));
 
   const quality = String(options?.classification || '').trim();
-  if (quality === 'Likely Bot' || quality === 'Suspicious') {
+  if (quality === 'Likely Bot') {
+    return { automated: true, reason: 'suspicious_quality' } as const;
+  }
+
+  // Require corroborating browser anomaly before filtering non-NA countries/timezones
+  if (hasGeoOrTimezoneRisk && (!acceptLanguage || quality === 'Suspicious')) {
+    return { automated: true, reason: 'multi_signal_proxy_risk' } as const;
+  }
+
+  if (quality === 'Suspicious') {
     return { automated: true, reason: 'suspicious_quality' } as const;
   }
 

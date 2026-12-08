@@ -1,6 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { captureEmailLead } from "@/lib/google-sheets"
+import { captureEmailLead, appendQuarantinedLeadForReview } from "@/lib/google-sheets"
 import { applyRateLimit } from "@/lib/rate-limit"
+import { validateEmail } from "@/lib/email-validator"
+import { evaluateLeadForBotSignatures } from "@/lib/leads/bot-detector"
+import { detectAutomatedUserAgent, recordLeadCaptureAudit } from "@/lib/leads/lead-capture-audit"
 
 export async function POST(request: NextRequest) {
   // Rate Limit: 5 requests / minute
@@ -10,16 +13,116 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json()
-    const { email, name, utmSource, utmMedium, utmCampaign, gaClientId, location, industry, country, source } = body
+    const matchedBotUa = detectAutomatedUserAgent(request.headers.get("user-agent"));
+    if (matchedBotUa) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/subscribe",
+        outcome: "bot_blocked",
+        classification: "high_confidence_ua",
+        ruleId: `ua_${matchedBotUa}`,
+        pagePath: "/api/subscribe",
+      });
+      return NextResponse.json({ success: true, message: "Successfully subscribed!" });
+    }
 
-    if (!email) {
+    const body = await request.json()
+    const {
+      email,
+      name,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      gaClientId,
+      location,
+      industry,
+      country,
+      source,
+      pagePath,
+      confirmEmail,
+      website_url,
+    } = body
+
+    const botCheck = evaluateLeadForBotSignatures({
+      email,
+      name,
+      state: location,
+      industry,
+      confirmEmail,
+      website_url: website_url || body.website_hp,
+      utmSource,
+      utmMedium,
+    });
+    if (botCheck.isBot) {
+      if (botCheck.classification === "uncertain_heuristic") {
+        const qRes = await appendQuarantinedLeadForReview({
+          timestamp: new Date().toISOString(),
+          source: source || "Newsletter Subscription - Review",
+          email: String(email || ""),
+          name: String(name || "Subscriber"),
+          country: country || "N/A",
+          state: location || "N/A",
+          industry: industry || "N/A",
+          reason: botCheck.reason || "Uncertain heuristic pattern",
+          ruleId: botCheck.ruleId,
+          pagePath: pagePath || "/api/subscribe",
+        });
+        if (!qRes.success) {
+          await recordLeadCaptureAudit({
+            endpoint: "/api/subscribe",
+            outcome: "persist_failed",
+            classification: "uncertain_heuristic",
+            ruleId: botCheck.ruleId,
+            pagePath: pagePath || "/api/subscribe",
+          });
+          return NextResponse.json({ error: "Failed to subscribe" }, { status: 500 });
+        }
+        await recordLeadCaptureAudit({
+          endpoint: "/api/subscribe",
+          outcome: "quarantined_review",
+          classification: "uncertain_heuristic",
+          ruleId: botCheck.ruleId,
+          pagePath: pagePath || "/api/subscribe",
+        });
+        return NextResponse.json({ success: true, quarantinedForReview: true, message: "Successfully subscribed!" });
+      }
+
+      await recordLeadCaptureAudit({
+        endpoint: "/api/subscribe",
+        outcome: "bot_blocked",
+        classification: "high_confidence_bot",
+        ruleId: botCheck.ruleId,
+        pagePath: pagePath || "/api/subscribe",
+        reason: botCheck.reason,
+      });
+      return NextResponse.json({ success: true, message: "Successfully subscribed!" });
+    }
+
+    if (!email || !String(email).trim()) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/subscribe",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: "missing_email",
+        pagePath: pagePath || "/api/subscribe",
+      });
       return NextResponse.json({ error: "Email is required" }, { status: 400 })
     }
 
-    // Save subscriber with source and segmentation
-    await captureEmailLead(
-      email,
+    const emailCheck = validateEmail(String(email).trim())
+    if (!emailCheck.isValid) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/subscribe",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: emailCheck.isTypo ? "email_typo" : "invalid_email",
+        pagePath: pagePath || "/api/subscribe",
+      });
+      return NextResponse.json({ error: emailCheck.error || "Invalid email address" }, { status: 400 })
+    }
+
+    // Save subscriber with source and segmentation, never returning 200 on silent persistence failure
+    const sheetResult = await captureEmailLead(
+      String(email).trim(),
       source || "Newsletter Subscription",
       name,
       utmSource,
@@ -31,9 +134,42 @@ export async function POST(request: NextRequest) {
       country
     )
 
-    return NextResponse.json({ success: true, message: "Successfully subscribed!" })
+    if (!sheetResult.success && !sheetResult.queuedDurable) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/subscribe",
+        outcome: "persist_failed",
+        classification: "system_error",
+        ruleId: "sheets_persist_failed",
+        pagePath: pagePath || "/api/subscribe",
+      });
+      return NextResponse.json(
+        { error: "Unable to save your subscription right now. Please try again." },
+        { status: 500 }
+      )
+    }
+
+    await recordLeadCaptureAudit({
+      endpoint: "/api/subscribe",
+      outcome: sheetResult.success ? "persisted" : "queued_durable",
+      classification: "human_candidate",
+      ruleId: String(source || "Newsletter Subscription"),
+      pagePath: pagePath || "/api/subscribe",
+    });
+
+    return NextResponse.json({
+      success: true,
+      queued: Boolean(!sheetResult.success && sheetResult.queuedDurable),
+      message: "Successfully subscribed!",
+    })
   } catch (error) {
     console.error("Subscription error:", error)
+    await recordLeadCaptureAudit({
+      endpoint: "/api/subscribe",
+      outcome: "persist_failed",
+      classification: "system_error",
+      ruleId: "unhandled_exception",
+      pagePath: "/api/subscribe",
+    });
     return NextResponse.json({ error: "Failed to subscribe" }, { status: 500 })
   }
 }

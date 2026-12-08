@@ -28,6 +28,7 @@ import {
 } from "@/lib/payments/paypal-sdk-client"
 import { trackPurchaseConversion } from "@/lib/analytics/conversion-tracker"
 import { EnterpriseReportRenderer } from "@/app/products/report/EnterpriseReportRenderer"
+import { computeCalculatorEstimate, computeDeterministicGrantCount } from "@/lib/calculator/estimate"
 
 type CalculatorData = {
     province: string;
@@ -144,6 +145,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
     const [isSuccess, setIsSuccess] = useState(false);
     const [consentToPartnerContact, setConsentToPartnerContact] = useState(true);
     const [leadSaved, setLeadSaved] = useState(false);
+    const [leadSaveError, setLeadSaveError] = useState<string | null>(null);
     const [isPaypalButtonVisible, setIsPaypalButtonVisible] = useState(false);
     const [upgradeCredit, setUpgradeCredit] = useState(0);
     const [checkingCredit, setCheckingCredit] = useState(false);
@@ -189,27 +191,8 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
 
     // Reactive live estimate calculation based on current steps filled
     const getLiveEstimate = () => {
-        let base = 50000;
-        let max = 150000;
-
-        // Revenue adjustments
-        if (data.revenue === "100k-500k") { base += 50000; max += 100000; }
-        else if (data.revenue === "500k-1m") { base += 150000; max += 200000; }
-        else if (data.revenue === "over-1m") { base += 350000; max += 400000; }
-
-        // Industry adjustments
-        if (data.industry === "technology" || data.industry === "agriculture" || data.industry === "manufacturing" || data.industry === "energy") {
-            base = Math.round(base * 1.5);
-            max = Math.round(max * 1.5);
-        }
-
-        // Goal adjustments
-        if (data.goal === "research" || data.goal === "expansion" || data.goal === "expansion_equipment") {
-            base = Math.round(base * 1.25);
-            max = Math.round(max * 1.25);
-        }
-
-        return { base, max };
+        const computed = computeCalculatorEstimate(data);
+        return { base: computed.base, max: computed.max };
     };
 
     const liveEst = getLiveEstimate();
@@ -459,29 +442,10 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
     };
 
     const calculateEstimateRestored = (profile: CalculatorData) => {
-        let base = 50000;
-        let max = 150000;
-
-        // Revenue multiplier
-        if (profile.revenue === "100k-500k") { base += 50000; max += 100000; }
-        if (profile.revenue === "500k-1m") { base += 150000; max += 200000; }
-        if (profile.revenue === "over-1m") { base += 350000; max += 400000; }
-
-        // Industry multiplier
-        if (profile.industry === "technology" || profile.industry === "agriculture" || profile.industry === "manufacturing") {
-            base = Math.round(base * 1.5);
-            max = Math.round(max * 1.5);
-        }
-
-        // Goal multiplier
-        if (profile.goal === "research" || profile.goal === "expansion") {
-            base = Math.round(base * 1.25);
-            max = Math.round(max * 1.25);
-        }
-
-        setEstimate(base);
-        setEstimateMax(max);
-        setGrantCount(Math.floor(Math.random() * 8) + 7);
+        const computed = computeCalculatorEstimate(profile);
+        setEstimate(computed.base);
+        setEstimateMax(computed.max);
+        setGrantCount(computed.grantCount);
     };
 
     const skipAutoSaveRef = useRef(false);
@@ -748,62 +712,24 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
      * have more active programs.
      */
     const getDeterministicGrantCount = (province: string, industry: string, goal: string): number => {
-        // Base programs available nationally
-        let count = 5;
-
-        // Province-level program density
-        const provinceProgramCount: Record<string, number> = {
-            on: 4, bc: 3, ab: 3, qc: 4, ns: 2, mb: 2, sk: 2, nb: 2,
-            nl: 2, pe: 1, territories: 1, national: 3,
-            // US states have fewer Canadian-specific programs
-            ca: 3, ny: 3, tx: 2, fl: 2, il: 2, wa: 2, ma: 2, co: 2
-        };
-        count += (provinceProgramCount[province?.toLowerCase()] ?? 1);
-
-        // Industry-level program density
-        const industryProgramCount: Record<string, number> = {
-            technology: 4, manufacturing: 3, agriculture: 3, healthcare: 3,
-            energy: 3, retail: 1, services: 1, other: 1
-        };
-        count += (industryProgramCount[industry?.toLowerCase()] ?? 1);
-
-        // Goal-level additional programs
-        const goalProgramCount: Record<string, number> = {
-            research: 3, expansion: 2, expansion_equipment: 2, hiring: 2,
-            export: 2, digitize: 1, other: 0
-        };
-        count += (goalProgramCount[goal?.toLowerCase()] ?? 0);
-
-        // Clamp to a realistic and credible range
-        return Math.min(Math.max(count, 6), 18);
+        return computeDeterministicGrantCount(province, industry, goal);
     };
 
-    const calculateEstimate = () => {
-        let base = 50000;
-        let max = 150000;
-
-        // Revenue multiplier
-        if (data.revenue === "100k-500k") { base += 50000; max += 100000; }
-        if (data.revenue === "500k-1m") { base += 150000; max += 200000; }
-        if (data.revenue === "over-1m") { base += 350000; max += 400000; }
-
-        // Industry multiplier
-        if (data.industry === "technology" || data.industry === "agriculture" || data.industry === "manufacturing") {
-            base = Math.round(base * 1.5);
-            max = Math.round(max * 1.5);
-        }
-
-        // Goal multiplier
-        if (data.goal === "research" || data.goal === "expansion") {
-            base = Math.round(base * 1.25);
-            max = Math.round(max * 1.25);
-        }
-
-        setEstimate(base);
-        setEstimateMax(max);
+    const calculateEstimate = (overrideData?: CalculatorData) => {
+        const computed = computeCalculatorEstimate(overrideData ?? data);
+        setEstimate(computed.base);
+        setEstimateMax(computed.max);
         // Deterministic — no random number. Same province+industry+goal = same count.
-        setGrantCount(getDeterministicGrantCount(data.province, data.industry, data.goal));
+        setGrantCount(computed.grantCount);
     }
+
+    useEffect(() => {
+        if (step < 5) return;
+        const computed = computeCalculatorEstimate(data);
+        setEstimate(computed.base);
+        setEstimateMax(computed.max);
+        setGrantCount(computed.grantCount);
+    }, [step, data.province, data.industry, data.revenue, data.goal]);
 
     const handleNext = () => {
         if (step === 4) {
@@ -821,9 +747,13 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
     }
 
     // --- Background lead saving helper ---
-    const saveCalculatorLead = async (email: string, name: string, isFreeFallback: boolean) => {
+    const saveCalculatorLead = async (email: string, name: string, isFreeFallback: boolean): Promise<boolean> => {
         try {
-            const messageInfo = `Calculator Lead (${isFreeFallback ? 'Free Summary' : 'Checkout Initiated'})\nProvince: ${data.province}\nIndustry: ${data.industry}\nRevenue: ${data.revenue}\nGoal: ${data.goal}\nEstimated Funding Range: $${estimate.toLocaleString()} - $${estimateMax.toLocaleString()}\nMatched Grants Count: ${grantCount}\nCompany: ${data.company || "Not provided"}`;
+            const computed = computeCalculatorEstimate(data);
+            const effectiveBase = computed.base;
+            const effectiveMax = computed.max;
+            const effectiveCount = computed.grantCount;
+            const messageInfo = `Calculator Lead (${isFreeFallback ? 'Free Summary' : 'Checkout Initiated'})\nProvince: ${data.province}\nIndustry: ${data.industry}\nRevenue: ${data.revenue}\nGoal: ${data.goal}\nEstimated Funding Range: $${effectiveBase.toLocaleString()} - $${effectiveMax.toLocaleString()}\nMatched Grants Count: ${effectiveCount}\nCompany: ${data.company || "Not provided"}`;
 
             const provLower = (data.province || "").toLowerCase().trim();
             const isDetectedUS = selectedCountry === 'USA'
@@ -844,7 +774,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                     state: data.province,
                     industry: data.industry,
                     businessStage: data.revenue,
-                    fundingAmount: `$${estimate.toLocaleString()} - $${estimateMax.toLocaleString()}`,
+                    fundingAmount: `$${effectiveBase.toLocaleString()} - $${effectiveMax.toLocaleString()}`,
                     fundingPurpose: data.goal,
                     businessDescription: messageInfo,
                     consentToPartnerContact: Boolean(consentToPartnerContact),
@@ -859,6 +789,16 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                     utmCampaign: trackingData.utmCampaign,
                 }),
             });
+
+            if (!res.ok) {
+                const errPayload = await res.json().catch(() => null);
+                setLeadSaved(false);
+                setLeadSaveError(
+                    errPayload?.error ||
+                    "We could not save your funding profile right now. Please try again."
+                );
+                return false;
+            }
 
             // Fire calculator_completed telemetry
             fetch("/api/subscriber/track-activity", {
@@ -885,14 +825,15 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                 })
             }).catch(e => console.error("Telemetry paywall_viewed error:", e));
 
-            // calculator_complete is now fired dynamically on Step 6 transition via the useEffect hook
-
-            if (res.ok) {
-                setLeadSaved(true);
-            }
+            setLeadSaveError(null);
+            setLeadSaved(true);
+            return true;
 
         } catch (error) {
             console.error("Failed to save lead:", error);
+            setLeadSaved(false);
+            setLeadSaveError("Network error while saving your profile. Please retry.");
+            return false;
         }
     };
 
@@ -910,8 +851,10 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
             return;
         }
         setIsSubmitting(true);
-        await saveCalculatorLead(data.email, data.name, true);
-        setIsSuccess(true);
+        const saved = await saveCalculatorLead(data.email, data.name, true);
+        if (saved) {
+            setIsSuccess(true);
+        }
         setIsSubmitting(false);
     }
 
@@ -938,7 +881,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         }
 
         setIsAnalyzing(true);
-        await saveCalculatorLead(email, data.name || "Founder", false);
+        setLeadSaveError(null);
+        const saved = await saveCalculatorLead(email, data.name || "Founder", false);
+        if (!saved) {
+            setIsAnalyzing(false);
+            return;
+        }
 
         setTimeout(() => {
             setIsAnalyzing(false);
@@ -2558,9 +2506,11 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                         <RadioGroup 
                             value={data.revenue} 
                             onValueChange={(val) => {
+                                const nextData = { ...data, revenue: val };
                                 updateData("revenue", val);
+                                calculateEstimate(nextData);
                                 setTimeout(() => {
-                                    calculateEstimate();
+                                    calculateEstimate(nextData);
                                     setStep(5);
                                 }, 120);
                             }} 
@@ -2727,6 +2677,15 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                         </span>
                                     </label>
                                 </div>
+
+                                {leadSaveError && (
+                                    <p
+                                        role="alert"
+                                        className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 text-left"
+                                    >
+                                        {leadSaveError}
+                                    </p>
+                                )}
 
                                 <Button
                                      onClick={handleUnlockResults}

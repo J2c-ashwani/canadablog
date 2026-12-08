@@ -2,6 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { appendLeadToSheet } from "@/lib/google-sheets"
 import { sendEmail } from "@/lib/emails/mailer"
 import { applyRateLimit } from "@/lib/rate-limit"
+import { validateEmail } from "@/lib/email-validator"
+import { recordLeadCaptureAudit } from "@/lib/leads/lead-capture-audit"
 
 export async function POST(request: NextRequest) {
   // Rate Limit: 10 requests / minute
@@ -12,10 +14,43 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const { email, name, company, guideName, industry, country, phone, utmSource, utmMedium, utmCampaign, gaClientId } = body
+    const { email, name, company, guideName, industry, country, phone, utmSource, utmMedium, utmCampaign, gaClientId, website_hp, confirmEmail } = body
+
+    if (website_hp || confirmEmail) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/download",
+        outcome: "bot_blocked",
+        classification: "high_confidence_bot",
+        ruleId: "honeypot",
+        pagePath: body.pagePath,
+      })
+      return NextResponse.json({
+        success: true,
+        message: "Thank you! Your guide is ready.",
+      })
+    }
 
     if (!email) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/download",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: "missing_email",
+        pagePath: body.pagePath,
+      })
       return NextResponse.json({ error: "Email is required" }, { status: 400 })
+    }
+
+    const emailCheck = validateEmail(String(email))
+    if (!emailCheck.isValid) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/download",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: "invalid_email",
+        pagePath: body.pagePath,
+      })
+      return NextResponse.json({ error: emailCheck.error || "Invalid email" }, { status: 400 })
     }
 
     // Save lead to Google Sheets
@@ -40,7 +75,17 @@ export async function POST(request: NextRequest) {
       offlineStatus: "Lead",
     });
 
-    if (!sheetResult.success) {
+    const isQueuedDurable = Boolean(sheetResult && "queuedDurable" in sheetResult && sheetResult.queuedDurable)
+    const isPersisted = Boolean(sheetResult.success || isQueuedDurable)
+
+    if (!isPersisted) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/download",
+        outcome: "persist_failed",
+        classification: "system_error",
+        ruleId: "sheets_append_failed",
+        pagePath: body.pagePath,
+      })
       console.error("❌ CRITICAL: Google Sheets save failed in Download route. Metadata:", JSON.stringify({
         timestamp: new Date().toISOString(),
         source: `PDF Download - ${body.guideName}`,
@@ -60,6 +105,14 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
+
+    await recordLeadCaptureAudit({
+      endpoint: "/api/download",
+      outcome: isQueuedDurable ? "queued_durable" : "persisted",
+      classification: "human_candidate",
+      ruleId: "download_lead_saved",
+      pagePath: body.pagePath,
+    })
 
     // Send confirmation email containing the PDF download link
     const cleanGuideName = guideName || "Government Grants Guide";

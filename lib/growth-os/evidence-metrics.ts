@@ -210,11 +210,17 @@ async function buildGrowthOSEvidence(): Promise<GrowthOSEvidenceSnapshot> {
     && membership.subscriptionId.startsWith('I-')
     && !isTestIdentity(membership.email)
   );
+  const checkoutNames = new Set(['checkout_started', 'standalone_checkout_started', 'begin_checkout']);
   const telemetry30d = telemetry.filter((event) =>
     dateValue(event.timestamp) >= thirtyDaysAgo &&
-    !isLikelyProxyTimezone(event.timezone)
+    event.trafficQualityClassification !== 'Likely Bot' &&
+    !(
+      isLikelyProxyTimezone(event.timezone) &&
+      event.trafficQualityClassification !== 'High Confidence Human' &&
+      !checkoutNames.has(event.eventName) &&
+      event.eventName !== 'purchase_completed'
+    )
   );
-  const checkoutNames = new Set(['checkout_started', 'standalone_checkout_started', 'begin_checkout']);
   const explicitHumanSessions = new Set(telemetry30d
     .filter((event) => event.trafficQualityClassification === 'High Confidence Human'
       || checkoutNames.has(event.eventName)

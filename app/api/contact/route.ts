@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { appendLeadToSheet } from "@/lib/google-sheets";
+import { appendLeadToSheet, appendQuarantinedLeadForReview } from "@/lib/google-sheets";
 import { sendContactConfirmation } from "@/lib/emails/contact-confirmation";
 import { sendEnterpriseSalesAlert } from "@/lib/emails/enterprise-alerts";
 import { sendMCAAbandonmentEmail } from "@/lib/emails/mca-abandonment";
@@ -9,6 +9,7 @@ import { calculateLeadIntelligence } from "@/lib/leads/scoring";
 import { applyRateLimit } from "@/lib/rate-limit";
 import { triggerVoiceCallingAgent } from "@/lib/voice-agent/outbound-caller";
 import { evaluateLeadForBotSignatures } from "@/lib/leads/bot-detector";
+import { detectAutomatedUserAgent, recordLeadCaptureAudit } from "@/lib/leads/lead-capture-audit";
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,8 +23,17 @@ export async function POST(request: NextRequest) {
 
   try {
     const requestUa = String(request.headers.get("user-agent") || "").toLowerCase();
-    if (["lightpanda", "meta-externalagent", "facebookexternalhit", "headlesschrome", "bytespider", "gptbot", "claudebot"].some((sig) => requestUa.includes(sig))) {
+    const matchedBotUa = detectAutomatedUserAgent(requestUa);
+    if (matchedBotUa) {
       console.warn(`🤖 [Headless Bot Trapped] Filtered automated /api/contact UA: ${requestUa.slice(0, 80)}`);
+      await recordLeadCaptureAudit({
+        endpoint: "/api/contact",
+        outcome: "bot_blocked",
+        classification: "high_confidence_ua",
+        ruleId: `ua_${matchedBotUa}`,
+        pagePath: "/api/contact",
+        reason: `Automated UA (${matchedBotUa})`,
+      });
       return NextResponse.json({
         success: true,
         message: "Thank you for contacting us! We'll respond within 24 hours."
@@ -48,7 +58,59 @@ export async function POST(request: NextRequest) {
     });
 
     if (botCheck.isBot) {
-      console.warn(`🤖 [Spam Bot Trapped] Filtered incoming bot submission: ${body.email || "no-email"} (${botCheck.reason})`);
+      const targetPage = String(body.pagePath || request.headers.get("referer") || "/api/contact");
+      if (botCheck.classification === "uncertain_heuristic") {
+        console.warn(`🛡️ [Uncertain Lead Quarantined] Held submission for review (${botCheck.ruleId || botCheck.reason})`);
+        const qRes = await appendQuarantinedLeadForReview({
+          timestamp: new Date().toISOString(),
+          source: String(body.source || body.category || "Contact Form - Uncertain Review"),
+          email: String(body.email || ""),
+          name: String(body.name || body.fullName || "Founder"),
+          country: String(body.country || "N/A"),
+          state: String(body.state || body.province || "N/A"),
+          industry: String(body.industry || "N/A"),
+          reason: botCheck.reason || "Uncertain heuristic pattern",
+          ruleId: botCheck.ruleId,
+          pagePath: targetPage,
+        });
+        if (!qRes.success) {
+          await recordLeadCaptureAudit({
+            endpoint: "/api/contact",
+            outcome: "persist_failed",
+            classification: "uncertain_heuristic",
+            ruleId: botCheck.ruleId,
+            pagePath: targetPage,
+            reason: "Failed to persist quarantined review record",
+          });
+          return NextResponse.json(
+            { error: "We encountered an issue processing your submission. Please try again." },
+            { status: 500 }
+          );
+        }
+        await recordLeadCaptureAudit({
+          endpoint: "/api/contact",
+          outcome: "quarantined_review",
+          classification: "uncertain_heuristic",
+          ruleId: botCheck.ruleId,
+          pagePath: targetPage,
+          reason: botCheck.reason,
+        });
+        return NextResponse.json({
+          success: true,
+          quarantinedForReview: true,
+          message: "Thank you! Your inquiry has been received for review."
+        });
+      }
+
+      console.warn(`🤖 [Spam Bot Trapped] Filtered incoming bot submission (${botCheck.ruleId || botCheck.reason})`);
+      await recordLeadCaptureAudit({
+        endpoint: "/api/contact",
+        outcome: "bot_blocked",
+        classification: "high_confidence_bot",
+        ruleId: botCheck.ruleId,
+        pagePath: targetPage,
+        reason: botCheck.reason,
+      });
       return NextResponse.json({
         success: true,
         message: "Thank you for contacting us! We'll respond within 24 hours."
@@ -121,12 +183,27 @@ export async function POST(request: NextRequest) {
 
     // Validate required email
     if (!email || !email.trim()) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/contact",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: "missing_email",
+        pagePath: String(pagePath || "/api/contact"),
+      });
       return NextResponse.json({ error: "Email address is required" }, { status: 400 });
     }
 
     // Validate email pattern
     const emailCheck = validateEmail(email.trim());
     if (!emailCheck.isValid) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/contact",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: emailCheck.isTypo ? "email_typo" : "invalid_email",
+        pagePath: String(pagePath || "/api/contact"),
+        reason: emailCheck.error,
+      });
       return NextResponse.json({ error: emailCheck.error }, { status: 400 });
     }
 
@@ -296,7 +373,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    if (!sheetResult.success) {
+    if (!sheetResult.success && !sheetResult.queuedDurable) {
       console.error("❌ CRITICAL: Google Sheets save failed. Metadata:", JSON.stringify({
         timestamp: leadData.timestamp,
         source: leadData.source,
@@ -325,11 +402,26 @@ export async function POST(request: NextRequest) {
         userAgent: "[REDACTED]",
         additionalNotes: "[REDACTED]",
       }));
+      await recordLeadCaptureAudit({
+        endpoint: "/api/contact",
+        outcome: "persist_failed",
+        classification: "system_error",
+        ruleId: "sheets_persist_failed",
+        pagePath: String(leadData.pagePath || "/api/contact"),
+      });
       return NextResponse.json(
         { error: "We encountered an issue saving your qualification details. Please try again." },
         { status: 500 }
       );
     }
+
+    await recordLeadCaptureAudit({
+      endpoint: "/api/contact",
+      outcome: sheetResult.success ? "persisted" : "queued_durable",
+      classification: "human_candidate",
+      ruleId: String(leadData.source || "contact"),
+      pagePath: String(leadData.pagePath || "/api/contact"),
+    });
 
     console.log(`📧 B2B Lead Captured successfully - Score: ${score}/100 - Tier: ${tier}`);
 

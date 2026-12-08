@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { isPaidDistributionContentRoute } from '@/lib/products/distribution'
+import { getLeadMagnetPilotCohort } from '@/lib/leads/lead-magnet-pilot'
 
 // Lazy-load these components so they don't block the main thread at page load
 const CookieConsent = dynamic(
@@ -46,11 +47,14 @@ const EXCLUDED_TRANSACTIONAL_ROUTES = [
     '/checkout',
     '/partners/checkout',
     '/products',
+    '/advertise/order',
+    '/advertise/contact',
     // Post-purchase / delivery
     '/portfolio',
     '/partners/success',
     '/portfolio/thank-you',
     '/portfolio/report',
+    '/download',
     // Account & membership
     '/membership',
     // Partner revenue flow
@@ -133,6 +137,10 @@ export function ClientOverlays() {
         pathname === route || pathname.startsWith(route + "/")
     )
     const shouldPrioritizePaidDistribution = isPaidDistributionContentRoute(pathname)
+    const leadMagnetPilotCohort = getLeadMagnetPilotCohort(pathname)
+    const shouldRenderLeadMagnet =
+        !shouldSuppressPopup &&
+        (!shouldPrioritizePaidDistribution || leadMagnetPilotCohort === 'treatment')
 
     return (
         <>
@@ -177,8 +185,8 @@ export function ClientOverlays() {
             <CookieConsent />
             <LeadConversionUpsellWatcher />
             <EngagedReaderProductCTA />
-            {!shouldSuppressPopup && !shouldPrioritizePaidDistribution && (
-                <LeadMagnetPopup />
+            {shouldRenderLeadMagnet && (
+                <LeadMagnetPopup pilotCohort={leadMagnetPilotCohort} />
             )}
             {!shouldSuppressPopup && (
                 <ExitIntentCapture />

@@ -116,7 +116,7 @@ export function EngagedReaderProductCTA() {
   return (
     <aside
       aria-label="Recommended self-serve funding product"
-      className="fixed inset-x-3 bottom-16 z-40 rounded-2xl border border-emerald-400/50 bg-slate-950 p-3.5 text-white shadow-2xl md:inset-x-auto md:bottom-6 md:right-6 md:w-[370px] md:p-5"
+      className="fixed inset-x-3 bottom-24 z-40 rounded-2xl border border-emerald-400/50 bg-slate-950 p-3.5 text-white shadow-2xl md:inset-x-auto md:bottom-24 md:right-6 md:w-[370px] md:p-5"
     >
       <button
         type="button"

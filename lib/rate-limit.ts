@@ -11,7 +11,7 @@ const rateLimitStore = new Map<string, RateLimitRecord>();
 // Clean up expired entries periodically to prevent memory leaks
 if (typeof global !== 'undefined') {
   if (!(global as any).rateLimitInterval) {
-    (global as any).rateLimitInterval = setInterval(() => {
+    const interval = setInterval(() => {
       const now = Date.now();
       for (const [key, record] of rateLimitStore.entries()) {
         if (now > record.resetTime) {
@@ -19,6 +19,10 @@ if (typeof global !== 'undefined') {
         }
       }
     }, 1000 * 60 * 5); // Clean up every 5 minutes
+    if (typeof interval.unref === 'function') {
+      interval.unref();
+    }
+    (global as any).rateLimitInterval = interval;
   }
 }
 

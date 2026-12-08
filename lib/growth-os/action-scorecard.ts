@@ -98,7 +98,13 @@ export async function getActionPerformanceScorecard(windowDays = 30): Promise<Ac
   const checkoutEventNames = new Set(['checkout_started', 'standalone_checkout_started', 'begin_checkout']);
   const cleanTelemetry = telemetry.filter((event) =>
     dateValue(event.timestamp) >= cutoff &&
-    !isLikelyProxyTimezone(event.timezone)
+    event.trafficQualityClassification !== 'Likely Bot' &&
+    !(
+      isLikelyProxyTimezone(event.timezone) &&
+      event.trafficQualityClassification !== 'High Confidence Human' &&
+      !checkoutEventNames.has(event.eventName) &&
+      event.eventName !== 'purchase_completed'
+    )
   );
   const explicitHumanSessions = new Set(cleanTelemetry
     .filter((event) => event.trafficQualityClassification === 'High Confidence Human'

@@ -4,6 +4,7 @@ import { createAffiliateApplication } from '@/lib/affiliates/store';
 import { validateEmail } from '@/lib/email-validator';
 import { escapeHtml, sendEmail } from '@/lib/emails/mailer';
 import { applyRateLimit } from '@/lib/rate-limit';
+import { recordLeadCaptureAudit } from '@/lib/leads/lead-capture-audit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,6 +40,12 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     if (cleanString(body?.website_hp, 200)) {
+      await recordLeadCaptureAudit({
+        endpoint: '/api/affiliates/apply',
+        outcome: 'bot_blocked',
+        classification: 'high_confidence_bot',
+        ruleId: 'honeypot',
+      });
       return NextResponse.json({ error: 'Application could not be accepted.' }, { status: 400 });
     }
 
@@ -109,6 +116,13 @@ export async function POST(request: NextRequest) {
       text: `Affiliate application awaiting review\n\nApplicant: ${name} (${email})\nAudience: ${audienceType} · ${audienceSize} · ${country}\nPromotion plan: ${promotionPlan}\n\nOpen: ${siteOrigin}/admin/affiliates`,
     }).catch((error) => console.error('[Affiliate application] Admin notification failed:', error));
 
+    await recordLeadCaptureAudit({
+      endpoint: '/api/affiliates/apply',
+      outcome: 'persisted',
+      classification: 'human_candidate',
+      ruleId: 'affiliate_application_saved',
+    });
+
     return NextResponse.json({
       success: true,
       partnerId: partner.partnerId,
@@ -119,6 +133,14 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('[Affiliate application] Failed:', error);
     const duplicate = String(error?.code || '').toLowerCase().includes('duplicate') || String(error?.message || '').toLowerCase().includes('already');
+    if (!duplicate) {
+      await recordLeadCaptureAudit({
+        endpoint: '/api/affiliates/apply',
+        outcome: 'persist_failed',
+        classification: 'system_error',
+        ruleId: 'affiliate_save_failed',
+      });
+    }
     return NextResponse.json({
       error: duplicate ? 'An affiliate application already exists for this email.' : 'Your application could not be saved. Please try again later.',
     }, { status: duplicate ? 409 : 500 });

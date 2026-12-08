@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { query } from "@/lib/db/postgres";
-import { appendLeadToSheet, updateLeadInSheet } from "@/lib/google-sheets";
+import { appendLeadToSheet, flushPendingLeadWrites, updateLeadInSheet } from "@/lib/google-sheets";
 import { createUnsubscribeToken, createLoginToken } from "@/lib/auth/subscriber-tokens";
 
 export const dynamic = 'force-dynamic';
@@ -14,8 +14,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const pendingFlush = await flushPendingLeadWrites(10);
+
   if (!process.env.DATABASE_URL) {
-    return NextResponse.json({ message: "No DATABASE_URL configured, skipping queue sync." }, { status: 200 });
+    return NextResponse.json({
+      message: "No DATABASE_URL configured, skipped Postgres queue sync.",
+      pendingFlush,
+    }, { status: 200 });
   }
 
   try {
@@ -84,10 +89,10 @@ export async function GET(request: NextRequest) {
         };
 
         // Try updating first. If email not found in sheet, append a new row
-        let syncResult = await updateLeadInSheet(sub.email, data);
+        let syncResult: { success: boolean; error?: unknown } = await updateLeadInSheet(sub.email, data);
         if (!syncResult.success && syncResult.error === "Not found") {
-          await appendLeadToSheet(data);
-          syncResult = { success: true };
+          const appendRes = await appendLeadToSheet(data);
+          syncResult = { success: appendRes.success, error: appendRes.success ? undefined : appendRes.error };
         }
 
         if (syncResult.success) {

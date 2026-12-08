@@ -8,6 +8,7 @@ import {
   sendPublishingInquiryAdminAlert,
 } from '@/lib/advertising/emails';
 import { PublishingInquiry } from '@/lib/advertising/config';
+import { recordLeadCaptureAudit } from '@/lib/leads/lead-capture-audit';
 
 export const runtime = 'nodejs';
 
@@ -45,6 +46,12 @@ export async function POST(request: NextRequest) {
     // 1. Spam Honeypot Check
     if (body.website_hp || body.confirmEmail) {
       console.warn('🤖 Spam bot trapped on /api/advertise/inquiry via honeypot.');
+      await recordLeadCaptureAudit({
+        endpoint: '/api/advertise/inquiry',
+        outcome: 'bot_blocked',
+        classification: 'high_confidence_bot',
+        ruleId: 'honeypot',
+      });
       return NextResponse.json({
         success: true,
         message: 'Inquiry received. Our editorial team will review your proposal.',
@@ -114,6 +121,12 @@ export async function POST(request: NextRequest) {
 
     // Save to Google Sheets
     await savePublishingInquiry(inquiryRecord);
+    await recordLeadCaptureAudit({
+      endpoint: '/api/advertise/inquiry',
+      outcome: 'persisted',
+      classification: 'human_candidate',
+      ruleId: 'publishing_inquiry',
+    });
 
     // Send customer confirmation receipt & internal team alert
     await Promise.allSettled([
@@ -128,6 +141,12 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error processing publishing inquiry:', error);
+    await recordLeadCaptureAudit({
+      endpoint: '/api/advertise/inquiry',
+      outcome: 'persist_failed',
+      classification: 'system_error',
+      ruleId: 'inquiry_save_error',
+    });
     return NextResponse.json(
       { error: 'An unexpected error occurred while submitting your inquiry. Please try again or email us directly at ashwani@fsidigital.ca.' },
       { status: 500 }

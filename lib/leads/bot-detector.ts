@@ -112,6 +112,8 @@ const GIBBERISH_CIPHER_TOKENS = [
 export interface BotCheckResult {
   isBot: boolean;
   reason?: string;
+  classification?: "high_confidence_bot" | "uncertain_heuristic";
+  ruleId?: string;
 }
 
 export function evaluateLeadForBotSignatures(lead: {
@@ -129,16 +131,31 @@ export function evaluateLeadForBotSignatures(lead: {
 }): BotCheckResult {
   // 1. Trap hidden honeypot fields
   if (lead.confirmEmail && lead.confirmEmail.trim().length > 0) {
-    return { isBot: true, reason: "Honeypot confirmEmail triggered" };
+    return {
+      isBot: true,
+      reason: "Honeypot confirmEmail triggered",
+      classification: "high_confidence_bot",
+      ruleId: "honeypot_confirm_email",
+    };
   }
   if (lead.website_url && lead.website_url.trim().length > 0) {
-    return { isBot: true, reason: "Honeypot website_url triggered" };
+    return {
+      isBot: true,
+      reason: "Honeypot website_url triggered",
+      classification: "high_confidence_bot",
+      ruleId: "honeypot_website_url",
+    };
   }
 
   // 1b. Trap corporate email security link scanners with scrambled tracking tokens
   const utmText = `${lead.utmSource || ""} ${lead.utmMedium || ""}`.toLowerCase();
   if (utmText.includes("dbhevfe") || utmText.includes("byybdbgvba") || utmText.includes("efbdgvibgvba") || utmText.includes("gbhdu")) {
-    return { isBot: true, reason: "Automated anti-phishing link detonation scanner" };
+    return {
+      isBot: true,
+      reason: "Automated anti-phishing link detonation scanner",
+      classification: "high_confidence_bot",
+      ruleId: "scanner_rot13_utm",
+    };
   }
 
   const email = (lead.email || "").trim().toLowerCase();
@@ -155,32 +172,57 @@ export function evaluateLeadForBotSignatures(lead: {
 
   // 2. Explicit synthetic username on scraped domains
   if (KNOWN_SYNTHETIC_BOT_EMAILS.has(email)) {
-    return { isBot: true, reason: `Known synthetic bot username (${email})` };
+    return {
+      isBot: true,
+      reason: `Known synthetic bot username (${email})`,
+      classification: "high_confidence_bot",
+      ruleId: "known_synthetic_email",
+    };
   }
 
-  // 3. Alphabetical name cycling cipher
+  // 3. Alphabetical name cycling cipher (heuristic -> quarantine for review)
   if (CIPHER_NAME_PREFIXES.some(prefix => name.startsWith(prefix))) {
-    return { isBot: true, reason: `Alphabetical cipher name pattern (${lead.name})` };
+    return {
+      isBot: true,
+      reason: `Alphabetical cipher name pattern (${lead.name})`,
+      classification: "uncertain_heuristic",
+      ruleId: "cipher_name_prefix",
+    };
   }
 
-  // 4. Scrambled consonant/vowel cipher tokens
+  // 4. Scrambled consonant/vowel cipher tokens (heuristic -> quarantine for review)
   const fieldText = `${province} ${industry} ${desc}`;
   for (const token of GIBBERISH_CIPHER_TOKENS) {
     if (fieldText.includes(token)) {
-      return { isBot: true, reason: `Gibberish cipher string detected (${token})` };
+      return {
+        isBot: true,
+        reason: `Gibberish cipher string detected (${token})`,
+        classification: "uncertain_heuristic",
+        ruleId: "gibberish_cipher_token",
+      };
     }
   }
 
-  // 5. Cipher colon format (trailing colon with non-word gibberish)
+  // 5. Cipher colon format (trailing colon with non-word gibberish -> quarantine for review)
   if (province.endsWith(":") && !["on:", "bc:", "ab:", "qc:", "sk:", "mb:", "ns:", "nb:", "pe:", "nl:", "yt:", "nt:", "nu:"].includes(province)) {
     if (province.length > 5 && !province.includes("industry")) {
-      return { isBot: true, reason: `Scrambled province with trailing colon (${lead.province || lead.state})` };
+      return {
+        isBot: true,
+        reason: `Scrambled province with trailing colon (${lead.province || lead.state})`,
+        classification: "uncertain_heuristic",
+        ruleId: "scrambled_province_colon",
+      };
     }
   }
 
   // 6. Disposable / test domains or internal telemetry addresses
   if (DISPOSABLE_TEST_DOMAINS.has(domain) || email.includes("test-finder-telemetry@fsidigital.ca")) {
-    return { isBot: true, reason: `Disposable or internal test domain (${domain})` };
+    return {
+      isBot: true,
+      reason: `Disposable or internal test domain (${domain})`,
+      classification: "high_confidence_bot",
+      ruleId: "disposable_or_internal_domain",
+    };
   }
 
   return { isBot: false };

@@ -90,8 +90,8 @@ export function Header() {
   return (
     <>
       <header className="bg-white border-b border-gray-200 sticky top-0 z-40 backdrop-blur-sm bg-white/95">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16 sm:h-24 gap-4">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 2xl:px-8">
+          <div className="flex justify-between items-center h-16 sm:h-20 2xl:h-24 gap-2 xl:gap-3 2xl:gap-4">
             {/* Logo */}
             <Link href="/" className="flex items-center flex-shrink-0">
               <Image
@@ -99,14 +99,14 @@ export function Header() {
                 alt="FSI Digital Logo"
                 width={200}
                 height={80}
-                className="h-12 sm:h-20 w-auto object-contain"
-                sizes="(max-width: 640px) 150px, 200px"
+                className="h-11 sm:h-14 2xl:h-20 w-auto object-contain"
+                sizes="(max-width: 1536px) 150px, 200px"
                 priority
               />
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden xl:flex items-center space-x-2 2xl:space-x-4 flex-1 justify-center">
+            <nav className="hidden xl:flex items-center space-x-1.5 2xl:space-x-4 flex-1 min-w-0 justify-center">
               <Link href="/" className="text-gray-700 hover:text-primary font-medium text-xs 2xl:text-sm whitespace-nowrap">
                 Home
               </Link>
@@ -391,7 +391,7 @@ export function Header() {
             {/* Search & Primary Lead Capture CTAs */}
             <div className="hidden xl:flex items-center flex-shrink-0 gap-1.5 2xl:gap-2">
               <Button
-                className="whitespace-nowrap bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs text-xs 2xl:text-sm"
+                className="whitespace-nowrap bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs text-xs 2xl:text-sm px-2.5 2xl:px-3"
                 size="sm"
                 asChild
               >
@@ -401,7 +401,7 @@ export function Header() {
               </Button>
               <Button
                 variant="outline"
-                className="whitespace-nowrap border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold text-xs 2xl:text-sm"
+                className="whitespace-nowrap border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold text-xs 2xl:text-sm px-2.5 2xl:px-3"
                 size="sm"
                 asChild
               >
@@ -410,7 +410,7 @@ export function Header() {
               <Button
                 variant="outline"
                 size="sm"
-                className="px-3"
+                className="px-2.5 2xl:px-3"
                 onClick={() => setIsSearchOpen(true)}
                 aria-label="Search Grants"
               >

@@ -38,12 +38,15 @@ const EXCLUDED_ROUTES: string[] = [
   '/checkout',          // Generic checkout
   '/partners/checkout', // Partner lead purchase checkout
   '/products',          // All product pages + sub-pages (/products/*)
+  '/advertise/order',   // Sponsored article direct checkout
+  '/advertise/contact', // Sponsored inquiry lead form
 
   // ── Post-Purchase / Delivery ──────────────────────────────────────────────
   '/portfolio',         // Buyer dashboard + report delivery
   '/partners/success',  // Partner purchase success page
   '/portfolio/thank-you',
   '/portfolio/report',  // Delivered matching report
+  '/download',          // Lead magnet / report delivery page
 
   // ── Account & Membership ──────────────────────────────────────────────────
   '/membership',        // Membership signup / management

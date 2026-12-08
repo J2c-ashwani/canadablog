@@ -41,7 +41,7 @@ export function calculateTrafficQuality(): TrafficQualityResult {
     score -= 30;
   }
 
-  // 3. Timezone checks
+  // 3. Timezone contextual signal (weighted lightly; never classifies a bot alone)
   const proxyOrBotTimezones = new Set([
     'Asia/Singapore',
     'Asia/Shanghai',
@@ -58,9 +58,11 @@ export function calculateTrafficQuality(): TrafficQualityResult {
     'Etc/GMT',
   ]);
   const isProxyTimezone = proxyOrBotTimezones.has(timezone);
-  if (isProxyTimezone) {
+  if (isProxyTimezone && !language) {
     botSignals += 1;
-    score -= 30;
+    score -= 15;
+  } else if (isProxyTimezone) {
+    score -= 5;
   } else if (
     timezone.startsWith('America/') || 
     timezone.startsWith('Pacific/Honolulu') || 
@@ -92,11 +94,12 @@ export function calculateTrafficQuality(): TrafficQualityResult {
   // Cap score between 0 and 100
   score = Math.max(0, Math.min(100, score));
 
-  // Classification logic
+  // Classification logic (requires automation or multi-signal behavioral anomalies;
+  // timezone or country alone never disqualifies human visitors)
   let classification: 'High Confidence Human' | 'Medium Confidence' | 'Suspicious' | 'Likely Bot' = 'Medium Confidence';
-  if (isWebdriver || matchesBotWord || score < 35) {
+  if (isWebdriver || matchesBotWord || (botSignals >= 2 && humanSignals === 0) || score < 35) {
     classification = 'Likely Bot';
-  } else if (score < 55 || isProxyTimezone) {
+  } else if (score < 50 && humanSignals === 0) {
     classification = 'Suspicious';
   } else if (score >= 80 || (hasInteraction && score >= 60)) {
     classification = 'High Confidence Human';

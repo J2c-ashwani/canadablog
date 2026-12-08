@@ -14,6 +14,7 @@ import {
   isLoginToken,
   isUnsubscribeToken,
 } from "@/lib/auth/subscriber-tokens"
+import { recordLeadCaptureAudit } from "@/lib/leads/lead-capture-audit"
 
 function getLeadTier(body: any): "Tier A" | "Tier B" | "Tier C" {
   const country = body.country || "Canada"
@@ -74,11 +75,19 @@ export async function POST(request: NextRequest) {
       website?: string
       source?: string
       confirmEmail?: string // Honeypot field
+      website_hp?: string // Alternate honeypot field
     }
 
     // 2. Honeypot check for bots
-    if (body.confirmEmail) {
+    if (body.confirmEmail || body.website_hp) {
       console.warn("🤖 [Spam Bot Trapped] Grant Finder submission honeypot triggered from IP rate limit context.");
+      await recordLeadCaptureAudit({
+        endpoint: "/api/grant-finder",
+        outcome: "bot_blocked",
+        classification: "high_confidence_bot",
+        ruleId: body.website_hp ? "honeypot_website_hp" : "honeypot_confirm_email",
+        pagePath: body.pagePath,
+      })
       // Return fake success to fool the bot
       return NextResponse.json({
         success: true,
@@ -90,12 +99,26 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!body.country || !body.industry || !body.businessStage || !body.email) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/grant-finder",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: "missing_required_fields",
+        pagePath: body.pagePath,
+      })
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
     // 3. Email domain and syntax validation
     const emailCheck = validateEmail(body.email)
     if (!emailCheck.isValid) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/grant-finder",
+        outcome: "validation_failed",
+        classification: "human_candidate",
+        ruleId: "invalid_email",
+        pagePath: body.pagePath,
+      })
       return NextResponse.json({ error: emailCheck.error }, { status: 400 })
     }
 
@@ -193,7 +216,19 @@ export async function POST(request: NextRequest) {
     }
 
     const saveResult = await saveLead();
-    if (!saveResult.success) {
+    const isQueuedDurable = Boolean(
+      saveResult && "queuedDurable" in saveResult && saveResult.queuedDurable
+    );
+    const isPersisted = Boolean(saveResult?.success || isQueuedDurable);
+
+    if (!isPersisted) {
+      await recordLeadCaptureAudit({
+        endpoint: "/api/grant-finder",
+        outcome: "persist_failed",
+        classification: "system_error",
+        ruleId: "sheets_save_failed",
+        pagePath: body.pagePath,
+      })
       console.error("❌ CRITICAL: Google Sheets save failed in Grant Finder route. Metadata:", JSON.stringify({
         timestamp: new Date().toISOString(),
         source: body.source || "Grant Finder Survey",
@@ -218,6 +253,14 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
+
+    await recordLeadCaptureAudit({
+      endpoint: "/api/grant-finder",
+      outcome: isQueuedDurable ? "queued_durable" : "persisted",
+      classification: "human_candidate",
+      ruleId: existing ? "existing_subscriber_update" : "new_lead_append",
+      pagePath: body.pagePath,
+    })
 
     // Dispatch through the active Resend → Brevo provider chain.
     if (body.email) {

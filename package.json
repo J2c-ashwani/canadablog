@@ -15,6 +15,8 @@
     "campaign:run": "npx tsx scripts/run-reactivation-campaign.ts",
     "test:ceo-commercial": "npx tsx scripts/verify-ceo-commercial-suite.ts",
     "test:commercial-recovery": "npx tsx scripts/test-commercial-recovery-e2e.ts",
+    "test:lead-reliability": "npx tsx scripts/verify-lead-reliability.ts",
+    "report:commercial-integrity": "npx tsx scripts/report-commercial-integrity.ts",
     "test:ceo-autonomous": "npx tsx scripts/verify-autonomous-event-detection.ts",
     "test:cron-audit": "npx tsx scripts/verify-cron-forensic-audit.ts",
     "test:edge-traffic": "npx tsx scripts/verify-edge-traffic.ts",

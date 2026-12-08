@@ -140,7 +140,8 @@ export function AdSensePageTracker() {
         '/', '/contact', '/apply', '/consultation', '/booking', '/calculator',
         '/funding-calculator', '/priority-processing', '/thank-you', '/mca',
         '/grant-finder', '/audit', '/sample-report', '/checkout', '/partners',
-        '/products', '/portfolio', '/membership', '/admin', '/advertise', '/services'
+        '/products', '/portfolio', '/membership', '/admin', '/advertise', '/services',
+        '/download', '/affiliates', '/subscribe'
       ];
       const isSuppressedRoute = suppressedAutoAdRoutes.some(route =>
         route === '/' ? pathname === '/' : pathname === route || pathname.startsWith(route + '/')

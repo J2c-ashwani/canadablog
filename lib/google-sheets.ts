@@ -3,6 +3,10 @@ import { randomUUID } from "crypto"
 import { readWithQuotaRetry } from '@/lib/sheets-read-retry'
 import { resolveIsolatedSpreadsheetId, resolveOptionalIsolatedSpreadsheetId } from '@/lib/payments/sandbox-isolation'
 import {
+  dequeueDurableLeadWrites,
+  enqueueDurableLeadWrite,
+} from '@/lib/growth-os/redis-operations'
+import {
   calculateLeadIntelligence,
   LEAD_CONSENT_TEXT,
   LEAD_CONSENT_VERSION,
@@ -106,6 +110,8 @@ export function invalidateCachedSheetValues(sheetTitle?: string) {
   }
 }
 
+const pendingInMemoryLeadWrites: LeadCaptureData[] = []
+
 // Unified lead capture with source tracking
 export async function appendLeadToSheet(data: LeadCaptureData) {
   try {
@@ -204,17 +210,38 @@ export async function appendLeadToSheet(data: LeadCaptureData) {
       ],
     ]
 
+    const MAX_PENDING_IN_MEMORY_LEADS = 100
+    // Retry only explicit pre-write rejections (quota 429, 503 unavailable, or connection reset) to avoid duplicate rows.
+    const appendWithSafeRetry = async (op: () => Promise<any>) => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await op()
+        } catch (err: any) {
+          const status = Number(err?.response?.status || err?.status || err?.code)
+          const msg = String(err?.message || err || "")
+          const isPreWriteRetryable =
+            status === 429 ||
+            status === 503 ||
+            /Quota exceeded|Write requests|rate limit|RATE_LIMIT_EXCEEDED|ECONNRESET|ENOTFOUND/i.test(msg)
+          if (attempt >= 2 || !isPreWriteRetryable) throw err
+          await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1) + Math.floor(Math.random() * 150)))
+        }
+      }
+    }
+
     // Atomic append to avoid race conditions and concurrent lead overwrite
-    const appendResult = await sheets.spreadsheets.values.append({
-      spreadsheetId,
-      range: "Leads!A1",
-      // Customer fields are data, never spreadsheet expressions.
-      valueInputOption: "RAW",
-      insertDataOption: "INSERT_ROWS",
-      requestBody: {
-        values,
-      },
-    });
+    const appendResult = await appendWithSafeRetry(() =>
+      sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: "Leads!A1",
+        // Customer fields are data, never spreadsheet expressions.
+        valueInputOption: "RAW",
+        insertDataOption: "INSERT_ROWS",
+        requestBody: {
+          values,
+        },
+      })
+    )
 
     // Also route MCA leads directly to the dedicated "MCA Applications" sheet tab
     const isMcaLead = (
@@ -226,15 +253,17 @@ export async function appendLeadToSheet(data: LeadCaptureData) {
 
     if (isMcaLead) {
       try {
-        await sheets.spreadsheets.values.append({
-          spreadsheetId,
-          range: "'MCA Applications'!A1",
-          valueInputOption: "RAW",
-          insertDataOption: "INSERT_ROWS",
-          requestBody: {
-            values,
-          },
-        });
+        await appendWithSafeRetry(() =>
+          sheets.spreadsheets.values.append({
+            spreadsheetId,
+            range: "'MCA Applications'!A1",
+            valueInputOption: "RAW",
+            insertDataOption: "INSERT_ROWS",
+            requestBody: {
+              values,
+            },
+          })
+        );
         console.log(`✅ MCA Lead appended to "MCA Applications" tab for ${data.email}`);
       } catch (mcaErr: any) {
         console.warn("⚠️ Failed to append lead to MCA Applications tab:", mcaErr?.message || mcaErr);
@@ -256,9 +285,75 @@ export async function appendLeadToSheet(data: LeadCaptureData) {
 
     invalidateCachedSheetValues("Leads")
     console.log(`✅ Lead saved from source: ${data.source}`)
-    return { success: true }
+    return { success: true as const, queuedDurable: false }
   } catch (error) {
     console.error("❌ Error saving to Google Sheets:", error)
+    const queuedDurable = await enqueueDurableLeadWrite<LeadCaptureData>(data).catch(() => false)
+    if (queuedDurable) {
+      console.warn(`⚠️ Persisted lead write into durable Redis fallback queue for ${data.source}`)
+    } else if (pendingInMemoryLeadWrites.length < 100) {
+      pendingInMemoryLeadWrites.push(data)
+    }
+    return { success: false as const, queuedDurable, error }
+  }
+}
+
+export async function flushPendingLeadWrites(maxBatch = 10): Promise<{ attempted: number; flushed: number }> {
+  const fromMemory = pendingInMemoryLeadWrites.splice(0, maxBatch)
+  const remaining = Math.max(0, maxBatch - fromMemory.length)
+  const fromRedis = remaining > 0 ? await dequeueDurableLeadWrites<LeadCaptureData>(remaining) : []
+  const items = [...fromMemory, ...fromRedis]
+  let flushed = 0
+  for (const item of items) {
+    const res = await appendLeadToSheet(item)
+    if (res.success) {
+      flushed++
+    }
+  }
+  return { attempted: items.length, flushed }
+}
+
+/**
+ * Quarantine uncertain/heuristic lead submissions into Quarantined_Bots with
+ * explicit PENDING_REVIEW state rather than discarding them silently.
+ */
+export async function appendQuarantinedLeadForReview(params: {
+  timestamp: string;
+  source: string;
+  email: string;
+  name?: string;
+  country?: string;
+  state?: string;
+  industry?: string;
+  reason: string;
+  ruleId?: string;
+  pagePath?: string;
+}): Promise<{ success: boolean; error?: unknown }> {
+  try {
+    const sheets = await getGoogleSheetsClient()
+    const spreadsheetId = resolveIsolatedSpreadsheetId()
+    const row = [
+      params.timestamp,
+      params.source,
+      params.email,
+      params.name || "Founder",
+      params.country || "N/A",
+      params.state || "N/A",
+      params.industry || "N/A",
+      `${params.reason} [${params.ruleId || "uncertain_heuristic"}]`,
+      params.pagePath || "N/A",
+      "PENDING_REVIEW",
+    ]
+    await sheets.spreadsheets.values.append({
+      spreadsheetId,
+      range: "Quarantined_Bots!A1",
+      valueInputOption: "RAW",
+      insertDataOption: "INSERT_ROWS",
+      requestBody: { values: [row] },
+    })
+    return { success: true }
+  } catch (error) {
+    console.error("❌ Failed to append uncertain lead to Quarantined_Bots:", error)
     return { success: false, error }
   }
 }
