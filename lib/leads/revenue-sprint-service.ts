@@ -117,7 +117,9 @@ export class RevenueSprintService {
   public static async processBatch(limit = 20, dryRun = false): Promise<RevenueSprintRunSummary> {
     const generatedAt = new Date().toISOString()
     const now = Date.now()
-    const events = await getGrowthActionEvents()
+    const recentAcceptanceCutoff = now - 48 * 60 * 60 * 1000
+    const actionCutoff = Math.min(new Date(REVENUE_SPRINT_START_AT).getTime(), recentAcceptanceCutoff)
+    const events = await getGrowthActionEvents({ sinceTimestamp: actionCutoff })
     const sprintEvents = events.filter((event) =>
       event.campaign === REVENUE_SPRINT_CAMPAIGN
       && new Date(event.occurredAt).getTime() >= new Date(REVENUE_SPRINT_START_AT).getTime()
@@ -126,7 +128,6 @@ export class RevenueSprintService {
       .filter((event) => event.eventType === 'provider_accepted')
       .map((event) => event.providerMessageId)
       .filter(Boolean))
-    const recentAcceptanceCutoff = now - 48 * 60 * 60 * 1000
     const recentlyAcceptedRecipientIds = new Set(events
       .filter((event) => event.eventType === 'provider_accepted')
       .filter((event) => new Date(event.occurredAt).getTime() >= recentAcceptanceCutoff)

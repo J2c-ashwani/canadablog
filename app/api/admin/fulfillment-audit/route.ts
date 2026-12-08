@@ -11,7 +11,24 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const allPurchases = await getAllPurchases();
+    const rawPurchases = await getAllPurchases();
+    const isSyntheticTestPurchase = (p: (typeof rawPurchases)[number]) => {
+      const orderId = String(p.paypalOrderId || '').trim().toUpperCase();
+      const email = String(p.email || '').trim().toLowerCase();
+      const name = String(p.name || '').trim().toLowerCase();
+      return (
+        orderId.startsWith('TEST-') ||
+        orderId.startsWith('ORDER_E2E_') ||
+        email.endsWith('@example.com') ||
+        email.endsWith('@test.com') ||
+        email.includes('e2e-test-buyer') ||
+        String(p.status || '').toLowerCase().includes('e2e-test-buyer') ||
+        name.includes('test purchase') ||
+        name.includes('audit test')
+      );
+    };
+    const allPurchases = rawPurchases.filter((p) => !isSyntheticTestPurchase(p));
+    const syntheticExcludedCount = rawPurchases.length - allPurchases.length;
     const todayStr = new Date().toISOString().split("T")[0];
 
     const todayPurchases = allPurchases.filter(p => (p.createdAt || "").startsWith(todayStr));
@@ -63,6 +80,7 @@ export async function GET(request: NextRequest) {
         avgDeliveryTimeSec: "NOT_MEASURED",
         failedOrdersCount: failedCount,
         historicalManualRecordCount,
+        syntheticExcludedCount,
         manualInterventionRequired: "NOT_MEASURED",
       },
       auditTrail,

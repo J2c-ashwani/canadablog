@@ -52,13 +52,13 @@ export class CartRecoveryService {
       throw new Error('Force cart recovery is disabled in production.')
     }
     const now = Date.now()
+    const recentCartAcceptanceCutoff = now - 24 * 60 * 60 * 1000
     const [leads, purchases, paymentIntents, actionEvents] = await Promise.all([
       getLeadsFromSheet(1000),
       getAllPurchases({ strict: true }),
       getAllProductPaymentIntents(),
-      getGrowthActionEvents(),
+      getGrowthActionEvents({ sinceTimestamp: recentCartAcceptanceCutoff }),
     ])
-    const recentCartAcceptanceCutoff = now - 24 * 60 * 60 * 1000
     const recentlyAcceptedRecipientIds = new Set(actionEvents
       .filter((event) => event.eventType === 'provider_accepted')
       .filter((event) => {

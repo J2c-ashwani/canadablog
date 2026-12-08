@@ -46,7 +46,19 @@ const EVENT_HEADERS = [
   'Occurred At', 'Provider', 'Provider Message ID', 'Product ID', 'Revenue USD',
   'Revenue CAD', 'MRR USD', 'Reference ID', 'Metadata JSON',
 ];
+const MAX_KNOWN_EVENT_IDS = 10_000;
 let knownEventIds: Set<string> | null = null;
+
+function rememberKnownEventId(eventId: string) {
+  if (!eventId) return;
+  if (!knownEventIds) knownEventIds = new Set();
+  knownEventIds.add(eventId);
+  while (knownEventIds.size > MAX_KNOWN_EVENT_IDS) {
+    const oldest = knownEventIds.values().next().value;
+    if (!oldest) break;
+    knownEventIds.delete(oldest);
+  }
+}
 
 const COMMERCIAL_TAG_PREFIXES = [
   'alert-nurture',
@@ -419,20 +431,22 @@ export async function recordGrowthActionEvent(input: Omit<GrowthActionEvent, 'ev
       console.warn('⚠️ Operational Redis action event persist failed, falling back to Sheets:', redisErr?.message || redisErr);
     }
   }
-  if (!knownEventIds) {
+  const shouldCheckHistoricalIds = Boolean(input.eventId) && event.eventType !== 'click';
+  if (shouldCheckHistoricalIds && !knownEventIds) {
     try {
       const rows = await readOperationalRows('Growth Action Events', EVENT_HEADERS);
-      knownEventIds = new Set(rows.map((row) => row[0]).filter(Boolean));
+      const tail = rows.slice(-MAX_KNOWN_EVENT_IDS);
+      knownEventIds = new Set(tail.map((row) => row[0]).filter(Boolean));
       const existing = rows.find((row) => row[0] === event.eventId);
       if (existing) return parseEvent(existing);
     } catch {
       knownEventIds = knownEventIds || new Set();
     }
-  } else if (knownEventIds.has(event.eventId)) {
+  } else if (knownEventIds?.has(event.eventId)) {
     return event;
   }
 
-  knownEventIds.add(event.eventId);
+  rememberKnownEventId(event.eventId);
   const row = [
     event.eventId,
     event.actionId,
@@ -481,8 +495,20 @@ export async function recordGrowthActionEvent(input: Omit<GrowthActionEvent, 'ev
   return event;
 }
 
-export async function getGrowthActionEvents() {
-  const sheetPromise = readOperationalRows('Growth Action Events', EVENT_HEADERS).then((rows) => rows.map(parseEvent));
+export async function getGrowthActionEvents(options?: { sinceTimestamp?: string | number }) {
+  const sinceMsRaw = options?.sinceTimestamp !== undefined ? new Date(options.sinceTimestamp).getTime() : NaN;
+  const hasCutoff = Number.isFinite(sinceMsRaw);
+  const sheetPromise = readOperationalRows('Growth Action Events', EVENT_HEADERS).then((rows) => {
+    if (!hasCutoff) return rows.map(parseEvent);
+    const filtered: GrowthActionEvent[] = [];
+    for (const row of rows) {
+      const occurredMs = new Date(row[6] || '').getTime();
+      if (Number.isFinite(occurredMs) && occurredMs >= sinceMsRaw) {
+        filtered.push(parseEvent(row));
+      }
+    }
+    return filtered;
+  });
   if (!hasOperationalRedis()) return sheetPromise;
   const [sheetEvents, redisEvents] = await Promise.all([
     sheetPromise,
@@ -493,6 +519,10 @@ export async function getGrowthActionEvents() {
   ]);
   const merged = new Map<string, GrowthActionEvent>();
   for (const event of [...sheetEvents, ...redisEvents]) {
+    if (hasCutoff) {
+      const occurredMs = new Date(event.occurredAt || '').getTime();
+      if (!Number.isFinite(occurredMs) || occurredMs < sinceMsRaw) continue;
+    }
     if (event.eventId) merged.set(event.eventId, event);
   }
   return [...merged.values()].sort((left, right) =>

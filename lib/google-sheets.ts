@@ -42,11 +42,19 @@ const sheetValuesCache = new Map<string, CachedSheetValues>()
  */
 export async function getCachedSheetValues(range: string, ttlMs = 30_000): Promise<string[][]> {
   const spreadsheetId = resolveIsolatedSpreadsheetId()
+  const now = Date.now()
+
+  for (const [cachedKey, entry] of sheetValuesCache.entries()) {
+    if (entry.expiresAt <= now) {
+      sheetValuesCache.delete(cachedKey)
+    }
+  }
 
   const key = `${spreadsheetId}:${range}`
   const existing = sheetValuesCache.get(key)
-  if (existing && existing.expiresAt > Date.now()) {
-    return (await existing.promise).map((row) => [...row])
+  if (existing && existing.expiresAt > now) {
+    const cached = await existing.promise
+    return cached.length > 5000 ? cached : cached.map((row) => [...row])
   }
 
   const promise = (async () => {
@@ -54,10 +62,17 @@ export async function getCachedSheetValues(range: string, ttlMs = 30_000): Promi
     const response = await readWithQuotaRetry(() => sheets.spreadsheets.values.get({ spreadsheetId, range }))
     return (response.data.values || []) as string[][]
   })()
-  sheetValuesCache.set(key, { expiresAt: Date.now() + ttlMs, promise })
+  sheetValuesCache.set(key, { expiresAt: now + ttlMs, promise })
 
   try {
-    return (await promise).map((row) => [...row])
+    const rows = await promise
+    // Large append-only logs (e.g. 156k+ Growth Action Events / 140k+ Telemetry rows)
+    // still coalesce in-flight callers, then drop immediately to prevent OOM at 2 GiB.
+    if (rows.length > 5000) {
+      sheetValuesCache.delete(key)
+      return rows
+    }
+    return rows.map((row) => [...row])
   } catch (error) {
     sheetValuesCache.delete(key)
     throw error

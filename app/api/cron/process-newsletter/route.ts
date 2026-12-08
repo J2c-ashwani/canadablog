@@ -79,12 +79,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, ...summary });
     }
 
+    const providerAcceptanceCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const [allSubscribers, actionEvents] = await Promise.all([
       SubscriberRepository.getAllSubscribers(true),
-      getGrowthActionEvents(),
+      getGrowthActionEvents({ sinceTimestamp: providerAcceptanceCutoff }),
     ]);
     const tagType = campaignTag(config.campaignType);
-    const providerAcceptanceCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const recentlyAcceptedRecipientIds = new Set(actionEvents
       .filter((event) => event.eventType === 'provider_accepted' && event.campaign === tagType)
       .filter((event) => new Date(event.occurredAt).getTime() >= providerAcceptanceCutoff)
