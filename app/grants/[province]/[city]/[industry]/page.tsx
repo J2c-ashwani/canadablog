@@ -671,7 +671,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
     const programEvidence = getPseoProgramEvidence(page, getAllPrograms());
     const cityBrief = buildCityFundingBrief(page, stateDetail);
     const researchFaqs = getPseoResearchFaqs(page);
-    const visibleFaqs = phase1Guide?.faqs?.length
+    const visibleFaqs = localGuide?.faqs ?? (phase1Guide?.faqs?.length
         ? phase1Guide.faqs
         : unindexedRevivalProfile?.faqs?.length
             ? unindexedRevivalProfile.faqs
@@ -681,7 +681,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                     researchFaqs[1],
                     ...stateDetail.faqs.slice(0, 2).map((f) => ({ question: f.question, answer: f.answer })),
                   ].filter(Boolean)
-                : researchFaqs.slice(0, 3);
+                : researchFaqs.slice(0, 3));
 
     const schema = generatePseoSchema(
         page.cityName,
@@ -949,7 +949,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                             </>;
                             if (localGuide) return <>
                                 <section id="local-options" className="space-y-6">
-                                    <h2 className="text-2xl font-bold">Where to start in {page.cityName}</h2>
+                                    <h2 id={localGuide.editorialTitle ? 'program-evidence' : undefined} className="text-2xl font-bold">Where to start in {page.cityName}</h2>
                                     {localGuide.routes.map(route => <article key={route.name} className="space-y-2">
                                         <h3 className="text-xl font-semibold">{route.name}</h3>
                                         <p>{route.detail}</p>
@@ -1122,7 +1122,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                 </div>
             </section>
 
-            {!phase1Guide && <ProgramEvidence page={page} records={programEvidence.records} audienceNeedsSector={programEvidence.audienceNeedsSector} />}
+            {!phase1Guide && !localGuide?.editorialTitle && <ProgramEvidence page={page} records={programEvidence.records} audienceNeedsSector={programEvidence.audienceNeedsSector} />}
 
             {!localGuide && !phase1Guide && matchedComparisons.length > 0 && (
                 <section className="bg-slate-50 border-t border-b border-gray-200 py-8 px-4">

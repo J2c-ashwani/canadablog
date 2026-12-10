@@ -13,10 +13,10 @@ const FUTURE_DATE_CUTOFF_MS = Date.parse('2026-12-07T23:59:59Z');
 
 /** Describe the research offered; never manufacture award amounts or open intake counts. */
 export function generatePseoMetadata(page: PseoPage): Metadata {
-    const title = `${page.industryName} Grants in ${page.cityName}, ${page.provinceName} (2026)`;
     const path = `/grants/${page.provinceSlug}/${page.citySlug}/${page.industrySlug}`;
     const phase1Guide = getPhase1DeepGuide(path);
     const guide = getLocalIndexingGuide(path);
+    const title = guide?.editorialTitle ?? `${page.industryName} Grants in ${page.cityName}, ${page.provinceName} (2026)`;
     const isCanada = CANADIAN_REGION_SLUGS.has(page.provinceSlug.toLowerCase());
     const stateDetail = isCanada ? undefined : getStateDetailBySlugOrAbbreviation(page.provinceSlug);
     const evidence = getPseoProgramEvidence(page, getAllPrograms());

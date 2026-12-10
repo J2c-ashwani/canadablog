@@ -158,7 +158,7 @@ function main() {
         '--timeout',
         '300',
         '--concurrency',
-        '80',
+        process.env.CLOUD_RUN_CONCURRENCY || '25',
         '--min-instances',
         '0',
         '--max-instances',

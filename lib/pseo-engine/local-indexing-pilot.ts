@@ -1,8 +1,11 @@
 import { getUnindexedRevivalProfile } from './unindexedRevivalCohort';
+import { decemberRecoveryGuides } from './december-recovery-guides';
 // Only individually reviewed URLs: GSC examples, verified lost landings or the original test.
-type LocalGuide = {
+export type LocalGuide = {
   question: string; answer: string; checklist: string;
   routes: { name: string; detail: string; source: string; url: string }[];
+  editorialTitle?: string;
+  faqs?: { question: string; answer: string }[];
 };
 
 const guides = new Map<string, LocalGuide>([
@@ -54,4 +57,4 @@ if(thunder) guides.set(thunderPath,{
   checklist:'Start with the property and the work, not a general grant application. For a façade project take dated photos, get two estimates and confirm the boundary with Planning Services before work begins. For a new shop, check the Entrepreneur Centre’s next intake separately.',
   routes:[...thunder.programs.map(p=>({name:p.name,detail:p.coverage+'. '+p.maxAmount+'. '+p.localRelevance,source:p.agency,url:p.sourceUrl})),{name:'Rule out an unsuitable application',detail:thunder.faqs[0].answer,source:'NOHFC Grow stream: exclusions',url:'https://myportal.nohfc.ca/en/public/stream/?sdcid=31a93747-dd0d-ed11-b83d-000d3af4f400'}]
 });
-export const getLocalIndexingGuide = (path: string) => guides.get(path);
+export const getLocalIndexingGuide = (path: string) => guides.get(path) ?? decemberRecoveryGuides.get(path);

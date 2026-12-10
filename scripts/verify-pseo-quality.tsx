@@ -15,7 +15,10 @@ import ProgramEvidence from '../components/pseo/ProgramEvidence';
 import { getLocalIndexingGuide } from '../lib/pseo-engine/local-indexing-pilot';
 
 const pages=getAllPseoPages();
-const expectedLocalGuides=['/grants/ak/anchorage/retail','/grants/nl/mount-pearl/women-entrepreneurs','/grants/ns/halifax/veterans','/grants/on/thunder-bay/retail','/grants/wa/tacoma/veterans'];
+const expectedLocalGuides=[
+  '/grants/ak/anchorage/retail','/grants/nl/mount-pearl/women-entrepreneurs','/grants/ns/halifax/veterans','/grants/on/thunder-bay/retail','/grants/wa/tacoma/veterans',
+  '/grants/bc/vancouver/technology','/grants/on/toronto/construction','/grants/on/oakville/manufacturing','/grants/la/new-orleans/education','/grants/wa/bellevue/education',
+].sort();
 const localGuidePaths=pages.map(p=>`/grants/${p.provinceSlug}/${p.citySlug}/${p.industrySlug}`).filter(path=>getLocalIndexingGuide(path));
 assert.deepEqual(localGuidePaths.sort(),expectedLocalGuides,'Local indexing pilot must not change neighboring pages');
 for(const path of localGuidePaths) {

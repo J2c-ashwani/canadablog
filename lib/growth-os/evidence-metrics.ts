@@ -1,4 +1,5 @@
 import { SubscriberRepository, type SubscriberProfile } from '@/lib/leads/SubscriberRepository';
+import { summarizeFulfillment } from './health-alert';
 import { isLikelyProxyTimezone } from '@/lib/growth-os/action-attribution';
 import { getAllPurchases, type PurchaseRecord } from '@/lib/products/purchase-store';
 import {
@@ -72,13 +73,7 @@ export interface GrowthOSEvidenceSnapshot {
     emailComplained: number;
     emailFailed: number;
   };
-  fulfillment: {
-    verifiedPurchases: number;
-    providerAccepted: number;
-    delivered: number;
-    pending: number;
-    failed: number;
-  };
+  fulfillment: ReturnType<typeof summarizeFulfillment>;
 }
 
 function numberValue(value: unknown) {
@@ -248,17 +243,7 @@ async function buildGrowthOSEvidence(): Promise<GrowthOSEvidenceSnapshot> {
     .map((event) => event.sessionId)
     .filter(Boolean)).size;
 
-  const deliveredStatuses = new Set(['delivered', 'email.delivered']);
-  const acceptedStatuses = new Set(['provider_accepted', 'accepted', 'api_accepted']);
-  const failedStatuses = new Set(['failed', 'bounced', 'email.bounced', 'complained', 'email.complained']);
-  const fulfillment = verifiedPurchases.reduce((summary, purchase) => {
-    const status = String(purchase.deliveryStatus || '').toLowerCase();
-    if (deliveredStatuses.has(status)) summary.delivered++;
-    else if (acceptedStatuses.has(status)) summary.providerAccepted++;
-    else if (failedStatuses.has(status)) summary.failed++;
-    else summary.pending++;
-    return summary;
-  }, { verifiedPurchases: verifiedPurchases.length, providerAccepted: 0, delivered: 0, pending: 0, failed: 0 });
+  const fulfillment = summarizeFulfillment(verifiedPurchases);
 
   const authorityProviderAccepted = prospects.filter((prospect) => Boolean(prospect.providerMessageId)).length;
   const authorityDelivered = prospects.filter((prospect) =>

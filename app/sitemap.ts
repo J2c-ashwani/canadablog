@@ -16,6 +16,7 @@ import { getAllCaseStudies } from '@/lib/data/case-studies'
 import { industryDatabase } from '@/lib/data/industry-pages'
 import { getAllComparisons } from '@/lib/data/comparisons'
 import { getLocalIndexingGuide } from '@/lib/pseo-engine/local-indexing-pilot'
+import { decemberRecoveryEditDate, decemberRecoveryGuides } from '@/lib/pseo-engine/december-recovery-guides'
 
 
 const SUPERSEDED_BLOG_SLUGS = new Set([
@@ -303,7 +304,9 @@ function getPriorityAndFrequency(route: string): { priority: number; changeFrequ
     const pseoItem = pseoRouteMeta.get(route)
     const isHubRoute = (route.startsWith('/grants/') && route.split('/').length < 5) || route.startsWith('/usa/')
     // Emit per-route review/publish dates rather than stamping 6,150 URLs with one identical timestamp
-    const genuineDate = getLocalIndexingGuide(route)
+    const genuineDate = decemberRecoveryGuides.has(route)
+      ? decemberRecoveryEditDate
+      : getLocalIndexingGuide(route)
       ? '2026-12-07'
       : pseoItem
         ? pseoItem.publishedAt.split('T')[0]

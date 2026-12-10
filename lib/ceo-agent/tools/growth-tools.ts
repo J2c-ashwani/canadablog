@@ -1,4 +1,5 @@
 import { collectGrowthOSEvidence } from '@/lib/growth-os/evidence-metrics'
+import { fulfillmentIssues, type HealthIssue } from '@/lib/growth-os/health-alert'
 
 export interface GrowthOSPipelineAudit {
   serperTrafficActive: boolean
@@ -15,7 +16,7 @@ export interface GrowthOSPipelineAudit {
   verifiedMRRUSD: number
   evidenceState: 'VERIFIED' | 'PARTIAL' | 'UNKNOWN'
   sourceErrors: string[]
-  orphanedStagesDetected: Array<{ stage: string; severity: 'P0' | 'P1' | 'P2'; issue: string; impact: string }>
+  orphanedStagesDetected: HealthIssue[]
 }
 
 export class GrowthTools {
@@ -43,14 +44,7 @@ export class GrowthTools {
         impact: 'The system cannot distinguish accepted API requests from inbox delivery.',
       })
     }
-    if (evidence.fulfillment.pending + evidence.fulfillment.failed > 0) {
-      orphanedStages.push({
-        stage: 'Provider Capture → Product Fulfilment',
-        severity: 'P0',
-        issue: `${evidence.fulfillment.pending + evidence.fulfillment.failed} verified purchases are pending or failed fulfilment.`,
-        impact: 'Earned revenue is at risk until entitlement and delivery are completed.',
-      })
-    }
+    orphanedStages.push(...fulfillmentIssues(evidence.fulfillment))
     if (evidence.sourceErrors.length > 0) {
       orphanedStages.push({
         stage: 'Evidence Collection',
