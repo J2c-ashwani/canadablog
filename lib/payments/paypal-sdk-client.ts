@@ -1,4 +1,5 @@
 'use client';
+import { normalizeDeliveryEmail } from './delivery-email';
 
 import { createServerPayPalProductCheckout } from '@/lib/payments/product-checkout-client';
 
@@ -26,7 +27,7 @@ export function isMobileOrInAppBrowser(): boolean {
 }
 
 export function isValidCheckoutEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  return Boolean(normalizeDeliveryEmail(email));
 }
 
 export function isSyntheticGuestEmail(email?: string | null): boolean {
@@ -99,7 +100,7 @@ export async function startRedirectPayPalCheckout(input: {
   const checkout = await createServerPayPalProductCheckout({
     productId: input.productId,
     email: cleanEmail,
-    guestCheckout: cleanEmail.length === 0,
+    guestCheckout: false,
     name: cleanName,
     addons: input.addons,
     profileData: input.profileData,

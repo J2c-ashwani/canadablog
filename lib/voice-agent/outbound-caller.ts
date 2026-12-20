@@ -103,7 +103,7 @@ export async function triggerVoiceCallingAgent(lead: VoiceLeadPayload): Promise<
               assistantOverrides: {
                 variableValues: {
                   name: lead.name || 'Founder',
-                  companyName: lead.companyName || 'your company',
+                  companyName: lead.companyName || '',
                   email: lead.email,
                   phone: e164Phone,
                   state: lead.state || 'Canada',
@@ -151,7 +151,7 @@ export async function triggerVoiceCallingAgent(lead: VoiceLeadPayload): Promise<
               request_data: {
                 email: lead.email,
                 name: lead.name || 'Founder',
-                companyName: lead.companyName || 'Your Business',
+                companyName: lead.companyName || '',
                 province: lead.state || 'Canada',
                 fundingAmount: lead.fundingAmount || 'N/A',
                 actionId,

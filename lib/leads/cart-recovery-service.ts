@@ -1,4 +1,6 @@
-import { appendLeadToSheet, getLeadsFromSheet, updateLeadInSheet } from '@/lib/google-sheets'
+import { appendLeadToSheet, getCachedSheetValues, getLeadsFromSheet, updateLeadInSheet } from '@/lib/google-sheets'
+import { createUnsubscribeToken } from '@/lib/auth/subscriber-tokens'
+import { isPermanentlySuppressed } from '@/lib/emails/mailer'
 import { getAllPurchases } from '@/lib/products/purchase-store'
 import { isProviderVerifiedPurchase } from '@/lib/growth-os/evidence-metrics'
 import { getAllProductPaymentIntents, type ProductPaymentIntent } from '@/lib/payments/product-payment-intents'
@@ -46,6 +48,26 @@ function acceptedAt(value: unknown) {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
+function contactableAddress(email: string) {
+  return /^[^\s@<>(),;]+@[^\s@<>(),;]+\.[^\s@<>(),;]+$/.test(email)
+    && !email.endsWith('@checkout.fsidigital.ca') && !isPermanentlySuppressed(email)
+}
+
+async function recoverySuppressions() {
+  // Provider opt-outs and complaints can exist without a corresponding CRM row.
+  // Failure to read either configured source must stop the batch before dispatch.
+  const [headers, ...events] = await getCachedSheetValues("'Email Events'!D:E")
+  if (headers?.[0] !== 'Event Type' || headers[1] !== 'Recipient') throw new Error('Recovery suppression ledger unavailable')
+  const blocked = new Set(events.filter(([type]) => ['email.unsubscribed', 'email.complained'].includes(type))
+    .map(([, recipient]) => String(recipient?.match(/<([^<>]+)>/)?.[1] || recipient || '').trim().toLowerCase()))
+  if (process.env.DATABASE_URL) {
+    const { query } = await import('@/lib/db/postgres')
+    const { rows } = await query('SELECT email FROM subscribers WHERE is_subscribed = false')
+    for (const row of rows) blocked.add(String(row.email).trim().toLowerCase())
+  }
+  return blocked
+}
+
 export class CartRecoveryService {
   public static async processCartRecoveryBatch(maxEmailsPerRun = 5, force = false, dryRun = false): Promise<CartRecoveryRunSummary> {
     if (force && process.env.NODE_ENV === 'production') {
@@ -53,11 +75,12 @@ export class CartRecoveryService {
     }
     const now = Date.now()
     const recentCartAcceptanceCutoff = now - 24 * 60 * 60 * 1000
-    const [leads, purchases, paymentIntents, actionEvents] = await Promise.all([
-      getLeadsFromSheet(1000),
+    const [leads, purchases, paymentIntents, actionEvents, blocked] = await Promise.all([
+      getLeadsFromSheet(Infinity),
       getAllPurchases({ strict: true }),
       getAllProductPaymentIntents(),
       getGrowthActionEvents({ sinceTimestamp: recentCartAcceptanceCutoff }),
+      recoverySuppressions(),
     ])
     const recentlyAcceptedRecipientIds = new Set(actionEvents
       .filter((event) => event.eventType === 'provider_accepted')
@@ -108,7 +131,7 @@ export class CartRecoveryService {
       .sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime())
       .forEach((intent) => {
         const email = intent.email.toLowerCase().trim()
-        if (email && !latestOpenIntentByEmail.has(email)) latestOpenIntentByEmail.set(email, intent)
+        if (contactableAddress(email) && !latestOpenIntentByEmail.has(email)) latestOpenIntentByEmail.set(email, intent)
       })
 
     const summary: CartRecoveryRunSummary = {
@@ -128,9 +151,14 @@ export class CartRecoveryService {
 
     // Merge duplicate CRM rows newest-first so explicit opt-outs, activity telemetry,
     // and profile data remain complete without stale row shadowing.
-    for (const row of leads) {
+    for (const [index, row] of leads.entries()) {
       const em = String(row.email || '').toLowerCase().trim()
-      if (!em) continue
+      if (!contactableAddress(em)) continue
+      const flags = parseActivity(row.leadActivity)
+      if (row.isSubscribed === false || flags?.unsubscribedAt || flags?.unsubscribed === true ||
+          ['SUPPRESSED', 'UNSUBSCRIBED'].includes(String(flags?.unsubscribeStatus || '').toUpperCase())) blocked.add(em)
+      // Read every opt-out but don't broaden the existing CRM campaign's candidate pool.
+      if (index >= 1000 && !latestOpenIntentByEmail.has(em) && !mergedLeadsMap.has(em)) continue
       if (!mergedLeadsMap.has(em)) {
         mergedLeadsMap.set(em, { ...row })
       } else {
@@ -141,16 +169,13 @@ export class CartRecoveryService {
         if (!existing.name && row.name) existing.name = row.name
         if (!existing.companyName && row.companyName) existing.companyName = row.companyName
         if (row.reportPurchased) existing.reportPurchased = true
-        if (existing.isSubscribed !== false && row.isSubscribed === false && olderAct.unsubscribedAt) {
-          existing.isSubscribed = false
-        }
       }
     }
 
     // Pass 1: Leads from CRM that have recorded checkout activity or open Payment Intents
     for (const lead of mergedLeadsMap.values()) {
       const email = String(lead.email || '').toLowerCase().trim()
-      if (seenEmails.has(email)) continue
+      if (blocked.has(email) || seenEmails.has(email)) continue
       seenEmails.add(email)
 
       const activity = parseActivity(lead.leadActivity)
@@ -333,18 +358,8 @@ export class CartRecoveryService {
 
         const updated = await updateLeadInSheet(email, { leadActivity: JSON.stringify(activity) })
         if (!updated.success) {
-          const appendRes = await appendLeadToSheet({
-            timestamp: sentAt,
-            email,
-            name: emailInput.name || lead.name || 'Founder',
-            source: `Checkout Abandonment (${emailInput.productId})`,
-            leadActivity: JSON.stringify(activity),
-            isSubscribed: true,
-          })
-          if (!appendRes.success) {
-            summary.errors.push(`${email} ${stage}: provider accepted, but CRM receipt persistence failed`)
-            continue
-          }
+          summary.errors.push(`${email} ${stage}: provider accepted, but CRM receipt persistence failed`)
+          continue
         }
         summary.processedCount++
         summary.recoveredCandidates.push(`${email} (${stage}) [${actionId}]`)
@@ -363,11 +378,11 @@ export class CartRecoveryService {
     // Pass 2: Process any open payment intents whose email does not yet exist in the Leads sheet
     for (const [intentEmail, intent] of latestOpenIntentByEmail.entries()) {
       if (summary.attemptedCount >= maxEmailsPerRun) break
-      if (seenEmails.has(intentEmail)) continue
+      if (blocked.has(intentEmail) || seenEmails.has(intentEmail)) continue
       seenEmails.add(intentEmail)
 
       // Strict CASL check
-      const caslCheck = validateCaslEligibility({ email: intentEmail, name: intent.name }, 'TRANSACTIONAL_RECOVERY')
+      const caslCheck = validateCaslEligibility({ email: intentEmail, name: intent.name, timestamp: intent.createdAt }, 'TRANSACTIONAL_RECOVERY')
       if (!caslCheck.isEligible) continue
 
       // Product-specific suppression check (allows multi-tier upselling across different products)
@@ -406,9 +421,17 @@ export class CartRecoveryService {
       }
 
       try {
-        const credentials = await ensureScopedSubscriberTokens(intentEmail)
-        if (!credentials) {
-          summary.errors.push(`${intentEmail} eligibility: secure login/unsubscribe credentials could not be issued`)
+        // The buyer has no CRM account. Persist only an unsubscribe capability before
+        // sending the first reminder. Never grant a login or newsletter subscription.
+        const unsubscribeToken = createUnsubscribeToken()
+        const saved = await appendLeadToSheet({
+          timestamp: new Date().toISOString(), email: intentEmail, name: intent.name || 'Founder',
+          source: `Checkout Abandonment (${intent.productId})`, isSubscribed: false,
+          consentToPartnerContact: false, unsubscribeToken,
+          leadActivity: JSON.stringify({ checkoutStartedAt: intent.createdAt, checkoutProductId: intent.productId, cartRecoveryEvidenceId: checkoutEvidenceId }),
+        })
+        if (!saved.success) {
+          summary.errors.push(`${intentEmail} eligibility: unsubscribe credential could not be persisted`)
           continue
         }
         const rawProfile = intent.profileData as unknown
@@ -421,8 +444,8 @@ export class CartRecoveryService {
         const emailInput = {
           to: intentEmail,
           name: intent.name || 'Founder',
-          loginToken: credentials.loginToken,
-          unsubscribeToken: credentials.unsubscribeToken,
+          loginToken: '',
+          unsubscribeToken,
           companyName: profileData.company || '',
           priceShown: String(intent.expectedAmount || '19').replace(/[^0-9.]/g, ''),
           productId: intent.productId || 'funding-match-report',
@@ -474,18 +497,8 @@ export class CartRecoveryService {
 
         const updated = await updateLeadInSheet(intentEmail, { leadActivity: JSON.stringify(activity) })
         if (!updated.success) {
-          const appendRes = await appendLeadToSheet({
-            timestamp: sentAt,
-            email: intentEmail,
-            name: emailInput.name || 'Founder',
-            source: `Checkout Abandonment (${emailInput.productId})`,
-            leadActivity: JSON.stringify(activity),
-            isSubscribed: true,
-          })
-          if (!appendRes.success) {
-            summary.errors.push(`${intentEmail} ${stage}: provider accepted, but CRM receipt persistence failed`)
-            continue
-          }
+          summary.errors.push(`${intentEmail} ${stage}: provider accepted, but CRM receipt persistence failed`)
+          continue
         }
         summary.processedCount++
         summary.recoveredCandidates.push(`${intentEmail} (${stage}) [${actionId}]`)

@@ -61,14 +61,20 @@ function rememberKnownEventId(eventId: string) {
 }
 
 const COMMERCIAL_TAG_PREFIXES = [
+  'advisory-closeout-',
   'alert-nurture',
   'authority_outreach',
   'b2b_day',
   'calc-recovery',
   'cart-recovery',
+  'closed-loop-',
+  'customer-upgrade-',
+  'funding-leak-',
+  'funding-watch-',
   'growth-os-alert',
   'growth-os-newsletter',
   'inactivity-recovery',
+  'intake-allocation-',
   'mca-abandonment',
   'mca-readiness',
   'mca-recovery',
@@ -82,6 +88,8 @@ const COMMERCIAL_TAG_PREFIXES = [
   'revenue-hunter-',
   'sales-blast',
   'screener-recovery',
+  'sponsored-media-',
+  'sunday-funding-special-',
   'trial-expiry',
   'weekly-alerts',
 ];

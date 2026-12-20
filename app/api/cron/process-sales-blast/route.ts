@@ -95,7 +95,8 @@ export async function GET(request: NextRequest) {
           companyName: sub.companyName,
           region: sub.region,
           industry: sub.industry,
-          loginToken: sub.loginToken
+          loginToken: sub.loginToken,
+          unsubscribeToken: sub.unsubscribeToken || '',
         };
 
         const result = wave === "1"

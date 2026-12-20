@@ -1,4 +1,4 @@
-import { cleanCompanyName } from "./mailer";
+import { cleanCompanyName, validateCustomerEmailContent } from "./mailer";
 
 type ReportPurchaseInput = {
   to: string;
@@ -167,6 +167,19 @@ export async function sendReportPurchaseEmail({
   const cleanCompany = cleanCompanyName(companyName);
   const html = buildHtml({ firstName, companyName: cleanCompany, readinessScore, estimatedFunding, loginToken });
   const text = buildText({ firstName, companyName: cleanCompany, readinessScore, estimatedFunding, loginToken });
+  const subject = `Your Executive Funding Assessment Report${cleanCompany ? ` - ${cleanCompany}` : ''}`;
+
+  const guard = validateCustomerEmailContent({
+    to,
+    subject,
+    html,
+    text,
+    tagType: 'report-purchase',
+  });
+  if (!guard.valid) {
+    console.error(`🛑 [EMAIL QUALITY GUARD] ${guard.reason}`);
+    return { success: false, skipped: true, error: guard.reason };
+  }
 
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -179,7 +192,7 @@ export async function sendReportPurchaseEmail({
         from: fromEmail,
         to: [to],
         reply_to: replyToEmail,
-        subject: `Your Executive Funding Assessment Report${cleanCompany ? ` - ${cleanCompany}` : ''}`,
+        subject,
         html,
         text,
         tags: [

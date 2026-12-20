@@ -1,3 +1,4 @@
+import { isCheckoutStart } from '../telemetry/checkout-start';
 import {
   getGrowthActionEvents,
   isLikelyAutomatedUserAgent,
@@ -95,20 +96,19 @@ export async function getActionPerformanceScorecard(windowDays = 30): Promise<Ac
   ]);
   const cutoff = Date.now() - windowDays * 24 * 60 * 60 * 1000;
   const recentEvents = events.filter((event) => dateValue(event.occurredAt) >= cutoff);
-  const checkoutEventNames = new Set(['checkout_started', 'standalone_checkout_started', 'begin_checkout']);
   const cleanTelemetry = telemetry.filter((event) =>
     dateValue(event.timestamp) >= cutoff &&
     event.trafficQualityClassification !== 'Likely Bot' &&
     !(
       isLikelyProxyTimezone(event.timezone) &&
       event.trafficQualityClassification !== 'High Confidence Human' &&
-      !checkoutEventNames.has(event.eventName) &&
+      !isCheckoutStart(event) &&
       event.eventName !== 'purchase_completed'
     )
   );
   const explicitHumanSessions = new Set(cleanTelemetry
     .filter((event) => event.trafficQualityClassification === 'High Confidence Human'
-      || checkoutEventNames.has(event.eventName)
+      || isCheckoutStart(event)
       || event.eventName === 'purchase_completed')
     .map((event) => event.sessionId)
     .filter(Boolean));

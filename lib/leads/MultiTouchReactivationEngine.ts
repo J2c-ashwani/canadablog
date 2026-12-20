@@ -22,7 +22,8 @@ import { generateFundingRecommendationPlatform } from '../products/report-genera
 import {
   sendFundingLeakReceiptEmail,
   resolveRecommendedProduct,
-  type ProductOfferRecommendation
+  type ProductOfferRecommendation,
+  type MatchedProgramSummary,
 } from '../emails/funding-leak-receipt';
 import { sendIntakeAllocationNoticeEmail } from '../emails/intake-allocation-notice';
 import { sendAdvisoryCloseoutMemoEmail } from '../emails/advisory-closeout-memo';
@@ -148,6 +149,8 @@ export class MultiTouchReactivationEngine {
       stage: 'TOUCH_1' | 'TOUCH_2' | 'TOUCH_3';
       offer: ProductOfferRecommendation;
       verifiedMatchCount: number;
+      topPrograms: MatchedProgramSummary[];
+      estimatedRange: string;
     }
 
     const touch1CandidatesByEmail = new Map<string, ClassifiedCandidate>();
@@ -316,8 +319,10 @@ export class MultiTouchReactivationEngine {
       const rawLoginToken = String(row[loginTokenIndex] || '');
       const loginToken = isLoginToken(rawLoginToken, rawLoginToken) ? rawLoginToken : '';
 
-      // Genuine matches from frozen engine
+      // Genuine matches from frozen engine (read-only)
       let genuineMatchCount = 0;
+      let topPrograms: MatchedProgramSummary[] = [];
+      let estimatedRange = '';
       try {
         const rec = generateFundingRecommendationPlatform({
           province,
@@ -326,8 +331,21 @@ export class MultiTouchReactivationEngine {
           goal: fundingPurpose,
         });
         genuineMatchCount = rec.primaryRecommendations.length;
+        topPrograms = rec.primaryRecommendations.slice(0, 3).map(p => ({
+          programName: p.programName,
+          agency: p.agency,
+          fundingAmount: p.fundingAmount,
+          fundingType: p.fundingType,
+        }));
+        const estMin = rec.executiveRecommendation?.totalEstimatedFundingMin;
+        const estMax = rec.executiveRecommendation?.totalEstimatedFundingMax;
+        if (typeof estMin === 'number' && typeof estMax === 'number' && estMax > 0) {
+          estimatedRange = `$${estMin.toLocaleString()} – $${estMax.toLocaleString()}`;
+        }
       } catch {
         genuineMatchCount = 0;
+        topPrograms = [];
+        estimatedRange = '';
       }
 
       // Smart product offer based on lead score ($19, $49, or $79)
@@ -361,6 +379,8 @@ export class MultiTouchReactivationEngine {
         leadActivity: activity,
         offer,
         verifiedMatchCount: genuineMatchCount,
+        topPrograms,
+        estimatedRange,
       };
 
       if (!touch1SentAtStr) {
@@ -493,6 +513,8 @@ export class MultiTouchReactivationEngine {
             province: c.province,
             industry: c.industry,
             verifiedMatchCount: c.verifiedMatchCount > 0 ? c.verifiedMatchCount : null,
+            topPrograms: c.topPrograms,
+            estimatedRange: c.estimatedRange,
             loginToken: scopedLoginToken,
             unsubscribeToken: scopedUnsubToken,
             sourceCampaign: 'reactivation_touch1_receipt',
@@ -507,6 +529,8 @@ export class MultiTouchReactivationEngine {
             province: c.province,
             industry: c.industry,
             verifiedMatchCount: c.verifiedMatchCount > 0 ? c.verifiedMatchCount : null,
+            topPrograms: c.topPrograms,
+            estimatedRange: c.estimatedRange,
             loginToken: scopedLoginToken,
             unsubscribeToken: scopedUnsubToken,
             sourceCampaign: 'reactivation_touch2_allocation',
@@ -521,6 +545,8 @@ export class MultiTouchReactivationEngine {
             province: c.province,
             industry: c.industry,
             verifiedMatchCount: c.verifiedMatchCount > 0 ? c.verifiedMatchCount : null,
+            topPrograms: c.topPrograms,
+            estimatedRange: c.estimatedRange,
             loginToken: scopedLoginToken,
             unsubscribeToken: scopedUnsubToken,
             sourceCampaign: 'reactivation_touch3_closeout',

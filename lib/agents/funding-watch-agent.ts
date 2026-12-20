@@ -2,7 +2,15 @@ import { SubscriberRepository, ensureScopedSubscriberTokens } from '@/lib/leads/
 import { isLoginToken, isUnsubscribeToken } from '@/lib/auth/subscriber-tokens';
 import { getAllPurchases } from '@/lib/products/purchase-store';
 import { PRODUCTS } from '@/lib/products/catalog';
-import { sendEmail, escapeHtml } from '@/lib/emails/mailer';
+import {
+  sendEmail,
+  escapeHtml,
+  formatRegionPlain,
+  formatIndustryPlain,
+  stripPlaceholderText,
+  buildSafeUnsubscribeUrl,
+  buildSafeCheckoutUrl,
+} from '@/lib/emails/mailer';
 import {
   hasRecentCommercialProviderAcceptance,
   isTestOrInternalContact,
@@ -133,35 +141,36 @@ export class FundingWatchMRRAgent {
       }
 
       const firstName = c.name.split(/\s+/)[0] || 'Founder';
-      const membershipUrl = loginToken
-        ? `https://www.fsidigital.ca/membership?token=${encodeURIComponent(loginToken)}&source=funding_watch_agent`
-        : `https://www.fsidigital.ca/membership?source=funding_watch_agent`;
-      const unsubUrl = unsubscribeToken
-        ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
-        : `https://www.fsidigital.ca/subscribe/unsubscribe`;
+      const cleanCompany = stripPlaceholderText(c.companyName);
+      const regionPlain = formatRegionPlain(c.region);
+      const industryPlain = formatIndustryPlain(c.industry);
+      const membershipUrl = buildSafeCheckoutUrl('/membership', c.email, {
+        source: 'funding_watch_agent',
+      });
+      const unsubUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
 
-      const subject = c.companyName
-        ? `Funding Watch ($29/mo): Weekly open-grant radar for ${c.companyName}`
-        : `Funding Watch ($29/mo): Track open ${c.region} grants before intake closes`;
+      const subject = cleanCompany
+        ? `Funding Watch ($29/mo): Weekly open-grant radar for ${cleanCompany}`
+        : `Funding Watch ($29/mo): Track open ${regionPlain} grants before intake closes`;
 
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
           <p>Hi ${escapeHtml(firstName)},</p>
-          <p>${c.isBuyer ? 'Since you already unlocked your FSI Digital funding analysis, ' : 'Based on your recent funding profile, '}many ${escapeHtml(c.region)} grants open and exhaust budgets mid-quarter without notice.</p>
+          <p>${c.isBuyer ? 'Since you already unlocked your FSI Digital funding analysis, ' : 'Based on your recent funding profile, '}many ${escapeHtml(regionPlain)} grants open and exhaust budgets mid-quarter without notice.</p>
           <p><strong>${escapeHtml(membership.name)} ($${membership.priceUsd}/month USD)</strong> monitors 123 active open programs across Canada and all 50 US states and alerts you to intake openings, deadline extensions, and new matching windows—with zero consulting fees or phone calls required.</p>
           <ul>
-            <li>Live radar for new &amp; reopened ${escapeHtml(c.industry)} and ${escapeHtml(c.region)} opportunities</li>
+            <li>Live radar for new &amp; reopened ${escapeHtml(industryPlain)} and ${escapeHtml(regionPlain)} opportunities</li>
             <li>Monthly compliance &amp; stacking updates</li>
             <li>Self-serve activation, cancel in one click anytime</li>
           </ul>
           <p style="margin: 22px 0;">
-            <a href="${membershipUrl}" style="background:#059669;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Activate Funding Watch — $${membership.priceUsd}/mo &rarr;</a>
+            <a href="${escapeHtml(membershipUrl)}" style="background:#059669;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Activate Funding Watch — $${membership.priceUsd}/mo &rarr;</a>
           </p>
           <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;"/>
-          <p style="font-size:12px;color:#64748b;">FSI Digital Ltd. · 100 King Street West, Suite 5600, Toronto, ON · <a href="${unsubUrl}">Unsubscribe</a></p>
+          <p style="font-size:12px;color:#64748b;">FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada · <a href="${escapeHtml(unsubUrl)}">Unsubscribe</a></p>
         </div>
       `;
-      const text = `Hi ${firstName},\n\nActivate ${membership.name} ($${membership.priceUsd}/mo USD) to track open ${c.region} & federal grants for ${c.companyName || 'your business'} before budgets close:\n${membershipUrl}\n\nCancel anytime. Unsubscribe: ${unsubUrl}`;
+      const text = `Hi ${firstName},\n\nActivate ${membership.name} ($${membership.priceUsd}/mo USD) to track open ${regionPlain} & federal grants${cleanCompany ? ` for ${cleanCompany}` : ''} before budgets close:\n${membershipUrl}\n\nCancel anytime. Unsubscribe: ${unsubUrl}`;
 
       if (ctx.mode === 'dry-run') {
         ctx.sameDayClaimedEmails.add(c.email);
@@ -190,12 +199,12 @@ export class FundingWatchMRRAgent {
         text,
         tagType: 'funding-watch-mrr-invite',
         companyName: c.companyName,
-        preferProvider: 'brevo',
       });
 
       if (sendRes.success && sendRes.providerMessageId) {
         const latestActivity = parseActivity(c.leadActivity);
         latestActivity.fundingWatchInviteSentAt = new Date().toISOString();
+        latestActivity.fundingWatchProviderMessageId = sendRes.providerMessageId;
         latestActivity.lastContactedAt = latestActivity.fundingWatchInviteSentAt;
         await SubscriberRepository.updateSubscriberPreferences(c.email, {
           leadActivity: JSON.stringify(latestActivity),

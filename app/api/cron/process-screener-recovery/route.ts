@@ -43,6 +43,7 @@ export async function GET(request: NextRequest) {
         to: sub.email,
         name: sub.name,
         loginToken: sub.loginToken || "",
+        unsubscribeToken: sub.unsubscribeToken || "",
         companyName: sub.companyName
       });
 

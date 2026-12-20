@@ -1,6 +1,7 @@
 import type { StrategyRecoveryEmailStage } from '@/lib/strategy-session/recovery-store';
 import { getPreviewConfidenceLevel, getPreviewOpportunities, type PreviewLeadData } from '@/lib/leads/preview-engine';
 import { SubscriberRepository } from '@/lib/leads/SubscriberRepository';
+import { validateCustomerEmailContent } from '@/lib/emails/mailer';
 
 type StrategyRecoveryEmailInput = {
   to: string;
@@ -687,6 +688,18 @@ export async function sendStrategyRecoveryEmail({
   const leadData = subscriber || { email: to, name: name };
 
   const content = getEmailContent(stage, firstName, consultationUrl, replyToEmail, recoveryId, bookedAt, leadData);
+
+  const guard = validateCustomerEmailContent({
+    to,
+    subject: content.subject,
+    html: content.html,
+    text: content.text,
+    tagType: `strategy-session-recovery-${stage}`,
+  });
+  if (!guard.valid) {
+    console.error(`🛑 [EMAIL QUALITY GUARD] ${guard.reason}`);
+    return { success: false, skipped: true, error: guard.reason };
+  }
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',

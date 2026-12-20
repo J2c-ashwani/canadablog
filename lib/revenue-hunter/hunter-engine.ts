@@ -215,7 +215,6 @@ export class RevenueHunterEngine {
           text: message.plainTextBody,
           tagType: `revenue-hunter-${message.offerTier.toLowerCase()}`,
           companyName: prospect.companyName,
-          preferProvider: 'brevo',
         })
 
         if (sendResult.success && sendResult.providerMessageId) {
@@ -260,6 +259,7 @@ export class RevenueHunterEngine {
               leadActivity: JSON.stringify({
                 ...existingActivity,
                 hunterOutreachSentAt: sentAt,
+                hunterOutreachProviderMessageId: sendResult.providerMessageId,
                 hunterOfferTier: message.offerTier,
                 hunterActionId: actionId,
                 lastContactedAt: sentAt,

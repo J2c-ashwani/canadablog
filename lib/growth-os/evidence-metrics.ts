@@ -1,3 +1,4 @@
+import { countCheckoutSessions, isCheckoutStart } from '../telemetry/checkout-start';
 import { SubscriberRepository, type SubscriberProfile } from '@/lib/leads/SubscriberRepository';
 import { summarizeFulfillment } from './health-alert';
 import { isLikelyProxyTimezone } from '@/lib/growth-os/action-attribution';
@@ -205,20 +206,19 @@ async function buildGrowthOSEvidence(): Promise<GrowthOSEvidenceSnapshot> {
     && membership.subscriptionId.startsWith('I-')
     && !isTestIdentity(membership.email)
   );
-  const checkoutNames = new Set(['checkout_started', 'standalone_checkout_started', 'begin_checkout']);
   const telemetry30d = telemetry.filter((event) =>
     dateValue(event.timestamp) >= thirtyDaysAgo &&
     event.trafficQualityClassification !== 'Likely Bot' &&
     !(
       isLikelyProxyTimezone(event.timezone) &&
       event.trafficQualityClassification !== 'High Confidence Human' &&
-      !checkoutNames.has(event.eventName) &&
+      !isCheckoutStart(event) &&
       event.eventName !== 'purchase_completed'
     )
   );
   const explicitHumanSessions = new Set(telemetry30d
     .filter((event) => event.trafficQualityClassification === 'High Confidence Human'
-      || checkoutNames.has(event.eventName)
+      || isCheckoutStart(event)
       || event.eventName === 'purchase_completed')
     .map((event) => event.sessionId)
     .filter(Boolean));
@@ -229,7 +229,7 @@ async function buildGrowthOSEvidence(): Promise<GrowthOSEvidenceSnapshot> {
     explicitHumanSessions.has(event.sessionId)
     && !['Likely Bot', 'Suspicious'].includes(event.trafficQualityClassification || '')
   );
-  const checkoutStarts30d = humanTelemetry30d.filter((event) => checkoutNames.has(event.eventName)).length;
+  const checkoutStarts30d = countCheckoutSessions(humanTelemetry30d);
   const uniqueSessions30d = new Set(
     humanTelemetry30d.map((event) => event.sessionId).filter((sessionId) => sessionId && sessionId !== 'sess_anonymous')
   ).size;

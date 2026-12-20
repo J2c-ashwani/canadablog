@@ -1,5 +1,15 @@
-import { isUnsubscribeToken } from '@/lib/auth/subscriber-tokens'
-import { cleanCompanyName, cleanIndustryName, cleanRegionName, getFirstName, sendEmail } from '@/lib/emails/mailer'
+import {
+  buildSafeCheckoutUrl,
+  buildSafeUnsubscribeUrl,
+  cleanIndustryName,
+  cleanRegionName,
+  escapeHtml,
+  formatIndustryPlain,
+  formatRegionPlain,
+  getFirstName,
+  sendEmail,
+  stripPlaceholderText,
+} from '@/lib/emails/mailer'
 
 export type RevenueSprintOfferId = 'funding-bundle' | 'funding-roadmap' | 'funding-membership' | 'funding-match-report'
 
@@ -50,14 +60,12 @@ const OFFERS: Record<RevenueSprintOfferId, {
   },
 }
 
-function buildUrl(path: string, loginToken: string, tagType: string) {
-  const params = new URLSearchParams({
+function buildUrl(path: string, email: string, tagType: string) {
+  return buildSafeCheckoutUrl(path, email, {
     utm_source: 'growth_os',
     utm_medium: 'email',
     utm_campaign: tagType,
   })
-  if (loginToken) params.set('token', loginToken)
-  return `https://www.fsidigital.ca${path}?${params.toString()}`
 }
 
 export async function sendRevenueSprintOffer(input: {
@@ -76,19 +84,25 @@ export async function sendRevenueSprintOffer(input: {
     ? input.campaignTagType
     : offer.tagType
   const firstName = getFirstName(input.name)
-  const company = cleanCompanyName(input.companyName)
-  const industry = cleanIndustryName(input.industry)
-  const region = cleanRegionName(input.region)
-  const checkoutUrl = buildUrl(offer.path, input.loginToken, campaignTagType)
-  const unsubscribeUrl = isUnsubscribeToken(input.unsubscribeToken, input.unsubscribeToken)
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(input.unsubscribeToken)}`
-    : 'https://www.fsidigital.ca/subscribe/unsubscribe'
-  const profileContext = company
-    ? `${company}'s ${industry} funding search in ${region}`
-    : `your ${industry} funding search in ${region}`
+  const company = stripPlaceholderText(input.companyName)
+  const industryPlain = formatIndustryPlain(input.industry)
+  const regionPlain = formatRegionPlain(input.region)
+  const industryHtml = cleanIndustryName(input.industry)
+  const regionHtml = cleanRegionName(input.region)
+  const checkoutUrl = buildUrl(offer.path, input.to, campaignTagType)
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(input.unsubscribeToken)
+  const profileContextHtml = company
+    ? `${escapeHtml(company)}'s ${industryHtml} funding search in ${regionHtml}`
+    : `your ${industryHtml} funding search in ${regionHtml}`
+  const profileContextPlain = company
+    ? `${company}'s ${industryPlain} funding search in ${regionPlain}`
+    : `your ${industryPlain} funding search in ${regionPlain}`
   const introduction = input.offerId === 'funding-match-report'
-    ? `You previously asked FSI Digital for business-funding information. Before spending time on applications, the first decision is which programs are actually worth reviewing for ${profileContext}. This is the lowest-cost self-serve way to take that next step:`
-    : `You previously asked FSI Digital for business-funding information. Based on the profile saved for ${profileContext}, this is the most relevant next self-serve option in the current product set:`
+    ? `You previously asked FSI Digital for business-funding information. Before spending time on applications, the first decision is which programs are actually worth reviewing for ${profileContextHtml}. This is the lowest-cost self-serve way to take that next step:`
+    : `You previously asked FSI Digital for business-funding information. Based on the profile saved for ${profileContextHtml}, this is the most relevant next self-serve option in the current product set:`
+  const introductionPlain = input.offerId === 'funding-match-report'
+    ? `You previously asked FSI Digital for business-funding information. Before spending time on applications, the first decision is which programs are actually worth reviewing for ${profileContextPlain}. This is the lowest-cost self-serve way to take that next step:`
+    : `You previously asked FSI Digital for business-funding information. Based on the profile saved for ${profileContextPlain}, this is the most relevant next self-serve option in the current product set:`
 
   const html = `
     <div style="background:#f8fafc;padding:36px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#334155;">
@@ -106,11 +120,11 @@ export async function sendRevenueSprintOffer(input: {
           <a href="${checkoutUrl}" style="display:inline-block;background:#059669;color:#ffffff;padding:13px 24px;border-radius:8px;text-decoration:none;font-weight:800;">View ${offer.name} — $${offer.price}${input.offerId === 'funding-membership' ? '/mo' : ''}</a>
         </div>
         <div style="padding-top:20px;border-top:1px solid #f1f5f9;font-size:13px;line-height:1.5;">Best regards,<br><strong>Ashwani K</strong><br><span style="color:#64748b;">Founder, FSI Digital</span></div>
-        <div style="margin-top:20px;font-size:11px;color:#94a3b8;text-align:center;">You receive this because you opted in for funding information from FSI Digital.<br><a href="${unsubscribeUrl}" style="color:#64748b;text-decoration:underline;">Unsubscribe</a></div>
+        <div style="margin-top:20px;font-size:11px;color:#94a3b8;text-align:center;">FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br>You receive this because you opted in for funding information from FSI Digital.<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:#64748b;text-decoration:underline;">Unsubscribe</a></div>
       </div>
     </div>`
 
-  const text = `Hi ${firstName},\n\n${introduction}\n\n${offer.name} — $${offer.price}${input.offerId === 'funding-membership' ? '/month' : ' USD one time'}\n${offer.description}\n\nIncludes:\n${offer.deliverables.map((item) => `- ${item}`).join('\n')}\n\nNo call or live session is required. View it here:\n${checkoutUrl}\n\nProgram availability and final eligibility should always be confirmed with the official funding body.\n\nBest regards,\nAshwani K\nFounder, FSI Digital\n\nUnsubscribe: ${unsubscribeUrl}`
+  const text = `Hi ${firstName},\n\n${introductionPlain}\n\n${offer.name} — $${offer.price}${input.offerId === 'funding-membership' ? '/month' : ' USD one time'}\n${offer.description}\n\nIncludes:\n${offer.deliverables.map((item) => `- ${item}`).join('\n')}\n\nNo call or live session is required. View it here:\n${checkoutUrl}\n\nProgram availability and final eligibility should always be confirmed with the official funding body.\n\nBest regards,\nAshwani K\nFounder, FSI Digital\n\nUnsubscribe: ${unsubscribeUrl}`
 
   return sendEmail({
     to: input.to,
@@ -118,7 +132,7 @@ export async function sendRevenueSprintOffer(input: {
     html,
     text,
     tagType: campaignTagType,
-    companyName: input.companyName,
+    companyName: company,
   })
 }
 

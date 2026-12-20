@@ -310,8 +310,8 @@ export default function AuditClient({ trackedProgramsCount }: { trackedProgramsC
   const handleDirectAuditRedirect = async () => {
     const cur = paramsRef.current;
     const cleanEmail = cur.email.trim();
-    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
-      setPaymentError('Please enter a valid email address, or clear it to use your PayPal email.');
+    if (!isValidCheckoutEmail(cleanEmail)) {
+      setPaymentError('Enter a valid delivery email before continuing to PayPal.');
       return;
     }
     setPaymentError(null);
@@ -376,8 +376,8 @@ export default function AuditClient({ trackedProgramsCount }: { trackedProgramsC
           setPaymentError(null);
           const cur = paramsRef.current;
           const cleanEmail = cur.email.trim();
-          if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
-            throw new Error('Enter a valid email above, or clear it to use your PayPal email.');
+          if (!isValidCheckoutEmail(cleanEmail)) {
+            throw new Error('Enter a valid delivery email before continuing to PayPal.');
           }
 
           if (cleanEmail) {
@@ -404,7 +404,7 @@ export default function AuditClient({ trackedProgramsCount }: { trackedProgramsC
           const checkout = await createServerPayPalProductCheckout({
             productId: 'strategy-audit',
             email: cleanEmail,
-            guestCheckout: cleanEmail.length === 0,
+            guestCheckout: false,
             returnPath: window.location.pathname,
             name: cur.name.trim() || 'Premium Member',
             profileData: {
@@ -821,7 +821,7 @@ export default function AuditClient({ trackedProgramsCount }: { trackedProgramsC
                     </div>
                     
                     <p className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-200/60 p-2.5 rounded-lg">
-                      Enter your delivery email below. If left blank, we will deliver to your secure PayPal checkout email.
+                      Enter your delivery email below before continuing to PayPal.
                     </p>
 
                     <div className="space-y-3">

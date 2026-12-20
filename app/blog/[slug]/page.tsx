@@ -41,6 +41,7 @@ import StackingDiagnostic from '@/components/blog/StackingDiagnostic';
 import ChecklistDiagnostic from '@/components/blog/ChecklistDiagnostic';
 import RDEDecisionEngine from '@/components/blog/RDEDecisionEngine';
 import { OrganicProductLadder } from '@/components/products/OrganicProductLadder';
+import { ProjectCheck } from '@/components/products/ProjectCheck';
 import { isSearchDistributionCohortPath, SEARCH_DISTRIBUTION_ROLLOUT_ID } from '@/lib/seo/searchDistributionRollout';
 
 type RelatedFundingLink = {
@@ -644,7 +645,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 />
               )}
 
-              {verifiedSearchCohort && (
+              {slug === 'canada-aerospace-defence-innovation-grants' ? <ProjectCheck page="aerospace" /> : verifiedSearchCohort && (
                 <div
                   data-cohort-revenue-cta="opening-match-report"
                   className="mb-10 mt-6 flex flex-col gap-4 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 not-prose sm:flex-row sm:items-center sm:justify-between"

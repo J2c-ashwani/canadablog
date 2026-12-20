@@ -177,10 +177,10 @@ async function runCycle(triggerReason = 'hourly_schedule'): Promise<void> {
             includeCartRecovery: true,
             cartRecoveryMax: 5,
             closedLoopOptions: {
-              minOpenerWaitHours: 4,
-              allowFreshReopenFollowUp: true,
-              minReopenSpacingHours: 11,
-              maxFollowUpsIn7d: 2,
+              minOpenerWaitHours: 24,
+              allowFreshReopenFollowUp: false,
+              minReopenSpacingHours: 336,
+              maxFollowUpsIn7d: 1,
             },
           });
           await finishOperationLease(lease, 'SUCCEEDED', report.totals);
@@ -228,10 +228,10 @@ async function runCycle(triggerReason = 'hourly_schedule'): Promise<void> {
             includeCartRecovery: true,
             cartRecoveryMax: 5,
             closedLoopOptions: {
-              minOpenerWaitHours: 4,
-              allowFreshReopenFollowUp: true,
-              minReopenSpacingHours: 11,
-              maxFollowUpsIn7d: 2,
+              minOpenerWaitHours: 24,
+              allowFreshReopenFollowUp: false,
+              minReopenSpacingHours: 336,
+              maxFollowUpsIn7d: 1,
             },
           });
           await finishOperationLease(lease, 'SUCCEEDED', report.totals);

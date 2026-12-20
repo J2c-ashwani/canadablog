@@ -1,23 +1,25 @@
 /**
- * FSI Digital — "The Senior Advisory Closeout Memo" (Touch 3 Direct-Response Asset)
- * 
- * Styled as a personal, high-level advisory closeout memorandum from Founder Ashwani K.
- * Creates clean, respectful finality and loss aversion before archiving the file.
- * 
- * Strict CEO Directives:
- * - ZERO references to "AI", "algorithm", or "automated engine".
- * - Human advisory consultation tone.
- * - Dynamic product pricing ($19, $49, or $79) matching lead score.
- * - Outbound from funding.fsidigital.ca with direct reply to ashwani@fsidigital.ca.
+ * FSI Digital — Founder Follow-Up Note (Touch 3 Reactivation Email)
  */
 
-import { sendEmail, getFirstName, cleanRegionName, cleanIndustryName, cleanCompanyName, escapeHtml } from './mailer';
+import {
+  sendEmail,
+  getFirstName,
+  escapeHtml,
+  formatRegionPlain,
+  formatIndustryPlain,
+  isPlaceholderText,
+  buildSafeUnsubscribeUrl,
+} from './mailer';
 import {
   ProductOfferRecommendation,
+  MatchedProgramSummary,
   resolveRecommendedProduct,
+  resolveOptionalBusinessName,
   buildDirectReactivationCheckoutUrl,
   buildReactivationDeliverablesBullets,
 } from './funding-leak-receipt';
+import { resolveProgramHook } from './funding-context';
 
 export interface AdvisoryCloseoutMemoInput {
   to: string;
@@ -26,6 +28,8 @@ export interface AdvisoryCloseoutMemoInput {
   province?: string;
   industry?: string;
   verifiedMatchCount?: number | null;
+  topPrograms?: MatchedProgramSummary[];
+  estimatedRange?: string;
   loginToken?: string;
   unsubscribeToken?: string;
   checkoutUrl?: string;
@@ -47,10 +51,11 @@ export function renderAdvisoryCloseoutMemoHtml({
   province,
   industry,
   verifiedMatchCount,
+  topPrograms,
   checkoutUrl,
   unsubscribeUrl,
-  referenceId,
-  dateFormatted,
+  referenceId = 'FSI-SUMMARY',
+  dateFormatted = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase(),
   productOffer,
 }: {
   firstName: string;
@@ -58,6 +63,7 @@ export function renderAdvisoryCloseoutMemoHtml({
   province?: string;
   industry?: string;
   verifiedMatchCount?: number | null;
+  topPrograms?: MatchedProgramSummary[];
   checkoutUrl: string;
   unsubscribeUrl: string;
   referenceId: string;
@@ -65,103 +71,90 @@ export function renderAdvisoryCloseoutMemoHtml({
   productOffer?: ProductOfferRecommendation;
 }): string {
   const cleanFirst = getFirstName(firstName);
-  const rawCompany = cleanCompanyName(companyName);
-  const isIndividual = Boolean(rawCompany && cleanFirst && (
-    rawCompany.toLowerCase() === cleanFirst.toLowerCase() ||
-    rawCompany.toLowerCase().startsWith(cleanFirst.toLowerCase() + ' ')
-  ));
-  const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : 'Your Company';
-  const cleanProv = cleanRegionName(province);
-  const cleanInd = cleanIndustryName(industry);
-  const greeting = cleanFirst && cleanFirst !== 'Founder' ? `Hi ${escapeHtml(cleanFirst)},` : `Hello,`;
+  const cleanCompany = resolveOptionalBusinessName(companyName, cleanFirst);
+  const provPlain = formatRegionPlain(province);
+  const indPlain = formatIndustryPlain(industry);
+  const hasRealIndustry = !isPlaceholderText(industry) && indPlain.toLowerCase() !== 'business';
+  const programHook = resolveProgramHook(provPlain, indPlain, province);
+  const greeting = cleanFirst !== 'Founder' ? `Hi ${escapeHtml(cleanFirst)},` : 'Hello,';
   const offer = productOffer || {
     productId: 'funding-match-report' as const,
     productName: 'Funding Match Report',
     price: '$19',
     priceAmount: 19,
-    ctaText: 'Access Your Verified Audit ($19) →',
+    ctaText: 'Get Your Funding Match Report ($19) →',
   };
 
+  const safeTopPrograms = (topPrograms || [])
+    .filter(p => p && p.programName && !isPlaceholderText(p.programName))
+    .slice(0, 3);
+  const hasGenuineMatches = typeof verifiedMatchCount === 'number' && verifiedMatchCount > 0;
+  const deliverables = buildReactivationDeliverablesBullets(offer, provPlain, hasRealIndustry ? indPlain : 'your business');
+
+  const leadParagraph = cleanCompany
+    ? `I wanted to send one quick personal note following up on the <strong>${escapeHtml(provPlain)}</strong> funding assessment for <strong>${escapeHtml(cleanCompany)}</strong>${hasGenuineMatches ? ` (${verifiedMatchCount} matching programs identified)` : ''}.`
+    : `I wanted to send one quick personal note following up on your recent <strong>${escapeHtml(provPlain)}</strong> business funding assessment on FSI Digital${hasGenuineMatches ? ` (${verifiedMatchCount} matching programs identified)` : ''}.`;
+
+  const highlightHtml = safeTopPrograms.length > 0
+    ? `<p style="margin: 0 0 16px 0;">Programs such as <strong>${safeTopPrograms.map(p => escapeHtml(p.programName)).join(', ')}</strong> stand out as practical starting points based on your profile.</p>`
+    : `<p style="margin: 0 0 16px 0;">In <strong>${escapeHtml(provPlain)}</strong>, relevant options for ${escapeHtml(programHook.costFocus)} typically center on <strong>${escapeHtml(programHook.programPair)}</strong>.</p>`;
+
   return `
-    <div style="background-color: #f8fafc; padding: 40px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0;">
-      <div style="max-width: 540px; margin: 0 auto; background-color: #ffffff; border-radius: 6px; padding: 36px 32px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
-        
-        <!-- Memo Header -->
-        <div style="border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 24px;">
-          <div style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 1px; text-transform: uppercase;">
-            MEMORANDUM · INTAKE CLOSEOUT ADVISORY
+    <div style="background-color: #f8fafc; padding: 36px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0;">
+      <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; padding: 32px 28px; border: 1px solid #e2e8f0;">
+        <div style="border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 22px;">
+          <div style="font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.8px; text-transform: uppercase;">
+            FSI Digital · Founder Follow-Up
           </div>
           <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 4px;">
-            FSI Digital Senior Advisory Desk
+            Your Saved ${escapeHtml(provPlain)} Funding Summary
           </div>
-          <div style="font-size: 12px; color: #94a3b8; margin-top: 4px; font-family: ui-monospace, Menlo, Consolas, monospace;">
-            FILE REF: AUD-${escapeHtml(referenceId)} · ${escapeHtml(dateFormatted)}
+          <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">
+            Ref: ${escapeHtml(referenceId)} · ${escapeHtml(dateFormatted)}
           </div>
         </div>
 
-        <!-- Memo Content -->
-        <div style="font-size: 14px; line-height: 1.6; color: #334155;">
-          
-          <p style="margin: 0 0 16px 0;">
-            ${greeting}
-          </p>
-
-          <p style="margin: 0 0 16px 0;">
-            I am personally reviewing our senior advisory team's open file queue before our weekly intake cycle closes.
-          </p>
-
-          <p style="margin: 0 0 16px 0;">
-            Earlier, our senior grant advisory team audited <strong>${escapeHtml(cleanCompany)}</strong>'s profile against active federal and provincial funding streams in <strong>${escapeHtml(cleanProv)}</strong>. We verified active programs matching your operational profile.
-          </p>
-
-          <p style="margin: 0 0 16px 0;">
-            We have held your company's evaluation file active under temporary custody over the past week. However, because our advisory team can only support a limited volume of active applications each intake cycle, we are required to close out unreserved applicant files.
-          </p>
+        <div style="font-size: 14.5px; line-height: 1.65; color: #334155;">
+          <p style="margin: 0 0 14px 0;">${greeting}</p>
+          <p style="margin: 0 0 14px 0;">${leadParagraph}</p>
+          ${highlightHtml}
 
           <p style="margin: 0 0 10px 0; font-weight: 700; color: #0f172a;">
-            What's included in your ${escapeHtml(offer.productName)} (${escapeHtml(offer.price)} one-time):
+            Inside your ${escapeHtml(offer.productName)} (${escapeHtml(offer.price)} one-time):
           </p>
-          <ul style="margin: 0 0 20px 0; padding-left: 18px; color: #334155; font-size: 13px; line-height: 1.65;">
-            ${buildReactivationDeliverablesBullets(offer, cleanProv, cleanInd).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+          <ul style="margin: 0 0 20px 0; padding-left: 18px; color: #334155; font-size: 13.5px; line-height: 1.6;">
+            ${deliverables.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
           </ul>
 
-          <!-- Action Box -->
-          <div style="background-color: #f1f5f9; border-left: 4px solid #0f172a; padding: 18px 20px; margin: 24px 0; border-radius: 4px;">
+          <div style="background-color: #f1f5f9; border-left: 4px solid #0f172a; padding: 18px 20px; margin: 22px 0; border-radius: 4px;">
             <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 6px;">
-              Final Claim Window
+              Ready whenever your planning window opens
             </div>
             <div style="font-size: 13px; color: #475569; margin-bottom: 14px;">
-              Access your complete roadmap, eligible expense breakdowns, and government submission schedules before this file is archived:
+              Download your full report with eligibility checks, funding caps, and official application portals:
             </div>
             <div>
               <a href="${escapeHtml(checkoutUrl)}"
-                 style="display: inline-block; background-color: #0f172a; color: #ffffff; padding: 12px 22px; font-weight: 700; font-size: 13px; text-decoration: none; border-radius: 4px;">
+                 style="display: inline-block; background-color: #0f172a; color: #ffffff; padding: 12px 22px; font-weight: 700; font-size: 13.5px; text-decoration: none; border-radius: 6px;">
                 ${escapeHtml(offer.ctaText)}
               </a>
             </div>
           </div>
 
           <p style="margin: 0 0 16px 0; font-size: 13px; color: #64748b;">
-            If you have decided not to pursue non-dilutive government capital this quarter, no action is needed—our team will quietly archive your record at the end of the week.
+            If you already secured financing or need help checking a specific program before ordering, just reply to this email or write to <a href="mailto:ashwani@fsidigital.ca" style="color: #0f172a; text-decoration: underline;">ashwani@fsidigital.ca</a>.
           </p>
 
-          <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 13px;">
+          <div style="margin-top: 26px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 13px;">
             <div style="font-weight: 700; color: #0f172a;">Ashwani K</div>
-            <div style="color: #64748b;">Founder & Senior Grant Advisor</div>
-            <div style="color: #94a3b8; font-size: 12px;">FSI Digital · Toronto, Ontario</div>
-            <div style="margin-top: 8px; font-size: 12px; color: #64748b;">
-              Direct questions: <a href="mailto:ashwani@fsidigital.ca" style="color: #0f172a; text-decoration: underline;">ashwani@fsidigital.ca</a>
-            </div>
+            <div style="color: #64748b;">Founder, FSI Digital · Toronto, Ontario</div>
           </div>
-
         </div>
 
-        <!-- Footer -->
-        <div style="margin-top: 32px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.5;">
-          FSI Digital · 250 Yonge St, Suite 2201, Toronto, ON M5B 2L7, Canada<br>
-          <a href="${escapeHtml(unsubscribeUrl)}" style="color: #64748b; text-decoration: underline;">Unsubscribe from funding notifications</a>
+        <div style="margin-top: 26px; text-align: center; font-size: 11px; color: #64748b; line-height: 1.5;">
+          FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br>
+          <a href="${escapeHtml(unsubscribeUrl)}" style="color: #475569; text-decoration: underline;">Unsubscribe from funding notifications</a>
         </div>
-
       </div>
     </div>
   `;
@@ -173,9 +166,10 @@ export function renderAdvisoryCloseoutMemoText({
   province,
   industry,
   verifiedMatchCount,
+  topPrograms,
   checkoutUrl,
-  referenceId,
-  dateFormatted,
+  referenceId = 'FSI-SUMMARY',
+  dateFormatted = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase(),
   productOffer,
 }: {
   firstName: string;
@@ -183,57 +177,56 @@ export function renderAdvisoryCloseoutMemoText({
   province?: string;
   industry?: string;
   verifiedMatchCount?: number | null;
+  topPrograms?: MatchedProgramSummary[];
   checkoutUrl: string;
   referenceId: string;
   dateFormatted: string;
   productOffer?: ProductOfferRecommendation;
 }): string {
   const cleanFirst = getFirstName(firstName);
-  const rawCompany = cleanCompanyName(companyName);
-  const isIndividual = Boolean(rawCompany && cleanFirst && (
-    rawCompany.toLowerCase() === cleanFirst.toLowerCase() ||
-    rawCompany.toLowerCase().startsWith(cleanFirst.toLowerCase() + ' ')
-  ));
-  const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : 'Your Company';
-  const cleanProv = cleanRegionName(province);
-  const greeting = cleanFirst && cleanFirst !== 'Founder' ? `Hi ${cleanFirst},` : `Hello,`;
+  const cleanCompany = resolveOptionalBusinessName(companyName, cleanFirst);
+  const provPlain = formatRegionPlain(province);
+  const indPlain = formatIndustryPlain(industry);
+  const programHook = resolveProgramHook(provPlain, indPlain, province);
+  const greeting = cleanFirst !== 'Founder' ? `Hi ${cleanFirst},` : 'Hello,';
   const offer = productOffer || {
     productId: 'funding-match-report' as const,
     productName: 'Funding Match Report',
     price: '$19',
     priceAmount: 19,
-    ctaText: 'Access Your Verified Audit ($19) →',
+    ctaText: 'Get Your Funding Match Report ($19) →',
   };
 
-  return `MEMORANDUM · INTAKE CLOSEOUT ADVISORY
-FSI Digital Senior Advisory Desk
-FILE REF: AUD-${referenceId} · ${dateFormatted}
+  const safeTopPrograms = (topPrograms || [])
+    .filter(p => p && p.programName && !isPlaceholderText(p.programName))
+    .slice(0, 3);
+  const hasGenuineMatches = typeof verifiedMatchCount === 'number' && verifiedMatchCount > 0;
+
+  return `FSI DIGITAL · FOUNDER FOLLOW-UP (${referenceId} · ${dateFormatted})
 ---------------------------------------------------------------
 
 ${greeting}
 
-I am personally reviewing our senior advisory team's open file queue before our weekly intake cycle closes.
+${cleanCompany
+    ? `Following up on the ${provPlain} funding assessment for ${cleanCompany}${hasGenuineMatches ? ` (${verifiedMatchCount} matching programs identified)` : ''}.`
+    : `Following up on your recent ${provPlain} funding assessment on FSI Digital${hasGenuineMatches ? ` (${verifiedMatchCount} matching programs identified)` : ''}.`}
 
-Earlier, our senior grant advisory team audited ${cleanCompany}'s profile against active federal and provincial funding streams in ${cleanProv}. We verified active programs matching your operational profile.
+${safeTopPrograms.length > 0
+    ? `Notable matches: ${safeTopPrograms.map(p => `${p.programName} (${p.fundingAmount})`).join('; ')}.`
+    : `Key ${provPlain} programs for ${programHook.costFocus}: ${programHook.programPair}.`}
 
-We have held your company's evaluation file active under temporary custody over the past week. However, because our advisory team can only support a limited volume of active applications each intake cycle, we are required to close out unreserved applicant files.
-
-Your verified ${offer.productName} is currently prepared and locked under your profile for ${offer.price}.
-
-Access your complete roadmap before this file is archived:
+Unlock your ${offer.productName} (${offer.price} one-time):
 ${checkoutUrl}
 
-If you have decided not to pursue non-dilutive government capital this quarter, no action is needed—our team will quietly archive your record at the end of the week.
+If you have questions or checkout issues, reply or email ashwani@fsidigital.ca.
 
 Ashwani K
-Founder & Senior Grant Advisor
-FSI Digital · Toronto, Ontario
-Direct questions: ashwani@fsidigital.ca
+Founder, FSI Digital · Toronto, Ontario
 `;
 }
 
 /**
- * Dispatches Touch 3: "The Senior Advisory Closeout Memo"
+ * Dispatches Touch 3 Follow-Up Memo
  */
 export async function sendAdvisoryCloseoutMemoEmail({
   to,
@@ -242,6 +235,8 @@ export async function sendAdvisoryCloseoutMemoEmail({
   province,
   industry,
   verifiedMatchCount,
+  topPrograms,
+  estimatedRange,
   loginToken,
   unsubscribeToken,
   checkoutUrl,
@@ -250,20 +245,14 @@ export async function sendAdvisoryCloseoutMemoEmail({
   leadProfile,
 }: AdvisoryCloseoutMemoInput) {
   const firstName = getFirstName(name);
-  const rawCompany = cleanCompanyName(companyName);
-  const isIndividual = Boolean(rawCompany && (
-    (firstName && rawCompany.toLowerCase() === firstName.toLowerCase()) ||
-    (firstName && rawCompany.toLowerCase().startsWith(firstName.toLowerCase() + ' ')) ||
-    (name && rawCompany.toLowerCase() === name.toLowerCase())
-  ));
-  const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : '';
+  const cleanCompany = resolveOptionalBusinessName(companyName, firstName, name);
 
   const resolvedOffer = productOffer || (leadProfile ? resolveRecommendedProduct(leadProfile) : {
     productId: 'funding-match-report' as const,
     productName: 'Funding Match Report',
     price: '$19',
     priceAmount: 19,
-    ctaText: 'Access Your Verified Audit ($19) →',
+    ctaText: 'Get Your Funding Match Report ($19) →',
   });
 
   const finalCheckoutUrl = checkoutUrl || buildDirectReactivationCheckoutUrl({
@@ -276,24 +265,20 @@ export async function sendAdvisoryCloseoutMemoEmail({
     sourceCampaign,
   });
 
-  const scopedUnsub = unsubscribeToken && unsubscribeToken !== 'N/A' ? unsubscribeToken : '';
-  const unsubscribeUrl = scopedUnsub
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(scopedUnsub)}`
-    : 'https://www.fsidigital.ca/subscribe/unsubscribe';
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
 
-  // Deterministic short reference ID
   const emailHash = Math.abs(
     to.split('').reduce((acc, char) => (acc << 5) - acc + char.charCodeAt(0), 0)
   ).toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-  const referenceId = `AUD-${emailHash}`;
+  const referenceId = `FSI-${emailHash}`;
 
   const dateFormatted = new Date().toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
   }).toUpperCase();
 
-  const provLabel = cleanRegionName(province);
+  const provLabel = formatRegionPlain(province);
   const subject = cleanCompany
     ? `Quick follow-up: ${cleanCompany}'s ${provLabel} grant summary`
     : `Quick follow-up on your ${provLabel} grant matches`;
@@ -304,6 +289,7 @@ export async function sendAdvisoryCloseoutMemoEmail({
     province,
     industry,
     verifiedMatchCount,
+    topPrograms,
     checkoutUrl: finalCheckoutUrl,
     unsubscribeUrl,
     referenceId,
@@ -317,6 +303,7 @@ export async function sendAdvisoryCloseoutMemoEmail({
     province,
     industry,
     verifiedMatchCount,
+    topPrograms,
     checkoutUrl: finalCheckoutUrl,
     referenceId,
     dateFormatted,
@@ -330,6 +317,5 @@ export async function sendAdvisoryCloseoutMemoEmail({
     text,
     tagType: 'advisory-closeout-memo',
     companyName: cleanCompany,
-    preferProvider: 'brevo',
   });
 }

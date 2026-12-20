@@ -1,3 +1,5 @@
+import { validateCustomerEmailContent } from './mailer';
+
 type ContactConfirmationInput = {
   to: string;
   name: string;
@@ -503,13 +505,25 @@ export async function sendContactConfirmation({
     const parsed = parseMcaSnippet(messageSnippet);
     const applyUrl = `https://www.fsidigital.ca/apply?email=${encodeURIComponent(to)}&province=${encodeURIComponent(parsed.province)}&industry=${encodeURIComponent(parsed.industry)}&name=${encodeURIComponent(name)}`;
     
-    subject = `Your Business Funding Estimate — ${parsed.estimatedFunding}`;
+    subject = `Your Funding Estimate — ${parsed.estimatedFunding}`;
     html = buildMcaCalculatorHtml({ firstName, parsed, applyUrl, replyToEmail });
     text = buildMcaCalculatorText({ firstName, parsed, applyUrl, replyToEmail });
   } else {
     const snippet = truncateMessage(messageSnippet);
     html = buildHtml({ firstName, category, messageSnippet: snippet, replyToEmail });
     text = buildText({ firstName, category, messageSnippet: snippet, replyToEmail });
+  }
+
+  const guard = validateCustomerEmailContent({
+    to,
+    subject,
+    html,
+    text,
+    tagType: 'contact-confirmation',
+  });
+  if (!guard.valid) {
+    console.error(`🛑 [EMAIL QUALITY GUARD] ${guard.reason}`);
+    return { success: false, skipped: true, error: guard.reason };
   }
 
   try {

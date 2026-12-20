@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { SubscriberRepository } from "@/lib/leads/SubscriberRepository"
 import { sendFilingOffer7dEmail } from "@/lib/emails/post-call-emails"
 import { isValidCronRequest } from "@/lib/admin/auth"
+import { stripPlaceholderText } from "@/lib/emails/mailer"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -70,8 +71,13 @@ export async function GET(request: NextRequest) {
         const emailRes = await sendFilingOffer7dEmail({
           to: sub.email,
           name: sub.name || "Founder",
-          companyName: sub.companyName || "Your Company"
+          companyName: stripPlaceholderText(sub.companyName),
+          unsubscribeToken: sub.unsubscribeToken || "",
         })
+        if (!emailRes.success) {
+          errorCount++
+          continue
+        }
 
         // Update leadActivity preferences to record email sent
         let activity: Record<string, any> = {}

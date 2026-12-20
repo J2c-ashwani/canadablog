@@ -1,15 +1,29 @@
 'use client';
+import { DELIVERY_EMAIL_ERROR, normalizeDeliveryEmail } from './delivery-email';
 
 export interface ProductCheckoutInput {
   productId: string;
   email: string;
   name: string;
   guestCheckout?: boolean;
+  promoCode?: string;
   returnPath?: string;
   profileData: Record<string, unknown>;
   addons?: Record<string, boolean>;
   attribution?: Record<string, unknown>;
   sessionId?: string;
+}
+
+export class ProductCheckoutApiError extends Error {
+  promoExpired: boolean;
+  regularPriceUsd?: number;
+
+  constructor(message: string, options?: { promoExpired?: boolean; regularPriceUsd?: number }) {
+    super(message);
+    this.name = 'ProductCheckoutApiError';
+    this.promoExpired = Boolean(options?.promoExpired);
+    this.regularPriceUsd = options?.regularPriceUsd;
+  }
 }
 
 export interface ProductCheckoutResult {
@@ -30,14 +44,19 @@ const intentKey = (orderId: string) => `fsi_product_payment_intent_${orderId}`;
  *  - Mobile/iOS (redirect flow): navigate to result.approveUrl via window.location.href.
  */
 export async function createServerPayPalProductCheckout(input: ProductCheckoutInput): Promise<ProductCheckoutResult> {
+  const email = normalizeDeliveryEmail(input.email);
+  if (!email) throw new Error(DELIVERY_EMAIL_ERROR);
   const response = await fetch('/api/products/create-paypal-order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, email, guestCheckout: false }),
   });
   const data = await response.json();
   if (!response.ok || !data.orderId || !data.intentId) {
-    throw new Error(data.error || 'Unable to start secure checkout.');
+    throw new ProductCheckoutApiError(data.error || 'Unable to start secure checkout.', {
+      promoExpired: Boolean(data.promoExpired),
+      regularPriceUsd: typeof data.regularPriceUsd === 'number' ? data.regularPriceUsd : undefined,
+    });
   }
   sessionStorage.setItem(intentKey(data.orderId), data.intentId);
   return {

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { SubscriberRepository } from '@/lib/leads/SubscriberRepository';
+import { SubscriberRepository, ensureScopedSubscriberTokens } from '@/lib/leads/SubscriberRepository';
 import {
   sendCalculatorRecoveryEmail1,
   sendCalculatorRecoveryEmail2,
@@ -60,6 +60,12 @@ export async function GET(request: NextRequest) {
       const elapsedMs = now - completedMs;
       if (elapsedMs < 0 || elapsedMs > 30 * 24 * 60 * 60 * 1000) continue;
 
+      const creds = subscriber.unsubscribeToken && subscriber.unsubscribeToken.startsWith('unsub_v3_')
+        ? { loginToken: subscriber.loginToken || '', unsubscribeToken: subscriber.unsubscribeToken }
+        : await ensureScopedSubscriberTokens(email).catch(() => null);
+      const scopedUnsubToken = creds?.unsubscribeToken || '';
+      const scopedLoginToken = subscriber.loginToken || creds?.loginToken || '';
+
       let stage = 0;
       let result: Awaited<ReturnType<typeof sendCalculatorRecoveryEmail1>> | null = null;
       if ((elapsedMs >= 72 * 60 * 60 * 1000 || force) && activity.calcRecoveryEmail2AcceptedAt && !activity.calcRecoveryEmail3AcceptedAt) {
@@ -67,7 +73,8 @@ export async function GET(request: NextRequest) {
         result = await sendCalculatorRecoveryEmail3({
           to: email,
           name: subscriber.name,
-          loginToken: subscriber.loginToken || '',
+          loginToken: scopedLoginToken,
+          unsubscribeToken: scopedUnsubToken,
           provinceCode: subscriber.region || 'on',
           industryCode: subscriber.industry || 'technology',
           revenueCode: subscriber.businessStage || 'pre-revenue',
@@ -84,7 +91,8 @@ export async function GET(request: NextRequest) {
         result = await sendCalculatorRecoveryEmail2({
           to: email,
           name: subscriber.name,
-          loginToken: subscriber.loginToken || '',
+          loginToken: scopedLoginToken,
+          unsubscribeToken: scopedUnsubToken,
           province: recommendation.profile.provinceName,
           industry: recommendation.profile.industryName,
           revenue: recommendation.profile.revenueName,
@@ -94,7 +102,7 @@ export async function GET(request: NextRequest) {
         });
       } else if ((elapsedMs >= 4 * 60 * 60 * 1000 || force) && !activity.calcRecoveryEmail1AcceptedAt) {
         stage = 1;
-        // Deterministic 50/50 A/B Experiment: "The Funding Leak Receipt" vs Control Pattern Interrupt
+        // Deterministic 50/50 A/B Experiment: Reactivation Touch 1 Summary vs Control Pattern Interrupt
         const charSum = email.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
         const isReceiptVariant = charSum % 2 === 1;
 
@@ -106,6 +114,17 @@ export async function GET(request: NextRequest) {
             goal: subscriber.fundingPurpose || 'hiring',
           });
           const genuineMatchCount = recommendation.primaryRecommendations.length;
+          const topPrograms = recommendation.primaryRecommendations.slice(0, 3).map(p => ({
+            programName: p.programName,
+            agency: p.agency,
+            fundingAmount: p.fundingAmount,
+            fundingType: p.fundingType,
+          }));
+          const estMin = recommendation.executiveRecommendation?.totalEstimatedFundingMin;
+          const estMax = recommendation.executiveRecommendation?.totalEstimatedFundingMax;
+          const estimatedRange = typeof estMin === 'number' && typeof estMax === 'number' && estMax > 0
+            ? `$${estMin.toLocaleString()} – $${estMax.toLocaleString()}`
+            : undefined;
 
           result = await sendFundingLeakReceiptEmail({
             to: email,
@@ -114,7 +133,10 @@ export async function GET(request: NextRequest) {
             province: subscriber.region || 'on',
             industry: subscriber.industry || 'technology',
             verifiedMatchCount: genuineMatchCount > 0 ? genuineMatchCount : null,
-            loginToken: subscriber.loginToken || '',
+            topPrograms,
+            estimatedRange,
+            loginToken: scopedLoginToken,
+            unsubscribeToken: scopedUnsubToken,
             sourceCampaign: 'calc_recovery_day0_4h_receipt',
             leadProfile: {
               score: subscriber.engagementScore || subscriber.readinessScore || 0,
@@ -130,7 +152,8 @@ export async function GET(request: NextRequest) {
           result = await sendCalculatorRecoveryEmail1({
             to: email,
             name: subscriber.name,
-            loginToken: subscriber.loginToken || '',
+            loginToken: scopedLoginToken,
+            unsubscribeToken: scopedUnsubToken,
             province: subscriber.region || 'on',
             industry: subscriber.industry || 'technology',
           });

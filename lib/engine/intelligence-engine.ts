@@ -23,7 +23,7 @@ export interface IntelligentlyMappedProfile {
   capitalNeedTier: string; // e.g. "$10,000 – $50,000"
 }
 
-const PROVINCE_MAP: Record<string, { name: string; country: 'Canada' | 'USA' }> = {
+export const PROVINCE_MAP: Record<string, { name: string; country: 'Canada' | 'USA' }> = {
   // Canadian Provinces & Territories
   on: { name: 'Ontario', country: 'Canada' },
   bc: { name: 'British Columbia', country: 'Canada' },
@@ -93,7 +93,7 @@ const PROVINCE_MAP: Record<string, { name: string; country: 'Canada' | 'USA' }> 
   national_us: { name: 'Federal', country: 'USA' },
 };
 
-const INDUSTRY_NAMES: Record<string, string> = {
+export const INDUSTRY_NAMES: Record<string, string> = {
   technology: 'Technology & Software',
   manufacturing: 'Manufacturing & Heavy Industry',
   agriculture: 'Agriculture & Agri-Food',
@@ -104,7 +104,7 @@ const INDUSTRY_NAMES: Record<string, string> = {
   other: 'General Business Operations',
 };
 
-const REVENUE_NAMES: Record<string, string> = {
+export const REVENUE_NAMES: Record<string, string> = {
   'pre-revenue': 'Pre-revenue / Early-Stage Startup',
   'under-100k': 'Under $100,000 ARR',
   '100k-500k': '$100,000 – $500,000 ARR',
@@ -112,7 +112,7 @@ const REVENUE_NAMES: Record<string, string> = {
   'over-1m': 'Over $1,000,000 ARR',
 };
 
-const GOAL_NAMES: Record<string, string> = {
+export const GOAL_NAMES: Record<string, string> = {
   hiring: 'Hiring & Technical Workforce Expansion',
   research: 'R&D / Commercialization of IP',
   expansion: 'Business Operations Scaling',
@@ -171,6 +171,7 @@ export function normalizeIndustryInput(raw: string): string {
 
 export function normalizeRevenueInput(raw: string): string {
   const s = String(raw || '').toLowerCase().trim();
+  if (Object.hasOwn(REVENUE_NAMES, s)) return s;
   if (s.includes('pre') || s.includes('startup') || s.includes('idea') || s.includes('seed')) return 'pre-revenue';
   if (s.includes('100k') && !s.includes('500k')) return 'under-100k';
   if (s.includes('500k')) return '100k-500k';
@@ -180,6 +181,7 @@ export function normalizeRevenueInput(raw: string): string {
 
 export function normalizeGoalInput(raw: string): string {
   const s = String(raw || '').toLowerCase().trim();
+  if (Object.hasOwn(GOAL_NAMES, s)) return s;
   if (s.includes('hire') || s.includes('team') || s.includes('payroll') || s.includes('talent')) return 'hiring';
   if (s.includes('export') || s.includes('us') || s.includes('global') || s.includes('international')) return 'export';
   if (s.includes('expan') || s.includes('scale') || s.includes('market') || s.includes('platform')) return 'expansion';

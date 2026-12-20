@@ -12,13 +12,15 @@ import {
   Search, Lock, Star, TrendingUp, FileText, ShieldCheck, Zap, Clock,
   BarChart3, ExternalLink, Calendar, Shield
 } from "lucide-react"
-import { LEAD_CONSENT_TEXT } from "@/lib/leads/scoring"
+import { CALCULATOR_EMAIL_TEXT, CALCULATOR_EMAIL_VERSION } from "@/lib/leads/calculator-consent"
 import { getOrCreateJourneyId, getOrCreateFunnelId, decorateTelemetryPayload } from "@/lib/analytics/journey"
 import { SampleReportPreview } from "@/components/products/SampleReportPreview"
 import { caseStudiesDatabase } from "@/lib/data/case-studies"
 import { DiyComparisonTable } from "@/components/DiyComparisonTable"
 import { getExperimentVariant, getExperiment } from "@/lib/leads/experiment-helper"
 import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from "@/lib/payments/product-checkout-client"
+import { worksheetReferral } from "@/lib/telemetry/worksheet-referral"
+import { projectTags } from '@/lib/telemetry/project-check';
 import {
   getPayPalProductSdk,
   isValidCheckoutEmail,
@@ -143,7 +145,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
     const [grantCount, setGrantCount] = useState(0);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
-    const [consentToPartnerContact, setConsentToPartnerContact] = useState(true);
+    const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false);
     const [leadSaved, setLeadSaved] = useState(false);
     const [leadSaveError, setLeadSaveError] = useState<string | null>(null);
     const [isPaypalButtonVisible, setIsPaypalButtonVisible] = useState(false);
@@ -468,6 +470,8 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
             utmSource: firstTouchUtmSource,
             utmMedium: firstTouchUtmMedium,
             utmCampaign: firstTouchUtmCampaign,
+            ...projectTags(params),
+            ...worksheetReferral(),
             lastTouchPage: window.location.pathname,
             lastTouchReferrer: document.referrer || 'direct',
             device: deviceMeta.device || 'Desktop',
@@ -777,8 +781,9 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                     fundingAmount: `$${effectiveBase.toLocaleString()} - $${effectiveMax.toLocaleString()}`,
                     fundingPurpose: data.goal,
                     businessDescription: messageInfo,
-                    consentToPartnerContact: Boolean(consentToPartnerContact),
-                    isSubscribed: Boolean(consentToPartnerContact),
+                    consentToPartnerContact: false,
+                    marketingEmailOptIn,
+                    marketingConsentVersion: CALCULATOR_EMAIL_VERSION,
                     wantsAdvisorContact: false,
                     consentToAiCall: false,
                     doNotCall: true,
@@ -1077,10 +1082,10 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
       const targetProductId = productIdOverride || selectedProductIdRef.current;
       const includeToolkit = !productIdOverride && addonToolkitRef.current;
       if (mobileCheckoutLoading || isMobileRedirecting) return;
-      if (currentEmail && !isValidCheckoutEmail(currentEmail)) {
+      if (!isValidCheckoutEmail(currentEmail)) {
         const el = document.getElementById('calc-email-for-report');
         if (el) { el.classList.add('ring-2', 'ring-red-500'); el.focus(); }
-        setPaymentError('Please enter a valid email address above, or clear it to use your PayPal email.');
+        setPaymentError('Enter a valid delivery email before continuing to PayPal.');
         return;
       }
 
@@ -1106,7 +1111,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
         const checkout = await createServerPayPalProductCheckout({
           productId: targetProductId,
           email: currentEmail,
-          guestCheckout: currentEmail.length === 0,
+          guestCheckout: false,
           returnPath: window.location.pathname,
           name: (dataRef.current.name || '').trim() || 'Member',
           addons: productIdOverride ? undefined : {
@@ -1390,16 +1395,16 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
             }
 
             const trimmedEmail = (dataRef.current.email || '').trim();
-            if (trimmedEmail && !isValidCheckoutEmail(trimmedEmail)) {
+            if (!isValidCheckoutEmail(trimmedEmail)) {
               const el = document.getElementById('calc-email-for-report');
               if (el) { el.classList.add('ring-2', 'ring-red-500'); el.focus(); }
-              throw new Error('Enter a valid email above, or clear it to use your PayPal email.');
+              throw new Error('Enter a valid delivery email before continuing to PayPal.');
             }
 
             const checkout = await createServerPayPalProductCheckout({
               productId: currentProductId,
               email: trimmedEmail,
-              guestCheckout: trimmedEmail.length === 0,
+              guestCheckout: false,
               returnPath: window.location.pathname,
               name: (dataRef.current.name || '').trim() || 'Member',
               addons: {
@@ -1741,7 +1746,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
             const checkout = await createServerPayPalProductCheckout({
               productId: 'funding-roadmap',
               email: upgradeEmail,
-              guestCheckout: upgradeEmail.length === 0,
+              guestCheckout: false,
               returnPath: window.location.pathname,
               name: (data.name || dataRef.current.name || '').trim() || 'Member',
               profileData: {
@@ -2668,12 +2673,12 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left">
                                         <input
                                             type="checkbox"
-                                            checked={consentToPartnerContact}
-                                            onChange={(event) => setConsentToPartnerContact(event.target.checked)}
+                                            checked={marketingEmailOptIn}
+                                            onChange={(event) => setMarketingEmailOptIn(event.target.checked)}
                                             className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                                         />
                                         <span className="text-xs leading-relaxed text-slate-600">
-                                            Send me automated funding alerts and occasional self-serve product updates. Unsubscribe anytime. No sales call is required.
+                                            {CALCULATOR_EMAIL_TEXT}
                                         </span>
                                     </label>
                                 </div>
@@ -3027,13 +3032,13 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                         {/* 5. OPTIONAL EMAIL INPUT & INSTANT SECURE CHECKOUT BOX */}
                         <div id="secure-checkout-section" className="max-w-md mx-auto bg-gradient-to-br from-slate-50 to-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm text-left">
                             <h4 className="font-bold text-slate-900 text-sm mb-1 text-center">Where should we send your backup copy?</h4>
-                            <p className="text-[11px] text-slate-500 mb-3.5 text-center">Optional for instant Card/PayPal checkout (uses your PayPal email if blank).</p>
+                            <p className="text-[11px] text-slate-500 mb-3.5 text-center">Enter your delivery email before continuing to PayPal.</p>
                             <div className="space-y-4 mb-6">
                                 <div>
                                     <Input 
                                         id="calc-email-for-report" 
                                         type="email" 
-                                        placeholder="Optional: jane@yourbusiness.com" 
+                                        placeholder="jane@yourbusiness.com" 
                                         className="h-12 bg-white text-base" 
                                         value={data.email} 
                                         onChange={(e) => {
@@ -4235,7 +4240,7 @@ export function GrantCalculator({ defaultProvince = "", defaultIndustry = "" }: 
                           <Button variant="outline" size="sm" onClick={() => {
                               setStep(1);
                               setIsSuccess(false);
-                              setConsentToPartnerContact(false);
+                              setMarketingEmailOptIn(false);
                               setData(INITIAL_DATA);
                           }}>
                               Start Over

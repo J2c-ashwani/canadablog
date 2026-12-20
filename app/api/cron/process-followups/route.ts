@@ -5,6 +5,7 @@ import { PortfolioScoreEngine } from "@/lib/leads/PortfolioScoreEngine"
 import { getAllPrograms } from "@/lib/data/programs"
 
 import { isValidCronRequest } from "@/lib/admin/auth"
+import { stripPlaceholderText } from "@/lib/emails/mailer"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -79,13 +80,16 @@ export async function GET(request: NextRequest) {
       const emailRes = await sendFollowupEmail(targetStage, {
         to: sub.email,
         name: sub.name || "Founder",
-        companyName: sub.companyName || "Your Company",
+        companyName: stripPlaceholderText(sub.companyName),
         loginToken: sub.loginToken || "",
+        unsubscribeToken: sub.unsubscribeToken || "",
         estimatedFunding: stackingRange.formatted
       })
 
-      if (emailRes.skipped) {
-        console.log(`ℹ️ Mock Email trigger - Stage ${targetStage} to: ${sub.email}`)
+      if (!emailRes.success) {
+        console.log(`⚠️ Followup ${targetStage} skipped/failed for ${sub.email}: ${emailRes.error || 'skipped'}`)
+        skippedCount++
+        continue
       }
 
       // Update database

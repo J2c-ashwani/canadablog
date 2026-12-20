@@ -1,5 +1,15 @@
 import { ExpectedRevenueCalculation, ProductOfferTier } from '../models/expected-revenue'
-import { cleanRegionName, escapeHtml, getFirstName, isUSMarket, stripPlaceholderText } from '@/lib/emails/mailer'
+import {
+  buildSafeCheckoutUrl,
+  buildSafeUnsubscribeUrl,
+  escapeHtml,
+  formatIndustryPlain,
+  formatRegionPlain,
+  getFirstName,
+  isUSMarket,
+  stripPlaceholderText,
+} from '@/lib/emails/mailer'
+import { resolveProgramHook } from '@/lib/emails/funding-context'
 
 export interface GeneratedSalesMessage {
   subject: string
@@ -22,83 +32,21 @@ function buildPersonalizedCheckoutUrl(
   prospect: ExpectedRevenueCalculation,
   context?: SalesSequenceContext
 ): string {
-  const url = new URL(baseUrl)
-  if (context?.loginToken) {
-    url.searchParams.set('token', context.loginToken)
-  } else if (prospect.leadEmail) {
-    url.searchParams.set('email', prospect.leadEmail)
-  }
   const regionCode = stripPlaceholderText(context?.rawRegion) || prospect.province
-  if (regionCode) url.searchParams.set('region', regionCode)
   const industryCode = stripPlaceholderText(context?.rawIndustry) || prospect.industry
-  if (industryCode) url.searchParams.set('industry', industryCode)
   const firstName = getFirstName(prospect.leadName)
-  if (firstName && firstName !== 'Founder') url.searchParams.set('name', firstName)
   const company = stripPlaceholderText(prospect.companyName)
-  if (company && !/^(founder|canadian sme|not provided's enterprise)$/i.test(company)) {
-    url.searchParams.set('company', company)
-  }
-  url.searchParams.set('goal', 'expansion')
-  url.searchParams.set('utm_source', 'revenue_hunter')
-  url.searchParams.set('utm_medium', 'email')
-  url.searchParams.set('utm_campaign', prospect.recommendedOffer.tier.toLowerCase())
-  return url.toString()
-}
 
-function resolveProgramHook(province: string, industry: string, rawRegion?: string): {
-  programPair: string
-  costFocus: string
-} {
-  const ind = industry.toLowerCase()
-  const prov = province.toLowerCase()
-  const isUS = isUSMarket(rawRegion || province)
-
-  if (isUS) {
-    if (ind.includes('tech') || ind.includes('software') || ind.includes('research') || ind.includes('bio') || ind.includes('clean')) {
-      return {
-        programPair: 'SBIR/STTR non-dilutive R&D awards (up to $275K–$1.8M) and Federal IRC Section 41 R&D payroll tax offsets',
-        costFocus: 'engineering, prototype validation, and technical payroll',
-      }
-    }
-    if (ind.includes('agri')) {
-      return {
-        programPair: 'USDA REAP Guaranteed Loans & federal clean-energy tax credits alongside SBA 7(a)/504 capital (note: REAP grant windows paused pending NOFO)',
-        costFocus: 'facility equipment, energy upgrades, and working capital',
-      }
-    }
-    return {
-      programPair: 'SBA 7(a) / Express working capital (up to $500K–$5M) and State Trade Expansion Program (STEP) reimbursements',
-      costFocus: 'equipment, storefront expansion, and operating capital',
-    }
-  }
-
-  if (ind.includes('agri')) {
-    return {
-      programPair: 'Sustainable Canadian Agricultural Partnership (AAFC, $10K–$250K+ cost-shared) and CSBFP equipment/property financing',
-      costFocus: 'equipment, processing upgrades, and working capital',
-    }
-  }
-  if (ind.includes('tech') || ind.includes('software') || ind.includes('innovation') || ind.includes('clean') || ind.includes('mfg') || ind.includes('manufacturing')) {
-    const provProgram = prov.includes('alberta')
-      ? 'Alberta Innovates vouchers (up to $100K)'
-      : prov.includes('quebec')
-        ? 'Quebec CCPC R&D tax credits (up to 30%)'
-        : 'Ontario Skills Development Fund & regional innovation streams'
-    return {
-      programPair: `CRA SR&ED (up to 64% R&D salary refund), NRC IRAP ($50K–$500K+ wage share), and ${provProgram}`,
-      costFocus: 'technical payroll, product buildout, and non-dilutive stacking',
-    }
-  }
-  if (prov.includes('ontario')) {
-    return {
-      programPair: 'Canada Small Business Financing Program (CSBFP, up to $150K working capital & $500K equipment), BDC fast-track capital, and Ontario Skills Development Fund',
-      costFocus: 'equipment, leasehold buildouts, training, and working capital',
-    }
-  }
-  return {
-    programPair: `Canada Small Business Financing Program (CSBFP, up to $1.15M) and BDC ${province} small business financing (up to $100K online within 48h)`,
-    costFocus: 'equipment, hiring/training, and expansion capital',
-  }
+  return buildSafeCheckoutUrl(baseUrl, prospect.leadEmail, {
+    region: regionCode ? formatRegionPlain(regionCode) : undefined,
+    industry: industryCode ? formatIndustryPlain(industryCode) : undefined,
+    name: firstName && firstName !== 'Founder' ? firstName : undefined,
+    company: company && !/^(founder|canadian sme|not provided's enterprise)$/i.test(company) ? company : undefined,
+    goal: 'expansion',
+    utm_source: 'revenue_hunter',
+    utm_medium: 'email',
+    utm_campaign: prospect.recommendedOffer.tier.toLowerCase(),
+  })
 }
 
 export class SalesSequenceEngine {
@@ -116,16 +64,16 @@ export class SalesSequenceEngine {
         : ''
     const companyHtml = company ? escapeHtml(company) : 'your business'
     const rawIndustryClean = stripPlaceholderText(context?.rawIndustry) || stripPlaceholderText(prospect.industry)
-    const industry = rawIndustryClean && !/^innovation \/ general$/i.test(rawIndustryClean) ? rawIndustryClean : 'small business'
+    const industry = rawIndustryClean && !/^innovation \/ general$/i.test(rawIndustryClean)
+      ? formatIndustryPlain(rawIndustryClean)
+      : 'small business'
     const industryHtml = escapeHtml(industry)
-    const province = cleanRegionName(context?.rawRegion || prospect.province)
+    const province = formatRegionPlain(context?.rawRegion || prospect.province)
     const provinceHtml = escapeHtml(province)
     const isUS = isUSMarket(context?.rawRegion || prospect.province)
     const programHook = resolveProgramHook(province, industry, context?.rawRegion)
     const checkoutUrl = buildPersonalizedCheckoutUrl(offer.checkoutUrl, prospect, context)
-    const unsubscribeUrl = context?.unsubscribeToken
-      ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(context.unsubscribeToken)}`
-      : 'https://www.fsidigital.ca/subscribe/unsubscribe'
+    const unsubscribeUrl = buildSafeUnsubscribeUrl(context?.unsubscribeToken)
 
     let subject = ''
     let bodyIntro = ''
@@ -273,7 +221,7 @@ export class SalesSequenceEngine {
         <p style="margin: 0 0 4px 0;">Regards,</p>
         <p style="margin: 0 0 24px 0;"><strong>Ashwani K</strong><br/><span style="font-size: 13px; color: #64748b;">Founder, FSI Digital</span></p>
         <p style="font-size: 12px; color: #64748b; margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
-          FSI Digital · <a href="https://www.fsidigital.ca" style="color: #64748b;">fsidigital.ca</a> · <a href="${unsubscribeUrl}" style="color: #64748b;">Unsubscribe</a>
+          FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada · <a href="https://www.fsidigital.ca" style="color: #64748b;">fsidigital.ca</a> · <a href="${escapeHtml(unsubscribeUrl)}" style="color: #64748b;">Unsubscribe</a>
         </p>
       </div>
     `

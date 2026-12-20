@@ -1,12 +1,41 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Loader2, ShieldCheck, CheckCircle, AlertCircle } from 'lucide-react';
-import { createServerPayPalProductCheckout, finalizeServerPayPalProductOrder } from '@/lib/payments/product-checkout-client';
+import { DELIVERY_EMAIL_ERROR, normalizeDeliveryEmail } from '@/lib/payments/delivery-email';
+import { worksheetReferral } from '@/lib/telemetry/worksheet-referral';
+import { projectTags } from '@/lib/telemetry/project-check';
+import { Loader2, ShieldCheck, CheckCircle, AlertCircle, Clock, Tag } from 'lucide-react';
+import {
+  createServerPayPalProductCheckout,
+  finalizeServerPayPalProductOrder,
+  ProductCheckoutApiError,
+} from '@/lib/payments/product-checkout-client';
 import { trackPurchaseConversion } from '@/lib/analytics/conversion-tracker';
 import { calculateTrafficQuality } from '@/lib/telemetry/traffic-quality';
+import { PROVINCE_MAP, INDUSTRY_NAMES, REVENUE_NAMES, GOAL_NAMES } from '@/lib/engine/intelligence-engine';
+
+const regions = Object.fromEntries(Object.entries(PROVINCE_MAP)
+  .filter(([code]) => !code.startsWith('national'))
+  .sort(([, a], [, b]) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name))
+  .map(([code, region]) => [code, region.name + ' · ' + region.country]));
+
+function selectedCode(value: string | null, choices: Record<string, string>) {
+  const key = value?.toLowerCase().trim();
+  return Object.keys(choices).find(code => code === key || choices[code].split(' · ')[0].toLowerCase() === key) || '';
+}
 
 const PAYPAL_PRODUCT_NAMESPACE = 'paypalProductCheckout';
+
+let pageSessionId = '';
+function checkoutSessionId() {
+  try {
+    const previous = sessionStorage.getItem('fsi_session_id');
+    if (previous && previous !== 'sess_anonymous') return previous;
+    pageSessionId ||= 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11);
+    sessionStorage.setItem('fsi_session_id', pageSessionId);
+  } catch { /* An analytics storage write must not prevent order creation. */ }
+  return pageSessionId || 'sess_anonymous';
+}
 
 function trackCheckoutStage(input: {
   eventName: string;
@@ -22,7 +51,8 @@ function trackCheckoutStage(input: {
     keepalive: true,
     body: JSON.stringify({
       eventName: input.eventName,
-      sessionId: sessionStorage.getItem('fsi_session_id') || 'sess_anonymous',
+      ...worksheetReferral(),
+      sessionId: checkoutSessionId(),
       pagePath: window.location.pathname,
       referrer: document.referrer || 'direct',
       productId: input.productId,
@@ -45,13 +75,30 @@ interface StandaloneCheckoutProps {
 export function StandaloneCheckout({ productId, price, productName }: StandaloneCheckoutProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [isEmailValid, setIsEmailValid] = useState(false);
+  const isEmailValid = Boolean(normalizeDeliveryEmail(email));
   const [sdkReady, setSdkReady] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [checkoutStarted, setCheckoutStarted] = useState(false);
   const emailReadyTrackedRef = useRef(false);
-  const checkoutViewedTrackedRef = useRef(false);
+  const editedKeys = useRef(new Set<string>());
+  const steps = useRef(new Set<string>());
+  const recordStep = React.useCallback((eventName: string) => {
+    const key = productId + ':' + eventName;
+    if (steps.current.has(key)) return;
+    steps.current.add(key);
+    try {
+      trackCheckoutStage({ eventName, productId, revenue: 0 });
+    } catch { /* A measurement failure must never block checkout. */ }
+  }, [productId]);
+  const startedProducts = useRef(new Set<string>());
+  const recordStart = React.useCallback((id: string, amount: number, flow: string) => {
+    if (startedProducts.current.has(id)) return;
+    try {
+      trackCheckoutStage({ eventName: 'checkout_started', productId: id, revenue: amount, metadata: { flow } });
+      startedProducts.current.add(id);
+    } catch { /* Analytics must never prevent a payment. */ }
+  }, []);
   const containerRef = useRef<HTMLDivElement>(null);
   const renderedButtonKeyRef = useRef('');
   
@@ -62,6 +109,13 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   const [isMobile, setIsMobile] = useState(false);
   const [isMobileRedirecting, setIsMobileRedirecting] = useState(false);
   const approveUrlRef = useRef('');
+
+  // Server-validated promotional offer state (scoped strictly to funding-match-report)
+  const [promoState, setPromoState] = useState<'none' | 'checking' | 'active' | 'expired' | 'invalid'>('none');
+  const [activePromoCode, setActivePromoCode] = useState('');
+  const [promoPriceUsd, setPromoPriceUsd] = useState<number | null>(null);
+  const [promoExpiresLabel, setPromoExpiresLabel] = useState('');
+  const [promoNotice, setPromoNotice] = useState<string | null>(null);
 
   // Detect mobile on mount
   useEffect(() => {
@@ -140,10 +194,16 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
 
     const firstTouchUrl = localStorage.getItem('fsi_first_touch_url') || window.location.pathname;
     const firstTouchReferrer = localStorage.getItem('fsi_first_touch_referrer') || document.referrer || 'direct';
-    const firstTouchUtmSource = localStorage.getItem('fsi_first_touch_utm_source') || '';
-    const firstTouchUtmMedium = localStorage.getItem('fsi_first_touch_utm_medium') || '';
-    const firstTouchUtmCampaign = localStorage.getItem('fsi_first_touch_utm_campaign') || '';
     const params = new URLSearchParams(window.location.search);
+    // Checkout can mount before the site-wide first-touch recorder. Keep the
+    // three tags from one visit together; never mix old and new campaigns.
+    const savedSource = localStorage.getItem('fsi_first_touch_utm_source');
+    const savedMedium = localStorage.getItem('fsi_first_touch_utm_medium');
+    const savedCampaign = localStorage.getItem('fsi_first_touch_utm_campaign');
+    const savedTouch = savedSource || savedMedium || savedCampaign || localStorage.getItem('fsi_first_touch_url');
+    const firstTouchUtmSource = (savedTouch ? savedSource : params.get('utm_source')) || '';
+    const firstTouchUtmMedium = (savedTouch ? savedMedium : params.get('utm_medium')) || '';
+    const firstTouchUtmCampaign = (savedTouch ? savedCampaign : params.get('utm_campaign')) || '';
 
     const deviceMeta = getDeviceMetadata();
 
@@ -153,6 +213,8 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
       utmSource: firstTouchUtmSource,
       utmMedium: firstTouchUtmMedium,
       utmCampaign: firstTouchUtmCampaign,
+      ...projectTags(params),
+      ...worksheetReferral(),
       lastTouchPage: window.location.pathname,
       lastTouchReferrer: document.referrer || 'direct',
       device: deviceMeta.device || 'Desktop',
@@ -165,9 +227,12 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
     });
   }, []);
 
-  // Compute final checkout values dynamically based on order bump selections
+  // Compute final checkout values dynamically based on validated promo & order bump selections
   let finalProductId: string = productId;
-  let finalPrice: number = price;
+  let finalPrice: number =
+    productId === 'funding-match-report' && promoState === 'active' && promoPriceUsd !== null
+      ? promoPriceUsd
+      : price;
   let finalProductName: string = productName;
   let addons: { toolkit?: boolean; approvalLibrary?: boolean } | undefined = undefined;
 
@@ -193,6 +258,26 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   const [personalizedRevenue, setPersonalizedRevenue] = useState<string | null>(null);
   const [personalizedGoal, setPersonalizedGoal] = useState<string | null>(null);
   const [personalizedCompany, setPersonalizedCompany] = useState<string | null>(null);
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const profileRef = useRef<HTMLFieldSetElement>(null);
+  const needsProfile = ['funding-match-report', 'funding-roadmap', 'funding-bundle'].includes(productId);
+  const fields = [
+    { key: 'province', label: 'Province or state', options: regions, initial: personalizedRegion },
+    { key: 'industry', label: 'Industry', options: INDUSTRY_NAMES, initial: personalizedIndustry },
+    { key: 'revenue', label: 'Annual revenue', options: REVENUE_NAMES, initial: personalizedRevenue },
+    { key: 'goal', label: 'Funding goal', options: GOAL_NAMES, initial: personalizedGoal },
+  ];
+  const profile = Object.fromEntries(fields.map(f => [
+    f.key, needsProfile ? edits[f.key] ?? selectedCode(f.initial, f.options) : f.initial || '',
+  ]));
+  const checkProfile = React.useCallback(() => {
+    const missing = profileRef.current?.querySelector<HTMLSelectElement>('select:invalid');
+    if (!missing) return true;
+    recordStep('checkout_blocked_profile');
+    missing.focus();
+    missing.reportValidity();
+    return false;
+  }, [recordStep]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -247,49 +332,94 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
         })
         .catch(() => {});
     }
-  }, []);
 
-  // Email validation
-  useEffect(() => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    setIsEmailValid(emailRegex.test(email.trim()));
-  }, [email]);
-
-  useEffect(() => {
-    const quality = calculateTrafficQuality();
-    if (quality.classification === 'Likely Bot' || quality.classification === 'Suspicious') {
-      return;
+    const promoParam = (sp.get('promo') || '').trim();
+    if (promoParam && productId === 'funding-match-report') {
+      setPromoState('checking');
+      fetch(
+        `/api/products/promo-status?promo=${encodeURIComponent(promoParam)}&productId=${encodeURIComponent(productId)}`,
+        { cache: 'no-store' }
+      )
+        .then(async (response) => {
+          const data = await response.json();
+          if (!response.ok || !data) {
+            setPromoState('invalid');
+            setActivePromoCode('');
+            setPromoPriceUsd(null);
+            return;
+          }
+          if (data.applied && data.valid && typeof data.unitPriceUsd === 'number') {
+            setPromoState('active');
+            setActivePromoCode(String(data.promoCode || promoParam).toUpperCase());
+            setPromoPriceUsd(Number(data.unitPriceUsd));
+            setPromoExpiresLabel(String(data.expiresLabel || 'December 13, 2026 at 11:59 PM Eastern Time'));
+            setPromoNotice(null);
+          } else if (data.expired) {
+            setPromoState('expired');
+            setActivePromoCode('');
+            setPromoPriceUsd(null);
+            setPromoExpiresLabel(String(data.expiresLabel || 'December 13, 2026 at 11:59 PM Eastern Time'));
+            setPromoNotice(String(data.reason || 'This $9 Sunday Funding Special has expired. Regular price ($19 USD) applies.'));
+          } else {
+            setPromoState('invalid');
+            setActivePromoCode('');
+            setPromoPriceUsd(null);
+            setPromoNotice(String(data.reason || 'Promotional code unavailable. Regular price applies.'));
+          }
+        })
+        .catch(() => {
+          setPromoState('invalid');
+          setActivePromoCode('');
+          setPromoPriceUsd(null);
+        });
     }
+  }, [productId]);
 
-    const fireViewed = () => {
-      if (checkoutViewedTrackedRef.current) return;
-      checkoutViewedTrackedRef.current = true;
-      trackCheckoutStage({
-        eventName: 'product_checkout_viewed',
-        productId,
-        revenue: price,
-        metadata: { checkoutVersion: 'focused-v2', visibilityGated: true },
-      });
-    };
 
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      fireViewed();
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          fireViewed();
+  // A card impression is not a checkout view. Require a real control to
+  // remain at least half visible in the foreground for a full second.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const cleanups: Array<() => void> = [];
+    function watch(el: Element | null, event: string) {
+      if (!el) return;
+      let timer: number | undefined;
+      let visible = false;
+      const cancel = () => { window.clearTimeout(timer); timer = undefined; };
+      const update = () => {
+        cancel();
+        if (!visible || document.visibilityState !== 'visible') return;
+        timer = window.setTimeout(() => {
+          if (!visible || document.visibilityState !== 'visible' || !el.isConnected) return;
+          const rect = el.getBoundingClientRect();
+          if (!rect.height || !rect.width || Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0) < rect.height / 2) return;
+          recordStep(event);
+          if (event === 'checkout_field_visible') recordStep('product_checkout_viewed');
           observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [productId, price]);
+          document.removeEventListener('visibilitychange', update);
+        }, 1000);
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+        update();
+      }, { threshold: [0, 0.5] });
+      observer.observe(el);
+      document.addEventListener('visibilitychange', update);
+      cleanups.push(() => { cancel(); observer.disconnect(); document.removeEventListener('visibilitychange', update); });
+    }
+    const control = profileRef.current?.querySelector('select') || emailInputRef.current;
+    watch(control, 'checkout_field_visible');
+    if (control !== emailInputRef.current) watch(emailInputRef.current, 'checkout_email_visible');
+    const card = containerRef.current;
+    const impression = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        recordStep('checkout_card_impression');
+        impression.disconnect();
+      }
+    });
+    if (card) impression.observe(card);
+    return () => { impression.disconnect(); cleanups.forEach(dispose => dispose()); };
+  }, [recordStep]);
 
   useEffect(() => {
     if (!isEmailValid || emailReadyTrackedRef.current) return;
@@ -309,8 +439,33 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   const nameRef = useRef(name);
   const emailRef = useRef(email);
   const emailInputRef = useRef<HTMLInputElement>(null);
+  const emailFieldId = React.useId();
   const [sdkTimedOut, setSdkTimedOut] = useState(false);
   const [emailPromptHighlight, setEmailPromptHighlight] = useState(false);
+
+  const checkoutContextRef = useRef({
+    finalProductId,
+    finalPrice,
+    finalProductName,
+    promoState,
+    activePromoCode,
+    addons,
+    attributionData,
+    profile,
+    personalizedCompany,
+  });
+  checkoutContextRef.current = {
+    finalProductId,
+    finalPrice,
+    finalProductName,
+    promoState,
+    activePromoCode,
+    addons,
+    attributionData,
+    profile,
+    personalizedCompany,
+  };
+  const isCheckingPromo = promoState === 'checking';
 
   useEffect(() => {
     nameRef.current = name;
@@ -320,16 +475,18 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
 
   const handleDirectPayPalCheckout = async (flow: 'mobile_redirect' | 'desktop_redirect_fallback') => {
     setPaymentError(null);
-    const targetEmail = emailRef.current.trim();
+    const targetEmail = normalizeDeliveryEmail(emailInputRef.current?.value);
     const targetName = nameRef.current.trim() || (targetEmail ? 'Premium Member' : 'Member');
-    if (targetEmail.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+    if (!targetEmail) {
+      recordStep('checkout_blocked_email');
       setEmailPromptHighlight(true);
       emailInputRef.current?.focus();
-      setPaymentError('Enter a valid email above, or clear it to use your PayPal email.');
       return;
     }
+    if (!checkProfile()) return;
     setCheckoutStarted(true);
     setIsMobileRedirecting(true);
+    recordStart(finalProductId, finalPrice, flow);
     trackCheckoutStage({
       eventName: flow === 'mobile_redirect' ? 'paypal_mobile_redirect_clicked' : 'paypal_redirect_fallback_clicked',
       productId: finalProductId,
@@ -364,21 +521,20 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
       }).catch(() => {});
     }
     try {
+      const safeReturnPath = (window.location.pathname + window.location.search).slice(0, 400);
       const result = await createServerPayPalProductCheckout({
         productId: finalProductId,
         email: targetEmail,
-        guestCheckout: targetEmail.length === 0,
-        returnPath: window.location.pathname,
+        guestCheckout: false,
+        promoCode: promoState === 'active' && activePromoCode ? activePromoCode : undefined,
+        returnPath: safeReturnPath,
         name: targetName,
         addons,
         profileData: {
-          province: personalizedRegion || localStorage.getItem('fsi:lead_region') || '',
-          industry: personalizedIndustry || localStorage.getItem('fsi:lead_industry') || '',
-          revenue: personalizedRevenue || '',
-          goal: personalizedGoal || '',
+          ...profile,
           company: personalizedCompany || '',
         },
-        sessionId: sessionStorage.getItem('fsi_session_id') || 'sess_anonymous',
+        sessionId: checkoutSessionId(),
         attribution: attributionData,
       });
       if (result.approveUrl) {
@@ -389,6 +545,12 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
         setCheckoutStarted(false);
       }
     } catch (err: any) {
+      if (err instanceof ProductCheckoutApiError && err.promoExpired) {
+        setPromoState('expired');
+        setActivePromoCode('');
+        setPromoPriceUsd(null);
+        setPromoNotice(err.message);
+      }
       trackCheckoutStage({
         eventName: flow === 'mobile_redirect' ? 'paypal_mobile_order_create_failed' : 'paypal_order_create_failed',
         productId: finalProductId,
@@ -484,21 +646,30 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
   // Render PayPal Smart Buttons immediately once SDK is ready (do not gate behind email entry)
   useEffect(() => {
     const paypal = (window as any)[PAYPAL_PRODUCT_NAMESPACE];
-    if (!sdkReady || isMobile || !paypal) return;
+    if (!sdkReady || isMobile || !paypal || isCheckingPromo) return;
 
     const container = document.getElementById("standalone-paypal-button");
     if (!container) return;
-    
-    container.innerHTML = "";
-    renderedButtonKeyRef.current = '';
 
     if (typeof paypal.Buttons !== 'function') {
       setPaymentError("Could not load secure checkout. Please refresh.");
       return;
     }
 
+    let cancelled = false;
+    let buttonsInstance: any = null;
+    container.innerHTML = "";
+    renderedButtonKeyRef.current = '';
+
     try {
-      const buttons = paypal.Buttons({
+      buttonsInstance = paypal.Buttons({
+        onClick: (_data: unknown, actions: { resolve(): unknown; reject(): unknown }) => {
+          if (normalizeDeliveryEmail(emailInputRef.current?.value)) return checkProfile() ? actions.resolve() : actions.reject();
+          recordStep('checkout_blocked_email');
+          setEmailPromptHighlight(true);
+          emailInputRef.current?.focus();
+          return actions.reject();
+        },
         style: {
           layout: 'vertical',
           color: 'gold',
@@ -507,28 +678,32 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
           height: 48
         },
         createOrder: async () => {
+          const ctx = checkoutContextRef.current;
           setPaymentError(null);
-          const targetEmail = emailRef.current.trim();
+          const targetEmail = normalizeDeliveryEmail(emailInputRef.current?.value);
           const targetName = nameRef.current.trim() || (targetEmail ? 'Premium Member' : 'Member');
-          if (targetEmail.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+          if (!targetEmail) {
+            recordStep('checkout_blocked_email');
             setEmailPromptHighlight(true);
             emailInputRef.current?.focus();
-            throw new Error('Enter a valid email above, or clear it to use your PayPal email.');
+            throw new Error(DELIVERY_EMAIL_ERROR);
           }
+          if (!checkProfile()) throw new Error('Please complete your business profile.');
           setCheckoutStarted(true);
+          recordStart(ctx.finalProductId, ctx.finalPrice, 'desktop_sdk');
           trackCheckoutStage({
             eventName: 'paypal_button_clicked',
-            productId: finalProductId,
-            revenue: finalPrice,
-            metadata: { checkoutVersion: 'focused-v2', guestCheckout: targetEmail.length === 0 },
+            productId: ctx.finalProductId,
+            revenue: ctx.finalPrice,
+            metadata: { checkoutVersion: 'focused-v2', guestCheckout: false },
           });
           
           // Track event
           if (typeof window !== 'undefined' && (window as any).gtag) {
             (window as any).gtag('event', 'begin_checkout', {
-              value: finalPrice,
+              value: ctx.finalPrice,
               currency: 'USD',
-              items: [{ item_name: finalProductName, price: finalPrice }]
+              items: [{ item_name: ctx.finalProductName, price: ctx.finalPrice }]
             });
           }
 
@@ -540,60 +715,68 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
               body: JSON.stringify({
                 email: targetEmail,
                 event: "standalone_checkout_started",
-                productId: finalProductId,
-                priceShown: finalPrice.toString(),
+                productId: ctx.finalProductId,
+                priceShown: ctx.finalPrice.toString(),
                 token: new URLSearchParams(window.location.search).get('token') || '',
               })
             }).catch(e => console.error(e));
           }
 
           try {
+            const safeReturnPath = (window.location.pathname + window.location.search).slice(0, 400);
             const result = await createServerPayPalProductCheckout({
-              productId: finalProductId,
+              productId: ctx.finalProductId,
               email: targetEmail,
-              guestCheckout: targetEmail.length === 0,
-              returnPath: window.location.pathname,
+              guestCheckout: false,
+              promoCode: ctx.promoState === 'active' && ctx.activePromoCode ? ctx.activePromoCode : undefined,
+              returnPath: safeReturnPath,
               name: targetName,
-              addons,
+              addons: ctx.addons,
               profileData: {
-                province: personalizedRegion || (typeof window !== 'undefined' ? (localStorage.getItem('fsi:lead_region') || '') : ''),
-                industry: personalizedIndustry || (typeof window !== 'undefined' ? (localStorage.getItem('fsi:lead_industry') || '') : ''),
-                revenue: personalizedRevenue || '',
-                goal: personalizedGoal || '',
-                company: personalizedCompany || '',
+                ...ctx.profile,
+                company: ctx.personalizedCompany || '',
               },
-              sessionId: typeof window !== 'undefined' ? (sessionStorage.getItem('fsi_session_id') || 'sess_anonymous') : 'sess_anonymous',
-              attribution: attributionData,
+              sessionId: checkoutSessionId(),
+              attribution: ctx.attributionData,
             });
             // Store approveUrl for popup-failure fallback recovery
             if (result.approveUrl) approveUrlRef.current = result.approveUrl;
             return result.orderId;
-          } catch (orderError) {
+          } catch (orderError: any) {
+            if (orderError instanceof ProductCheckoutApiError && orderError.promoExpired) {
+              setPromoState('expired');
+              setActivePromoCode('');
+              setPromoPriceUsd(null);
+              setPromoNotice(orderError.message);
+              setPaymentError(orderError.message);
+              setCheckoutStarted(false);
+            }
             trackCheckoutStage({
               eventName: 'paypal_order_create_failed',
-              productId: finalProductId,
-              revenue: finalPrice,
+              productId: ctx.finalProductId,
+              revenue: ctx.finalPrice,
               metadata: { checkoutVersion: 'focused-v2' },
             });
             throw orderError;
           }
         },
         onApprove: async (data: any) => {
+          const ctx = checkoutContextRef.current;
           try {
             setIsProcessing(true);
             trackCheckoutStage({
               eventName: 'paypal_payment_approved',
-              productId: finalProductId,
-              revenue: finalPrice,
+              productId: ctx.finalProductId,
+              revenue: ctx.finalPrice,
               metadata: { checkoutVersion: 'focused-v2' },
             });
             const json = await finalizeServerPayPalProductOrder(data.orderID || '');
             if (json.deliveryUrl) {
               trackPurchaseConversion({
                 transactionId: data.orderID || json.paypalOrderId || '',
-                value: json.amountPaid ?? finalPrice,
-                productId: json.productId ?? finalProductId,
-                productName: json.productName ?? finalProductName,
+                value: json.amountPaid ?? ctx.finalPrice,
+                productId: json.productId ?? ctx.finalProductId,
+                productName: json.productName ?? ctx.finalProductName,
                 email: json.email || emailRef.current.trim(),
               });
               // Redirect to delivery page
@@ -605,8 +788,8 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
             console.error("Capture error:", err);
             trackCheckoutStage({
               eventName: 'paypal_capture_failed',
-              productId: finalProductId,
-              revenue: finalPrice,
+              productId: ctx.finalProductId,
+              revenue: ctx.finalPrice,
               metadata: { checkoutVersion: 'focused-v2' },
             });
             setPaymentError(err.message || "Payment was captured but product activation failed. Contact hello@fsidigital.ca.");
@@ -614,20 +797,22 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
           }
         },
         onCancel: () => {
+          const ctx = checkoutContextRef.current;
           trackCheckoutStage({
             eventName: 'paypal_checkout_cancelled',
-            productId: finalProductId,
-            revenue: finalPrice,
+            productId: ctx.finalProductId,
+            revenue: ctx.finalPrice,
             metadata: { checkoutVersion: 'focused-v2' },
           });
           setCheckoutStarted(false);
         },
         onError: (err: any) => {
+          const ctx = checkoutContextRef.current;
           console.error("PayPal error:", err);
           trackCheckoutStage({
             eventName: 'paypal_checkout_error',
-            productId: finalProductId,
-            revenue: finalPrice,
+            productId: ctx.finalProductId,
+            revenue: ctx.finalPrice,
             metadata: {
               checkoutVersion: 'focused-v2',
               hasApproveUrl: !!approveUrlRef.current,
@@ -639,8 +824,8 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
             setIsMobileRedirecting(true);
             trackCheckoutStage({
               eventName: 'paypal_redirect_fallback_clicked',
-              productId: finalProductId,
-              revenue: finalPrice,
+              productId: ctx.finalProductId,
+              revenue: ctx.finalPrice,
               metadata: { checkoutVersion: 'focused-v2', flow: 'popup_auto_redirect' },
             });
             window.location.href = approveUrlRef.current;
@@ -651,12 +836,14 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
           setCheckoutStarted(false);
         }
       });
-      if (!buttons.isEligible()) {
-        setPaymentError('PayPal checkout is not available for this browser or account.');
+      if (!buttonsInstance.isEligible()) {
+        if (!cancelled) setPaymentError('PayPal checkout is not available for this browser or account.');
         return;
       }
-      const buttonKey = `${finalProductId}:${finalPrice}`;
-      void buttons.render('#standalone-paypal-button').then(() => {
+      const buttonKey = `${finalProductId}:${finalPrice}:${activePromoCode}`;
+      void buttonsInstance.render('#standalone-paypal-button').then(() => {
+        if (cancelled) return;
+        setPaymentError(null);
         if (renderedButtonKeyRef.current === buttonKey) return;
         renderedButtonKeyRef.current = buttonKey;
         trackCheckoutStage({
@@ -666,6 +853,7 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
           metadata: { checkoutVersion: 'focused-v2' },
         });
       }).catch((renderError: unknown) => {
+        if (cancelled) return;
         console.error('PayPal render error:', renderError);
         setPaymentError('Could not display secure checkout. Please refresh the page.');
         const deviceMeta = getDeviceMetadata();
@@ -684,18 +872,35 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
         });
       });
     } catch (err) {
-      console.error("PayPal render error:", err);
-      setPaymentError('Could not display secure checkout. Please refresh the page.');
+      if (!cancelled) {
+        console.error("PayPal render error:", err);
+        setPaymentError('Could not display secure checkout. Please refresh the page.');
+      }
     }
-  }, [sdkReady, isMobile, finalProductId, finalPrice, finalProductName, addons, attributionData, personalizedRegion, personalizedIndustry, personalizedRevenue, personalizedGoal, personalizedCompany]);
+
+    return () => {
+      cancelled = true;
+      try {
+        if (buttonsInstance && typeof buttonsInstance.close === 'function') {
+          void buttonsInstance.close().catch(() => {});
+        }
+      } catch {
+        // Ignore zoid teardown errors when unmounting or swapping pricing.
+      }
+    };
+  }, [sdkReady, isMobile, isCheckingPromo, finalProductId, finalPrice, recordStart, checkProfile, recordStep]);
 
   return (
-    <div ref={containerRef} className="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-6 sm:p-8 max-w-md mx-auto text-left relative overflow-hidden backdrop-blur-md shadow-xl shadow-slate-950/20 font-sans">
+    <div ref={containerRef} data-checkout-version="field-v3" className="bg-slate-800/80 border border-slate-700/60 rounded-2xl px-4 py-6 sm:p-6 max-w-md mx-auto text-left relative overflow-hidden backdrop-blur-md shadow-xl shadow-slate-950/20 font-sans">
       <div className="absolute top-0 right-0 bg-indigo-650 text-white text-[9px] font-bold px-3.5 py-1 uppercase tracking-wider rounded-bl-lg">
         Secure Checkout
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-4">
+        <div className="lg:hidden text-sm font-semibold text-white pt-1">
+          {productName.replace(/\s*\(\$\d+\)$/, '')} · US ${finalPrice} once
+        </div>
+        <div className="hidden lg:block">
         {/* Step 1: Personalized Outcome Block (Highly dynamic based on assessment results) */}
         {personalizedMatches || personalizedEstimate ? (
           <div className="bg-slate-900/60 border border-slate-700/50 rounded-xl p-4 space-y-2.5">
@@ -751,12 +956,41 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
           </p>
         </div>
 
-        {/* Step 3: Optional Delivery Email Override (auto-resolves from PayPal if blank) */}
+        </div>
+        {needsProfile && (
+          <fieldset ref={profileRef} className="space-y-2">
+            <legend className="text-sm font-semibold text-white">Your business profile</legend>
+            <p className="text-xs text-slate-300">Check these four details so your report matches your business.</p>
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-1 gap-3">
+            {fields.map(({ key, label, options }) => (
+              <label key={key} className="block min-w-0 text-xs font-medium text-slate-200">
+                {label}
+                <select required name={key} value={profile[key]} disabled={isProcessing || checkoutStarted}
+                  onChange={e => {
+                    setEdits({ ...edits, [key]: e.currentTarget.value });
+                    recordStep('checkout_profile_edited');
+                    if (e.nativeEvent.isTrusted && e.currentTarget.value) {
+                      editedKeys.current.add(key);
+                      if (editedKeys.current.size >= 2) recordStep('checkout_profile_engaged');
+                      if (fields.every(f => f.key === key || profile[f.key])) recordStep('checkout_profile_completed');
+                    }
+                  }}
+                  className="mt-1 block w-full min-w-0 rounded-lg border border-slate-600 bg-slate-900 p-2.5 text-base text-white">
+                  <option value="">Select…</option>
+                  {Object.entries(options).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                </select>
+              </label>
+            ))}
+            </div>
+          </fieldset>
+        )}
+
+        {/* Persist the delivery address before PayPal approval. */}
         <div className="space-y-3 pt-1">
           <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-indigo-400">Delivery Email · Optional</h4>
+            <label htmlFor={emailFieldId} className="font-bold text-xs uppercase tracking-wider text-indigo-400">Delivery email · Required</label>
             <p className="text-[10.5px] text-slate-400 mt-1 leading-normal">
-              Instant on-screen unlock + receipt sent automatically to your PayPal email (or enter a different work email below).
+              We use this address for your purchase and to help you resume an unfinished checkout. This does not subscribe you to a newsletter.
             </p>
           </div>
 
@@ -764,22 +998,30 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
             <div>
               <input
                 ref={emailInputRef}
+                id={emailFieldId}
+                required
+                aria-invalid={!isEmailValid && (emailPromptHighlight || Boolean(email.trim()))}
+                aria-describedby={!isEmailValid && (emailPromptHighlight || email.trim()) ? emailFieldId + '-error' : undefined}
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 disabled={isProcessing || checkoutStarted}
-                placeholder="Optional: you@company.com"
+                placeholder="you@company.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={`w-full h-11 bg-slate-900 border rounded-lg px-3.5 text-slate-100 text-sm font-semibold focus:outline-none focus:border-indigo-500 transition-colors disabled:opacity-50 ${
-                  emailPromptHighlight && email.trim().length > 0 && !isEmailValid
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  recordStep('checkout_email_edited');
+                  if (e.nativeEvent.isTrusted && normalizeDeliveryEmail(e.currentTarget.value)) recordStep('checkout_valid_email_entered');
+                }}
+                className={`w-full h-11 bg-slate-900 border rounded-lg px-3.5 text-slate-100 text-base font-semibold focus:outline-none focus:border-indigo-500 transition-colors disabled:opacity-50 ${
+                  emailPromptHighlight && !isEmailValid
                     ? 'border-amber-400 ring-2 ring-amber-400/25'
                     : 'border-slate-700'
                 }`}
               />
-              {email.trim().length > 0 && !isEmailValid && (
-                <span className="text-[10px] text-red-400 mt-1.5 block">
-                  Enter a valid email format, or clear this box to use your PayPal email.
+              {(emailPromptHighlight || email.trim().length > 0) && !isEmailValid && (
+                <span id={emailFieldId + '-error'} role="alert" className="text-[10px] text-red-400 mt-1.5 block">
+                  {DELIVERY_EMAIL_ERROR}
                 </span>
               )}
             </div>
@@ -887,15 +1129,53 @@ export function StandaloneCheckout({ productId, price, productName }: Standalone
 
         {/* Checkout Buttons Container */}
         <div className="border-t border-slate-700/60 pt-5 space-y-4">
+          {productId === 'funding-match-report' && promoState === 'active' && (
+            <div className="bg-emerald-950/45 border border-emerald-500/35 rounded-xl p-3 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                  <Tag className="w-3 h-3" /> Sunday Funding Special Applied
+                </span>
+                <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full">
+                  52.6% OFF
+                </span>
+              </div>
+              <p className="text-[10.5px] text-emerald-100/80 flex items-center gap-1.5">
+                <Clock className="w-3 h-3 text-emerald-300 shrink-0" />
+                One-time payment &middot; Expires {promoExpiresLabel || 'Dec 13, 11:59 PM ET'}
+              </p>
+            </div>
+          )}
+
+          {productId === 'funding-match-report' && (promoState === 'expired' || promoState === 'invalid') && promoNotice && (
+            <div className="bg-amber-950/45 border border-amber-500/40 rounded-xl p-3 flex items-start gap-2 text-[11px] text-amber-200">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>{promoNotice}</span>
+            </div>
+          )}
+
           <div className="flex justify-between items-baseline">
             <span className="text-xs font-bold text-slate-455">Total Price:</span>
-            <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black text-slate-100">${finalPrice}</span>
-              <span className="text-[10px] text-slate-400 uppercase font-semibold">USD</span>
-            </div>
+            {promoState === 'checking' ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Verifying offer...
+              </span>
+            ) : (
+              <div className="flex items-baseline gap-2">
+                {productId === 'funding-match-report' && promoState === 'active' && (
+                  <span className="text-sm font-semibold text-slate-400 line-through">${price}</span>
+                )}
+                <span className="text-2xl font-black text-slate-100">${finalPrice}</span>
+                <span className="text-[10px] text-slate-400 uppercase font-semibold">USD</span>
+              </div>
+            )}
           </div>
 
-          {isProcessing || isMobileRedirecting ? (
+          {promoState === 'checking' ? (
+            <div className="flex flex-col items-center justify-center py-6 gap-2 text-xs font-semibold text-slate-400">
+              <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
+              <span>Validating promotional pricing...</span>
+            </div>
+          ) : isProcessing || isMobileRedirecting ? (
             <div className="flex flex-col items-center justify-center py-6 gap-2 text-xs font-semibold text-slate-400">
               <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
               <span>{isMobileRedirecting ? 'Redirecting to secure PayPal checkout...' : 'Verifying and capturing payment...'}</span>

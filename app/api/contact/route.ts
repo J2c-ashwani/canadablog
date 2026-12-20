@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { appendLeadToSheet, appendQuarantinedLeadForReview } from "@/lib/google-sheets";
+import { calculatorConsent } from "@/lib/leads/calculator-consent";
 import { sendContactConfirmation } from "@/lib/emails/contact-confirmation";
 import { sendEnterpriseSalesAlert } from "@/lib/emails/enterprise-alerts";
 import { sendMCAAbandonmentEmail } from "@/lib/emails/mca-abandonment";
@@ -241,6 +242,8 @@ export async function POST(request: NextRequest) {
 
     const nowIso = new Date().toISOString();
     const initialActivity: Record<string, any> = { contactFormSubmitted: true };
+    const emailChoice = isCalculatorLead ? calculatorConsent(body, nowIso) : null;
+    if (emailChoice?.evidence) initialActivity.marketingEmailConsent = emailChoice.evidence;
     if (wantsAdvisorContact) {
       initialActivity.wantsAdvisorContact = true;
     }
@@ -281,12 +284,12 @@ export async function POST(request: NextRequest) {
       requestType: requestType || "General",
       phone,
       emailVerified: "No", // Marked unverified initially until OTP validation succeeds
-      consentToPartnerContact: !!consentToPartnerContact,
-      isSubscribed: !!consentToPartnerContact,
-      consentVersion: consentToPartnerContact ? 'fsi-automated-funding-updates-v3-2026-08-28' : '',
-      consentText: consentToPartnerContact
+      consentToPartnerContact: emailChoice?.consentToPartnerContact ?? (consentToPartnerContact === true),
+      isSubscribed: emailChoice?.isSubscribed ?? (consentToPartnerContact === true),
+      consentVersion: emailChoice?.consentVersion ?? (consentToPartnerContact === true ? 'fsi-automated-funding-updates-v3-2026-08-28' : ''),
+      consentText: emailChoice?.consentText ?? (consentToPartnerContact === true
         ? 'I agree to receive automated funding alerts and self-serve product updates from FSI Digital.'
-        : '',
+        : ''),
       pagePath: pagePath || request.headers.get("referer") || "N/A",
       ipAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "N/A",
       userAgent: request.headers.get("user-agent") || "N/A",

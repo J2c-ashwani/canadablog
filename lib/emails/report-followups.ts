@@ -1,186 +1,220 @@
+import {
+  sendEmail,
+  getFirstName,
+  stripPlaceholderText,
+  escapeHtml,
+  buildSafeCheckoutUrl,
+  buildSafeUnsubscribeUrl,
+} from './mailer';
+
 type FollowupInput = {
   to: string;
   name: string;
   companyName: string;
-  loginToken: string;
+  loginToken?: string;
+  unsubscribeToken?: string;
   estimatedFunding: string;
 };
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-function getFirstName(name: string) {
-  return escapeHtml(name.split(' ')[0] || 'Founder');
-}
-
-export function buildDay2Html({ firstName, companyName, estimatedFunding, loginToken }: { firstName: string; companyName: string; estimatedFunding: string; loginToken: string }) {
-  const bookingUrl = `https://www.fsidigital.ca/audit?email=${encodeURIComponent(loginToken)}&name=${encodeURIComponent(firstName)}&ref=followup_day2`;
+function wrapReportFollowupHtml(innerHtml: string, badgeLabel: string, badgeStyle: string, unsubscribeUrl: string) {
   return `
     <div style="background-color:#f8fafc;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
       <div style="max-width:580px;margin:0 auto;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:32px;box-shadow:0 1px 3px 0 rgba(0, 0, 0, 0.05);">
         <div style="padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; margin-bottom: 24px;">
           <span style="font-size: 18px; font-weight: 800; color: #0f172a;">FSI <span style="color: #059669;">Digital</span></span>
-          <span style="float: right; background-color: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">$19 Credit Active</span>
+          <span style="float: right; ${badgeStyle} font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">${escapeHtml(badgeLabel)}</span>
         </div>
-        <p style="font-size:15px;color:#334155;font-weight:500;">Hi ${firstName},</p>
-        <p style="font-size:15px;color:#334155;line-height:1.6;">
-          Thank you again for purchasing your <strong>Funding Match Report</strong>. Your personalized report identified <strong>${escapeHtml(estimatedFunding)}</strong> in potential active grants, tax credits, and subsidies for your business.
-        </p>
-        <p style="font-size:15px;color:#334155;line-height:1.6;">
-          Since the report details self-serve matches, the next step is verification. We would like to assign a Senior Funding Advisor to run a manual eligibility audit of your entity structure and tech scope to lock in your filing calendar.
-        </p>
-        <div style="background-color: #f0fdf4; border: 1px dashed #4ade80; border-radius: 8px; padding: 16px; margin: 20px 0;">
-          <p style="margin: 0; font-size: 14px; color: #166534; font-weight: 600;">
-            🎟️ Claim Your Report Purchase Credit:
-          </p>
-          <p style="margin: 4px 0 0 0; font-size: 13px; color: #1e293b; line-height: 1.5;">
-            Your $19 report fee has been applied as a direct credit. Book your 1-on-1 Funding Eligibility Audit ($199 value) today for just <strong>$180</strong>.
-          </p>
+        ${innerHtml}
+        <div style="margin-top: 28px; padding-top: 16px; border-top: 1px solid #f1f5f9; font-size: 13px; color: #475569;">
+          Best regards,<br/>
+          <strong>Ashwani K</strong><br/>
+          <span style="color:#64748b;font-size:12px;">Founder, FSI Digital · ashwani@fsidigital.ca</span>
         </div>
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${bookingUrl}" target="_blank" rel="noopener noreferrer" 
-             style="background-color: #4f46e5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
-             Book Audit & Claim $19 Credit &rarr;
-          </a>
-        </div>
-        <p style="font-size:13px;color:#64748b;line-height:1.5;margin-top:20px; text-align: center;">
-          <em>If our advisors determine your business does not qualify for any active programs, we refund your audit payment in full (100% risk-free guarantee).</em>
-        </p>
-      </div>
-    </div>
-  `;
-}
-
-export function buildDay5Html({ firstName, companyName, loginToken }: { firstName: string; companyName: string; loginToken: string }) {
-  const bookingUrl = `https://www.fsidigital.ca/audit?email=${encodeURIComponent(loginToken)}&name=${encodeURIComponent(firstName)}&ref=followup_day5`;
-  return `
-    <div style="background-color:#f8fafc;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-      <div style="max-width:580px;margin:0 auto;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:32px;box-shadow:0 1px 3px 0 rgba(0, 0, 0, 0.05);">
-        <div style="padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; margin-bottom: 24px;">
-          <span style="font-size: 18px; font-weight: 800; color: #0f172a;">FSI <span style="color: #059669;">Digital</span></span>
-          <span style="float: right; background-color: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">$19 Credit Active</span>
-        </div>
-        <p style="font-size:15px;color:#334155;font-weight:500;">Hi ${firstName},</p>
-        <p style="font-size:15px;color:#334155;line-height:1.6;">
-          A few days ago you purchased your Funding Match Report. Have you had a chance to review the matched programs?
-        </p>
-        <p style="font-size:15px;color:#334155;line-height:1.6;">
-          Many founders we talk to have questions about:
-        </p>
-        <ul style="font-size:14px;color:#475569;line-height:1.6;margin:10px 0 20px 20px;">
-          <li><strong>Program Stacking:</strong> How to combine training grants and tax credits simultaneously.</li>
-          <li><strong>Timeline Alignment:</strong> How to coordinate your project spend with intake calendars.</li>
-          <li><strong>Submission Caps:</strong> What documents are needed to get approved before budget pools are exhausted.</li>
-        </ul>
-        <div style="background-color: #f0fdf4; border: 1px dashed #4ade80; border-radius: 8px; padding: 16px; margin: 20px 0;">
-          <p style="margin: 0; font-size: 14px; color: #166534; font-weight: 600;">
-            🎟️ Report Purchase Credit Reminder:
-          </p>
-          <p style="margin: 4px 0 0 0; font-size: 13px; color: #1e293b; line-height: 1.5;">
-            You can credit your $19 report fee towards a 1-on-1 Funding Eligibility Audit ($199 value) to get verified answers for just <strong>$180</strong>.
-          </p>
-        </div>
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${bookingUrl}" target="_blank" rel="noopener noreferrer" 
-             style="background-color: #4f46e5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
-             Schedule Audit ($180 with Credit) &rarr;
-          </a>
+        <div style="margin-top: 20px; padding-top: 14px; border-top: 1px dashed #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center;">
+          FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br/>
+          <a href="${escapeHtml(unsubscribeUrl)}" style="color:#64748b;text-decoration:underline;margin-top:6px;display:inline-block;">Unsubscribe from follow-up emails</a>
         </div>
       </div>
     </div>
   `;
 }
 
-export function buildDay10Html({ firstName, companyName, loginToken }: { firstName: string; companyName: string; loginToken: string }) {
-  const bookingUrl = `https://www.fsidigital.ca/audit?email=${encodeURIComponent(loginToken)}&name=${encodeURIComponent(firstName)}&ref=followup_day10`;
-  return `
-    <div style="background-color:#f8fafc;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-      <div style="max-width:580px;margin:0 auto;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:32px;box-shadow:0 1px 3px 0 rgba(0, 0, 0, 0.05);">
-        <div style="padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; margin-bottom: 24px;">
-          <span style="font-size: 18px; font-weight: 800; color: #0f172a;">FSI <span style="color: #059669;">Digital</span></span>
-          <span style="float: right; background-color: #fee2e2; color: #991b1b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">Credit Expiring</span>
-        </div>
-        <p style="font-size:15px;color:#334155;font-weight:500;">Hi ${firstName},</p>
-        <p style="font-size:15px;color:#334155;line-height:1.6;">
-          This is a final heads-up: several of the program intakes identified in your Funding Match Report have active review periods this quarter.
-        </p>
-        <p style="font-size:15px;color:#334155;line-height:1.6;">
-          Your **$19 purchase credit** towards a 1-on-1 Funding Eligibility Audit is expiring. If you book today, you can still apply it to get verified by our advisory team for just **$180** (instead of $199).
-        </p>
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${bookingUrl}" target="_blank" rel="noopener noreferrer" 
-             style="background-color: #4f46e5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
-             Claim $19 Credit & Verify Eligibility &rarr;
-          </a>
-        </div>
-        <p style="font-size:12px;color:#64748b;text-align:center;margin-top:20px;">
-          If you do not qualify for any programs, your audit payment is 100% refundable.
-        </p>
-      </div>
+export function buildDay2Html({
+  firstName,
+  companyName,
+  estimatedFunding,
+  to = '',
+  unsubscribeToken,
+}: {
+  firstName: string;
+  companyName: string;
+  estimatedFunding: string;
+  loginToken?: string;
+  to?: string;
+  unsubscribeToken?: string;
+}) {
+  const cleanCompany = stripPlaceholderText(companyName);
+  const safeFirstName = escapeHtml(firstName || 'Founder');
+  const bookingUrl = to
+    ? buildSafeCheckoutUrl('/audit', to, { ref: 'followup_day2' })
+    : 'https://www.fsidigital.ca/audit?ref=followup_day2';
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
+
+  return wrapReportFollowupHtml(`
+    <p style="font-size:15px;color:#334155;font-weight:500;">Hi ${safeFirstName},</p>
+    <p style="font-size:15px;color:#334155;line-height:1.6;">
+      Thank you again for purchasing your <strong>Funding Match Report</strong>${cleanCompany ? ` for <strong>${escapeHtml(cleanCompany)}</strong>` : ''}. Your personalized report identified <strong>${escapeHtml(estimatedFunding)}</strong> in potential active grants, tax credits, and subsidies.
+    </p>
+    <p style="font-size:15px;color:#334155;line-height:1.6;">
+      Because your report details self-serve matches, the next step if you want hands-on verification is a 1-on-1 Funding Eligibility Audit covering your entity structure, project spend, and filing sequence.
+    </p>
+    <div style="background-color: #f0fdf4; border: 1px dashed #4ade80; border-radius: 8px; padding: 16px; margin: 20px 0;">
+      <p style="margin: 0; font-size: 14px; color: #166534; font-weight: 600;">
+        Report Purchase Credit Available:
+      </p>
+      <p style="margin: 4px 0 0 0; font-size: 13px; color: #1e293b; line-height: 1.5;">
+        Your $19 report fee is credited toward a 1-on-1 Funding Eligibility Audit ($199 value), bringing your session total to <strong>$180</strong>.
+      </p>
     </div>
-  `;
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener noreferrer" 
+         style="background-color: #4f46e5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
+         Book Audit &amp; Apply $19 Credit &rarr;
+      </a>
+    </div>
+    <p style="font-size:13px;color:#64748b;line-height:1.5;margin-top:20px; text-align: center;">
+      <em>If our audit confirms your business does not qualify for active programs, we refund your audit payment in full.</em>
+    </p>
+  `, '$19 Credit Active', 'background-color: #e0f2fe; color: #0369a1;', unsubscribeUrl);
 }
 
-export async function sendFollowupEmail(stage: 'day2' | 'day5' | 'day10', { to, name, companyName, loginToken, estimatedFunding }: FollowupInput) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.RESEND_FROM_EMAIL || 'Ashwani K <ashwani@funding.fsidigital.ca>';
-  const replyToEmail = process.env.RESEND_REPLY_TO_EMAIL || 'ashwani@fsidigital.ca';
+export function buildDay5Html({
+  firstName,
+  companyName,
+  to = '',
+  unsubscribeToken,
+}: {
+  firstName: string;
+  companyName: string;
+  loginToken?: string;
+  to?: string;
+  unsubscribeToken?: string;
+}) {
+  const cleanCompany = stripPlaceholderText(companyName);
+  const safeFirstName = escapeHtml(firstName || 'Founder');
+  const bookingUrl = to
+    ? buildSafeCheckoutUrl('/audit', to, { ref: 'followup_day5' })
+    : 'https://www.fsidigital.ca/audit?ref=followup_day5';
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
 
-  if (!apiKey) {
-    console.warn(`Followup email (${stage}) skipped — RESEND_API_KEY is not set.`);
-    return { success: false, skipped: true };
-  }
+  return wrapReportFollowupHtml(`
+    <p style="font-size:15px;color:#334155;font-weight:500;">Hi ${safeFirstName},</p>
+    <p style="font-size:15px;color:#334155;line-height:1.6;">
+      A few days ago you purchased your Funding Match Report${cleanCompany ? ` for <strong>${escapeHtml(cleanCompany)}</strong>` : ''}. Have you had a chance to review the matched programs?
+    </p>
+    <p style="font-size:15px;color:#334155;line-height:1.6;">
+      Many founders we talk to have questions about:
+    </p>
+    <ul style="font-size:14px;color:#475569;line-height:1.6;margin:10px 0 20px 20px;">
+      <li><strong>Program Stacking:</strong> How to combine training grants and tax credits cleanly.</li>
+      <li><strong>Timeline Alignment:</strong> How to coordinate your project spend with intake calendars.</li>
+      <li><strong>Submission Readiness:</strong> What documents are needed before budget pools fill.</li>
+    </ul>
+    <div style="background-color: #f0fdf4; border: 1px dashed #4ade80; border-radius: 8px; padding: 16px; margin: 20px 0;">
+      <p style="margin: 0; font-size: 14px; color: #166534; font-weight: 600;">
+        Report Purchase Credit Reminder:
+      </p>
+      <p style="margin: 4px 0 0 0; font-size: 13px; color: #1e293b; line-height: 1.5;">
+        You can apply your $19 report fee toward a 1-on-1 Funding Eligibility Audit ($199 value) for <strong>$180</strong>.
+      </p>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener noreferrer" 
+         style="background-color: #4f46e5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
+         Schedule Audit ($180 with Credit) &rarr;
+      </a>
+    </div>
+  `, '$19 Credit Active', 'background-color: #e0f2fe; color: #0369a1;', unsubscribeUrl);
+}
 
+export function buildDay10Html({
+  firstName,
+  companyName,
+  to = '',
+  unsubscribeToken,
+}: {
+  firstName: string;
+  companyName: string;
+  loginToken?: string;
+  to?: string;
+  unsubscribeToken?: string;
+}) {
+  const cleanCompany = stripPlaceholderText(companyName);
+  const safeFirstName = escapeHtml(firstName || 'Founder');
+  const bookingUrl = to
+    ? buildSafeCheckoutUrl('/audit', to, { ref: 'followup_day10' })
+    : 'https://www.fsidigital.ca/audit?ref=followup_day10';
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
+
+  return wrapReportFollowupHtml(`
+    <p style="font-size:15px;color:#334155;font-weight:500;">Hi ${safeFirstName},</p>
+    <p style="font-size:15px;color:#334155;line-height:1.6;">
+      Following up on the Funding Match Report${cleanCompany ? ` for <strong>${escapeHtml(cleanCompany)}</strong>` : ''}: several active program intakes review applications on rolling or quarterly schedules.
+    </p>
+    <p style="font-size:15px;color:#334155;line-height:1.6;">
+      Your <strong>$19 purchase credit</strong> toward a 1-on-1 Funding Eligibility Audit remains active if you would like to verify your eligibility and next filing steps for <strong>$180</strong> (instead of $199).
+    </p>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener noreferrer" 
+         style="background-color: #4f46e5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
+         Claim $19 Credit &amp; Verify Eligibility &rarr;
+      </a>
+    </div>
+    <p style="font-size:12px;color:#64748b;text-align:center;margin-top:20px;">
+      If our advisors determine you do not qualify for active programs, your audit payment is 100% refundable.
+    </p>
+  `, '$19 Credit Active', 'background-color: #e0f2fe; color: #0369a1;', unsubscribeUrl);
+}
+
+export async function sendFollowupEmail(
+  stage: 'day2' | 'day5' | 'day10',
+  { to, name, companyName, loginToken, unsubscribeToken, estimatedFunding }: FollowupInput
+) {
   const firstName = getFirstName(name);
+  const cleanCompany = stripPlaceholderText(companyName);
+  const bookingRef = `followup_${stage}`;
+  const bookingUrl = buildSafeCheckoutUrl('/audit', to, { ref: bookingRef });
+
   let html = '';
+  let text = '';
   let subject = '';
 
   if (stage === 'day2') {
-    html = buildDay2Html({ firstName, companyName, estimatedFunding, loginToken });
-    subject = `Verify the matched opportunities for ${companyName}`;
+    html = buildDay2Html({ firstName, companyName: cleanCompany, estimatedFunding, loginToken, to, unsubscribeToken });
+    subject = cleanCompany
+      ? `Verify the matched opportunities for ${cleanCompany}`
+      : `Verify the matched opportunities in your funding report`;
+    text = `Hi ${firstName},\n\nThank you for purchasing your Funding Match Report (${estimatedFunding} indicative range).\n\nYour $19 purchase credit brings a 1-on-1 Funding Eligibility Audit ($199 value) down to $180:\n${bookingUrl}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
   } else if (stage === 'day5') {
-    html = buildDay5Html({ firstName, companyName, loginToken });
-    subject = `Questions about your funding assessment, ${firstName}?`;
+    html = buildDay5Html({ firstName, companyName: cleanCompany, loginToken, to, unsubscribeToken });
+    subject = firstName !== 'Founder'
+      ? `Questions about your funding assessment, ${firstName}?`
+      : `Questions about your funding assessment?`;
+    text = `Hi ${firstName},\n\nHave you reviewed your Funding Match Report? Apply your $19 credit toward a 1-on-1 Eligibility Audit ($180):\n${bookingUrl}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
   } else {
-    html = buildDay10Html({ firstName, companyName, loginToken });
-    subject = `Active program intakes for ${companyName}`;
+    html = buildDay10Html({ firstName, companyName: cleanCompany, loginToken, to, unsubscribeToken });
+    subject = cleanCompany
+      ? `Active program intakes & $19 credit for ${cleanCompany}`
+      : `Active program intakes & your $19 Strategy Audit credit`;
+    text = `Hi ${firstName},\n\nYour $19 report purchase credit remains active toward a 1-on-1 Funding Eligibility Audit ($180 instead of $199):\n${bookingUrl}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
   }
 
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [to],
-        reply_to: replyToEmail,
-        subject,
-        html,
-        tags: [
-          { name: 'type', value: `report-followup-${stage}` },
-          { name: 'company', value: companyName.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 50) },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`Followup email ${stage} failed:`, errorText);
-      return { success: false, error: errorText };
-    }
-
-    return { success: true };
-  } catch (error) {
-    console.error(`Followup email ${stage} error:`, error);
-    return { success: false, error: String(error) };
-  }
+  return sendEmail({
+    to,
+    subject,
+    html,
+    text,
+    tagType: `report-followup-${stage}`,
+    companyName: cleanCompany,
+  });
 }

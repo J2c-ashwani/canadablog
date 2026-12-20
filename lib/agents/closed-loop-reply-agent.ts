@@ -10,10 +10,23 @@ import { PRODUCTS } from '@/lib/products/catalog';
 import { SubscriberRepository, ensureScopedSubscriberTokens, type SubscriberProfile } from '@/lib/leads/SubscriberRepository';
 import { isLoginToken, isUnsubscribeToken } from '@/lib/auth/subscriber-tokens';
 import { getLatestOperationalState, readOperationalRows, setOperationalState } from '@/lib/growth-os/operations-store';
-import { sendEmail, escapeHtml } from '@/lib/emails/mailer';
+import {
+  sendEmail,
+  escapeHtml,
+  formatRegionPlain,
+  formatIndustryPlain,
+  sanitizeB2BCompanyName,
+  getFirstName,
+  isUSMarket,
+  stripPlaceholderText,
+  buildSafeCheckoutUrl,
+  buildSafeUnsubscribeUrl,
+} from '@/lib/emails/mailer';
+import { resolveProgramHook } from '@/lib/emails/funding-context';
 import { forwardInboundRepliesToFounder } from '@/lib/emails/inbound-forwarder';
 import { isPartnerAutomationPaused } from './partner-broker-agent';
 import {
+  getLatestCommercialTouchMs,
   hasRecentCommercialProviderAcceptance,
   isTestOrInternalContact,
   parseCommercialActivity,
@@ -102,7 +115,10 @@ export class ClosedLoopReplyAgent {
       getLatestOperationalState<Record<string, HandledInboundLedgerEntry>>('inbound_reply_handled_ledger').catch(() => null),
     ]);
 
-    const openerLedger: Record<string, { sentAt: string; recentTimestamps?: string[]; offer: string; subject: string; openedSubject?: string }> =
+    const openerLedger: Record<
+      string,
+      { sentAt: string; recentTimestamps?: string[]; offer: string; subject: string; openedSubject?: string; actionType?: string }
+    > =
       rawOpenerLedger && typeof rawOpenerLedger === 'object' ? { ...rawOpenerLedger } : {};
     const inboundReplyLedger: Record<string, HandledInboundLedgerEntry> =
       rawInboundLedger && typeof rawInboundLedger === 'object' ? { ...rawInboundLedger } : {};
@@ -523,9 +539,12 @@ export class ClosedLoopReplyAgent {
     const recentBuyersOrClickers = monitor.recentEngagements;
     const minWaitHours = openerOptions.minOpenerWaitHours ?? 24;
     const allowFreshReopenFollowUp = openerOptions.allowFreshReopenFollowUp ?? false;
-    const minReopenSpacingMs = (openerOptions.minReopenSpacingHours ?? 11) * 60 * 60 * 1000;
-    const maxFollowUpsIn7d = openerOptions.maxFollowUpsIn7d ?? (allowFreshReopenFollowUp ? 2 : 1);
+    const minReopenSpacingMs = (openerOptions.minReopenSpacingHours ?? 336) * 60 * 60 * 1000;
+    const maxFollowUpsIn7d = openerOptions.maxFollowUpsIn7d ?? 1;
     const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    const fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+    const crossEngineCooldownMs = 72 * 60 * 60 * 1000;
     let ledgerChanged = false;
 
     if (allowProactiveOpenerFollowUps) {
@@ -566,7 +585,26 @@ export class ClosedLoopReplyAgent {
         }
         // Require at least one valid CRM, Buyer, Intent, or Sponsor record (never email unknown strangers)
         if (!sub && !prospect && !buyerProf && !intentSummary) continue;
-        if (sub && hasRecentCommercialProviderAcceptance(sub, 24)) continue;
+        if (sub && hasRecentCommercialProviderAcceptance(sub, 72)) continue;
+        const latestCrmTouchMs = sub ? getLatestCommercialTouchMs(sub) : 0;
+        if (latestCrmTouchMs > 0 && ctx.nowMs - latestCrmTouchMs < crossEngineCooldownMs) continue;
+
+        const providerHistory = monitor.recentSentByEmail?.[eng.email];
+        const providerLastMs = providerHistory?.lastSentAt ? new Date(providerHistory.lastSentAt).getTime() : 0;
+        if (providerLastMs > 0 && ctx.nowMs - providerLastMs < crossEngineCooldownMs) {
+          notes.push(`Cross-engine cooldown active for ${eng.email} (provider sent ${((ctx.nowMs - providerLastMs) / 3600000).toFixed(1)}h ago).`);
+          continue;
+        }
+
+        // Never follow up repeatedly on B2B sponsor outreach if touch 2+ / closed-loop sponsor follow-up already landed
+        if (
+          prospect &&
+          (String(prospect.deliveryStatus || '').includes('media_touch_2') ||
+            String(prospect.deliveryStatus || '').includes('media_touch_3') ||
+            providerHistory?.tags?.includes('closed-loop-sponsor-followup'))
+        ) {
+          continue;
+        }
 
         const engagedMs = new Date(eng.occurredAt || 0).getTime();
         if (!Number.isFinite(engagedMs) || ctx.nowMs - engagedMs < minWaitHours * 60 * 60 * 1000) {
@@ -581,19 +619,25 @@ export class ClosedLoopReplyAgent {
         const tsList = Array.from(
           new Set([
             ...(led?.recentTimestamps || []),
+            ...(Array.isArray(activity.engagedResultFollowupHistory) ? activity.engagedResultFollowupHistory.map(String) : []),
             ...(activity.engagedResultFollowupAt ? [String(activity.engagedResultFollowupAt)] : []),
             ...(led?.sentAt ? [String(led.sentAt)] : []),
           ])
         )
           .map((s) => new Date(s).getTime())
-          .filter((ms) => Number.isFinite(ms) && ms > 0 && ctx.nowMs - ms < sevenDaysMs)
+          .filter((ms) => Number.isFinite(ms) && ms > 0 && ctx.nowMs - ms < thirtyDaysMs)
           .sort((a, b) => a - b);
 
         const lastFollowupMs = tsList.length > 0 ? tsList[tsList.length - 1] : 0;
+        if (providerHistory?.tags?.some((tag) => tag.startsWith('closed-loop-'))) {
+          const effectiveSpacingMs = allowFreshReopenFollowUp ? Math.max(minReopenSpacingMs, sevenDaysMs) : fourteenDaysMs;
+          if (providerLastMs > 0 && ctx.nowMs - providerLastMs < effectiveSpacingMs) continue;
+        }
         if (lastFollowupMs > 0) {
           if (!allowFreshReopenFollowUp) continue;
-          if (tsList.length >= maxFollowUpsIn7d) continue;
-          if (ctx.nowMs - lastFollowupMs < minReopenSpacingMs) {
+          const countIn7d = tsList.filter((ms) => ctx.nowMs - ms < sevenDaysMs).length;
+          if (countIn7d >= maxFollowUpsIn7d) continue;
+          if (ctx.nowMs - lastFollowupMs < Math.max(minReopenSpacingMs, sevenDaysMs)) {
             notes.push(`Spacing active for ${eng.email} (last follow-up ${((ctx.nowMs - lastFollowupMs) / 3600000).toFixed(1)}h ago).`);
             continue;
           }
@@ -631,12 +675,7 @@ export class ClosedLoopReplyAgent {
           }
         }
 
-        const tokenOrEmail = loginToken
-          ? `token=${encodeURIComponent(loginToken)}`
-          : `email=${encodeURIComponent(eng.email)}`;
-        const unsubFooterUrl = unsubscribeToken
-          ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
-          : '';
+        const unsubFooterUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
 
         const plan = buildContextualOpenerFollowUp({
           eng,
@@ -644,11 +683,20 @@ export class ClosedLoopReplyAgent {
           prospect,
           buyerProf,
           intentSummary,
-          tokenOrEmail,
+          recipientEmail: eng.email,
           unsubFooterUrl,
         });
 
         if (!plan) continue;
+        const ledExisting = openerLedger[eng.email];
+        const providerHistory = monitor.recentSentByEmail?.[eng.email];
+        if (
+          ledExisting?.subject?.toLowerCase() === plan.subject.toLowerCase() ||
+          providerHistory?.subjects?.some((subj) => subj.toLowerCase() === plan.subject.toLowerCase())
+        ) {
+          notes.push(`Duplicate subject suppressed for ${eng.email} ("${plan.subject}").`);
+          continue;
+        }
 
         if (ctx.mode === 'dry-run') {
           adaptiveFollowUpsSent++;
@@ -675,7 +723,7 @@ export class ClosedLoopReplyAgent {
           html: plan.html,
           text: plan.text,
           tagType: plan.tagType,
-          preferProvider: ctx.brevoConfigured ? 'brevo' : 'resend',
+          companyName: sub?.companyName || buyerProf?.companyName || prospect?.prospectName,
         });
 
         if (res.success && res.providerMessageId) {
@@ -686,27 +734,31 @@ export class ClosedLoopReplyAgent {
 
           const prevLed = openerLedger[eng.email];
           const recentTimestamps = [
-            ...(prevLed?.recentTimestamps || []).filter((ts) => ctx.nowMs - new Date(ts).getTime() < sevenDaysMs),
+            ...(prevLed?.recentTimestamps || []).filter((ts) => ctx.nowMs - new Date(ts).getTime() < thirtyDaysMs),
             nowIso,
-          ];
+          ].slice(-3);
           openerLedger[eng.email] = {
             sentAt: nowIso,
             recentTimestamps,
             offer: plan.targetOffer,
             subject: plan.subject,
-            openedSubject: eng.openedSubject,
+            openedSubject: eng.openedSubject ? eng.openedSubject.slice(0, 80) : undefined,
+            actionType: plan.actionType,
           };
           ledgerChanged = true;
 
           if (sub) {
             const act = parseCommercialActivity(sub.leadActivity);
+            const prevHistory = Array.isArray(act.engagedResultFollowupHistory) ? act.engagedResultFollowupHistory : [];
             act.engagedResultFollowupAt = nowIso;
+            act.engagedResultFollowupProviderMessageId = res.providerMessageId;
+            act.engagedResultFollowupHistory = [...prevHistory, nowIso].slice(-5);
             act.engagedResultFollowupOffer = plan.targetOffer;
             act.engagedResultFollowupSubject = plan.subject;
             act.lastContactedAt = nowIso;
             await SubscriberRepository.updateSubscriberPreferences(eng.email, {
               leadActivity: JSON.stringify(act),
-            }).catch(() => {});
+            }).catch((err) => console.warn('Subscriber leadActivity persistence failed in ClosedLoopReplyAgent:', err?.message || err));
           }
 
           if (prospect && plan.actionType === 'ENGAGED_SPONSOR_FOLLOWUP') {
@@ -714,7 +766,7 @@ export class ClosedLoopReplyAgent {
               deliveryStatus: 'media_touch_2',
               sentAt: nowIso,
               providerMessageId: res.providerMessageId,
-            }).catch(() => {});
+            }).catch((err) => console.warn('Sponsor prospect update failed in ClosedLoopReplyAgent:', err?.message || err));
           }
 
           actions.push({
@@ -737,6 +789,22 @@ export class ClosedLoopReplyAgent {
       notes.push(`Hourly reactive check: ${recentBuyersOrClickers.length} engaged contacts tracked; proactive opener follow-ups held cleanly for scheduled conversion windows.`);
     }
 
+    if (ctx.mode === 'live' && ledgerChanged) {
+      for (const [emailKey, entry] of Object.entries(openerLedger)) {
+        const sentMs = new Date(entry?.sentAt || 0).getTime();
+        if (!Number.isFinite(sentMs) || ctx.nowMs - sentMs > thirtyDaysMs) {
+          delete openerLedger[emailKey];
+        }
+      }
+      // Keep cell JSON well under Google Sheets' 50,000-character limit
+      while (JSON.stringify(openerLedger).length > 38_000) {
+        const oldestKey = Object.entries(openerLedger)
+          .sort((a, b) => new Date(a[1]?.sentAt || 0).getTime() - new Date(b[1]?.sentAt || 0).getTime())[0]?.[0];
+        if (!oldestKey) break;
+        delete openerLedger[oldestKey];
+      }
+    }
+
     const report: ClosedLoopReviewReport = {
       reviewedAt: new Date().toISOString(),
       mode: ctx.mode,
@@ -752,7 +820,9 @@ export class ClosedLoopReplyAgent {
 
     if (ctx.mode === 'live') {
       if (ledgerChanged) {
-        await setOperationalState('engaged_opener_followup_ledger', openerLedger).catch(() => {});
+        await setOperationalState('engaged_opener_followup_ledger', openerLedger).catch((err) => {
+          console.warn('Could not persist engaged_opener_followup_ledger:', err?.message || err);
+        });
       }
       if (inboundReplyLedgerChanged) {
         await setOperationalState('inbound_reply_handled_ledger', inboundReplyLedger).catch(() => {});
@@ -776,7 +846,7 @@ interface ContextualFollowUpPlan {
   text: string;
 }
 
-function buildContextualOpenerFollowUp(params: {
+export function buildContextualOpenerFollowUp(params: {
   eng: EngagedRecipientSummary;
   sub?: SubscriberProfile;
   prospect?: any;
@@ -791,41 +861,69 @@ function buildContextualOpenerFollowUp(params: {
     ownsAudit: boolean;
   };
   intentSummary?: { attempts: number; latest: ProductPaymentIntent; primaryPid: string; productCounts: Map<string, number> };
-  tokenOrEmail: string;
+  recipientEmail: string;
   unsubFooterUrl: string;
 }): ContextualFollowUpPlan | null {
-  const { eng, sub, prospect, buyerProf, intentSummary, tokenOrEmail, unsubFooterUrl } = params;
+  const { eng, sub, prospect, buyerProf, intentSummary, recipientEmail, unsubFooterUrl } = params;
   const rawName = (sub?.name && !/^(founder|n\/a|not provided)$/i.test(sub.name.trim()) ? sub.name : '') || buyerProf?.name || intentSummary?.latest.name || prospect?.name || 'there';
-  const firstName = rawName.split(/\s+/)[0] || 'there';
-  const company =
-    (sub?.companyName && !/^(n\/a|not provided|none)$/i.test(sub.companyName.trim()) ? sub.companyName.trim() : '') ||
-    (buyerProf?.companyName && buyerProf.companyName !== 'Not provided' ? buyerProf.companyName.trim() : '') ||
-    (prospect?.prospectName || '');
-  const region =
-    (sub?.region && sub.region !== 'N/A' ? sub.region.trim() : '') ||
-    buyerProf?.region ||
-    '';
+  const rawFirstWord = stripPlaceholderText(rawName).split(/\s+/)[0] || '';
+  const firstNameText = !rawFirstWord || /^(founder|n\/a|not)$/i.test(rawFirstWord) ? 'there' : rawFirstWord;
+  const firstNameHtml = escapeHtml(firstNameText);
 
-  const openedSubject = (eng.openedSubject || '').trim();
+  const rawCompany =
+    stripPlaceholderText(sub?.companyName) ||
+    stripPlaceholderText(buyerProf?.companyName) ||
+    stripPlaceholderText(prospect?.prospectName);
+  const companyText = rawCompany;
+  const companyHtml = companyText ? escapeHtml(companyText) : '';
+
+  const rawRegion =
+    stripPlaceholderText(sub?.region) ||
+    stripPlaceholderText(buyerProf?.region) ||
+    '';
+  const displayRegion = rawRegion ? formatRegionPlain(rawRegion) : 'Canada';
+  const displayRegionHtml = escapeHtml(displayRegion);
+  const displayIndustry = formatIndustryPlain(sub?.industry || buyerProf?.industry);
+  const displayIndustryHtml = escapeHtml(displayIndustry);
+  const hasSpecificIndustry = Boolean(displayIndustry && !/^(business|small business|general|general business|other)$/i.test(displayIndustry));
+  const rawFundingAmount = stripPlaceholderText(sub?.fundingAmount);
+  const fundingAmountNote = rawFundingAmount && !/^(n\/a|unknown|\$?0)$/i.test(rawFundingAmount) ? rawFundingAmount : '';
+  const programHook = resolveProgramHook(displayRegion, displayIndustry, rawRegion || displayRegion);
+  const isUS = isUSMarket(rawRegion || displayRegion);
+
+  const rawOpenedSubject = (eng.openedSubject || '').trim();
+  const hasMalformedOpenedSubject =
+    /\b(?:Your Company|Your Enterprise|Your Business|Money lost by not applying|THE FUNDING LEAK RECEIPT)\b/i.test(rawOpenedSubject) ||
+    /\byour (?:on|bc|ab|qc|mb|sk|ns|nb|pe|nl|yt|nt|nu|az|ca|tx|ny|fl|british-columbia)\b/.test(rawOpenedSubject) ||
+    /\b(?:Q3\/Q4|Q4)\b/.test(rawOpenedSubject);
+  const openedSubject = hasMalformedOpenedSubject ? '' : rawOpenedSubject;
   const cleanReSubject = openedSubject ? `Re: ${openedSubject.replace(/^Re:\s*/i, '')}` : '';
   const openedTag = (eng.openedTag || '').toLowerCase();
-  const openedSubLower = openedSubject.toLowerCase();
+  const openedSubLower = rawOpenedSubject.toLowerCase();
   const openCountLabel = (eng.openCount || 1) >= 2 ? `opened ${eng.openCount}x` : `engaged (${eng.lastEventType})`;
+  const safeUnsubUrl = buildSafeUnsubscribeUrl(unsubFooterUrl.split('token=')[1]);
 
-  const footerHtml = unsubFooterUrl
-    ? `<hr style="border:none;border-top:1px solid #e2e8f0;margin:22px 0;"/><p style="font-size:12px;color:#64748b;">FSI Digital · 100 King Street West, Suite 5600, Toronto, ON · <a href="${unsubFooterUrl}" style="color:#64748b;">Unsubscribe</a></p>`
-    : `<hr style="border:none;border-top:1px solid #e2e8f0;margin:22px 0;"/><p style="font-size:12px;color:#64748b;">FSI Digital Media &amp; Advisory · Reply &ldquo;stop&rdquo; anytime to opt out.</p>`;
+  const footerHtml = `<div style="margin-top:26px;padding-top:18px;border-top:1px solid #e2e8f0;font-size:13px;color:#334155;line-height:1.5;">
+    <strong>Ashwani K</strong><br/>
+    <span style="color:#64748b;">Founder, FSI Digital</span>
+  </div>
+  <hr style="border:none;border-top:1px solid #f1f5f9;margin:20px 0;"/>
+  <p style="font-size:11px;color:#64748b;line-height:1.5;">
+    FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada · Independent funding research (not a lender or government agency).<br/>
+    <a href="${escapeHtml(safeUnsubUrl)}" style="color:#64748b;text-decoration:underline;">Unsubscribe from follow-up emails</a>
+  </p>`;
 
   // 1. B2B SPONSORED MEDIA THREAD (strictly relative to sponsor placement open)
   if (openedTag.includes('sponsored-media') || openedSubLower.includes('sponsored placement') || (prospect && String(prospect.deliveryStatus || '').includes('media_'))) {
-    const sponsorName = company || prospect?.prospectName || 'your team';
+    const cleanSponsor = sanitizeB2BCompanyName(companyText || prospect?.prospectName, prospect?.website);
+    const sponsorName = cleanSponsor || 'your team';
     const doneForYouUrl = `https://www.fsidigital.ca/advertise/order/done-for-you?utm_source=opener_followup&company=${encodeURIComponent(sponsorName)}`;
     const resourceUrl = `https://www.fsidigital.ca/advertise/contact?package=resource-insertion&utm_source=opener_followup&company=${encodeURIComponent(sponsorName)}`;
     const subject = cleanReSubject || `Re: Sponsored placement on FSI Digital for ${sponsorName}`;
     const html = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6;">
-        <p>Hi ${escapeHtml(firstName)},</p>
-        <p>Following up quickly on our note about a Q4 sponsored placement for <strong>${escapeHtml(sponsorName)}</strong>.</p>
+        <p>Hi ${firstNameHtml},</p>
+        <p>Following up quickly on our note about a sponsored editorial placement for <strong>${escapeHtml(sponsorName)}</strong>.</p>
         <p>If you want fast turnaround before next week&apos;s editorial schedule locks, both self-serve booking options are live right here:</p>
         <ul>
           <li><strong>Done-for-You Sponsored Article ($349 USD):</strong> Our editorial team writes &amp; publishes a 1,200–1,500 word original feature with 2 contextual <code>rel=&quot;sponsored&quot;</code> links hosted 12+ months.</li>
@@ -835,10 +933,9 @@ function buildContextualOpenerFollowUp(params: {
           <a href="${doneForYouUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Book Done-for-You Placement ($349) &rarr;</a>
         </p>
         <p style="font-size:13px;color:#334155;">Prefer starting smaller? <a href="${resourceUrl}" style="color:#1d4ed8;font-weight:600;">Request a $149–$199 Resource Mention slot here &rarr;</a></p>
-        <p>Best regards,<br/>Ashwani K.<br/>FSI Digital Media Partnerships</p>
         ${footerHtml}
       </div>`;
-    const text = `Hi ${firstName},\n\nFollowing up quickly on our Q4 sponsored placement note for ${sponsorName} (100% advance payment via PayPal).\n\n- Done-for-You Sponsored Article ($349 USD): ${doneForYouUrl}\n- Resource Mention inside US/Canada grant guides ($149-$199 USD): ${resourceUrl}\n\nReply "stop" anytime to opt out.\nAshwani K., FSI Digital`;
+    const text = `Hi ${firstNameText},\n\nFollowing up quickly on our sponsored editorial placement note for ${sponsorName} (100% advance payment via PayPal).\n\n- Done-for-You Sponsored Article ($349 USD): ${doneForYouUrl}\n- Resource Mention inside US/Canada grant guides ($149-$199 USD): ${resourceUrl}\n\nUnsubscribe: ${safeUnsubUrl}\nAshwani K., FSI Digital`;
     return {
       actionType: 'ENGAGED_SPONSOR_FOLLOWUP',
       targetOffer: 'Done-for-You Sponsored Article ($349) / Resource Mention ($149–$199)',
@@ -846,7 +943,7 @@ function buildContextualOpenerFollowUp(params: {
       subject,
       checkoutUrl: doneForYouUrl,
       tagType: 'closed-loop-sponsor-followup',
-      reason: `Sponsor ${openCountLabel} "${openedSubject || 'Sponsored placement'}"`,
+      reason: `Sponsor ${openCountLabel} "${rawOpenedSubject || 'Sponsored placement'}"`,
       html,
       text,
     };
@@ -859,23 +956,25 @@ function buildContextualOpenerFollowUp(params: {
   const openedUpgradeEmail = openedTag.includes('customer-upgrade-agent') || openedSubLower.includes('automatic credit') || openedSubLower.includes('blueprint');
 
   if (isBuyer && !ownsBundle && (!openedWatchInvite || openedUpgradeEmail)) {
-    const bundleUrl = `https://www.fsidigital.ca/products/bundle?${tokenOrEmail}&source=closed_loop_upgrade_opener`;
+    const bundleUrl = buildSafeCheckoutUrl('/products/bundle', recipientEmail, {
+      source: 'closed_loop_upgrade_opener',
+    });
     const reportPrice = PRODUCTS['funding-match-report'].priceUsd;
     const bundlePrice = PRODUCTS['funding-bundle'].priceUsd;
     const netPrice = buyerProf?.ownsRoadmap ? bundlePrice - PRODUCTS['funding-roadmap'].priceUsd : bundlePrice - reportPrice;
     const subject = cleanReSubject || `Re: Your $${bundlePrice - netPrice} credit — Complete Blueprint ($${netPrice} net)`;
     const html = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6;">
-        <p>Hi ${escapeHtml(firstName)},</p>
-        <p>Quick follow-up on the upgrade note you opened earlier${company ? ` for <strong>${escapeHtml(company)}</strong>` : ''}: your full <strong>$${bundlePrice - netPrice} USD</strong> prior purchase credit is active right now.</p>
+        <p>Hi ${firstNameHtml},</p>
+        <p>Quick follow-up on the upgrade note you opened earlier${companyHtml ? ` for <strong>${companyHtml}</strong>` : ''}: your full <strong>$${bundlePrice - netPrice} USD</strong> prior purchase credit is active right now.</p>
         <p>That brings the <strong>Complete Funding Blueprint</strong> (application templates, compliance checklists, deadline timeline, and 100% credit toward any future 1-on-1 strategy session) down to just <strong>$${netPrice} USD net</strong>.</p>
         <p style="margin:22px 0;">
-          <a href="${bundleUrl}" style="background:#1d4ed8;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Unlock Complete Blueprint ($${netPrice} net) &rarr;</a>
+          <a href="${escapeHtml(bundleUrl)}" style="background:#1d4ed8;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Unlock Complete Blueprint ($${netPrice} net) &rarr;</a>
         </p>
         <p style="font-size:13px;color:#475569;">Direct debit/credit card and PayPal work seamlessly on both mobile and desktop — zero subscription required.</p>
         ${footerHtml}
       </div>`;
-    const text = `Hi ${firstName},\n\nQuick follow-up on the Blueprint upgrade email you opened: your $${bundlePrice - netPrice} credit is active, making the Complete Funding Blueprint just $${netPrice} USD net.\n\nComplete checkout ($${netPrice} net): ${bundleUrl}\n\nNo subscription required.`;
+    const text = `Hi ${firstNameText},\n\nQuick follow-up on the Blueprint upgrade email you opened: your $${bundlePrice - netPrice} credit is active, making the Complete Funding Blueprint just $${netPrice} USD net.\n\nComplete checkout ($${netPrice} net): ${bundleUrl}\n\nNo subscription required.\n\nUnsubscribe: ${safeUnsubUrl}`;
     return {
       actionType: 'ENGAGED_BUYER_BLUEPRINT_FOLLOWUP',
       targetOffer: `Complete Funding Blueprint ($${netPrice} net w/ prior credit)`,
@@ -883,14 +982,13 @@ function buildContextualOpenerFollowUp(params: {
       subject,
       checkoutUrl: bundleUrl,
       tagType: 'closed-loop-upgrade-followup',
-      reason: `Prior buyer ${openCountLabel} "${openedSubject || 'Upgrade offer'}"`,
+      reason: `Prior buyer ${openCountLabel} "${rawOpenedSubject || 'Upgrade offer'}"`,
       html,
       text,
     };
   }
 
-  // 3. HISTORICAL MULTI-ATTEMPT $19/$49 NON-BUYER LEAD (e.g. pmorency01: May -> July -> Sept launch prep, 14 x $19 intents)
-  // NEVER push monthly recurring ($29/mo) to leads whose verified checkout history is one-time $19 or $49!
+  // 3. HISTORICAL MULTI-ATTEMPT $19/$49 NON-BUYER LEAD
   const hasOneTimeEntryIntent =
     !isBuyer &&
     intentSummary &&
@@ -900,8 +998,12 @@ function buildContextualOpenerFollowUp(params: {
       intentSummary.attempts >= 2);
 
   if (hasOneTimeEntryIntent && intentSummary) {
-    const reportUrl = `https://www.fsidigital.ca/products/funding-match-report?${tokenOrEmail}&source=intent_matched_opener`;
-    const actionPlanUrl = `https://www.fsidigital.ca/products/action-plan?${tokenOrEmail}&source=intent_matched_opener`;
+    const reportUrl = buildSafeCheckoutUrl('/products/funding-match-report', recipientEmail, {
+      source: 'intent_matched_opener',
+    });
+    const actionPlanUrl = buildSafeCheckoutUrl('/products/action-plan', recipientEmail, {
+      source: 'intent_matched_opener',
+    });
     const wantsActionPlan = intentSummary.primaryPid === 'funding-roadmap';
     const priceUsd = wantsActionPlan ? PRODUCTS['funding-roadmap'].priceUsd : PRODUCTS['funding-match-report'].priceUsd;
     const primaryUrl = wantsActionPlan ? actionPlanUrl : reportUrl;
@@ -909,27 +1011,26 @@ function buildContextualOpenerFollowUp(params: {
     const stageHints = `${sub?.businessStage || ''} ${sub?.businessDescription || ''}`.toLowerCase();
     const isPreLaunch = /(refin|launch|onboarding|pre_revenue|pre-revenue|startup)/i.test(stageHints);
 
-    const subject = company
-      ? `Following up on ${company} — $${priceUsd} one-time funding ${wantsActionPlan ? 'action plan' : 'report'} (no monthly fee)`
-      : `Quick follow-up — your $${priceUsd} ${region ? `${region} ` : ''}funding ${wantsActionPlan ? 'action plan' : 'report'} (one-time checkout fixed)`;
+    const subject = companyText
+      ? `Following up on ${companyText} — $${priceUsd} one-time funding ${wantsActionPlan ? 'action plan' : 'report'} (no monthly fee)`
+      : `Quick follow-up — your $${priceUsd} ${displayRegion} funding ${wantsActionPlan ? 'action plan' : 'report'} (one-time checkout)`;
 
     const html = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6;">
-        <p>Hi ${escapeHtml(firstName)},</p>
-        <p>Noticed you opened our earlier ${escapeHtml(region || '')} email — looking back at your file${company ? ` for <strong>${escapeHtml(company)}</strong>` : ''}${isPreLaunch ? ' as you move from early development toward launch' : ''}, you don&apos;t need a monthly recurring plan.</p>
-        <p>Earlier, our mobile popup checkout blocked your <strong>$${priceUsd} USD one-time</strong> order (${intentSummary.attempts} logged attempt${intentSummary.attempts > 1 ? 's' : ''}). We&apos;ve fixed mobile Safari/iOS checkout to support direct card &amp; PayPal in one tap:</p>
+        <p>Hi ${firstNameHtml},</p>
+        <p>Reviewing your ${displayRegionHtml} file${companyHtml ? ` for <strong>${companyHtml}</strong>` : ''}${isPreLaunch ? ' as you move from early development toward launch' : ''}, you don&apos;t need a monthly recurring plan.</p>
+        <p>Earlier, our mobile popup checkout interrupted your <strong>$${priceUsd} USD one-time</strong> order (${intentSummary.attempts} logged attempt${intentSummary.attempts > 1 ? 's' : ''}). Direct mobile Safari/iOS card &amp; PayPal checkout is live right here:</p>
         <p style="margin:22px 0;">
-          <a href="${primaryUrl}" style="background:#1d4ed8;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Get ${escapeHtml(primaryName)} &rarr;</a>
+          <a href="${escapeHtml(primaryUrl)}" style="background:#059669;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Get ${escapeHtml(primaryName)} &rarr;</a>
         </p>
         ${
           !wantsActionPlan
-            ? `<p style="font-size:13px;color:#334155;">If you already want step-by-step launch timelines &amp; application templates instead, you can grab the <strong>$49 USD one-time Action Plan</strong> directly here: <a href="${actionPlanUrl}" style="color:#1d4ed8;font-weight:600;">Open $49 Action Plan &rarr;</a> (zero recurring subscription).</p>`
+            ? `<p style="font-size:13px;color:#334155;">If you already want step-by-step launch timelines &amp; application templates instead, you can grab the <strong>$49 USD one-time Action Plan</strong> directly here: <a href="${escapeHtml(actionPlanUrl)}" style="color:#1d4ed8;font-weight:600;">Open $49 Action Plan &rarr;</a> (zero recurring subscription).</p>`
             : ''
         }
-        <p>Best regards,<br/>Ashwani K.<br/>FSI Digital</p>
         ${footerHtml}
       </div>`;
-    const text = `Hi ${firstName},\n\nThanks for opening our email earlier. Reviewing your history${company ? ` for ${company}` : ''}, a monthly subscription isn't the right fit — your prior ${intentSummary.attempts} checkout attempts were for the one-time $${priceUsd} ${primaryName} while mobile Safari popup blockers got in the way.\n\nDirect mobile card/PayPal checkout is now fixed with zero popups and NO recurring fee:\n- Get $${priceUsd} one-time: ${primaryUrl}\n${!wantsActionPlan ? `- Or launch-ready $49 Action Plan (one-time): ${actionPlanUrl}\n` : ''}\nBest,\nAshwani K., FSI Digital`;
+    const text = `Hi ${firstNameText},\n\nReviewing your ${displayRegion} history${companyText ? ` for ${companyText}` : ''}, a monthly subscription isn't required — your prior ${intentSummary.attempts} checkout attempts were for the one-time $${priceUsd} ${primaryName}.\n\nDirect mobile card/PayPal checkout is open with zero popups and NO recurring fee:\n- Get $${priceUsd} one-time: ${primaryUrl}\n${!wantsActionPlan ? `- Or launch-ready $49 Action Plan (one-time): ${actionPlanUrl}\n` : ''}\nBest,\nAshwani K., FSI Digital\n\nUnsubscribe: ${safeUnsubUrl}`;
 
     return {
       actionType: 'ENGAGED_INTENT_MATCHED_FOLLOWUP',
@@ -947,76 +1048,162 @@ function buildContextualOpenerFollowUp(params: {
   // 4. THREAD-RELATIVE FOLLOW-UP FOR OPENERS OF FUNDING WATCH ($29/mo) OR FUNDING RADAR
   const openedRadarOrWatch =
     openedTag.includes('funding-watch-mrr') ||
-    openedTag.includes('closed-loop-engaged-followup') ||
     openedSubLower.includes('funding radar') ||
     openedSubLower.includes('funding watch');
 
   if (openedRadarOrWatch) {
-    const watchUrl = `https://www.fsidigital.ca/membership?${tokenOrEmail}&source=closed_loop_watch_opener`;
-    const actionPlanUrl = `https://www.fsidigital.ca/products/action-plan?${tokenOrEmail}&source=closed_loop_watch_opener`;
-    const reportUrl = `https://www.fsidigital.ca/products/funding-match-report?${tokenOrEmail}&source=closed_loop_watch_opener`;
-    const subject = cleanReSubject || `Re: Weekly non-dilutive funding radar${region ? ` for ${region}` : ''} ($29/mo)`;
-    const calcContext = Boolean(sub && ((sub.fundingAmount && sub.fundingAmount !== 'N/A') || (sub.leadActivity || '').includes('calculatorCompletedAt')));
-    const oneTimeAltUrl = sub?.fundingAmount && /150|187|225|100k/i.test(sub.fundingAmount) ? actionPlanUrl : reportUrl;
-    const oneTimeAltLabel = oneTimeAltUrl === actionPlanUrl ? '$49 one-time Funding Strategy & Action Plan' : '$19 one-time Funding Match Report';
+    const commonParams = {
+      province: rawRegion ? displayRegion : undefined,
+      industry: hasSpecificIndustry ? displayIndustry : undefined,
+      utm_source: 'closed_loop_followup',
+      utm_medium: 'email',
+      source: 'closed_loop_watch_opener',
+    };
+    const watchUrl = buildSafeCheckoutUrl('/membership', recipientEmail, commonParams);
+    const actionPlanUrl = buildSafeCheckoutUrl('/products/action-plan', recipientEmail, commonParams);
+    const reportUrl = buildSafeCheckoutUrl('/products/funding-match-report', recipientEmail, commonParams);
+    const prefersActionPlan = Boolean(sub?.fundingAmount && /150|187|225|100k/i.test(sub.fundingAmount));
+    const oneTimeAltUrl = prefersActionPlan ? actionPlanUrl : reportUrl;
+    const oneTimeAltLabel = prefersActionPlan ? 'Funding Strategy & Action Plan ($49 one-time)' : 'Funding Match Report ($19 one-time)';
+    const primaryUrl = isBuyer ? watchUrl : oneTimeAltUrl;
+    const primaryOfferLabel = isBuyer ? 'Funding Watch ($29/mo)' : oneTimeAltLabel;
+
+    const subject = isBuyer
+      ? `${companyText ? `${companyText}: ` : ''}${displayRegion} weekly grant alert activation ($29/mo)`
+      : `${companyText ? `${companyText}: ` : ''}Your ${displayRegion} ${hasSpecificIndustry ? `${displayIndustry} ` : ''}grant shortlist (one-time, no subscription)`;
 
     const html = `
-      <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6;">
-        <p>Hi ${escapeHtml(firstName)},</p>
-        <p>Following up on the funding radar email you opened earlier${company ? ` for <strong>${escapeHtml(company)}</strong>` : ''}${region ? ` (${escapeHtml(region)})` : ''}.</p>
-        <p>You can activate <strong>Funding Watch ($29/mo USD)</strong> in 30 seconds to receive every new &amp; reopened grant window automatically (cancel in one click anytime)${isBuyer ? '—building right on top of your existing report profile' : ''}:</p>
-        <p style="margin:20px 0;">
-          <a href="${watchUrl}" style="background:#059669;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Activate Funding Watch ($29/mo) &rarr;</a>
-        </p>
-        ${
-          calcContext && !isBuyer
-            ? `<p style="font-size:13px;color:#334155;">Prefer a one-time roadmap instead of a monthly plan? <a href="${oneTimeAltUrl}" style="color:#1d4ed8;font-weight:600;">Unlock the ${oneTimeAltLabel} &rarr;</a></p>`
-            : ''
-        }
-        ${footerHtml}
+      <div style="background:#f8fafc;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;">
+        <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+          <div style="background:#0f172a;padding:18px 28px;color:#ffffff;">
+            <span style="font-size:17px;font-weight:800;letter-spacing:-0.4px;">FSI <span style="color:#10b981;">DIGITAL</span></span>
+            <span style="float:right;font-size:11px;font-weight:700;color:#10b981;text-transform:uppercase;letter-spacing:0.8px;">${displayRegionHtml} Funding Brief</span>
+          </div>
+          <div style="padding:28px;font-size:15px;line-height:1.65;">
+            <p style="margin-top:0;">Hi ${firstNameHtml},</p>
+            <p>Earlier you opened your <strong>${displayRegionHtml}</strong>${hasSpecificIndustry ? ` (${displayIndustryHtml})` : ''} funding radar${companyHtml ? ` for <strong>${companyHtml}</strong>` : ''}.</p>
+            <p>Across ${isUS ? 'federal and state' : 'federal and provincial'} agencies right now, key active options include <strong>${escapeHtml(programHook.programPair)}</strong> — focused on ${escapeHtml(programHook.costFocus)}.</p>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:18px;margin:20px 0;">
+              <div style="font-weight:800;color:#064e3b;margin-bottom:8px;">${escapeHtml(primaryOfferLabel)}</div>
+              <ul style="margin:0;padding-left:18px;font-size:14px;color:#1e293b;line-height:1.65;">
+                <li>Verified open ${displayRegionHtml} programs filtered to your business profile</li>
+                <li>Exact funding caps, match % rules, and upcoming intake deadlines</li>
+                <li>Direct official government application links (zero sales calls or brokerage fees)</li>
+              </ul>
+            </div>
+            <p style="margin:22px 0;">
+              <a href="${escapeHtml(primaryUrl)}" style="background:#059669;color:#ffffff;padding:13px 24px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Unlock ${escapeHtml(primaryOfferLabel)} &rarr;</a>
+            </p>
+            ${
+              !isBuyer
+                ? `<p style="font-size:13px;color:#475569;">Prefer ongoing weekly intake monitoring across 120+ programs instead? <a href="${escapeHtml(watchUrl)}" style="color:#0369a1;font-weight:600;">Activate Funding Watch ($29/mo, cancel anytime) &rarr;</a></p>`
+                : ''
+            }
+            <p style="font-size:13px;color:#64748b;">Questions about eligibility before unlocking? Reply directly to this email.</p>
+            ${footerHtml}
+          </div>
+        </div>
       </div>`;
-    const text = `Hi ${firstName},\n\nFollowing up on the funding radar email you opened earlier${region ? ` for ${region}` : ''}:\n\nActivate Funding Watch ($29/mo, cancel in 1 click): ${watchUrl}\n${calcContext && !isBuyer ? `Or choose one-time ${oneTimeAltLabel}: ${oneTimeAltUrl}\n` : ''}`;
+    const text = `Hi ${firstNameText},\n\nEarlier you reviewed your ${displayRegion}${hasSpecificIndustry ? ` (${displayIndustry})` : ''} funding radar${companyText ? ` for ${companyText}` : ''}.\n\nActive ${isUS ? 'federal/state' : 'federal/provincial'} tracks include: ${programHook.programPair} (${programHook.costFocus}).\n\nUnlock ${primaryOfferLabel}: ${primaryUrl}\n${!isBuyer ? `Or activate ongoing weekly alerts ($29/mo): ${watchUrl}\n` : ''}\nQuestions? Reply directly to this email.\n\nAshwani K — Founder, FSI Digital\nUnsubscribe: ${safeUnsubUrl}`;
 
     return {
       actionType: 'ENGAGED_WATCH_THREAD_FOLLOWUP',
-      targetOffer: 'Funding Watch ($29/mo)' + (calcContext && !isBuyer ? ` / ${oneTimeAltLabel}` : ''),
-      expectedValueUSD: 29,
+      targetOffer: primaryOfferLabel,
+      expectedValueUSD: isBuyer ? 29 : (prefersActionPlan ? 49 : 19),
       subject,
-      checkoutUrl: watchUrl,
+      checkoutUrl: primaryUrl,
       tagType: 'closed-loop-engaged-followup',
-      reason: `Founder ${openCountLabel} "${openedSubject || 'Funding radar'}"`,
+      reason: `Founder ${openCountLabel} "${rawOpenedSubject || 'Funding radar'}"`,
       html,
       text,
     };
   }
 
-  // 5. DEFAULT WARM SELF-SERVE FOLLOW-UP (Checkout-fix / Blueprint / General Newsletter Opener)
+  // 5. DEFAULT WARM SELF-SERVE FOLLOW-UP (Personalized Funding Brief + Program Hook + One-Time Checkout)
   const wantsRoadmap = Boolean(
     sub?.fundingAmount && !/under-25k/i.test(sub.fundingAmount) && (sub.leadActivity || '').includes('calculatorCompletedAt')
   );
+  const profileParams = {
+    province: rawRegion ? displayRegion : undefined,
+    industry: hasSpecificIndustry ? displayIndustry : undefined,
+    company: companyText || undefined,
+    utm_source: 'closed_loop_followup',
+    utm_medium: 'email',
+    source: openedUpgradeEmail
+      ? 'closed_loop_blueprint_opener'
+      : wantsRoadmap
+        ? 'closed_loop_opener'
+        : 'closed_loop_opener',
+  };
+
   const targetUrl = openedUpgradeEmail
-    ? `https://www.fsidigital.ca/products/bundle?${tokenOrEmail}&source=closed_loop_blueprint_opener`
+    ? buildSafeCheckoutUrl('/products/bundle', recipientEmail, profileParams)
     : wantsRoadmap
-      ? `https://www.fsidigital.ca/products/action-plan?${tokenOrEmail}&source=closed_loop_opener`
-      : `https://www.fsidigital.ca/products/funding-match-report?${tokenOrEmail}&source=closed_loop_opener`;
+      ? buildSafeCheckoutUrl('/products/action-plan', recipientEmail, profileParams)
+      : buildSafeCheckoutUrl('/products/funding-match-report', recipientEmail, profileParams);
   const offerPrice = openedUpgradeEmail ? 79 : wantsRoadmap ? 49 : 19;
   const offerName = openedUpgradeEmail
     ? 'Complete Funding Blueprint ($79)'
     : wantsRoadmap
       ? 'Funding Strategy & Action Plan ($49)'
-      : 'Funding Recommendation Report ($19)';
-  const subject = cleanReSubject || `Following up on your ${region ? `${region} ` : ''}funding eligibility report`;
+      : 'Funding Match Report ($19)';
+
+  const subject = openedUpgradeEmail
+    ? `${companyText ? `${companyText}: ` : ''}${displayRegion} grant stacking blueprint & submission checklist`
+    : wantsRoadmap
+      ? `${companyText ? `${companyText}: ` : ''}${displayRegion} ${hasSpecificIndustry ? `${displayIndustry} ` : ''}funding action plan & filing order`
+      : `${companyText ? `${companyText}: ` : ''}${firstNameText !== 'there' ? `${firstNameText}, your ` : 'Your '}${displayRegion} ${hasSpecificIndustry ? `${displayIndustry} ` : ''}grant & credit shortlist`;
+
   const html = `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6;">
-      <p>Hi ${escapeHtml(firstName)},</p>
-      <p>Quick follow-up on the funding update you opened earlier${region ? ` for ${escapeHtml(region)}` : ''}.</p>
-      <p>Your saved eligibility profile is ready — unlock your personalized <strong>${escapeHtml(offerName)}</strong> (ranked programs, deadlines, and direct application links, one-time payment) below:</p>
-      <p style="margin:20px 0;">
-        <a href="${targetUrl}" style="background:#1d4ed8;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Get ${escapeHtml(offerName)} &rarr;</a>
-      </p>
-      ${footerHtml}
+    <div style="background:#f8fafc;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
+      <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(15,23,42,0.06);">
+        <div style="background:#0f172a;padding:18px 28px;color:#ffffff;">
+          <span style="font-size:17px;font-weight:800;letter-spacing:-0.4px;">FSI <span style="color:#10b981;">DIGITAL</span></span>
+          <span style="float:right;font-size:11px;font-weight:700;color:#10b981;text-transform:uppercase;letter-spacing:0.8px;padding-top:2px;">Saved ${displayRegionHtml} Shortlist</span>
+        </div>
+        <div style="padding:28px;font-size:15px;line-height:1.65;">
+          <p style="margin-top:0;">Hi ${firstNameHtml},</p>
+          <p>I pulled together your saved <strong>${displayRegionHtml}</strong>${hasSpecificIndustry ? ` (<strong>${displayIndustryHtml}</strong>)` : ''} funding profile${companyHtml ? ` for <strong>${companyHtml}</strong>` : ''}${fundingAmountNote ? ` (target estimate: <strong>${escapeHtml(fundingAmountNote)}</strong>)` : ''} so you do not waste hours sorting through closed portals or mismatched programs.</p>
+          <p>For your profile right now, the strongest active ${isUS ? 'federal and state' : 'federal and provincial'} funding tracks center on <strong>${escapeHtml(programHook.programPair)}</strong> — specifically covering <strong>${escapeHtml(programHook.costFocus)}</strong>.</p>
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #059669;border-radius:8px;padding:18px 20px;margin:20px 0;">
+            <div style="font-weight:800;font-size:16px;color:#064e3b;margin-bottom:8px;">${escapeHtml(offerName)} — One-Time Access</div>
+            <p style="margin:0 0 10px 0;font-size:13.5px;color:#065f46;">Everything pre-loaded from your assessment, ready in your browser &amp; downloadable PDF:</p>
+            <ul style="margin:0;padding-left:18px;font-size:14px;color:#1e293b;line-height:1.65;">
+              <li><strong>Matched ${displayRegionHtml} shortlist:</strong> open grants, rebates &amp; tax credits filtered to ${hasSpecificIndustry ? displayIndustryHtml : 'your business stage'}</li>
+              <li><strong>Exact funding caps, match % &amp; intake timing:</strong> know what requires cost-sharing before you apply</li>
+              <li><strong>Direct official agency links:</strong> apply directly on government portals — <strong>no recurring fee</strong>, and 100% credited toward any higher-tier plan</li>
+            </ul>
+          </div>
+          <p style="margin:22px 0;">
+            <a href="${escapeHtml(targetUrl)}" style="background:#059669;color:#ffffff;padding:14px 26px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;font-size:15px;">Unlock My ${displayRegionHtml} Shortlist ($${offerPrice} One-Time) &rarr;</a>
+          </p>
+          <p style="font-size:13px;color:#475569;margin-bottom:14px;">
+            Direct secure checkout link: <a href="${escapeHtml(targetUrl)}" style="color:#0369a1;word-break:break-all;">${escapeHtml(targetUrl)}</a>
+          </p>
+          <p style="font-size:13px;color:#64748b;margin-bottom:0;">
+            Not sure which program fits first? Hit reply — it goes directly to my inbox.
+          </p>
+          ${footerHtml}
+        </div>
+      </div>
     </div>`;
-  const text = `Hi ${firstName},\n\nFollowing up on your recent open: your ${offerName} is ready right here: ${targetUrl}`;
+  const text = [
+    `Hi ${firstNameText},`,
+    '',
+    `I pulled together your saved ${displayRegion}${hasSpecificIndustry ? ` (${displayIndustry})` : ''} funding profile${companyText ? ` for ${companyText}` : ''}${fundingAmountNote ? ` (estimated target: ${fundingAmountNote})` : ''}.`,
+    '',
+    `Key active ${isUS ? 'federal and state' : 'federal and provincial'} tracks for this profile include: ${programHook.programPair} — covering ${programHook.costFocus}.`,
+    '',
+    `Unlock your ${offerName} (one-time payment, no subscription, 100% upgrade credit, direct official agency links):`,
+    targetUrl,
+    '',
+    'Questions before ordering? Reply directly to this email.',
+    '',
+    'Ashwani K',
+    'Founder, FSI Digital',
+    '',
+    `Unsubscribe: ${safeUnsubUrl}`,
+  ].join('\n');
 
   return {
     actionType: 'ENGAGED_SELF_SERVE_FOLLOWUP',

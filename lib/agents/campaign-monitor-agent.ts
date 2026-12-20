@@ -10,6 +10,7 @@ import { SubscriberRepository } from '@/lib/leads/SubscriberRepository';
 import {
   fetchRecentBrevoEvents,
   fetchRecentBrevoEventDetails,
+  fetchRecentProviderSendHistory,
   persistDeliveryEvents,
   type BrevoEventDetail,
 } from '@/lib/emails/delivery-events';
@@ -72,6 +73,13 @@ export interface CampaignMonitorReport {
     allTimeUsdGross: number;
   };
   recentEngagements: EngagedRecipientSummary[];
+  recentSentByEmail?: Record<string, {
+    lastSentAt: string;
+    count7d: number;
+    count30d: number;
+    subjects: string[];
+    tags: string[];
+  }>;
   inboundReplies: InboundReplySummary[];
   alerts: string[];
 }
@@ -84,9 +92,10 @@ export class CampaignMonitorAgent {
 
     // Poll live Brevo events first and persist any new events cleanly (deduplicated by eventId)
     let brevoSyncedNewEvents = 0;
-    const [brevoEvents, brevoEventDetails] = await Promise.all([
+    const [brevoEvents, brevoEventDetails, providerSendHistory] = await Promise.all([
       fetchRecentBrevoEvents(100),
       fetchRecentBrevoEventDetails(100).catch(() => [] as BrevoEventDetail[]),
+      fetchRecentProviderSendHistory(200).catch(() => []),
     ]);
     if (mode === 'live' && brevoEvents.length > 0) {
       brevoSyncedNewEvents = await persistDeliveryEvents(brevoEvents).catch(() => 0);
@@ -242,6 +251,87 @@ export class CampaignMonitorAgent {
       return Number.isFinite(ms) ? ms : 0;
     };
 
+    // Pre-compute delivery timestamps & rapid scanner click bursts so email security gateways
+    // (SafeLinks / Proofpoint / Mimecast) clicking all links within seconds do not arm infinite follow-ups.
+    const deliveryTimesByEmailMsg = new Map<string, number[]>();
+    const deliveryTimesByEmail = new Map<string, number[]>();
+    const clickTimesByEmail = new Map<string, number[]>();
+    const nowEpochMs = Date.now();
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+
+    const recordDeliveryTime = (email: string, msgId: string, ms: number) => {
+      if (!email || !ms) return;
+      const arr = deliveryTimesByEmail.get(email) || [];
+      arr.push(ms);
+      deliveryTimesByEmail.set(email, arr);
+      if (msgId) {
+        const key = `${email}|${msgId}`;
+        const mArr = deliveryTimesByEmailMsg.get(key) || [];
+        mArr.push(ms);
+        deliveryTimesByEmailMsg.set(key, mArr);
+      }
+    };
+
+    const sendLedgerMap = new Map<string, {
+      lastSentMs: number;
+      timestamps30d: Set<number>;
+      subjects: Set<string>;
+      tags: Set<string>;
+    }>();
+    const recordProviderSend = (email: string, iso: string, subject?: string, tag?: string) => {
+      const cleanEmail = email.toLowerCase().trim();
+      const ms = toEpochMs(iso);
+      if (!cleanEmail || !ms || nowEpochMs - ms > thirtyDaysMs) return;
+      let entry = sendLedgerMap.get(cleanEmail);
+      if (!entry) {
+        entry = { lastSentMs: 0, timestamps30d: new Set(), subjects: new Set(), tags: new Set() };
+        sendLedgerMap.set(cleanEmail, entry);
+      }
+      if (ms > entry.lastSentMs) entry.lastSentMs = ms;
+      // Bucket by 2-minute intervals so requests + delivered for the same send don't double-count
+      entry.timestamps30d.add(Math.floor(ms / 120_000));
+      if (subject) entry.subjects.add(subject.slice(0, 140));
+      if (tag) entry.tags.add(tag);
+    };
+
+    for (const sendRec of providerSendHistory) {
+      recordProviderSend(sendRec.email, sendRec.sentAt, sendRec.subject, sendRec.tag);
+      recordDeliveryTime(sendRec.email, sendRec.messageId, toEpochMs(sendRec.sentAt));
+    }
+
+    for (const [rawType, rawEmail, occurredAt, msgId] of mergedRows) {
+      const evType = rawType.toLowerCase();
+      const email = rawEmail.toLowerCase().trim();
+      const evMs = toEpochMs(occurredAt);
+      if (!email || !evMs) continue;
+      if (evType.includes('deliver')) {
+        recordDeliveryTime(email, msgId, evMs);
+        recordProviderSend(email, occurredAt);
+      }
+      if (evType.includes('click')) {
+        const arr = clickTimesByEmail.get(email) || [];
+        arr.push(evMs);
+        clickTimesByEmail.set(email, arr);
+      }
+    }
+
+    const isScannerHit = (email: string, msgId: string, evType: string, evMs: number): boolean => {
+      if (!evMs) return true;
+      const msgDeliveries = msgId ? deliveryTimesByEmailMsg.get(`${email}|${msgId}`) || [] : [];
+      const emailDeliveries = deliveryTimesByEmail.get(email) || [];
+      const refDeliveries = msgDeliveries.length > 0 ? msgDeliveries : emailDeliveries;
+      // Automated proxy fetches / enterprise security scanners typically fire <120s after delivery
+      if (refDeliveries.some((delMs) => evMs >= delMs - 10_000 && evMs - delMs < 120_000)) {
+        return true;
+      }
+      if (evType.includes('click')) {
+        const clicksNear = (clickTimesByEmail.get(email) || []).filter((cMs) => Math.abs(cMs - evMs) <= 20_000);
+        if (clicksNear.length >= 3) return true;
+      }
+      return false;
+    };
+
     for (const [rawType, rawEmail, occurredAt, msgId] of mergedRows) {
       const evType = rawType.toLowerCase();
       const email = rawEmail.toLowerCase().trim();
@@ -249,7 +339,7 @@ export class CampaignMonitorAgent {
       if (evType.includes('deliver')) delivered++;
       if (evType.includes('open')) {
         opened++;
-        if (email) {
+        if (email && !isScannerHit(email, msgId, evType, evMs)) {
           openedOrClickedEmails.add(email);
           engagementCountByEmail.set(email, (engagementCountByEmail.get(email) || 0) + 1);
           const prev = engagedMap.get(email);
@@ -272,7 +362,7 @@ export class CampaignMonitorAgent {
       }
       if (evType.includes('click')) {
         clicked++;
-        if (email) {
+        if (email && !isScannerHit(email, msgId, evType, evMs)) {
           openedOrClickedEmails.add(email);
           engagementCountByEmail.set(email, (engagementCountByEmail.get(email) || 0) + 1);
           const prev = engagedMap.get(email);
@@ -409,6 +499,23 @@ export class CampaignMonitorAgent {
       .sort((a, b) => toEpochMs(b.occurredAt) - toEpochMs(a.occurredAt))
       .slice(0, 50);
 
+    const recentSentByEmail: CampaignMonitorReport['recentSentByEmail'] = {};
+    const sevenDayBucketCutoff = Math.floor((nowEpochMs - sevenDaysMs) / 120_000);
+    for (const [email, entry] of sendLedgerMap.entries()) {
+      if (!entry.lastSentMs) continue;
+      let count7d = 0;
+      for (const bucket of entry.timestamps30d) {
+        if (bucket >= sevenDayBucketCutoff) count7d++;
+      }
+      recentSentByEmail[email] = {
+        lastSentAt: new Date(entry.lastSentMs).toISOString(),
+        count7d,
+        count30d: entry.timestamps30d.size,
+        subjects: Array.from(entry.subjects),
+        tags: Array.from(entry.tags),
+      };
+    }
+
     const report: CampaignMonitorReport = {
       checkedAt: new Date().toISOString(),
       mode,
@@ -447,6 +554,7 @@ export class CampaignMonitorAgent {
         allTimeUsdGross: Number(allTimeUsdGross.toFixed(2)),
       },
       recentEngagements,
+      recentSentByEmail,
       inboundReplies,
       alerts,
     };

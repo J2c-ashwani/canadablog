@@ -167,6 +167,15 @@ export interface BrevoEventDetail {
   tag: string;
 }
 
+export interface ProviderSendRecord {
+  email: string;
+  sentAt: string;
+  subject: string;
+  tag: string;
+  messageId: string;
+  provider: 'brevo' | 'resend';
+}
+
 export function normalizeBrevoEvent(payload: any): DeliveryEvent | null {
   const rawEvent = String(payload?.event || '');
   const eventType = mapBrevoEventType(rawEvent);
@@ -220,6 +229,82 @@ export async function fetchRecentBrevoEventDetails(limit = 100): Promise<BrevoEv
   } catch {
     return [];
   }
+}
+
+/**
+ * Fetches recent outbound send history from Brevo (`requests` + `delivered`) and Resend
+ * so cooldown/anti-spam guards verify actual provider deliveries regardless of Sheet cache state.
+ */
+export async function fetchRecentProviderSendHistory(limit = 200): Promise<ProviderSendRecord[]> {
+  const out: ProviderSendRecord[] = [];
+  const brevoKey = process.env.BREVO_API_KEY?.trim();
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+
+  await Promise.all([
+    (async () => {
+      if (!brevoKey) return;
+      try {
+        const safeLimit = Math.min(200, Math.max(20, Math.floor(limit)));
+        const res = await fetch(
+          `https://api.brevo.com/v3/smtp/statistics/events?limit=${safeLimit}&sort=desc`,
+          { headers: { 'api-key': brevoKey, accept: 'application/json' } }
+        );
+        if (!res.ok) return;
+        const data: any = await res.json().catch(() => ({}));
+        for (const ev of Array.isArray(data?.events) ? data.events : []) {
+          const evType = String(ev?.event || '').toLowerCase().trim();
+          if (evType !== 'requests' && evType !== 'delivered') continue;
+          const email = String(ev?.email || '').toLowerCase().trim();
+          const sentAt = String(ev?.date || '');
+          if (!email || !sentAt) continue;
+          out.push({
+            email,
+            sentAt,
+            subject: String(ev?.subject || '').trim(),
+            tag: String(ev?.tag || '').trim(),
+            messageId: String(ev?.messageId || ev?.['message-id'] || ''),
+            provider: 'brevo',
+          });
+        }
+      } catch {}
+    })(),
+    (async () => {
+      if (!resendKey) return;
+      try {
+        const safeLimit = Math.min(100, Math.max(10, Math.floor(limit)));
+        const res = await fetch(
+          `https://api.resend.com/emails?limit=${safeLimit}`,
+          { headers: { Authorization: `Bearer ${resendKey}`, accept: 'application/json' } }
+        );
+        if (!res.ok) return;
+        const data: any = await res.json().catch(() => ({}));
+        for (const item of Array.isArray(data?.data) ? data.data : []) {
+          if (String(item?.last_event || '').toLowerCase() === 'suppressed') continue;
+          const recipients: string[] = Array.isArray(item?.to)
+            ? item.to
+            : typeof item?.to === 'string'
+              ? [item.to]
+              : [];
+          const sentAt = String(item?.created_at || '');
+          if (!sentAt || recipients.length === 0) continue;
+          for (const rawTo of recipients) {
+            const email = String(rawTo || '').toLowerCase().trim();
+            if (!email) continue;
+            out.push({
+              email,
+              sentAt,
+              subject: String(item?.subject || '').trim(),
+              tag: '',
+              messageId: String(item?.id || ''),
+              provider: 'resend',
+            });
+          }
+        }
+      } catch {}
+    })(),
+  ]);
+
+  return out;
 }
 
 export async function fetchRecentBrevoEvents(limit = 100): Promise<DeliveryEvent[]> {

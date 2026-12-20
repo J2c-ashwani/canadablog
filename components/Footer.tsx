@@ -2,9 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { useState, FormEvent } from 'react';
+import { GrantAlertsSignup } from '@/components/GrantAlertsSignup';
 import { usePathname } from 'next/navigation';
 import { RelatedTopics } from "@/components/RelatedTopics";
 import { OrganicProductLadder } from '@/components/products/OrganicProductLadder';
@@ -12,8 +10,6 @@ import { SocialIconsRow } from '@/components/SocialLinks';
 
 export function Footer() {
   const pathname = usePathname() || '/';
-  const [email, setEmail] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
 
   const isExistingLadderRoute = pathname === '/'
     || /^\/blog\/[^/]+\/?$/.test(pathname)
@@ -23,42 +19,6 @@ export function Footer() {
   const footerOfferHref = (offer: 'match-report' | 'toolkit' | 'action-plan' | 'bundle' | 'membership') => {
     const params = new URLSearchParams({ surface: 'footer', context: pathname, offer });
     return `/api/growth-os/onsite-click?${params.toString()}`;
-  };
-
-  const handleFooterSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-
-    if (!email) {
-      alert('Please enter your email address');
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const response = await fetch('/api/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email,
-          name: '',
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        alert('Success! Check your email for the free grant guide.');
-        setEmail('');
-      } else {
-        alert(data.error || 'Something went wrong. Please try again.');
-      }
-    } catch (error) {
-      alert('Failed to subscribe. Please try again.');
-      console.error('Subscription error:', error);
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   return (
@@ -414,25 +374,7 @@ export function Footer() {
           {/* Newsletter - Working Form */}
           <div className="space-y-4">
             <h3 className="font-semibold text-lg">Grant Alerts</h3>
-            <p className="text-gray-400 text-sm">Stay informed about new funding opportunities and application deadlines.</p>
-            <form onSubmit={handleFooterSubmit} className="space-y-2">
-              <Input
-                type="email"
-                placeholder="Enter your email"
-                className="bg-gray-800 border-gray-700 text-white placeholder-gray-400"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <Button
-                type="submit"
-                className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
-                disabled={isLoading}
-              >
-                {isLoading ? 'Sending...' : 'Get Free Grant Guide'}
-              </Button>
-            </form>
-            <p className="text-gray-500 text-xs">No spam. Unsubscribe anytime.</p>
+            <GrantAlertsSignup surface="footer" />
           </div>
         </div>
 

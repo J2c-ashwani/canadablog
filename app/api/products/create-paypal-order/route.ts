@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildServerCheckout } from '@/lib/products/checkout';
+import { DELIVERY_EMAIL_ERROR, normalizeDeliveryEmail } from '@/lib/payments/delivery-email';
+import { PromoCheckoutError } from '@/lib/products/sunday-promo';
 import {
   attachPayPalOrderToIntent,
   newProductPaymentIntent,
@@ -14,6 +16,10 @@ export const runtime = 'nodejs';
 export async function POST(request: NextRequest) {
   try {
     const input = await request.json();
+    const email = normalizeDeliveryEmail(input?.email);
+    if (!email) return NextResponse.json({ error: DELIVERY_EMAIL_ERROR }, { status: 400 });
+    input.email = email;
+    input.guestCheckout = false;
     const trustedAction = parseTrackedGrowthToken(request.cookies.get('fsi_growth_action_token')?.value || '');
     const attribution = input.attribution && typeof input.attribution === 'object' ? { ...input.attribution } : {};
     delete attribution.actionId;
@@ -104,6 +110,16 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ intentId: intent.intentId, orderId: order.id, approveUrl });
   } catch (error: any) {
+    if (error instanceof PromoCheckoutError) {
+      return NextResponse.json(
+        {
+          error: error.message,
+          promoExpired: error.promoExpired,
+          regularPriceUsd: error.regularPriceUsd,
+        },
+        { status: error.status }
+      );
+    }
     console.error('Product PayPal order creation failed:', error);
     return NextResponse.json({ error: error.message || 'Unable to start secure checkout.' }, { status: 400 });
   }

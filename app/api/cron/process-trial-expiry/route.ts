@@ -42,6 +42,7 @@ export async function GET(request: NextRequest) {
           to: sub.email,
           name: sub.name,
           loginToken: sub.loginToken || "",
+          unsubscribeToken: sub.unsubscribeToken || "",
           companyName: sub.companyName,
           day: 5
         })
@@ -61,6 +62,7 @@ export async function GET(request: NextRequest) {
           to: sub.email,
           name: sub.name,
           loginToken: sub.loginToken || "",
+          unsubscribeToken: sub.unsubscribeToken || "",
           companyName: sub.companyName,
           day: 7
         })
@@ -80,6 +82,7 @@ export async function GET(request: NextRequest) {
           to: sub.email,
           name: sub.name,
           loginToken: sub.loginToken || "",
+          unsubscribeToken: sub.unsubscribeToken || "",
           companyName: sub.companyName,
           day: 10
         })

@@ -1,3 +1,4 @@
+import { isCheckoutStart } from '../lib/telemetry/checkout-start';
 import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
@@ -66,9 +67,7 @@ function isMultiSignalHumanEvent(event: TelemetryEvent): boolean {
   const isProxyTz = isLikelyProxyTimezone(event.timezone);
   const hasExplicitHumanOrCommercialSignal =
     event.trafficQualityClassification === 'High Confidence Human' ||
-    event.eventName === 'checkout_started' ||
-    event.eventName === 'standalone_checkout_started' ||
-    event.eventName === 'begin_checkout' ||
+    isCheckoutStart(event) ||
     event.eventName === 'purchase_completed' ||
     event.eventName === 'calculator_start' ||
     event.eventName === 'calculator_started' ||
@@ -233,11 +232,7 @@ async function main() {
     if (event.eventName === 'lead_magnet_pilot_submit') {
       bucket.lmSubmits += 1;
     }
-    if (
-      event.eventName === 'checkout_started' ||
-      event.eventName === 'standalone_checkout_started' ||
-      event.eventName === 'begin_checkout'
-    ) {
+    if (isCheckoutStart(event)) {
       if (sessionKey) bucket.checkoutSessions.add(sessionKey);
     }
   }

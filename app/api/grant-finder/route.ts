@@ -7,7 +7,7 @@ import { MatchScoreEngine } from "@/lib/leads/MatchScoreEngine"
 import { PortfolioScoreEngine } from "@/lib/leads/PortfolioScoreEngine"
 import { validateEmail } from "@/lib/email-validator"
 import { applyRateLimit } from "@/lib/rate-limit"
-import { sendEmail } from "@/lib/emails/mailer"
+import { sendEmail, getFirstName, formatRegionPlain, escapeHtml } from "@/lib/emails/mailer"
 import {
   createLoginToken,
   createUnsubscribeToken,
@@ -264,7 +264,9 @@ export async function POST(request: NextRequest) {
 
     // Dispatch through the active Resend → Brevo provider chain.
     if (body.email) {
-      const firstName = (body.name || "").split(" ")[0] || "Founder"
+      const firstName = getFirstName(body.name)
+      const safeFirstName = escapeHtml(firstName)
+      const regionPlain = formatRegionPlain(body.state || body.country)
       
       let emailBody = ""
       let subject = ""
@@ -274,18 +276,18 @@ export async function POST(request: NextRequest) {
         emailBody = `
           <div style="font-family: sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
             <h2 style="color: #1e40af; border-bottom: 2px solid #3b82f6; padding-bottom: 10px;">FSI Funding Intelligence</h2>
-            <p>Hi ${firstName},</p>
+            <p>Hi ${safeFirstName},</p>
             <p>Thank you for completing our Funding Readiness assessment. We have successfully compiled your initial matches.</p>
             <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin: 20px 0; text-align: center;">
               <span style="font-size: 13px; font-weight: 700; color: #1e40af; text-transform: uppercase;">Assessment Complete</span>
               <h3 style="font-size: 28px; margin: 10px 0 5px 0; color: #1e3a8a;">${body.readinessScore}/100</h3>
-              <p style="margin: 0; font-weight: 700; color: #2563eb;">${body.readinessBand}</p>
+              <p style="margin: 0; font-weight: 700; color: #2563eb;">${escapeHtml(String(body.readinessBand || ''))}</p>
             </div>
-            <p>Based on your profile, your business is aligned with several active funding streams in <strong>${body.state || body.country}</strong>.</p>
+            <p>Based on your profile, your business is aligned with several active funding streams in <strong>${escapeHtml(regionPlain)}</strong>.</p>
             <p><strong>Next Steps:</strong></p>
             <p>You can access your personalized funding shortlist and review detail checklists on our portal. To discuss program stacking options and coordinate application timing, access your dashboard:</p>
             <div style="text-align: center; margin: 30px 0;">
-              <a href="https://www.fsidigital.ca/portfolio?token=${finalLoginToken}&ref=welcome_email" 
+              <a href="https://www.fsidigital.ca/portfolio?token=${encodeURIComponent(finalLoginToken)}&ref=welcome_email" 
                  style="background-color: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
                  Access Your Funding Dashboard &rarr;
               </a>
@@ -300,11 +302,11 @@ export async function POST(request: NextRequest) {
         emailBody = `
           <div style="font-family: sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
             <h2 style="color: #1e40af; border-bottom: 2px solid #3b82f6; padding-bottom: 10px;">FSI Funding Intelligence</h2>
-            <p>Hi ${firstName},</p>
-            <p>Thank you for using the FSI Digital AI Grant Finder. Your custom search matches have been generated.</p>
+            <p>Hi ${safeFirstName},</p>
+            <p>Thank you for using the FSI Digital Grant Finder. Your custom search matches have been generated.</p>
             <p>You can access your personalized funding shortlist and review detail checklists on our portal. To discuss program stacking options and coordinate application timing, access your dashboard:</p>
             <div style="text-align: center; margin: 30px 0;">
-              <a href="https://www.fsidigital.ca/portfolio?token=${finalLoginToken}&ref=welcome_grant_finder" 
+              <a href="https://www.fsidigital.ca/portfolio?token=${encodeURIComponent(finalLoginToken)}&ref=welcome_grant_finder" 
                  style="background-color: #1e40af; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
                  Access Your Funding Dashboard &rarr;
               </a>

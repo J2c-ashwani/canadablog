@@ -4,7 +4,16 @@ import { ProspectIntelligenceEngine } from '@/lib/revenue-hunter/intelligence/pr
 import { RevenueHunterEngine, type RevenueHunterStatus } from '@/lib/revenue-hunter/hunter-engine'
 import { validateCaslEligibility } from '@/lib/leads/casl-consent'
 import { CommercialActionTracker, generateActionId } from '@/lib/ceo-agent/ledger/action-tracker'
-import { sendEmail, getFirstName, cleanCompanyName, cleanRegionName, cleanIndustryName } from '@/lib/emails/mailer'
+import {
+  sendEmail,
+  getFirstName,
+  formatRegionPlain,
+  formatIndustryPlain,
+  stripPlaceholderText,
+  escapeHtml,
+  buildSafeCheckoutUrl,
+  buildSafeUnsubscribeUrl,
+} from '@/lib/emails/mailer'
 import { hasRecentCommercialProviderAcceptance } from '@/lib/leads/commercial-eligibility'
 import { updateLeadInSheet } from '@/lib/google-sheets'
 import { getAllPurchases, type PurchaseRecord } from '@/lib/products/purchase-store'
@@ -404,7 +413,7 @@ export class SalesAgent {
     const stageStr = (lead.businessStage || '').toLowerCase();
     const hasCorpSize = lead.companySize && ['10-49', '50-99', '100-499', '500+'].includes(lead.companySize);
     const isExplicitlyCorp = /incorporated|operating|scale|series|established/i.test(stageStr) || hasCorpSize;
-    const cleanedCompany = cleanCompanyName(lead.companyName);
+    const cleanedCompany = stripPlaceholderText(lead.companyName);
     const hasCompany = Boolean(cleanedCompany.length > 1 && !/^(idea|concept)$/i.test(cleanedCompany));
     const isIdea = /idea|concept|pre-incorporation|unincorporated/i.test(stageStr);
 
@@ -793,13 +802,14 @@ export class SalesAgent {
         }
 
         const firstName = getFirstName(lead.name);
-        const cleanedCompany = cleanCompanyName(lead.companyName);
-        const companyLabel = cleanedCompany ? `for <strong>${cleanedCompany}</strong>` : 'for your business';
-        const companySubject = cleanedCompany || 'Your Business';
+        const cleanedCompany = stripPlaceholderText(lead.companyName);
+        const companyLabelHtml = cleanedCompany ? `for <strong>${escapeHtml(cleanedCompany)}</strong>` : 'for your business';
+        const companyLabelPlain = cleanedCompany ? `for ${cleanedCompany}` : 'for your business';
+        const companySubject = cleanedCompany;
         const rawFunding = (lead.fundingAmount || '').trim();
         const fundingGoal = (rawFunding && !/^(n\/a|not provided|none|null|undefined)$/i.test(rawFunding)) ? rawFunding : '$25,000 - $100,000+';
-        const sectorLabel = cleanIndustryName(lead.industry);
-        const regionLabel = cleanRegionName(lead.region);
+        const sectorLabel = formatIndustryPlain(lead.industry);
+        const regionLabel = formatRegionPlain(lead.region);
         const tokenParam = purchaseProfile.latestToken ? `?token=${encodeURIComponent(purchaseProfile.latestToken)}` : '';
         const dashboardUrl = `https://www.fsidigital.ca/products/report${tokenParam}`;
 
@@ -808,7 +818,7 @@ export class SalesAgent {
         if (qualification.isHighIntent) {
           currentHighIntentEntry = {
             name: lead.name || 'Founder',
-            company: companySubject,
+            company: companySubject || 'Independent Founder',
             email: lead.email,
             phone: lead.phone || 'Not provided',
             fundingGoal,
@@ -824,7 +834,7 @@ export class SalesAgent {
           if (isVipCustomer) {
             const alertActionId = generateActionId('Sales');
             const founderEmail = process.env.CEO_REPORT_EMAIL || 'ashwani@fsidigital.ca';
-            const alertSubject = `💎 VIP PAID CUSTOMER ALERT [$${purchaseProfile.totalSpentUSD} Invested]: ${lead.name || 'Founder'} (${companySubject}) - High-Ticket Closing Opportunity`;
+            const alertSubject = `💎 VIP PAID CUSTOMER ALERT [$${purchaseProfile.totalSpentUSD} Invested]: ${lead.name || 'Founder'} (${companySubject || 'Business'}) - High-Ticket Closing Opportunity`;
             const alertHtml = `
               <div style="font-family:Arial,sans-serif;padding:16px;border:1px solid #e2e8f0;border-radius:8px;max-width:600px;">
                 <h2 style="color:#0f172a;margin-top:0;">💎 VIP Paid Customer Follow-up</h2>
@@ -832,7 +842,7 @@ export class SalesAgent {
                 <table style="width:100%;border-collapse:collapse;margin:16px 0;">
                   <tr><td style="padding:6px;font-weight:bold;color:#475569;">Customer Status:</td><td><strong style="color:#059669;">ACTIVE PAID BUYER ($${purchaseProfile.totalSpentUSD} USD Invested)</strong></td></tr>
                   <tr><td style="padding:6px;font-weight:bold;color:#475569;">Name:</td><td>${lead.name || 'Founder'}</td></tr>
-                  <tr><td style="padding:6px;font-weight:bold;color:#475569;">Company:</td><td>${companySubject}</td></tr>
+                  <tr><td style="padding:6px;font-weight:bold;color:#475569;">Company:</td><td>${companySubject || 'Unlisted'}</td></tr>
                   <tr><td style="padding:6px;font-weight:bold;color:#475569;">Email:</td><td><a href="mailto:${lead.email}">${lead.email}</a></td></tr>
                   <tr><td style="padding:6px;font-weight:bold;color:#475569;">Phone:</td><td><strong>${lead.phone || 'Not provided'}</strong></td></tr>
                   <tr><td style="padding:6px;font-weight:bold;color:#475569;">Funding Goal:</td><td>${fundingGoal}</td></tr>
@@ -872,8 +882,7 @@ export class SalesAgent {
         }
 
         const emailActionId = generateActionId('Sales');
-        const token = lead.unsubscribeToken || `unsub_${Buffer.from(lead.email).toString('hex').substring(0, 16)}`;
-        const unsubUrl = `https://www.fsidigital.ca/api/subscribe/unsubscribe?email=${encodeURIComponent(lead.email)}&token=${encodeURIComponent(token)}`;
+        const unsubUrl = buildSafeUnsubscribeUrl(lead.unsubscribeToken);
 
         let emailSubject = '';
         let emailHtml = '';
@@ -883,17 +892,22 @@ export class SalesAgent {
           // VIP Client Follow-up: 100% credited high-ticket advisory
           const creditAmount = offerTier.creditAppliedUSD ?? 79;
           const netStrategyPrice = offerTier.netPrice ?? 101;
-          const bookingUrl = `https://www.fsidigital.ca/audit?email=${encodeURIComponent(lead.email)}&utm_source=fsi_sales_agent&utm_medium=vip_client_advisory`;
+          const bookingUrl = buildSafeCheckoutUrl('/audit', lead.email, {
+            utm_source: 'fsi_sales_agent',
+            utm_medium: 'vip_client_advisory',
+          });
 
-          emailSubject = `Application Strategy & 1-on-1 Advisory for ${companySubject} (${fundingGoal})`;
+          emailSubject = companySubject
+            ? `Application Strategy & 1-on-1 Advisory for ${companySubject} (${fundingGoal})`
+            : `Application Strategy & 1-on-1 Advisory (${regionLabel} · ${fundingGoal})`;
           emailHtml = `
             <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;line-height:1.6;max-width:600px;margin:0 auto;padding:24px 20px;">
-              <p style="font-size:16px;margin:0 0 16px 0;">Hi ${firstName},</p>
+              <p style="font-size:16px;margin:0 0 16px 0;">Hi ${escapeHtml(firstName)},</p>
               <p style="font-size:15px;margin:0 0 16px 0;">
-                I'm checking in on your <strong>Complete Funding Blueprint</strong> ${companyLabel} targeting <strong>${fundingGoal}</strong> in ${regionLabel}.
+                I'm checking in on your <strong>Complete Funding Blueprint</strong> ${companyLabelHtml} targeting <strong>${escapeHtml(fundingGoal)}</strong> in ${escapeHtml(regionLabel)}.
               </p>
               <p style="font-size:15px;margin:0 0 16px 0;">
-                Based on your profile in ${sectorLabel}, your highest-probability non-dilutive programs are currently open for intake. Most Canadian tech and scaling businesses leave substantial grant capital uncollected simply due to application timing or improper program stacking.
+                Based on your profile in ${escapeHtml(sectorLabel)}, your highest-probability non-dilutive programs are currently open for intake. Most Canadian tech and scaling businesses leave substantial grant capital uncollected simply due to application timing or improper program stacking.
               </p>
               <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #10b981;padding:20px;margin:24px 0;border-radius:6px;">
                 <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:17px;">Your Active Blueprint & Stacking Roadmap</h3>
@@ -901,7 +915,7 @@ export class SalesAgent {
                   You can access your personalized roadmap, program timelines, and pre-submission checklists at any time:
                 </p>
                 <div style="text-align:center;margin:16px 0;">
-                  <a href="${dashboardUrl}" style="background:#0f172a;color:#ffffff;padding:11px 24px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:14px;">
+                  <a href="${escapeHtml(dashboardUrl)}" style="background:#0f172a;color:#ffffff;padding:11px 24px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:14px;">
                     Open Your Funding Blueprint &rarr;
                   </a>
                 </div>
@@ -916,7 +930,7 @@ export class SalesAgent {
                   <li><strong>Turnkey Full-Service Grant Preparation ($2,500+ with credit):</strong> If you want our senior grant writing team to prepare, structure, and file your applications end-to-end.</li>
                 </ul>
                 <div style="text-align:center;margin-top:16px;">
-                  <a href="${bookingUrl}" style="background:#2563eb;color:#ffffff;padding:12px 28px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                  <a href="${escapeHtml(bookingUrl)}" style="background:#2563eb;color:#ffffff;padding:12px 28px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
                     Schedule Your Strategy Session &rarr;
                   </a>
                 </div>
@@ -930,23 +944,29 @@ export class SalesAgent {
               <hr style="border:none;border-top:1px solid #e2e8f0;margin:28px 0;" />
               <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
                 FSI Digital Ltd. &bull; 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br />
-                You received this priority update because you are a verified client. <a href="${unsubUrl}" style="color:#64748b;text-decoration:underline;">Unsubscribe anytime</a>.
+                You received this priority update because you are a verified client. <a href="${escapeHtml(unsubUrl)}" style="color:#64748b;text-decoration:underline;">Unsubscribe anytime</a>.
               </p>
             </div>
           `;
 
-          plainText = `Hi ${firstName},\n\nI'm following up on your Complete Funding Blueprint for ${companySubject} targeting ${fundingGoal} in ${regionLabel}.\n\nBased on your profile in ${sectorLabel}, your highest-probability programs are actively open for intake.\n\nOpen your Blueprint dashboard here: ${dashboardUrl}\n\n100% Fee Credit Applied ($${creditAmount} USD):\nYour entire prior investment is credited 100% toward:\n1. 1-on-1 Grant Strategy Session ($199 -> only $${netStrategyPrice} with credit applied): We review your narrative, stacking structure, and 90-day filing calendar.\n2. Turnkey Full-Service Grant Preparation ($2,500+ with credit): Our grant writing team handles your applications end-to-end.\n\nBook your session here: ${bookingUrl}\n\nIf you have any questions, just reply directly to this email.\n\nBest regards,\nAshwani K.\nFounder & CEO, FSI Digital`;
+          plainText = `Hi ${firstName},\n\nI'm following up on your Complete Funding Blueprint ${companyLabelPlain} targeting ${fundingGoal} in ${regionLabel}.\n\nBased on your profile in ${sectorLabel}, your highest-probability programs are actively open for intake.\n\nOpen your Blueprint dashboard here: ${dashboardUrl}\n\n100% Fee Credit Applied ($${creditAmount} USD):\nYour entire prior investment is credited 100% toward:\n1. 1-on-1 Grant Strategy Session ($199 -> only $${netStrategyPrice} with credit applied): We review your narrative, stacking structure, and 90-day filing calendar.\n2. Turnkey Full-Service Grant Preparation ($2,500+ with credit): Our grant writing team handles your applications end-to-end.\n\nBook your session here: ${bookingUrl}\n\nIf you have any questions, just reply directly to this email.\n\nBest regards,\nAshwani K.\nFounder & CEO, FSI Digital`;
         } else if (isReportBuyer) {
           // Report Buyer Upgrade Offer
           const creditAmount = offerTier.creditAppliedUSD ?? 19;
           const netPrice = offerTier.netPrice ?? 60;
+          const upgradeUrl = buildSafeCheckoutUrl(offerTier.url, lead.email, {
+            utm_source: 'fsi_sales_agent',
+            utm_medium: 'report_buyer_upgrade',
+          });
 
-          emailSubject = `Next Steps & Capital Stacking for ${companySubject} (${fundingGoal})`;
+          emailSubject = companySubject
+            ? `Next Steps & Capital Stacking for ${companySubject} (${fundingGoal})`
+            : `Next Steps & Capital Stacking for your ${regionLabel} funding report`;
           emailHtml = `
             <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;line-height:1.6;max-width:600px;margin:0 auto;padding:24px 20px;">
-              <p style="font-size:16px;margin:0 0 16px 0;">Hi ${firstName},</p>
+              <p style="font-size:16px;margin:0 0 16px 0;">Hi ${escapeHtml(firstName)},</p>
               <p style="font-size:15px;margin:0 0 16px 0;">
-                I'm checking in on your <strong>Funding Match Report</strong> ${companyLabel} targeting <strong>${fundingGoal}</strong> in ${regionLabel}.
+                I'm checking in on your <strong>Funding Match Report</strong> ${companyLabelHtml} targeting <strong>${escapeHtml(fundingGoal)}</strong> in ${escapeHtml(regionLabel)}.
               </p>
               <p style="font-size:15px;margin:0 0 16px 0;">
                 Your report identifies WHICH programs match your stage. The next critical step is knowing HOW to legally combine them without triggering government stacking violations.
@@ -958,11 +978,11 @@ export class SalesAgent {
                 </p>
                 <ul style="margin:0 0 16px 0;padding-left:20px;font-size:14px;color:#334155;line-height:1.6;">
                   <li><strong>Capital Stacking Roadmap:</strong> Formulas to combine wage subsidies, R&D credits, and equipment funding.</li>
-                  <li><strong>Pre-Submission Rubrics:</strong> Avoid the top compliance traps that delay 70% of self-filed proposals.</li>
+                  <li><strong>Pre-Submission Rubrics:</strong> Avoid common compliance mistakes that delay self-filed proposals.</li>
                   <li><strong>100% Fee Credit:</strong> The entire amount is credited 100% toward full-service filing or strategy sessions.</li>
                 </ul>
                 <div style="text-align:center;margin-top:18px;">
-                  <a href="${offerTier.url}?email=${encodeURIComponent(lead.email)}&utm_source=fsi_sales_agent&utm_medium=report_buyer_upgrade" style="background:#2563eb;color:#ffffff;padding:12px 28px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:15px;">
+                  <a href="${escapeHtml(upgradeUrl)}" style="background:#2563eb;color:#ffffff;padding:12px 28px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:15px;">
                     Upgrade with $${creditAmount} Credit Applied &rarr;
                   </a>
                 </div>
@@ -976,43 +996,49 @@ export class SalesAgent {
               <hr style="border:none;border-top:1px solid #e2e8f0;margin:28px 0;" />
               <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
                 FSI Digital Ltd. &bull; 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br />
-                <a href="${unsubUrl}" style="color:#64748b;text-decoration:underline;">Unsubscribe anytime</a>.
+                <a href="${escapeHtml(unsubUrl)}" style="color:#64748b;text-decoration:underline;">Unsubscribe anytime</a>.
               </p>
             </div>
           `;
 
-          plainText = `Hi ${firstName},\n\nI reviewed your Canadian funding assessment for ${companySubject} targeting ${fundingGoal} in ${regionLabel}.\n\nYour $${creditAmount} report fee is 100% credited toward the Complete Funding Blueprint ($${netPrice} balance):\n${offerTier.url}?email=${encodeURIComponent(lead.email)}&utm_source=fsi_sales_agent&utm_medium=report_buyer_upgrade\n\nBest regards,\nAshwani K.\nFounder & CEO, FSI Digital`;
+          plainText = `Hi ${firstName},\n\nI reviewed your Canadian funding assessment ${companyLabelPlain} targeting ${fundingGoal} in ${regionLabel}.\n\nYour $${creditAmount} report fee is 100% credited toward the Complete Funding Blueprint ($${netPrice} balance):\n${upgradeUrl}\n\nBest regards,\nAshwani K.\nFounder & CEO, FSI Digital`;
         } else {
           // Standard Fresh Lead Cold Intent Offer
-          emailSubject = `Funding Eligibility & Roadmap for ${companySubject} (${fundingGoal})`;
+          const intentUrl = buildSafeCheckoutUrl(offerTier.url, lead.email, {
+            utm_source: 'fsi_sales_agent',
+            utm_medium: 'intent_outreach',
+          });
+          emailSubject = companySubject
+            ? `Funding Eligibility & Roadmap for ${companySubject} (${fundingGoal})`
+            : `Funding Eligibility & Roadmap (${regionLabel} · ${fundingGoal})`;
           emailHtml = `
             <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;line-height:1.6;max-width:600px;margin:0 auto;padding:24px 20px;">
-              <p style="font-size:16px;margin:0 0 16px 0;">Hi ${firstName},</p>
+              <p style="font-size:16px;margin:0 0 16px 0;">Hi ${escapeHtml(firstName)},</p>
               <p style="font-size:15px;margin:0 0 16px 0;">
-                I personally reviewed the Canadian funding assessment you submitted ${companyLabel} targeting <strong>${fundingGoal}</strong> in ${regionLabel}.
+                I reviewed the funding assessment you submitted ${companyLabelHtml} targeting <strong>${escapeHtml(fundingGoal)}</strong> in ${escapeHtml(regionLabel)}.
               </p>
               <p style="font-size:15px;margin:0 0 16px 0;">
-                Based on your profile in ${sectorLabel}, your project qualifies for active non-dilutive government funding programs. Most Canadian founders leave $30k–$80k on the table simply because they don't know how to legally stack federal grants with provincial tax credits.
+                Based on your profile in ${escapeHtml(sectorLabel)}, your project maps to active non-dilutive government funding programs. Many founders leave non-dilutive capital uncollected simply because they don't sequence federal grants with regional tax credits properly.
               </p>
               <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #2563eb;padding:20px;margin:24px 0;border-radius:6px;">
-                <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:18px;">${offerTier.name}</h3>
+                <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:18px;">${escapeHtml(offerTier.name)}</h3>
                 <p style="margin:0 0 14px 0;color:#475569;font-size:14px;line-height:1.5;">
-                  Get immediate access to your tailored Canadian funding roadmap:
+                  Get immediate access to your tailored funding roadmap:
                 </p>
                 <ul style="margin:0 0 16px 0;padding-left:20px;font-size:14px;color:#334155;line-height:1.6;">
-                  <li><strong>Verified Program Alignment:</strong> Prioritized matching federal & provincial programs for your exact stage.</li>
-                  <li><strong>Capital Stacking Roadmap:</strong> The formula to combine wage subsidies, R&D credits, and equipment funding without breaching federal caps.</li>
-                  <li><strong>Submission Checklists & Rubrics:</strong> Avoid the top compliance mistakes that get 70% of self-filed grant applications delayed or rejected.</li>
+                  <li><strong>Verified Program Alignment:</strong> Prioritized matching federal &amp; regional programs for your exact stage.</li>
+                  <li><strong>Capital Stacking Roadmap:</strong> The formula to combine wage subsidies, R&amp;D credits, and equipment funding cleanly.</li>
+                  <li><strong>Submission Checklists &amp; Rubrics:</strong> Prepare clean, compliant submissions before deadlines close.</li>
                   <li><strong>100% Fee Credit:</strong> The entire $${offerTier.price} is credited 100% toward our full-service grant writing if you ever want our team to prepare your proposals.</li>
                 </ul>
                 <div style="text-align:center;margin-top:18px;">
-                  <a href="${offerTier.url}?email=${encodeURIComponent(lead.email)}&utm_source=fsi_sales_agent&utm_medium=intent_outreach" style="background:#2563eb;color:#ffffff;padding:12px 28px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                  <a href="${escapeHtml(intentUrl)}" style="background:#2563eb;color:#ffffff;padding:12px 28px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
                     Access Your Funding Blueprint &rarr;
                   </a>
                 </div>
               </div>
               <p style="font-size:14px;color:#475569;margin:0 0 16px 0;">
-                Have a question about program deadlines or your company's eligibility? You can reply directly to this email—I personally review every response.
+                Have a question about program deadlines or your eligibility? You can reply directly to this email—I personally review every response.
               </p>
               <p style="font-size:14px;margin:0 0 4px 0;">Best regards,</p>
               <p style="font-size:15px;font-weight:600;margin:0 0 2px 0;color:#0f172a;">Ashwani K.</p>
@@ -1020,12 +1046,12 @@ export class SalesAgent {
               <hr style="border:none;border-top:1px solid #e2e8f0;margin:28px 0;" />
               <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
                 FSI Digital Ltd. &bull; 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br />
-                You received this because you initiated a Canadian business funding assessment. <a href="${unsubUrl}" style="color:#64748b;text-decoration:underline;">Unsubscribe anytime</a>.
+                You received this because you initiated a business funding assessment. <a href="${escapeHtml(unsubUrl)}" style="color:#64748b;text-decoration:underline;">Unsubscribe anytime</a>.
               </p>
             </div>
           `;
 
-          plainText = `Hi ${firstName},\n\nI reviewed your Canadian funding assessment for ${companyLabel} targeting ${fundingGoal} in ${regionLabel}.\n\nBased on your profile in ${sectorLabel}, your project qualifies for active non-dilutive government funding programs. Most Canadian founders leave $30k–$80k on the table simply because they don't know how to legally stack federal grants with provincial tax credits.\n\nYour ${offerTier.name} ($${offerTier.price} USD) includes:\n- Verified matching federal & provincial programs for your exact stage\n- Capital Stacking formula (combining wage subsidies, R&D credits, and equipment funding without breaching federal caps)\n- Pre-submission checklists and rubrics to prevent delays\n- 100% Fee Credit: The entire $${offerTier.price} is credited 100% toward our full-service grant writing if you ever want our team to prepare your proposals.\n\nAccess your blueprint here: ${offerTier.url}?email=${encodeURIComponent(lead.email)}&utm_source=fsi_sales_agent&utm_medium=intent_outreach\n\nIf you have any questions, just reply directly to this email.\n\nBest regards,\nAshwani K.\nFounder & CEO, FSI Digital`;
+          plainText = `Hi ${firstName},\n\nI reviewed your funding assessment ${companyLabelPlain} targeting ${fundingGoal} in ${regionLabel}.\n\nBased on your profile in ${sectorLabel}, your project aligns with active non-dilutive government funding programs.\n\nYour ${offerTier.name} ($${offerTier.price} USD) includes:\n- Verified matching federal & regional programs for your exact stage\n- Capital Stacking guidelines\n- Pre-submission checklists\n- 100% Fee Credit toward full-service grant writing\n\nAccess your blueprint here: ${intentUrl}\n\nIf you have any questions, just reply directly to this email.\n\nBest regards,\nAshwani K.\nFounder & CEO, FSI Digital`;
         }
 
         const tagType = isVipCustomer

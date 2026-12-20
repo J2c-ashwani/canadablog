@@ -1,20 +1,19 @@
-import { sendEmail, getFirstName, cleanRegionName, cleanIndustryName, isUSMarket } from "./mailer";
+import {
+  sendEmail,
+  getFirstName,
+  escapeHtml,
+  formatRegionPlain,
+  formatIndustryPlain,
+  isPlaceholderText,
+  isUSMarket,
+  buildSafeUnsubscribeUrl,
+  buildSafeCheckoutUrl,
+} from "./mailer";
 import { generateFundingRecommendationPlatform } from "../products/report-generator";
 
-function escapeHtml(value: string) {
-  if (!value) return '';
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-function wrapCalculatorRecoveryTemplate(contentHtml: string, loginToken: string, firstName: string) {
-  const unsubscribeUrl = loginToken
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(loginToken)}`
-    : 'https://www.fsidigital.ca/subscribe/unsubscribe';
+function wrapCalculatorRecoveryTemplate(contentHtml: string, unsubscribeToken: string | undefined, firstName: string) {
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
+  const safeFirstName = escapeHtml(firstName || 'Founder');
 
   return `
     <div style="background-color:#0f172a;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;margin:0;">
@@ -30,7 +29,7 @@ function wrapCalculatorRecoveryTemplate(contentHtml: string, loginToken: string,
 
         <!-- Body Content -->
         <div style="padding:32px 32px 24px 32px;font-size:15px;color:#1e293b;line-height:1.65;text-align:left;">
-          <p style="font-size:16px;font-weight:700;margin-top:0;margin-bottom:18px;color:#0f172a;">Hi ${firstName},</p>
+          <p style="font-size:16px;font-weight:700;margin-top:0;margin-bottom:18px;color:#0f172a;">Hi ${safeFirstName},</p>
           
           ${contentHtml}
 
@@ -40,12 +39,13 @@ function wrapCalculatorRecoveryTemplate(contentHtml: string, loginToken: string,
         <div style="padding:24px 32px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-size:13px;color:#475569;text-align:left;line-height:1.5;">
           <div style="margin-bottom:12px;">
             <strong>Ashwani K</strong><br/>
-            <span style="color:#64748b;font-size:12px;">Growth &amp; Funding Intelligence · FSI Digital</span>
+            <span style="color:#64748b;font-size:12px;">Founder · FSI Digital · Replies: ashwani@fsidigital.ca</span>
           </div>
           
           <div style="margin-top:20px;padding-top:16px;border-top:1px dashed #cbd5e1;font-size:11px;color:#94a3b8;text-align:center;">
-            You completed our Funding Decision Tool. Your assessment data is securely preserved.<br>
-            <a href="${unsubscribeUrl}" style="color:#64748b;text-decoration:underline;margin-top:8px;display:inline-block;">Unsubscribe from these memos</a>
+            FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br>
+            You received this update after completing our Funding Decision Tool.<br>
+            <a href="${escapeHtml(unsubscribeUrl)}" style="color:#64748b;text-decoration:underline;margin-top:8px;display:inline-block;">Unsubscribe from these memos</a>
           </div>
         </div>
 
@@ -55,62 +55,60 @@ function wrapCalculatorRecoveryTemplate(contentHtml: string, loginToken: string,
 }
 
 /**
- * Calculator Recovery Email 1: "Hatke" Pattern Interrupt (4h)
- * Shows the reality of capital leakage vs paying full retail for growth
+ * Calculator Recovery Email 1: Assessment Follow-Up (4h)
  */
 export async function sendCalculatorRecoveryEmail1({
   to,
   name,
   loginToken,
+  unsubscribeToken,
   province,
   industry
 }: {
   to: string;
   name?: string;
-  loginToken: string;
+  loginToken?: string;
+  unsubscribeToken?: string;
   province?: string;
   industry?: string;
 }) {
   const firstName = getFirstName(name);
-  const cleanProv = cleanRegionName(province);
-  const cleanInd = cleanIndustryName(industry);
+  const provPlain = formatRegionPlain(province);
+  const indPlain = formatIndustryPlain(industry);
+  const hasRealIndustry = !isPlaceholderText(industry) && indPlain.toLowerCase() !== 'business';
   const isUS = isUSMarket(province);
 
-  const tokenParam = loginToken && loginToken !== 'N/A' ? `token=${loginToken}&` : '';
-  const checkoutUrl = `https://www.fsidigital.ca/calculator?${tokenParam}step=6&email=${encodeURIComponent(to)}&utm_source=calculator_recovery&utm_medium=email&utm_campaign=calc_recovery_day0_4h`;
+  const checkoutUrl = buildSafeCheckoutUrl('/products/funding-match-report', to, {
+    province: provPlain !== 'Canada' ? provPlain : undefined,
+    industry: hasRealIndustry ? indPlain : undefined,
+    utm_source: 'calculator_recovery',
+    utm_medium: 'email',
+    utm_campaign: 'calc_recovery_day0_4h',
+  });
 
   const subject = isUS
-    ? `The $250,000 IRS check sitting in your payroll account`
-    : `The $84,000 payroll check you didn't have to write`;
+    ? `Your ${provPlain} R&D tax credit & SBIR funding summary`
+    : `Your ${provPlain} payroll subsidy & grant matches are ready`;
 
   const hookHtml = isUS ? `
     <p style="margin: 0 0 16px 0; font-size:16px; color:#0f172a; font-weight:600;">
-      Most US tech founders think their next funding round has to come from VCs or angel investors.
+      Many US businesses assume growth capital has to come from equity dilution or high-interest debt.
     </p>
     <p style="margin: 0 0 16px 0;">
-      They don't realize that under <strong>IRC Section 41</strong>, the IRS allows qualified tech startups to offset up to <strong>$500,000 in payroll taxes</strong>, while America's Seed Fund (SBIR/STTR) dishes out <strong>$4.3 Billion in 0% equity awards</strong> every year.
-    </p>
-    <p style="margin: 0 0 18px 0; background-color:#fef2f2; border-left:4px solid #ef4444; padding:12px 16px; color:#991b1b; border-radius:4px; font-weight:500;">
-      Paying 100 cents on the dollar for software engineers and R&amp;D is like taking a stack of $10,000 bills and feeding 35% straight into a paper shredder.
+      In practice, under <strong>IRC Section 41</strong>, eligible US companies can elect up to <strong>$500,000 in R&amp;D payroll tax offsets</strong>, alongside non-dilutive federal SBIR/STTR solicitations and state-level training or equipment incentives.
     </p>
     <p style="margin: 0 0 16px 0;">
-      Earlier today, you ran your business profile through our Funding Eligibility Calculator for <strong>${escapeHtml(cleanProv)}</strong> (${escapeHtml(cleanInd)}). We detected open federal solicitations and state R&amp;D incentives specifically matching your operational stage.
+      Earlier today, you ran your profile through our Funding Eligibility Calculator for <strong>${escapeHtml(provPlain)}</strong>${hasRealIndustry ? ` (${escapeHtml(indPlain)})` : ''}. We matched active federal and state programs aligned with your inputs.
     </p>
   ` : `
     <p style="margin: 0 0 16px 0; font-size:16px; color:#0f172a; font-weight:600;">
-      Most Canadian tech founders think their biggest monthly expense is developer payroll.
-    </p>
-    <p style="margin: 0 0 16px 0; font-size:17px; font-weight:700; color:#059669;">
-      It isn't.
+      Paying 100 cents on the dollar for technical payroll or expansion often means missing non-dilutive reimbursements.
     </p>
     <p style="margin: 0 0 16px 0;">
-      Their biggest expense is paying <strong>100 cents on the dollar</strong> for engineers when the Canadian federal government (NRC-IRAP and SR&amp;ED) reimburses up to <strong>64% of technical salaries</strong> in direct, refundable cash.
-    </p>
-    <p style="margin: 0 0 18px 0; background-color:#fef2f2; border-left:4px solid #ef4444; padding:12px 16px; color:#991b1b; border-radius:4px; font-weight:500;">
-      Paying full retail for tech talent is like taking a stack of $10,000 cash bundles and running 35% through a paper shredder every month.
+      Depending on project scope, Canadian federal programs such as <strong>NRC-IRAP</strong> and <strong>SR&amp;ED</strong> reimburse a substantial share of eligible salaries, while regional streams in <strong>${escapeHtml(provPlain)}</strong> cover hiring, training, and equipment.
     </p>
     <p style="margin: 0 0 16px 0;">
-      Earlier today, you ran your profile through our Funding Eligibility Calculator for <strong>${escapeHtml(cleanProv)}</strong>. We matched your business against active federal wage subsidies, regional tax credits, and non-dilutive programs currently open.
+      Earlier today, you completed our Funding Eligibility Calculator for <strong>${escapeHtml(provPlain)}</strong>${hasRealIndustry ? ` (${escapeHtml(indPlain)})` : ''}, identifying active government programs matching your profile.
     </p>
   `;
 
@@ -118,34 +116,35 @@ export async function sendCalculatorRecoveryEmail1({
     ${hookHtml}
     
     <p style="margin: 0 0 20px 0; font-weight:600; color:#0f172a;">
-      Your customized Funding Match Report is computed and ready to download. Avoid letting this quarter's intake allocation close before you secure your position:
+      Your personalized Funding Match Report ($19 one-time) compiles each matching program's award range, eligibility rules, and direct application links:
     </p>
 
     <div style="text-align:center;margin:28px 0;">
-      <a href="${checkoutUrl}" style="background-color:#059669;color:white;padding:15px 32px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:15px;box-shadow:0 4px 10px rgba(5,150,105,0.25);">
+      <a href="${escapeHtml(checkoutUrl)}" style="background-color:#059669;color:white;padding:15px 32px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:15px;box-shadow:0 4px 10px rgba(5,150,105,0.25);">
         Unlock My Funding Match Report ($19) &rarr;
       </a>
     </div>
 
     <p style="margin: 0; font-size:13px; color:#64748b; text-align:center;">
-      Instant self-serve download · Includes program caps, eligibility criteria, and direct intake links.
+      Instant self-serve download · No recurring subscription · Questions? Reply or email ashwani@fsidigital.ca.
     </p>
-  `, loginToken, firstName);
+  `, unsubscribeToken || '', firstName);
 
   const text = isUS
-    ? `Hi ${firstName},\n\nMost US tech founders think funding has to come from VCs. They don't realize the IRS allows up to $500,000 in payroll tax offsets under IRC §41, and SBIR provides $4.3B in 0% equity capital.\n\nPaying full retail for engineering is like shredding 35% of your cash. We mapped your active non-dilutive matches in ${cleanProv}.\n\nUnlock your Funding Match Report ($19):\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`
-    : `Hi ${firstName},\n\nMost Canadian founders pay 100 cents on the dollar for devs when NRC-IRAP and SR&ED refund up to 64% in cash.\n\nPaying full retail for tech talent is like shredding 35% of your payroll every month. We mapped your active government matches in ${cleanProv}.\n\nUnlock your Funding Match Report ($19):\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`;
+    ? `Hi ${firstName},\n\nEarlier today you completed our Funding Eligibility Calculator for ${provPlain}. Under IRC Section 41 and federal SBIR/STTR programs, eligible businesses can offset payroll taxes or secure non-dilutive capital.\n\nUnlock your Funding Match Report ($19 one-time):\n${checkoutUrl}\n\nQuestions or checkout issues? Email ashwani@fsidigital.ca.\n\nBest,\nAshwani K\nFSI Digital`
+    : `Hi ${firstName},\n\nEarlier today you completed our Funding Eligibility Calculator for ${provPlain}. Federal programs like NRC-IRAP and SR&ED alongside provincial incentives can reimburse eligible hiring, R&D, and expansion expenses.\n\nUnlock your Funding Match Report ($19 one-time):\n${checkoutUrl}\n\nQuestions or checkout issues? Email ashwani@fsidigital.ca.\n\nBest,\nAshwani K\nFSI Digital`;
 
   return sendEmail({ to, subject, html, text, tagType: 'calc-recovery-email1' });
 }
 
 /**
- * Calculator Recovery Email 2: The "Return to Sender" / Loss Aversion Memo (24h)
+ * Calculator Recovery Email 2: Saved Profile & Intake Breakdown (24h)
  */
 export async function sendCalculatorRecoveryEmail2({
   to,
   name,
   loginToken,
+  unsubscribeToken,
   province,
   industry,
   revenue,
@@ -155,7 +154,8 @@ export async function sendCalculatorRecoveryEmail2({
 }: {
   to: string;
   name?: string;
-  loginToken: string;
+  loginToken?: string;
+  unsubscribeToken?: string;
   province?: string;
   industry?: string;
   revenue?: string;
@@ -164,29 +164,38 @@ export async function sendCalculatorRecoveryEmail2({
   estimatedMax: number;
 }) {
   const firstName = getFirstName(name);
-  const cleanProvince = cleanRegionName(province);
-  const cleanInd = cleanIndustryName(industry);
+  const provPlain = formatRegionPlain(province);
+  const indPlain = formatIndustryPlain(industry);
+  const hasRealIndustry = !isPlaceholderText(industry) && indPlain.toLowerCase() !== 'business';
+  const revPlain = !isPlaceholderText(revenue) ? formatIndustryPlain(revenue) : '';
+  const goalPlain = !isPlaceholderText(goal) ? formatIndustryPlain(goal) : '';
   const isUS = isUSMarket(province);
 
-  const checkoutUrl = `https://www.fsidigital.ca/calculator?token=${loginToken}&utm_source=calculator_recovery&utm_medium=email&utm_campaign=calc_recovery_day1_24h`;
+  const checkoutUrl = buildSafeCheckoutUrl('/products/funding-match-report', to, {
+    province: provPlain !== 'Canada' ? provPlain : undefined,
+    industry: hasRealIndustry ? indPlain : undefined,
+    utm_source: 'calculator_recovery',
+    utm_medium: 'email',
+    utm_campaign: 'calc_recovery_day1_24h',
+  });
   
   const subject = isUS
-    ? `America's 0% equity seed round (the deadline window)`
-    : `Ottawa's "Return to Sender" file (closing this quarter)`;
+    ? `Your ${provPlain} funding estimate: $${estimatedMin.toLocaleString()}–$${estimatedMax.toLocaleString()}`
+    : `Saved ${provPlain} funding breakdown: $${estimatedMin.toLocaleString()}–$${estimatedMax.toLocaleString()}`;
 
   const leadCopy = isUS ? `
     <p style="margin: 0 0 16px 0; font-size:16px; color:#0f172a; font-weight:600;">
-      Every year, $4.3 Billion is awarded to US companies through SBIR and federal non-dilutive programs without taking 1% of your cap table.
+      Every year, federal and state agencies award billions in non-dilutive R&amp;D, equipment, and workforce funding without taking equity.
     </p>
     <p style="margin: 0 0 16px 0;">
-      The difference between founders who pull in $250k–$750k in non-dilutive capital and those who dilute their equity by 20% isn't intelligence. It is knowing which open solicitation matches their operational stage before the agency deadline closes.
+      Most founders who miss these programs don't fail on merit — they discover the open solicitation after key project expenses have already been incurred.
     </p>
   ` : `
     <p style="margin: 0 0 16px 0; font-size:16px; color:#0f172a; font-weight:600;">
-      Every quarter, millions in federal innovation grants get returned to the Canadian treasury unspent.
+      Government grant and subsidy budgets operate on fixed intake windows throughout the fiscal year.
     </p>
     <p style="margin: 0 0 16px 0;">
-      Why? Not because Canadian businesses don't need capital. But because 85% of founders wait until their competitors have already locked in the intake quotas.
+      The main reason qualified businesses miss non-dilutive capital is applying after project milestones start or missing provincial intake cutoffs.
     </p>
   `;
 
@@ -195,60 +204,62 @@ export async function sendCalculatorRecoveryEmail2({
     
     <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:20px;margin:24px 0;">
       <div style="display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
-        <span style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Audited Assessment Profile</span>
-        <span style="font-size:11px;font-weight:700;color:#059669;">MATCH STATUS: CONFIRMED</span>
+        <span style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Saved Assessment Profile</span>
+        <span style="font-size:11px;font-weight:700;color:#059669;">PROGRAMS MATCHED</span>
       </div>
       <table style="width:100%;font-size:14px;color:#334155;">
         <tr>
           <td style="padding:4px 0;"><strong>Jurisdiction:</strong></td>
-          <td style="text-align:right;color:#0f172a;font-weight:600;">${escapeHtml(cleanProvince)}</td>
+          <td style="text-align:right;color:#0f172a;font-weight:600;">${escapeHtml(provPlain)}</td>
         </tr>
+        ${hasRealIndustry ? `
         <tr>
           <td style="padding:4px 0;"><strong>Sector Focus:</strong></td>
-          <td style="text-align:right;color:#0f172a;font-weight:600;">${escapeHtml(cleanInd)}</td>
-        </tr>
-        ${revenue && revenue.toUpperCase() !== 'N/A' ? `
+          <td style="text-align:right;color:#0f172a;font-weight:600;">${escapeHtml(indPlain)}</td>
+        </tr>` : ''}
+        ${revPlain ? `
         <tr>
           <td style="padding:4px 0;"><strong>Operating Stage:</strong></td>
-          <td style="text-align:right;color:#0f172a;">${escapeHtml(revenue)}</td>
+          <td style="text-align:right;color:#0f172a;">${escapeHtml(revPlain)}</td>
         </tr>` : ''}
-        ${goal && goal.toUpperCase() !== 'N/A' ? `
+        ${goalPlain ? `
         <tr>
           <td style="padding:4px 0;"><strong>Primary Allocation:</strong></td>
-          <td style="text-align:right;color:#0f172a;">${escapeHtml(goal)}</td>
+          <td style="text-align:right;color:#0f172a;">${escapeHtml(goalPlain)}</td>
         </tr>` : ''}
         <tr>
-          <td style="padding:10px 0 0 0;font-size:14px;color:#059669;border-top:1px solid #e2e8f0;"><strong>Identified Potential Funding:</strong></td>
+          <td style="padding:10px 0 0 0;font-size:14px;color:#059669;border-top:1px solid #e2e8f0;"><strong>Indicative Program Range:</strong></td>
           <td style="padding:10px 0 0 0;text-align:right;font-size:16px;font-weight:900;color:#059669;border-top:1px solid #e2e8f0;">$${estimatedMin.toLocaleString()} – $${estimatedMax.toLocaleString()}</td>
         </tr>
       </table>
     </div>
 
     <p style="margin: 0 0 20px 0;">
-      Your data is preserved in our matching vault. Unlock your complete <strong>Funding Match Report ($19)</strong> to inspect the exact program list, allowable cost allocations, and upcoming deadline windows:
+      Your assessment is saved. Unlock your complete <strong>Funding Match Report ($19 one-time)</strong> to view each matched program, allowable expense rules, and official application links:
     </p>
 
     <div style="text-align:center;margin:28px 0;">
-      <a href="${checkoutUrl}" style="background-color:#059669;color:white;padding:15px 32px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:15px;box-shadow:0 4px 10px rgba(5,150,105,0.25);">
+      <a href="${escapeHtml(checkoutUrl)}" style="background-color:#059669;color:white;padding:15px 32px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:15px;box-shadow:0 4px 10px rgba(5,150,105,0.25);">
         Unlock My Funding Matches ($19) &rarr;
       </a>
     </div>
-  `, loginToken, firstName);
+  `, unsubscribeToken || '', firstName);
 
   const text = isUS
-    ? `Hi ${firstName},\n\nEvery year, $4.3B in SBIR non-dilutive capital is awarded to US founders. Don't let your competitors take your allocation.\n\nYour profile in ${cleanProvince} qualified for $${estimatedMin.toLocaleString()} - $${estimatedMax.toLocaleString()}.\n\nUnlock your Funding Match Report ($19):\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`
-    : `Hi ${firstName},\n\nEvery quarter, millions in innovation grants return to the Canadian treasury unspent because founders wait too long.\n\nYour profile in ${cleanProvince} qualified for $${estimatedMin.toLocaleString()} - $${estimatedMax.toLocaleString()}.\n\nUnlock your Funding Match Report ($19):\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`;
+    ? `Hi ${firstName},\n\nEvery year, US federal and state agencies award billions in non-dilutive capital without equity dilution.\n\nYour saved profile in ${provPlain} matched an indicative range of $${estimatedMin.toLocaleString()} - $${estimatedMax.toLocaleString()}.\n\nUnlock your Funding Match Report ($19):\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`
+    : `Hi ${firstName},\n\nGovernment grant and subsidy budgets operate on fixed intake windows. Your saved profile in ${provPlain} matched an indicative range of $${estimatedMin.toLocaleString()} - $${estimatedMax.toLocaleString()}.\n\nUnlock your Funding Match Report ($19):\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`;
 
   return sendEmail({ to, subject, html, text, tagType: 'calc-recovery-email2' });
 }
 
 /**
- * Calculator Recovery Email 3: Top matching programs + Free Bonus Package (72h Urgency)
+ * Calculator Recovery Email 3: Top matching programs + Bonus Checklists (72h)
  */
 export async function sendCalculatorRecoveryEmail3({
   to,
   name,
   loginToken,
+  unsubscribeToken,
   provinceCode,
   industryCode,
   revenueCode,
@@ -256,7 +267,8 @@ export async function sendCalculatorRecoveryEmail3({
 }: {
   to: string;
   name?: string;
-  loginToken: string;
+  loginToken?: string;
+  unsubscribeToken?: string;
   provinceCode?: string;
   industryCode?: string;
   revenueCode?: string;
@@ -264,11 +276,20 @@ export async function sendCalculatorRecoveryEmail3({
 }) {
   const firstName = getFirstName(name);
   const isUS = isUSMarket(provinceCode);
-  const checkoutUrl = `https://www.fsidigital.ca/calculator?token=${loginToken}&utm_source=calculator_recovery&utm_medium=email&utm_campaign=calc_recovery_day3_72h&bonus=cro_value_pack`;
+  const provParam = !isPlaceholderText(provinceCode) ? formatRegionPlain(provinceCode) : undefined;
+  const indParam = !isPlaceholderText(industryCode) ? formatIndustryPlain(industryCode) : undefined;
+  const checkoutUrl = buildSafeCheckoutUrl('/products/funding-match-report', to, {
+    province: provParam,
+    industry: indParam && indParam.toLowerCase() !== 'business' ? indParam : undefined,
+    utm_source: 'calculator_recovery',
+    utm_medium: 'email',
+    utm_campaign: 'calc_recovery_day3_72h',
+    bonus: 'cro_value_pack',
+  });
   
   const subject = isUS
-    ? `What leaving non-dilutive capital on the table costs you`
-    : `What paying full retail for dev payroll actually costs you`;
+    ? `Top non-dilutive programs matched to your US profile`
+    : `Top government funding programs matched to your profile`;
 
   const platformResult = generateFundingRecommendationPlatform({
     province: provinceCode || 'on',
@@ -288,58 +309,58 @@ export async function sendCalculatorRecoveryEmail3({
         <li style="margin-bottom:10px;padding-left:24px;position:relative;">
           <span style="color:#059669;font-weight:bold;position:absolute;left:0;top:0;">✔</span>
           <strong>${escapeHtml(p.programName)}</strong><br>
-          <span style="font-size:12px;color:#64748b;">${escapeHtml(p.agency)} · Type: ${escapeHtml(p.fundingType)} · Max Est: ${escapeHtml(p.fundingAmount)}</span>
+          <span style="font-size:12px;color:#64748b;">${escapeHtml(p.agency)} · Type: ${escapeHtml(p.fundingType)} · Award Range: ${escapeHtml(p.fundingAmount)}</span>
         </li>
       `;
-      programsText += `\n* ${p.programName} (Agency: ${p.agency}, Est Range: ${p.fundingAmount})`;
+      programsText += `\n* ${p.programName} (Agency: ${p.agency}, Award Range: ${p.fundingAmount})`;
     });
     programsHtml += `</ul>`;
   } else {
     programsHtml = `
       <p style="margin: 16px 0; color:#475569;">
-        We matched your profile against our active database of non-dilutive grant streams, wage subsidies, and tax refunds.
+        We matched your profile against our active database of non-dilutive grant streams, wage subsidies, and tax credits.
       </p>
     `;
-    programsText = `We matched your profile against non-dilutive grant streams, wage subsidies, and tax refunds.`;
+    programsText = `We matched your profile against non-dilutive grant streams, wage subsidies, and tax credits.`;
   }
 
-  const cleanProvince = cleanRegionName(platformResult.profile.provinceName);
+  const provPlain = formatRegionPlain(platformResult.profile.provinceName || provinceCode);
 
   const html = wrapCalculatorRecoveryTemplate(`
     <p style="margin: 0 0 16px 0; font-size:16px; color:#0f172a; font-weight:600;">
-      Most tech businesses don't have a revenue problem. They have a capital leakage problem.
+      Generic grant lists waste time. Eligibility, timing, and cost-sharing rules determine which programs actually fit.
     </p>
     <p style="margin: 0 0 16px 0;">
-      A generic list of government grants is useless. That's why our Funding Eligibility Calculator mapped your operational parameters in <strong>${escapeHtml(cleanProvince)}</strong> against active non-dilutive allocations.
+      Our Funding Eligibility Calculator filtered active programs in <strong>${escapeHtml(provPlain)}</strong> based on your operating inputs.
     </p>
     
     <p style="margin: 16px 0 8px 0; font-weight:600; color:#0f172a;">
-      Top matching programs currently active for your profile:
+      Top matching programs identified for your profile:
     </p>
 
     ${programsHtml}
 
     <div style="background-color:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:16px;margin:20px 0;font-size:13px;color:#1e3a8a;">
-      <strong>🎁 FREE Value-Add Bonus Bundle Included ($39 value):</strong>
+      <strong>Included Companion Resources (with your $19 report):</strong>
       <ul style="margin:8px 0 0 0;padding-left:20px;line-height:1.5;">
-        <li style="margin-bottom:4px;"><strong>Capital Stacking Plan Checklist:</strong> Determine exactly which grants can legally combine.</li>
-        <li style="margin-bottom:4px;"><strong>Pre-Submission Reviewer Checklist:</strong> Audit your application narrative against scoring criteria.</li>
-        <li style="margin-bottom:4px;"><strong>4-Month Filing Timeline Template:</strong> Sequence submissions to avoid intake lockouts.</li>
+        <li style="margin-bottom:4px;"><strong>Capital Stacking Plan Checklist:</strong> Understand which grants and tax credits can legally combine.</li>
+        <li style="margin-bottom:4px;"><strong>Pre-Submission Reviewer Checklist:</strong> Check your project summary against common scoring criteria.</li>
+        <li style="margin-bottom:4px;"><strong>Filing Timeline Template:</strong> Sequence applications before hiring or equipment purchase dates.</li>
       </ul>
     </div>
 
     <p style="margin: 16px 0 20px 0;">
-      Unlock your full report for <strong>$19</strong> and get the complete B2B Stacking &amp; Reviewer package added to your download dashboard automatically:
+      Unlock your complete report for <strong>$19</strong> (one-time) with the checklists included automatically:
     </p>
 
     <div style="text-align:center;margin:28px 0;">
-      <a href="${checkoutUrl}" style="background-color:#059669;color:white;padding:15px 32px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:15px;box-shadow:0 4px 10px rgba(5,150,105,0.25);">
-        Unlock My Match Report + Free Bonuses ($19) &rarr;
+      <a href="${escapeHtml(checkoutUrl)}" style="background-color:#059669;color:white;padding:15px 32px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:15px;box-shadow:0 4px 10px rgba(5,150,105,0.25);">
+        Unlock My Match Report ($19) &rarr;
       </a>
     </div>
-  `, loginToken, firstName);
+  `, unsubscribeToken || '', firstName);
 
-  const text = `Hi ${firstName},\n\nWe matched your business to top active programs in ${cleanProvince}:${programsText}\n\nUnlock your complete Funding Match Report ($19) and we will automatically include our Capital Stacking, Reviewer Checklists, and Filing Timeline templates completely free.\n\nClaim your report and bonuses here:\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`;
+  const text = `Hi ${firstName},\n\nWe matched your business to top active programs in ${provPlain}:${programsText}\n\nUnlock your complete Funding Match Report ($19 one-time) with our Stacking, Reviewer Checklists, and Filing Timeline templates included:\n${checkoutUrl}\n\nBest,\nAshwani K\nFSI Digital`;
 
   return sendEmail({ to, subject, html, text, tagType: 'calc-recovery-email3' });
 }
@@ -351,6 +372,7 @@ export async function sendCalculatorRecoveryEmail4({
   to,
   name,
   loginToken,
+  unsubscribeToken,
   provinceCode,
   industryCode,
   revenueCode,
@@ -358,7 +380,8 @@ export async function sendCalculatorRecoveryEmail4({
 }: {
   to: string;
   name?: string;
-  loginToken: string;
+  loginToken?: string;
+  unsubscribeToken?: string;
   provinceCode?: string;
   industryCode?: string;
   revenueCode?: string;
@@ -368,31 +391,31 @@ export async function sendCalculatorRecoveryEmail4({
   const isUS = isUSMarket(provinceCode);
   
   const subject = isUS
-    ? `How top US tech founders stack SBIR and IRC §41 (IRS compliance)`
+    ? `How US tech founders combine SBIR awards and IRC §41 credits`
     : `How to stack Canadian government grants (CRA compliance guide)`;
     
-  const readMoreUrl = `https://www.fsidigital.ca/blog/irap-industrial-research-assistance-program-government-grants?token=${loginToken}&utm_source=calculator_recovery&utm_medium=email&utm_campaign=calc_recovery_day7_educational`;
+  const readMoreUrl = `https://www.fsidigital.ca/blog/irap-industrial-research-assistance-program-government-grants?utm_source=calculator_recovery&utm_medium=email&utm_campaign=calc_recovery_day7_educational`;
 
   const compliancePoints = isUS ? `
     <ul style="margin:8px 0 0 0;padding-left:20px;">
       <li style="margin-bottom:6px;"><strong>IRC §41 Payroll Tax Offset:</strong> Qualified small businesses (under $5M gross receipts, under 5 years old) can elect to apply up to $500,000 of R&amp;D credits directly against the employer portion of FICA payroll taxes.</li>
       <li style="margin-bottom:6px;"><strong>SBIR Cost Accounting:</strong> Federal grants (NSF, NIH, DOD) require strict indirect rate accounting. Direct project hours cannot overlap with general administrative payroll.</li>
-      <li style="margin-bottom:6px;"><strong>State Matching Grants:</strong> Many states (e.g., NC, KY, OH, VA) offer 50%–100% matching grants for SBIR Phase I winners without surrendering any equity.</li>
+      <li style="margin-bottom:6px;"><strong>State Matching Grants:</strong> Many states (e.g., NC, KY, OH, VA) offer 50%–100% matching grants for SBIR Phase I winners without surrendering equity.</li>
     </ul>
   ` : `
     <ul style="margin:8px 0 0 0;padding-left:20px;">
       <li style="margin-bottom:6px;"><strong>Proxy Tax Offsets:</strong> If you receive an IRAP wage subsidy for a developer, that funding amount reduces your eligible expenditure base for SR&amp;ED tax claims on Form T661.</li>
-      <li style="margin-bottom:6px;"><strong>Separate Cost Centers:</strong> You must track separate development sprints. Program A funds commercial adoption, while SR&amp;ED claims focus exclusively on technical uncertainty.</li>
-      <li style="margin-bottom:6px;"><strong>Cost Share Ceilings:</strong> Most federal programs limit total stacked co-funding (federal + provincial + municipal) to 75% or 85% of total project costs. Private capital covers the balance.</li>
+      <li style="margin-bottom:6px;"><strong>Separate Cost Centers:</strong> Track separate development sprints. Program A funds commercial adoption, while SR&amp;ED claims focus on technological uncertainty.</li>
+      <li style="margin-bottom:6px;"><strong>Cost Share Ceilings:</strong> Most federal programs limit total stacked public co-funding (federal + provincial + municipal) to 75% or 85% of project costs.</li>
     </ul>
   `;
 
   const html = wrapCalculatorRecoveryTemplate(`
     <p style="margin: 0 0 16px 0; font-size:16px; color:#0f172a; font-weight:600;">
-      When securing non-dilutive government funding, the most critical compliance principle is <strong>capital stacking</strong>.
+      When combining non-dilutive government funding, the most critical compliance rule is <strong>capital stacking</strong>.
     </p>
     <p style="margin: 0 0 16px 0;">
-      A common misconception is that you can claim the same developer hours under multiple grant and tax credit programs. Doing this without proper accounting triggers audit penalties and clawbacks.
+      Claiming the exact same payroll dollar twice without proper cost-center tracking triggers audit adjustments or clawbacks.
     </p>
     
     <div style="background-color:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:16px;margin:20px 0;font-size:13.5px;color:#78350f;line-height:1.5;">
@@ -401,18 +424,18 @@ export async function sendCalculatorRecoveryEmail4({
     </div>
 
     <p style="margin: 16px 0 20px 0;">
-      To help you map out your co-funding roadmap cleanly, we have documented the exact step-by-step framework in our knowledge vault:
+      We documented the compliance framework and cost-center setup in our guide below:
     </p>
 
     <div style="text-align:center;margin:28px 0;">
-      <a href="${readMoreUrl}" style="background-color:#1e293b;color:white;padding:13px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:14px;">
+      <a href="${escapeHtml(readMoreUrl)}" style="background-color:#1e293b;color:white;padding:13px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;font-size:14px;">
         Read the Full Compliance Guide &rarr;
       </a>
     </div>
-  `, loginToken, firstName);
+  `, unsubscribeToken || '', firstName);
 
   const text = isUS
-    ? `Hi ${firstName},\n\nUnderstanding non-dilutive capital stacking (SBIR + IRC §41) is critical to building a high-runway tech company.\n\nRead our compliance blueprint here:\n${readMoreUrl}\n\nBest,\nAshwani K\nFSI Digital`
+    ? `Hi ${firstName},\n\nUnderstanding non-dilutive capital stacking (SBIR + IRC §41) prevents audit clawbacks.\n\nRead our compliance guide here:\n${readMoreUrl}\n\nBest,\nAshwani K\nFSI Digital`
     : `Hi ${firstName},\n\nUnderstanding stacking compliance rules (IRAP + SR&ED) is vital to avoid clawbacks.\n\nRead our full compliance guide here:\n${readMoreUrl}\n\nBest,\nAshwani K\nFSI Digital`;
 
   return sendEmail({ to, subject, html, text, tagType: 'calc-recovery-email4' });
@@ -424,17 +447,27 @@ export async function sendCalculatorRecoveryEmail4({
 export async function sendCustomerSuccessFollowup({
   to,
   name,
-  loginToken
+  loginToken,
+  unsubscribeToken,
 }: {
   to: string;
   name?: string;
-  loginToken: string;
+  loginToken?: string;
+  unsubscribeToken?: string;
 }) {
   const firstName = getFirstName(name);
   const subject = `Have you started your government funding applications yet?`;
   
-  const yesUrl = `https://www.fsidigital.ca/products/toolkit?token=${loginToken}&utm_source=customer_success&utm_medium=email&utm_campaign=success_started_yes`;
-  const noUrl = `https://www.fsidigital.ca/products/bundle?token=${loginToken}&utm_source=customer_success&utm_medium=email&utm_campaign=success_started_no`;
+  const yesUrl = buildSafeCheckoutUrl('/products/toolkit', to, {
+    utm_source: 'customer_success',
+    utm_medium: 'email',
+    utm_campaign: 'success_started_yes',
+  });
+  const noUrl = buildSafeCheckoutUrl('/products/bundle', to, {
+    utm_source: 'customer_success',
+    utm_medium: 'email',
+    utm_campaign: 'success_started_no',
+  });
 
   const html = wrapCalculatorRecoveryTemplate(`
     <p style="margin: 0 0 16px 0;">
@@ -449,14 +482,14 @@ export async function sendCustomerSuccessFollowup({
         <td style="width: 50%; text-align: center; background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px;">
           <h4 style="margin: 0 0 8px 0; color: #166534; font-size: 14px;"><strong>Yes, I'm writing it</strong></h4>
           <p style="margin: 0 0 14px 0; font-size: 11px; color: #166534;">I'm compiling proposal narratives and budgets myself.</p>
-          <a href="${yesUrl}" style="background-color: #166534; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 11px; display: inline-block;">
+          <a href="${escapeHtml(yesUrl)}" style="background-color: #166534; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 11px; display: inline-block;">
             Get Writing Toolkit &rarr;
           </a>
         </td>
         <td style="width: 50%; text-align: center; background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px;">
           <h4 style="margin: 0 0 8px 0; color: #1e40af; font-size: 14px;"><strong>No, not yet</strong></h4>
-          <p style="margin: 0 0 14px 0; font-size: 11px; color: #1e40af;">I need stacking templates and CRA compliance rules.</p>
-          <a href="${noUrl}" style="background-color: #1e40af; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 11px; display: inline-block;">
+          <p style="margin: 0 0 14px 0; font-size: 11px; color: #1e40af;">I need stacking templates and compliance rules.</p>
+          <a href="${escapeHtml(noUrl)}" style="background-color: #1e40af; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 11px; display: inline-block;">
             Get Stacking Bundle ($79) &rarr;
           </a>
         </td>
@@ -464,11 +497,11 @@ export async function sendCustomerSuccessFollowup({
     </table>
     
     <p style="margin: 16px 0 0 0;">
-      Writing government grant applications requires specific cost center structure and legal stacking alignment. We are here to support your growth pipeline.
+      Need a quick pointer on where to begin? Reply directly to this email or write to <a href="mailto:ashwani@fsidigital.ca" style="color: #059669;">ashwani@fsidigital.ca</a>.
     </p>
-  `, loginToken, firstName);
+  `, unsubscribeToken || '', firstName);
 
-  const text = `Hi ${firstName},\n\nIt's been a week since you retrieved your funding matches. Have you started your applications yet?\n\n- YES (Get our Writing Toolkit package to accelerate): ${yesUrl}\n- NO (Get our Complete Stacking Toolkit with compliance templates): ${noUrl}\n\nBest,\nAshwani K\nFounder, FSI Digital`;
+  const text = `Hi ${firstName},\n\nIt's been a week since you retrieved your funding matches. Have you started your applications yet?\n\n- YES (Get our Writing Toolkit package to accelerate): ${yesUrl}\n- NO (Get our Complete Stacking Bundle with compliance templates): ${noUrl}\n\nBest,\nAshwani K\nFounder, FSI Digital`;
 
   return sendEmail({ to, subject, html, text, tagType: 'customer-success-followup' });
 }

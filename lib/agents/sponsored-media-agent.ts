@@ -7,7 +7,7 @@ import {
 import { ADVERTISING_PACKAGES } from '@/lib/advertising/config';
 import { SubscriberRepository, type SubscriberProfile } from '@/lib/leads/SubscriberRepository';
 import { readOperationalRows } from '@/lib/growth-os/operations-store';
-import { sendEmail, escapeHtml } from '@/lib/emails/mailer';
+import { sendEmail, escapeHtml, sanitizeB2BCompanyName, buildSafeUnsubscribeUrl } from '@/lib/emails/mailer';
 import { isTestOrInternalContact, hasRecentCommercialProviderAcceptance, parseCommercialActivity } from '@/lib/leads/commercial-eligibility';
 import type { AgentActionItem, AgentRunResult, SharedAgentContext } from './types';
 
@@ -162,7 +162,7 @@ export class SponsoredMediaAgent {
           if (!cleanEmail) continue;
 
           existingDomains.add(domain);
-          const brandName = (item.title || domain).split(/[|\-–:]/)[0].trim().slice(0, 60) || domain;
+          const brandName = sanitizeB2BCompanyName(item.title, domain) || domain;
           preview.push({ email: cleanEmail, domain, sourceUrl: link });
           discovered.push({
             website: domain,
@@ -221,34 +221,35 @@ export class SponsoredMediaAgent {
   private static buildCampaignCopy(c: SponsorCandidate) {
     const pkg = ADVERTISING_PACKAGES[c.recommendedPkgKey] || ADVERTISING_PACKAGES['done-for-you'];
     const priceUsd = pkg.priceUsd || 349;
+    const cleanSponsorBrand = sanitizeB2BCompanyName(c.companyName, c.domain) || c.domain;
     const recipientName =
       c.prospect?.name && c.prospect.name !== 'Team'
         ? c.prospect.name
-        : c.subscriber?.name || `${c.companyName} Team`;
+        : c.subscriber?.name || `${cleanSponsorBrand} Team`;
     const advertiseUrl = `https://www.fsidigital.ca/advertise?pkg=${pkg.id}&utm_source=sponsor_campaign&utm_campaign=${c.touchStage.toLowerCase()}`;
     const orderUrl = pkg.id === 'done-for-you'
       ? `https://www.fsidigital.ca/advertise/order/done-for-you?utm_source=sponsor_campaign`
       : `https://www.fsidigital.ca/advertise/contact?package=${encodeURIComponent(pkg.id)}&utm_source=sponsor_campaign`;
 
     if (c.touchStage === 'SPONSOR_TOUCH_2') {
-      const subject = `Re: FSI Digital Q4 sponsor calendar for ${c.companyName} (Canada/US grant audience)`;
+      const subject = `Re: FSI Digital sponsored placement options for ${cleanSponsorBrand} (Canada/US grant audience)`;
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
           <p>Hi ${escapeHtml(recipientName)},</p>
-          <p>Quick follow-up on our Q4 editorial slots at <strong>FSI Digital</strong> (<a href="https://www.fsidigital.ca/advertise">fsidigital.ca/advertise</a>).</p>
-          <p>We currently track <strong>127 government funding programs across Canada &amp; all 50 US states</strong> across ~2,717 indexed pages where founders are actively checking SR&amp;ED, IRAP, SBIR, and SBA capital eligibility.</p>
-          <p>For <strong>${escapeHtml(c.companyName)}</strong>, we can publish within 2–3 business days under our transparent flat-rate packages (100% advance payment via PayPal):</p>
+          <p>Quick follow-up on our sponsored editorial slots at <strong>FSI Digital</strong> (<a href="https://www.fsidigital.ca/advertise">fsidigital.ca/advertise</a>).</p>
+          <p>We currently track <strong>127 government funding programs across Canada &amp; all 50 US states</strong> across our funding guides where founders actively check SR&amp;ED, IRAP, SBIR, and SBA capital eligibility.</p>
+          <p>For <strong>${escapeHtml(cleanSponsorBrand)}</strong>, we can publish within 2–3 business days under our transparent flat-rate packages (100% advance payment via PayPal):</p>
           <ul>
             <li><strong>${escapeHtml(pkg.name)} ($${priceUsd} USD):</strong> Full placement with contextual <code>rel="sponsored"</code> link hosted 12+ months.</li>
             <li><strong>Or Resource Mention ($149–$199 USD):</strong> Direct recommendation placement inside an existing high-intent regional/program guide.</li>
           </ul>
           <p style="margin: 22px 0;">
-            <a href="${orderUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Reserve Q4 Placement ($${priceUsd} USD) &rarr;</a>
+            <a href="${orderUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Reserve Editorial Placement ($${priceUsd} USD) &rarr;</a>
           </p>
           <p style="font-size:13px;color:#475569;">Reply "stop" if you'd prefer no follow-up on sponsorships.</p>
-          <p>Best regards,<br/>Ashwani K.<br/>FSI Digital Partnerships · Toronto, ON</p>
+          <p>Best regards,<br/>Ashwani K.<br/>FSI Digital Partnerships · 100 King Street West, Suite 5600, Toronto, ON</p>
         </div>`;
-      const text = `Hi ${recipientName},\n\nQuick follow-up on FSI Digital Q4 sponsor placements for ${c.companyName}. Founders actively use our 127-program database & calculators across Canada/US.\n\nDirect booking ($${priceUsd} USD ${pkg.name} or $149-$199 Resource Mention): ${orderUrl}\n\nReply "stop" anytime to opt out.\n\nAshwani K., FSI Digital`;
+      const text = `Hi ${recipientName},\n\nQuick follow-up on FSI Digital sponsor placements for ${cleanSponsorBrand}. Founders actively use our 127-program database & calculators across Canada/US.\n\nDirect booking ($${priceUsd} USD ${pkg.name} or $149-$199 Resource Mention): ${orderUrl}\n\nReply "stop" anytime to opt out.\n\nAshwani K., FSI Digital`;
       return { subject, html, text, advertiseUrl, pkg, priceUsd };
     }
 
@@ -256,7 +257,7 @@ export class SponsoredMediaAgent {
       const resourcePkg = ADVERTISING_PACKAGES['resource-insertion'];
       const resourcePrice = resourcePkg.priceUsd || 149;
       const resourceUrl = `https://www.fsidigital.ca/advertise/contact?package=resource-insertion&utm_source=sponsor_campaign_t3`;
-      const subject = `Final Q4 check-in: $149–$199 contextual guide slot for ${c.companyName}`;
+      const subject = `Final check-in: $149–$199 contextual guide slot for ${cleanSponsorBrand}`;
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
           <p>Hi ${escapeHtml(recipientName)},</p>
@@ -264,28 +265,28 @@ export class SponsoredMediaAgent {
           <p style="margin: 20px 0;">
             <a href="${resourceUrl}" style="background:#1d4ed8;color:#ffffff;padding:10px 20px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">Request Resource Mention ($149–$199) &rarr;</a>
           </p>
-          <p>Either way, no further automated follow-ups after this note. Wishing the ${escapeHtml(c.companyName)} team a great quarter.</p>
+          <p>Either way, no further automated follow-ups after this note. Wishing the ${escapeHtml(cleanSponsorBrand)} team a great quarter.</p>
           <p>Best regards,<br/>Ashwani K.<br/>FSI Digital</p>
         </div>`;
-      const text = `Hi ${recipientName},\n\nFinal Q4 note — if a $349/$199 sponsored feature isn't needed this month, we have $149-$199 Sponsored Resource Mention placements inside our high-intent US/Canada grant guides: ${resourceUrl}\n\nNo more automated follow-ups after this.\n\nBest,\nAshwani K., FSI Digital`;
+      const text = `Hi ${recipientName},\n\nFinal note — if a $349/$199 sponsored feature isn't needed this month, we have $149-$199 Sponsored Resource Mention placements inside our high-intent US/Canada grant guides: ${resourceUrl}\n\nNo more automated follow-ups after this.\n\nBest,\nAshwani K., FSI Digital`;
       return { subject, html, text, advertiseUrl: resourceUrl, pkg: resourcePkg, priceUsd: resourcePrice };
     }
 
     // SPONSOR_TOUCH_1 (Day 0)
     const internalNote =
       c.sourceType === 'internal_crm_lead'
-        ? `<p>Since your team at <strong>${escapeHtml(c.companyName)}</strong> is active in the funding ecosystem and connected with FSI Digital alerts, we wanted to share our open Q4 sponsored editorial inventory starting at <strong>$149–$349 USD</strong>:</p>`
-        : `<p>Because your work at <strong>${escapeHtml(c.companyName)}</strong> serves founders evaluating grants, tax credits, and non-dilutive capital on our calculators and regional guides, we have open Q4 sponsored editorial slots starting at <strong>$149–$349 USD</strong>:</p>`;
+        ? `<p>Since your team at <strong>${escapeHtml(cleanSponsorBrand)}</strong> is active in the funding ecosystem and connected with FSI Digital alerts, we wanted to share our open sponsored editorial inventory starting at <strong>$149–$349 USD</strong>:</p>`
+        : `<p>Because your work at <strong>${escapeHtml(cleanSponsorBrand)}</strong> serves founders evaluating grants, tax credits, and non-dilutive capital on our calculators and regional guides, we have open sponsored editorial slots starting at <strong>$149–$349 USD</strong>:</p>`;
 
     const unsubFooter = c.subscriber?.unsubscribeToken
-      ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(c.subscriber.unsubscribeToken)}`
+      ? buildSafeUnsubscribeUrl(c.subscriber.unsubscribeToken)
       : '';
 
-    const subject = `Sponsored placement on FSI Digital for ${c.companyName}`;
+    const subject = `Sponsored placement on FSI Digital for ${cleanSponsorBrand}`;
     const html = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
         <p>Hi ${escapeHtml(recipientName)},</p>
-        <p>I'm reaching out from <strong>FSI Digital</strong> (<a href="https://www.fsidigital.ca">fsidigital.ca</a>), a commercial funding intelligence platform covering 127 tracked Canadian &amp; US grant, R&amp;D tax credit, and lending programs across ~2,717 indexed guides.</p>
+        <p>I'm reaching out from <strong>FSI Digital</strong> (<a href="https://www.fsidigital.ca">fsidigital.ca</a>), a commercial funding intelligence platform covering 127 tracked Canadian &amp; US grant, R&amp;D tax credit, and lending programs.</p>
         ${internalNote}
         <ul>
           <li><strong>Done-for-You Sponsored Article ($349 USD):</strong> 1,200–1,500 word original feature, 2 contextual <code>rel="sponsored"</code> links, hosted 12+ months.</li>
@@ -295,10 +296,10 @@ export class SponsoredMediaAgent {
         <p style="margin: 22px 0;">
           <a href="${advertiseUrl}" style="background:#0f172a;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:700;display:inline-block;">View Packages &amp; Direct Booking &rarr;</a>
         </p>
-        <p style="font-size:13px;color:#475569;">${unsubFooter ? `<a href="${unsubFooter}" style="color:#475569;">Unsubscribe</a> or reply "stop" anytime.` : `Reply "unsubscribe" anytime to opt out of sponsorship updates.`}</p>
+        <p style="font-size:13px;color:#475569;">${unsubFooter ? `<a href="${escapeHtml(unsubFooter)}" style="color:#475569;">Unsubscribe</a> or reply "stop" anytime.` : `Reply "unsubscribe" anytime to opt out of sponsorship updates.`}</p>
         <p>Best regards,<br/>Ashwani K.<br/>FSI Digital Media Partnerships<br/>100 King Street West, Suite 5600, Toronto, ON</p>
       </div>`;
-    const text = `Hi ${recipientName},\n\nReaching out from FSI Digital (fsidigital.ca). We cover 127 Canadian & US funding programs across ~2,717 indexed pages and open Q4 sponsored editorial slots ($149-$349 USD, 100% advance via PayPal):\n- Done-for-You Sponsored Article ($349 USD)\n- Client-Supplied Sponsored Article ($199 USD)\n- Sponsored Resource Mention ($149-$199 USD)\n\nView packages & direct booking: ${advertiseUrl}\n\n${unsubFooter ? `Unsubscribe: ${unsubFooter}` : 'Reply "unsubscribe" anytime to opt out.'}\n\nBest regards,\nAshwani K., FSI Digital`;
+    const text = `Hi ${recipientName},\n\nReaching out from FSI Digital (fsidigital.ca). We cover 127 Canadian & US funding programs and open sponsored editorial slots ($149-$349 USD, 100% advance via PayPal):\n- Done-for-You Sponsored Article ($349 USD)\n- Client-Supplied Sponsored Article ($199 USD)\n- Sponsored Resource Mention ($149-$199 USD)\n\nView packages & direct booking: ${advertiseUrl}\n\n${unsubFooter ? `Unsubscribe: ${unsubFooter}` : 'Reply "unsubscribe" anytime to opt out.'}\n\nBest regards,\nAshwani K., FSI Digital`;
 
     return { subject, html, text, advertiseUrl, pkg, priceUsd };
   }
@@ -395,12 +396,13 @@ export class SponsoredMediaAgent {
       }
       seenDomains.add(domain);
 
-      const classification = this.classifyProspect(domain, prospect.prospectName);
+      const cleanProspectCompany = sanitizeB2BCompanyName(prospect.prospectName, domain) || domain;
+      const classification = this.classifyProspect(domain, cleanProspectCompany);
       candidates.push({
         sourceType: 'outreach_sheet',
         prospect,
         email,
-        companyName: prospect.prospectName || domain,
+        companyName: cleanProspectCompany,
         domain,
         tier: classification.tier,
         label: classification.label,
@@ -445,16 +447,14 @@ export class SponsoredMediaAgent {
 
       seenDomains.add(domain);
       internalMatchedCount++;
-      const companyName = sub.companyName && sub.companyName !== 'N/A' && sub.companyName !== 'Not provided'
-        ? sub.companyName
-        : domain;
-      const classification = this.classifyProspect(domain, companyName);
+      const cleanLeadCompany = sanitizeB2BCompanyName(sub.companyName, domain) || domain;
+      const classification = this.classifyProspect(domain, cleanLeadCompany);
 
       candidates.push({
         sourceType: 'internal_crm_lead',
         subscriber: sub,
         email,
-        companyName,
+        companyName: cleanLeadCompany,
         domain,
         tier: classification.tier,
         label: `${classification.label} (Internal CRM Match)`,

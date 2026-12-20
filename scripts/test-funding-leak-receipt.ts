@@ -16,29 +16,35 @@ const htmlWithMatches = renderFundingLeakReceiptHtml({
   province: 'Ontario',
   industry: 'Artificial Intelligence',
   verifiedMatchCount: 4,
+  estimatedRange: '$50,000-$500,000',
   checkoutUrl: 'https://www.fsidigital.ca/checkout?test=1',
   unsubscribeUrl: 'https://www.fsidigital.ca/unsubscribe?test=1',
   referenceId: 'FLR-TEST01',
   dateFormatted: 'OCT 15, 2026'
 });
 
-assert(htmlWithMatches.includes('FSI DIGITAL — THE FUNDING LEAK RECEIPT'), 'Receipt header rendered');
+assert(htmlWithMatches.includes('FSI Digital · Funding Profile Summary'), 'Summary header rendered');
 assert(htmlWithMatches.includes('Apex Robotics Inc.'), 'Company name rendered in receipt metadata');
 assert(htmlWithMatches.includes('Ontario'), 'Province rendered');
-assert(htmlWithMatches.includes('TOTAL FUNDING LEFT UNCHECKED:'), 'Total block rendered');
-assert(htmlWithMatches.includes('?'), 'Prominent question mark rendered');
-assert(htmlWithMatches.includes('Potential funding programs'), 'Potential funding programs row rendered when verified match count exists');
-assert(htmlWithMatches.includes('4 to investigate'), 'Genuine match count displayed');
-assert(htmlWithMatches.includes('That question mark is the entire point.'), 'Narrative copy rendered');
+assert(htmlWithMatches.includes('Indicative Program Range'), 'Indicative range row rendered when estimatedRange exists');
+assert(htmlWithMatches.includes('$50,000-$500,000'), 'Estimated range rendered');
+assert(htmlWithMatches.includes('Matched Programs Identified'), 'Matched Programs row rendered when verified match count exists');
+assert(htmlWithMatches.includes('4 open programs'), 'Genuine match count displayed');
+assert(!htmlWithMatches.includes('THE FUNDING LEAK RECEIPT'), 'Removed fake receipt header');
+assert(!htmlWithMatches.includes('Not established'), 'Removed Not established claim');
+assert(!htmlWithMatches.includes('UNKNOWN'), 'Removed UNKNOWN claim');
+assert(!htmlWithMatches.includes('Depends on each program'), 'Removed vague placeholder claim');
+assert(!htmlWithMatches.includes('personally audited'), 'Removed fabricated personal audit claim');
 assert(htmlWithMatches.includes('$19'), '$19 price point clearly stated');
-console.log('✅ Test 1 Passed: Receipt with verified match count rendered cleanly.');
+assert(htmlWithMatches.includes('100 King Street West'), 'Canonical CASL address included');
+console.log('✅ Test 1 Passed: Summary with verified match count rendered cleanly.');
 
-// Test 2: Unverified / missing match data (MUST remove the row per CEO Directives)
+// Test 2: Unverified / missing match data + placeholder company name MUST omit unverified & fake business rows
 const htmlWithoutMatches = renderFundingLeakReceiptHtml({
   firstName: 'David',
-  companyName: 'Nexus Bio',
-  province: 'California',
-  industry: 'Biotechnology',
+  companyName: 'Your Company',
+  province: 'ca',
+  industry: 'biotechnology',
   verifiedMatchCount: null, // No genuine match data
   checkoutUrl: 'https://www.fsidigital.ca/checkout?test=2',
   unsubscribeUrl: 'https://www.fsidigital.ca/unsubscribe?test=2',
@@ -46,26 +52,27 @@ const htmlWithoutMatches = renderFundingLeakReceiptHtml({
   dateFormatted: 'OCT 15, 2026'
 });
 
-assert(htmlWithoutMatches.includes('Nexus Bio'), 'Company name rendered');
-assert(htmlWithoutMatches.includes('California'), 'Region rendered');
-assert(!htmlWithoutMatches.includes('Potential funding programs'), 'Potential funding programs row is STRICTLY REMOVED when unverified');
-assert(!htmlWithoutMatches.includes('to investigate'), 'No unverified match text appears');
-assert(htmlWithoutMatches.includes('TOTAL FUNDING LEFT UNCHECKED:'), 'Total block preserved');
-console.log('✅ Test 2 Passed: Row strictly omitted when verified match data is missing (CEO Directive enforced).');
+assert(!htmlWithoutMatches.includes('Your Company'), 'Placeholder company name strictly omitted');
+assert(htmlWithoutMatches.includes('California'), 'Slug region formatted cleanly');
+assert(!htmlWithoutMatches.includes('Matched Programs Identified'), 'Matched Programs row STRICTLY REMOVED when unverified');
+assert(!htmlWithoutMatches.includes('open programs'), 'No unverified match count appears');
+assert(!htmlWithoutMatches.includes('TOTAL FUNDING LEFT UNCHECKED'), 'No fake total leakage header');
+console.log('✅ Test 2 Passed: Missing match & placeholder company rows strictly omitted.');
 
 // Test 3: Plaintext rendering verification
 const textOutput = renderFundingLeakReceiptText({
   companyName: 'CleanTech Labs',
-  province: 'British Columbia',
-  industry: 'Clean Technology',
+  province: 'bc',
+  industry: 'clean-tech',
   verifiedMatchCount: 3,
   checkoutUrl: 'https://www.fsidigital.ca/checkout?test=3'
 });
 
-assert(textOutput.includes('FSI DIGITAL — THE FUNDING LEAK RECEIPT'), 'Plaintext receipt header present');
-assert(textOutput.includes('TOTAL FUNDING LEFT UNCHECKED: ?'), 'Plaintext total question mark present');
-assert(textOutput.includes('Potential funding programs        3 to investigate'), 'Plaintext line item aligned');
-assert(textOutput.includes('That question mark is the entire point.'), 'Plaintext narrative present');
+assert(textOutput.includes('FSI DIGITAL — FUNDING PROFILE SUMMARY'), 'Plaintext summary header present');
+assert(textOutput.includes('Jurisdiction: British Columbia'), 'Plaintext slug formatted cleanly');
+assert(textOutput.includes('Matched Programs: 3 open programs'), 'Plaintext match count aligned');
+assert(textOutput.includes('ashwani@fsidigital.ca'), 'Plaintext support email present');
+assert(!textOutput.includes('UNKNOWN'), 'Plaintext contains zero UNKNOWN leakage');
 console.log('✅ Test 3 Passed: Plaintext format verified.');
 
 // Test 4: Dynamic $79 Complete Bundle offer for Tier A enterprise lead

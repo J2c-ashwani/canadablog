@@ -194,6 +194,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });
@@ -204,6 +205,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });
@@ -214,6 +216,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });
@@ -224,6 +227,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });
@@ -234,6 +238,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });
@@ -244,6 +249,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });
@@ -254,6 +260,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });
@@ -264,6 +271,7 @@ export class AlertNurtureEngine {
               to: email,
               name: lead.name,
               loginToken: lead.loginToken || "",
+              unsubscribeToken: lead.unsubscribeToken || "",
               province,
               industry
             });

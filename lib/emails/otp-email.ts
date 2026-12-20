@@ -1,3 +1,5 @@
+import { validateCustomerEmailContent } from './mailer';
+
 type OtpEmailInput = {
   to: string;
   code: string;
@@ -48,6 +50,19 @@ export async function sendOtpEmail({ to, code }: OtpEmailInput) {
 
   const html = buildHtml(code);
   const text = `Your FSI Digital email verification code is: ${code}. This code is valid for 10 minutes.`;
+  const subject = `${code} is your FSI Digital verification code`;
+
+  const guard = validateCustomerEmailContent({
+    to,
+    subject,
+    html,
+    text,
+    tagType: 'otp-verification',
+  });
+  if (!guard.valid) {
+    console.error(`🛑 [EMAIL QUALITY GUARD] ${guard.reason}`);
+    return { success: false, skipped: true, error: guard.reason };
+  }
 
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -60,7 +75,7 @@ export async function sendOtpEmail({ to, code }: OtpEmailInput) {
         from: fromEmail,
         to: [to],
         reply_to: replyToEmail,
-        subject: `${code} is your FSI Digital verification code`,
+        subject,
         html,
         text,
         tags: [{ name: 'type', value: 'otp-verification' }],

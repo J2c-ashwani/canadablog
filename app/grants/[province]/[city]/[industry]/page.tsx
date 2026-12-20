@@ -30,6 +30,8 @@ import InsiderInsightQuotes from '@/components/pseo/blocks/InsiderInsightQuotes'
 import LocalCityFundingBrief from '@/components/pseo/LocalCityFundingBrief';
 import { buildCityFundingBrief } from '@/lib/pseo-engine/local-city-context';
 import { OrganicProductLadder } from '@/components/products/OrganicProductLadder';
+import { ProjectCheck } from '@/components/products/ProjectCheck';
+import { projectKey } from '@/lib/telemetry/project-check';
 import { getSingleCalculatorPilotCohort } from '@/lib/pseo-engine/single-calculator-pilot';
 import { CohortApplicationPlaybook, CohortResourceHub, CohortTrustBlocks } from '@/components/pseo/SearchDistributionCohort';
 import {
@@ -667,6 +669,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
         || verifiedDateDefects.has(rolloutPath)
         || (page.publishedAt ? Date.parse(page.publishedAt) > Date.parse('2026-12-07T23:59:59Z') : true);
     const verifiedCohort = isSearchDistributionCohortPath(rolloutPath);
+    const project = projectKey(rolloutPath);
     const unindexedRevivalProfile = phase1Guide ? undefined : getUnindexedRevivalProfile(rolloutPath);
     const programEvidence = getPseoProgramEvidence(page, getAllPrograms());
     const cityBrief = buildCityFundingBrief(page, stateDetail);
@@ -792,7 +795,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
 
                     {/* Above-the-fold Interactive Calculator Intake Hook */}
                     <div className="mt-6 mb-8" data-pilot-cohort={pilotCohort ?? undefined}>
-                        {pilotCohort === 'treatment' ? (
+                        {project ? <ProjectCheck page={project} /> : pilotCohort === 'treatment' ? (
                             <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50/60 p-5 sm:p-6 shadow-sm">
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                                     Free Funding Eligibility Check
@@ -829,7 +832,7 @@ export default async function PseoLandingPage({ params }: { params: Promise<{ pr
                                 anchorLabel="Check Your Funding Eligibility ↓"
                             />
                         )}
-                        {verifiedCohort && (
+                        {!project && verifiedCohort && (
                             <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-indigo-900/15 bg-indigo-950 px-5 py-3.5 text-white shadow-sm">
                                 <span className="text-xs font-medium text-indigo-100">
                                     Free assessment or instant self-serve report · No call required

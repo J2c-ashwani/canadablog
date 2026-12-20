@@ -1,56 +1,119 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { SampleReportPreview } from "@/components/products/SampleReportPreview"
 import {
   CheckCircle, ArrowRight, Star, Shield, Zap, Clock,
-  BarChart3, FileText, TrendingUp, DollarSign, Users
+  BarChart3, FileText, TrendingUp, DollarSign, Users, AlertCircle
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { StandaloneCheckout } from "@/components/products/StandaloneCheckout"
+import { calculateTrafficQuality } from "@/lib/telemetry/traffic-quality"
+import { worksheetReferral } from "@/lib/telemetry/worksheet-referral"
+
+function trackReportLink(eventName: 'report_sample_clicked' | 'report_checkout_clicked' | 'report_sample_to_checkout') {
+  try {
+    const sessionId = sessionStorage.getItem('fsi_session_id')
+    if (!sessionId) return
+    const quality = calculateTrafficQuality()
+    void fetch('/api/telemetry', {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        eventName, sessionId, pagePath: window.location.pathname, productId: 'funding-match-report',
+        trafficQualityScore: quality.score, trafficQualityClassification: quality.classification,
+        ...worksheetReferral(),
+      }),
+    }).catch(() => {})
+  } catch { /* Links must also work with browser storage disabled. */ }
+}
 
 export function FundingMatchReportLanding({ trackedProgramsCount }: { trackedProgramsCount?: number } = {}) {
   const countLabel = trackedProgramsCount ? `${trackedProgramsCount}` : "Tracked";
+  const [promoBanner, setPromoBanner] = useState<{
+    status: 'none' | 'active' | 'expired';
+    message?: string;
+  }>({ status: 'none' });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const promo = new URLSearchParams(window.location.search).get('promo')?.trim() || '';
+    if (!promo) return;
+    fetch(`/api/products/promo-status?promo=${encodeURIComponent(promo)}&productId=funding-match-report`, {
+      cache: 'no-store',
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.applied && data?.valid) {
+          setPromoBanner({
+            status: 'active',
+            message: `Sunday Funding Special Active: $9 USD today only (Regularly $19 USD · 52.6% Off) — Ends ${data.expiresLabel || 'December 13, 2026 at 11:59 PM Eastern Time'}.`,
+          });
+        } else if (data?.expired) {
+          setPromoBanner({
+            status: 'expired',
+            message: String(data.reason || 'This $9 Sunday Funding Special has expired. Regular price ($19 USD) applies below.'),
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
   return (
     <main className="min-h-screen bg-white">
       {/* ═══════ Hero ═══════ */}
       <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.12),transparent_50%)]"></div>
-        <div className="max-w-6xl mx-auto px-4 py-16 sm:py-20 relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="max-w-6xl mx-auto px-4 pt-8 pb-12 lg:py-20 relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-start">
           {/* LEFT COLUMN: Pitch */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 text-sm font-medium rounded-full px-4 py-1.5">
+          <div className="lg:col-span-7 space-y-3 lg:space-y-6 text-left">
+            {promoBanner.status === 'active' && (
+              <div className="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-semibold rounded-xl px-4 py-2.5">
+                <Clock className="w-4 h-4 text-amber-300 shrink-0" />
+                <span>{promoBanner.message}</span>
+              </div>
+            )}
+            {promoBanner.status === 'expired' && (
+              <div className="inline-flex items-center gap-2 bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-semibold rounded-xl px-4 py-2.5">
+                <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
+                <span>{promoBanner.message}</span>
+              </div>
+            )}
+            <div className="hidden lg:inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 text-sm font-medium rounded-full px-4 py-1.5">
               <DollarSign className="w-4 h-4" />
               {trackedProgramsCount ? `${trackedProgramsCount} Tracked Funding Programs Matched` : "Curated Federal & Regional Programs Matched"}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-slate-100">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-slate-100">
               See Which Funding Programs{' '}
               <span className="text-emerald-400">Your Business Qualifies For</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl font-medium">
+            <p className="hidden lg:block text-base text-slate-300 leading-relaxed max-w-xl font-medium">
               Your personalized Funding Match Report identifies specific government grants, tax credits, and loans
               matched to your industry, location, and business stage — with estimated amounts, application difficulty,
               and recommended next steps.
             </p>
 
             {/* Trust Row */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400 border-t border-slate-800 pt-4">
+            <div className="hidden lg:flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400 border-t border-slate-800 pt-4">
               <span className="flex items-center gap-1.5"><Zap className="w-4 h-4 text-emerald-400" /> Instant Digital Access</span>
               <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-emerald-400" /> One-Time Purchase</span>
               <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-emerald-400" /> No Subscription</span>
             </div>
             
-            {/* Upgrade Credit Guarantee */}
-            <div className="inline-flex items-start gap-2 bg-emerald-900/30 border border-emerald-600/30 text-emerald-300 text-xs font-medium rounded-2xl px-5 py-3 text-left">
-              <span className="text-base shrink-0">↑</span>
-              <span><strong>Start small.</strong> Use the $19 report to identify priority programs, then move to the self-serve Action Plan or Complete Blueprint if you need more structure.</span>
+            <p className="lg:hidden text-sm text-slate-300">Compare grants, loans and tax credits for your business. One payment, no subscription.</p>
+            <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-semibold">
+              <a href="#sample-report" onClick={() => trackReportLink('report_sample_clicked')} className="text-emerald-300 underline underline-offset-4 py-3">
+                Free sample · No email
+              </a>
+              <a href="#report-checkout" onClick={() => trackReportLink('report_checkout_clicked')} className="rounded-lg bg-emerald-400 px-4 py-3 text-slate-950 hover:bg-emerald-300">
+                Get report · US $19
+              </a>
             </div>
           </div>
 
           {/* RIGHT COLUMN: Checkout */}
-          <div className="lg:col-span-5 text-slate-900">
+          <div id="report-checkout" className="lg:col-span-5 text-slate-900 scroll-mt-24">
             <StandaloneCheckout
               productId="funding-match-report"
               price={19}
@@ -129,22 +192,20 @@ export function FundingMatchReportLanding({ trackedProgramsCount }: { trackedPro
       </section>
 
       {/* ═══════ Sample Preview ═══════ */}
-      <section className="py-16 sm:py-20">
+      <section id="sample-report" className="py-16 sm:py-20 scroll-mt-16">
         <div className="max-w-2xl mx-auto px-4">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">Preview Your Report</h2>
-            <p className="text-slate-500">Here&apos;s what a real Funding Match Report looks like:</p>
+            <p className="text-slate-500">This example shows the format. Your matches depend on your business profile.</p>
           </div>
 
           <SampleReportPreview />
 
           <div className="text-center mt-8">
-            <Link href="/calculator">
-              <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white h-13 px-8 shadow-lg shadow-emerald-200">
+            <a href="#report-checkout" onClick={() => trackReportLink('report_sample_to_checkout')} className="inline-flex items-center justify-center rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-3">
                 <FileText className="w-5 h-5 mr-2" />
-                Get Your Personalized Report — $19
-              </Button>
-            </Link>
+                Get my personalized report · US $19 once
+            </a>
           </div>
         </div>
       </section>

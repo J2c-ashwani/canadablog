@@ -297,7 +297,7 @@ export default function ConsultationClient({ trackedProgramsCount }: { trackedPr
           return createServerPayPalProductOrder({
             productId: selectedTier === 'vip' ? 'strategy-vip' : 'strategy-audit',
             email: params.email.trim(),
-            guestCheckout: params.email.trim().length === 0,
+            guestCheckout: false,
             returnPath: window.location.pathname,
             name: params.name || 'Customer',
             profileData: {

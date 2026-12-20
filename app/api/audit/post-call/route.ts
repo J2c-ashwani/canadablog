@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     const res = await sendPostCallSummaryEmail({
       to: email,
       name,
-      companyName: companyName || 'Your Company'
+      companyName: companyName || ''
     });
 
     return NextResponse.json({ 

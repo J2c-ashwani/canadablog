@@ -69,6 +69,7 @@ export async function GET(request: NextRequest) {
           preference: activity.preference,
           growthObjective: activity.growthObjective,
           loginToken: subscriber.loginToken,
+          unsubscribeToken: subscriber.unsubscribeToken || '',
           briefingLabel: `Weekly Radar ${weekKey}`,
           matches,
         }),

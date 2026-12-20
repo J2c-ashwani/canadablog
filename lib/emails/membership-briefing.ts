@@ -1,3 +1,5 @@
+import { formatRegionPlain, formatIndustryPlain, getFirstName, isPlaceholderText, buildSafeUnsubscribeUrl } from './mailer';
+
 export function escapeHtml(str?: string): string {
   if (!str) return '';
   return str
@@ -20,6 +22,7 @@ export interface MembershipOnboardingData {
   preference?: string;
   growthObjective?: string;
   loginToken?: string;
+  unsubscribeToken?: string;
   briefingLabel?: string;
   matches?: Array<{
     name: string;
@@ -32,10 +35,12 @@ export interface MembershipOnboardingData {
 }
 
 export function buildMembershipBriefingHtml(data: MembershipOnboardingData) {
-  const firstName = data.name ? data.name.split(' ')[0] : 'Founder';
-  const province = data.province || 'Canada / USA';
-  const industry = data.industry || 'Business';
-  const objective = data.growthObjective || 'Growth';
+  const firstName = getFirstName(data.name);
+  const province = !isPlaceholderText(data.province) ? formatRegionPlain(data.province) : 'Canada / USA';
+  const industryRaw = !isPlaceholderText(data.industry) ? formatIndustryPlain(data.industry) : 'Business';
+  const industry = industryRaw.toLowerCase() === 'business' ? 'Business' : industryRaw;
+  const objective = !isPlaceholderText(data.growthObjective) ? formatIndustryPlain(data.growthObjective) : 'Growth';
+  const unsubUrl = buildSafeUnsubscribeUrl(data.unsubscribeToken);
   const matchesHtml = data.matches && data.matches.length > 0
     ? data.matches.slice(0, 5).map((match, index) => `
         <div style="background-color:#0f172a;border:1px solid #334155;border-radius:10px;padding:16px;margin-bottom:12px;">
@@ -86,7 +91,7 @@ export function buildMembershipBriefingHtml(data: MembershipOnboardingData) {
         <!-- Footer Signature -->
         <div style="padding-top: 20px; border-top: 1px solid #334155; font-size: 12px; color: #64748b;">
           <p style="margin: 0 0 4px 0; font-weight: 600; color: #cbd5e1;">FSI Digital Intelligence Desk</p>
-          <p style="margin: 0;">Founding Member Beta · <a href="mailto:hello@fsidigital.ca" style="color: #38bdf8; text-decoration: none;">hello@fsidigital.ca</a></p>
+          <p style="margin: 0;">FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada · <a href="mailto:ashwani@fsidigital.ca" style="color: #38bdf8; text-decoration: none;">ashwani@fsidigital.ca</a> · <a href="${escapeHtml(unsubUrl)}" style="color: #94a3b8; text-decoration: underline;">Unsubscribe</a></p>
         </div>
       </div>
     </div>

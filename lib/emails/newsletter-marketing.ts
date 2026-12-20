@@ -1,6 +1,15 @@
-import { sendEmail, getFirstName } from "./mailer";
+import {
+  sendEmail,
+  getFirstName,
+  formatRegionPlain,
+  formatIndustryPlain,
+  isPlaceholderText,
+  stripPlaceholderText,
+  escapeHtml,
+  buildSafeUnsubscribeUrl,
+} from "./mailer";
 import { getReactivationPriceForEmail } from "../leads/pricing-test";
-import { isUnsubscribeToken } from '@/lib/auth/subscriber-tokens';
+import { createCheckoutPrefillToken } from '@/lib/auth/subscriber-tokens';
 
 export interface NewFundingAlertData {
   to: string;
@@ -40,28 +49,21 @@ export interface MissingFundingAlertData {
 }
 
 export const cleanField = (val?: string) => {
-  if (!val) return "";
+  if (!val || isPlaceholderText(val)) return "";
   const trimmed = val.trim();
   const lower = trimmed.toLowerCase();
-  const placeholders = [
-    'not provided', 'n/a', 'not_provided', 'unknown', 'none', 'null', 'undefined',
-    'not-provided', 'not provided.', 'n/a.', 'not_provided.', 'unknown.', 'none.'
-  ];
-  if (lower === "n/a" || lower === "other" || lower === "general" || lower === "canada" || lower === "growth" || placeholders.includes(lower)) {
+  if (lower === "other" || lower === "general" || lower === "canada" || lower === "growth") {
     return "";
   }
   return trimmed;
 };
 
 function wrapNewsletterTemplate(contentHtml: string, unsubscribeTokenCandidate: string | undefined, firstName: string, preheader?: string) {
-  const hasScopedUnsubscribeToken = isUnsubscribeToken(unsubscribeTokenCandidate, unsubscribeTokenCandidate);
-  const unsubscribeUrl = hasScopedUnsubscribeToken
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(unsubscribeTokenCandidate!)}`
-    : 'https://www.fsidigital.ca/subscribe/unsubscribe';
-  const year = new Date().getFullYear();
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeTokenCandidate);
+  const safeFirstName = escapeHtml(firstName || 'Founder');
 
   return `
-    ${preheader ? `<span style="display:none !important;visibility:hidden;mso-hide:all;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">${preheader}</span>` : ''}
+    ${preheader ? `<span style="display:none !important;visibility:hidden;mso-hide:all;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">${escapeHtml(preheader)}</span>` : ''}
     <div style="background-color:#f8fafc;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;margin:0;">
       <div style="max-width:580px;margin:0 auto;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:32px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);">
         
@@ -75,7 +77,7 @@ function wrapNewsletterTemplate(contentHtml: string, unsubscribeTokenCandidate: 
 
         <!-- Body Content -->
         <div style="font-size:15px;color:#334155;line-height:1.6;text-align:left;">
-          <p style="font-weight:600;margin-top:0;margin-bottom:16px;">Hi ${firstName},</p>
+          <p style="font-weight:600;margin-top:0;margin-bottom:16px;">Hi ${safeFirstName},</p>
           
           ${contentHtml}
 
@@ -85,11 +87,12 @@ function wrapNewsletterTemplate(contentHtml: string, unsubscribeTokenCandidate: 
         <div style="padding-top:24px;border-top:1px solid #f1f5f9;margin-top:32px;font-size:13px;color:#475569;text-align:left;line-height:1.5;">
           Best regards,<br/>
           <strong>Ashwani K</strong><br/>
-          <span style="color:#64748b;font-size:12px;">Founder, FSI Digital</span>
+          <span style="color:#64748b;font-size:12px;">Founder, FSI Digital · ashwani@fsidigital.ca</span>
           
           <div style="margin-top:24px;padding-top:16px;border-top:1px dashed #e2e8f0;font-size:11px;color:#94a3b8;text-align:center;">
-            This email was sent to you because you checked your grant eligibility on FSI Digital.<br>
-            <a href="${unsubscribeUrl}" style="color:#64748b;text-decoration:underline;margin-top:8px;display:inline-block;">Unsubscribe from these alerts</a>
+            FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br>
+            This email was sent to you because you checked grant eligibility or subscribed on FSI Digital.<br>
+            <a href="${escapeHtml(unsubscribeUrl)}" style="color:#64748b;text-decoration:underline;margin-top:8px;display:inline-block;">Unsubscribe from these alerts</a>
           </div>
         </div>
 
@@ -103,7 +106,12 @@ function wrapNewsletterTemplate(contentHtml: string, unsubscribeTokenCandidate: 
  */
 export async function sendNewFundingAlertEmail(data: NewFundingAlertData) {
   const firstName = getFirstName(data.name);
-  const targetUrl = `https://www.fsidigital.ca/products/funding-match-report?token=${encodeURIComponent(data.loginToken)}&source=new_funding_alert`;
+  const prefillToken = createCheckoutPrefillToken(data.to, { ttlMs: 14 * 24 * 60 * 60 * 1000 });
+  const targetUrl = prefillToken
+    ? `https://www.fsidigital.ca/products/funding-match-report?token=${encodeURIComponent(prefillToken)}&source=new_funding_alert`
+    : 'https://www.fsidigital.ca/products/funding-match-report?source=new_funding_alert';
+  const regionLabel = formatRegionPlain(data.region);
+  const industryLabel = formatIndustryPlain(data.industry);
   
   const contentHtml = `
     <p style="margin: 0 0 16px 0;">
@@ -115,12 +123,12 @@ export async function sendNewFundingAlertEmail(data: NewFundingAlertData) {
       <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; background-color: #10b981; color: white; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 8px;">
         Matching Opportunity
       </span>
-      <h3 style="font-size: 16px; font-weight: 800; color: #064e3b; margin: 4px 0 8px 0;">${data.programName}</h3>
+      <h3 style="font-size: 16px; font-weight: 800; color: #064e3b; margin: 4px 0 8px 0;">${escapeHtml(data.programName)}</h3>
       <p style="font-size: 14px; color: #047857; margin: 4px 0;">
-        <strong>Funding Value:</strong> Up to ${data.maxFundingAmount}
+        <strong>Funding Value:</strong> Up to ${escapeHtml(data.maxFundingAmount)}
       </p>
       <p style="font-size: 13px; color: #065f46; margin: 8px 0 0 0; line-height: 1.4;">
-        Intended for eligible <strong>${data.industry}</strong> enterprises operating in <strong>${data.region}</strong>.
+        Intended for eligible <strong>${escapeHtml(industryLabel)}</strong> enterprises operating in <strong>${escapeHtml(regionLabel)}</strong>.
       </p>
     </div>
 
@@ -129,14 +137,14 @@ export async function sendNewFundingAlertEmail(data: NewFundingAlertData) {
     </p>
 
     <div style="text-align: center; margin: 28px 0;">
-      <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(5,150,105,0.2);">
+      <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(5,150,105,0.2);">
         Get My Funding Match Report — $19 &rarr;
       </a>
     </div>
   `;
 
-  const text = `Hi ${firstName},\n\nA high-value grant matching your business profile has been updated:\n\n* Opportunity: ${data.programName}\n* Value: Up to ${data.maxFundingAmount}\n* Criteria: ${data.industry} companies in ${data.region}\n\nGet your personalized Funding Match Report for $19 USD one time:\n${targetUrl}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
-  const subject = `${data.region} Funding Alert: ${data.maxFundingAmount} Available`;
+  const text = `Hi ${firstName},\n\nA high-value grant matching your business profile has been updated:\n\n* Opportunity: ${data.programName}\n* Value: Up to ${data.maxFundingAmount}\n* Criteria: ${industryLabel} companies in ${regionLabel}\n\nGet your personalized Funding Match Report for $19 USD one time:\n${targetUrl}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
+  const subject = `${regionLabel} Funding Alert: ${data.maxFundingAmount} Available`;
 
   return sendEmail({
     to: data.to,
@@ -144,7 +152,7 @@ export async function sendNewFundingAlertEmail(data: NewFundingAlertData) {
     html: wrapNewsletterTemplate(contentHtml, data.unsubscribeToken, firstName),
     text,
     tagType: "newsletter-new-funding",
-    companyName: data.companyName,
+    companyName: stripPlaceholderText(data.companyName),
     forceResend: data.forceResend,
     preferProvider: data.forceResend ? undefined : "brevo"
   });
@@ -155,11 +163,14 @@ export async function sendNewFundingAlertEmail(data: NewFundingAlertData) {
  */
 export async function sendFundingMatchUpdateEmail(data: FundingMatchUpdateData) {
   const firstName = getFirstName(data.name);
-  const targetUrl = `https://www.fsidigital.ca/products/funding-match-report?token=${encodeURIComponent(data.loginToken)}&source=match_update_alert`;
+  const prefillToken = createCheckoutPrefillToken(data.to, { ttlMs: 14 * 24 * 60 * 60 * 1000 });
+  const targetUrl = prefillToken
+    ? `https://www.fsidigital.ca/products/funding-match-report?token=${encodeURIComponent(prefillToken)}&source=match_update_alert`
+    : 'https://www.fsidigital.ca/products/funding-match-report?source=match_update_alert';
 
   const programsListHtml = data.newProgramsList.map(name => `
     <li style="margin-bottom: 6px; font-weight: 500;">
-      <span style="color: #059669; font-weight: bold; margin-right: 4px;">✔</span> ${name}
+      <span style="color: #059669; font-weight: bold; margin-right: 4px;">✔</span> ${escapeHtml(name)}
     </li>
   `).join("");
 
@@ -181,7 +192,7 @@ export async function sendFundingMatchUpdateEmail(data: FundingMatchUpdateData) 
     </p>
 
     <div style="text-align: center; margin: 28px 0;">
-      <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(5,150,105,0.2);">
+      <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(5,150,105,0.2);">
         Get My Funding Match Report — $19 &rarr;
       </a>
     </div>
@@ -199,7 +210,7 @@ export async function sendFundingMatchUpdateEmail(data: FundingMatchUpdateData) 
     html: wrapNewsletterTemplate(contentHtml, data.unsubscribeToken, firstName),
     text,
     tagType: "newsletter-match-update",
-    companyName: data.companyName,
+    companyName: cleanCompany,
     forceResend: data.forceResend,
     preferProvider: data.forceResend ? undefined : "brevo"
   });
@@ -210,14 +221,17 @@ export async function sendFundingMatchUpdateEmail(data: FundingMatchUpdateData) 
  */
 export async function sendMissingFundingAlertEmail(data: MissingFundingAlertData) {
   const firstName = getFirstName(data.name);
-  const link = `https://www.fsidigital.ca/products/funding-match-report?token=${encodeURIComponent(data.loginToken || "")}&source=missing_funding_alert`;
-  // Reuses top-level cleanField helper
+  const prefillToken = createCheckoutPrefillToken(data.to, { ttlMs: 14 * 24 * 60 * 60 * 1000 });
+  const link = prefillToken
+    ? `https://www.fsidigital.ca/products/funding-match-report?token=${encodeURIComponent(prefillToken)}&source=missing_funding_alert`
+    : 'https://www.fsidigital.ca/products/funding-match-report?source=missing_funding_alert';
 
-  const cleanIndustry = cleanField(data.industry);
-  const cleanRegion = cleanField(data.region);
+  const rawIndustry = cleanField(data.industry);
+  const rawRegion = cleanField(data.region);
+  const cleanIndustry = rawIndustry ? formatIndustryPlain(rawIndustry) : '';
+  const cleanRegion = rawRegion ? formatRegionPlain(rawRegion) : '';
   const cleanStage = cleanField(data.businessStage);
 
-  // Classification logic
   const isFullProfile = !!(cleanIndustry && cleanRegion && cleanStage);
   const isPartialProfile = !isFullProfile && !!(cleanIndustry || cleanRegion || cleanStage);
   const isNewsletterOnly = !isFullProfile && !isPartialProfile;
@@ -227,76 +241,53 @@ export async function sendMissingFundingAlertEmail(data: MissingFundingAlertData
   let text = "";
 
   if (isFullProfile) {
-    subject = "We reviewed your funding profile";
+    subject = `Your ${cleanRegion} ${cleanIndustry} funding summary`;
     contentHtml = `
       <p style="margin: 0 0 16px 0;">
-        We recently reviewed the information you previously submitted through FSI Digital.
-      </p>
-
-      <p style="margin: 16px 0;">
-        Based on that profile, we identified government funding opportunities that appear relevant to your business.
-      </p>
-
-      <p style="margin: 16px 0; font-weight: 600;">
-        These opportunities align with:
+        We matched your previously saved FSI Digital profile against currently active government grants, rebates, and tax credits.
       </p>
 
       <ul style="padding-left: 20px; margin: 16px 0; line-height: 1.6; list-style-type: none;">
-        <li style="margin-bottom: 8px;">✓ Industry: <strong>${cleanIndustry}</strong></li>
-        <li style="margin-bottom: 8px;">✓ Location: <strong>${cleanRegion}</strong></li>
-        <li style="margin-bottom: 8px;">✓ Business Stage: <strong>${cleanStage}</strong></li>
+        <li style="margin-bottom: 8px;">✓ Industry: <strong>${escapeHtml(cleanIndustry)}</strong></li>
+        <li style="margin-bottom: 8px;">✓ Location: <strong>${escapeHtml(cleanRegion)}</strong></li>
+        <li style="margin-bottom: 8px;">✓ Business Stage: <strong>${escapeHtml(cleanStage)}</strong></li>
       </ul>
 
       <p style="margin: 16px 0;">
-        During our review, we identified multiple funding opportunities that may be worth investigating further, including programs with funding amounts ranging from several thousand dollars to significantly larger programs depending on eligibility.
-      </p>
-
-      <p style="margin: 16px 0;">
-        We've prepared a personalized funding summary showing:
+        Your personalized <strong>Funding Match Report ($19 one-time)</strong> summarizes:
       </p>
 
       <ul style="padding-left: 20px; margin: 16px 0; line-height: 1.6; list-style-type: none;">
-        <li style="margin-bottom: 6px;">• Relevant funding opportunities</li>
-        <li style="margin-bottom: 6px;">• Estimated funding amounts</li>
-        <li style="margin-bottom: 6px;">• Eligibility requirements</li>
-        <li style="margin-bottom: 6px;">• Priority opportunities to review first</li>
-        <li style="margin-bottom: 6px;">• Recommended next steps</li>
+        <li style="margin-bottom: 6px;">• Relevant open funding programs</li>
+        <li style="margin-bottom: 6px;">• Award ranges and cost-share rules</li>
+        <li style="margin-bottom: 6px;">• Key eligibility criteria &amp; next steps</li>
+        <li style="margin-bottom: 6px;">• Direct official application links</li>
       </ul>
-
-      <p style="margin: 16px 0;">
-        As a previously assessed business, you can unlock your matched opportunities for a one-time fee of <strong>$19</strong>.
-      </p>
     `;
-    text = `Hi ${firstName},\n\nWe recently reviewed the information you previously submitted through FSI Digital.\n\nBased on that profile, we identified government funding opportunities that appear relevant to your business.\n\nThese opportunities align with:\n✓ Industry: ${cleanIndustry}\n✓ Location: ${cleanRegion}\n✓ Business Stage: ${cleanStage}\n\nDuring our review, we identified multiple funding opportunities that may be worth investigating further, including programs with funding amounts ranging from several thousand dollars to significantly larger programs depending on eligibility.\n\nWe've prepared a personalized funding summary showing:\n• Relevant funding opportunities\n• Estimated funding amounts\n• Eligibility requirements\n• Priority opportunities to review first\n• Recommended next steps\n\nAs a previously assessed business, you can unlock your matched opportunities for a one-time fee of $19.\n\nUnlock your matched opportunities here:\n${link}\n\nRegards,\nAshwani Kumar\nFounder, FSI Digital`;
+    text = `Hi ${firstName},\n\nWe matched your saved profile against currently active government funding programs:\n✓ Industry: ${cleanIndustry}\n✓ Location: ${cleanRegion}\n✓ Business Stage: ${cleanStage}\n\nUnlock your personalized Funding Match Report ($19 one-time):\n${link}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
   } else if (isPartialProfile) {
-    subject = "We reviewed your funding profile";
+    subject = cleanRegion
+      ? `Open ${cleanRegion} government funding opportunities`
+      : `Open government funding opportunities for your business`;
     
     let htmlBullets = "";
     let textBullets = "";
     if (cleanIndustry) {
-      htmlBullets += `<li style="margin-bottom: 8px;">✓ Industry: <strong>${cleanIndustry}</strong></li>`;
+      htmlBullets += `<li style="margin-bottom: 8px;">✓ Industry: <strong>${escapeHtml(cleanIndustry)}</strong></li>`;
       textBullets += `\n✓ Industry: ${cleanIndustry}`;
     }
     if (cleanRegion) {
-      htmlBullets += `<li style="margin-bottom: 8px;">✓ Location: <strong>${cleanRegion}</strong></li>`;
+      htmlBullets += `<li style="margin-bottom: 8px;">✓ Location: <strong>${escapeHtml(cleanRegion)}</strong></li>`;
       textBullets += `\n✓ Location: ${cleanRegion}`;
     }
     if (cleanStage) {
-      htmlBullets += `<li style="margin-bottom: 8px;">✓ Business Stage: <strong>${cleanStage}</strong></li>`;
+      htmlBullets += `<li style="margin-bottom: 8px;">✓ Business Stage: <strong>${escapeHtml(cleanStage)}</strong></li>`;
       textBullets += `\n✓ Business Stage: ${cleanStage}`;
     }
 
     contentHtml = `
       <p style="margin: 0 0 16px 0;">
-        We recently reviewed the information you previously submitted through FSI Digital.
-      </p>
-
-      <p style="margin: 16px 0;">
-        Based on that profile, we identified government funding opportunities that appear relevant to your business.
-      </p>
-
-      <p style="margin: 16px 0; font-weight: 600;">
-        These opportunities align with:
+        Based on the profile details saved on FSI Digital, we identified government grants and tax credits relevant to:
       </p>
 
       <ul style="padding-left: 20px; margin: 16px 0; line-height: 1.6; list-style-type: none;">
@@ -304,72 +295,38 @@ export async function sendMissingFundingAlertEmail(data: MissingFundingAlertData
       </ul>
 
       <p style="margin: 16px 0;">
-        During our review, we identified multiple funding opportunities that may be worth investigating further, including programs with funding amounts ranging from several thousand dollars to significantly larger programs depending on eligibility.
-      </p>
-
-      <p style="margin: 16px 0;">
-        We've prepared a personalized funding summary showing:
-      </p>
-
-      <ul style="padding-left: 20px; margin: 16px 0; line-height: 1.6; list-style-type: none;">
-        <li style="margin-bottom: 6px;">• Relevant funding opportunities</li>
-        <li style="margin-bottom: 6px;">• Estimated funding amounts</li>
-        <li style="margin-bottom: 6px;">• Eligibility requirements</li>
-        <li style="margin-bottom: 6px;">• Priority opportunities to review first</li>
-        <li style="margin-bottom: 6px;">• Recommended next steps</li>
-      </ul>
-
-      <p style="margin: 16px 0;">
-        As a previously assessed business, you can unlock your matched opportunities for a one-time fee of <strong>$19</strong>.
+        Your personalized <strong>Funding Match Report ($19 one-time)</strong> organizes matching programs, award limits, eligibility criteria, and official portal links in one downloadable summary.
       </p>
     `;
-    text = `Hi ${firstName},\n\nWe recently reviewed the information you previously submitted through FSI Digital.\n\nBased on that profile, we identified government funding opportunities that appear relevant to your business.\n\nThese opportunities align with:${textBullets}\n\nDuring our review, we identified multiple funding opportunities that may be worth investigating further, including programs with funding amounts ranging from several thousand dollars to significantly larger programs depending on eligibility.\n\nWe've prepared a personalized funding summary showing:\n• Relevant funding opportunities\n• Estimated funding amounts\n• Eligibility requirements\n• Priority opportunities to review first\n• Recommended next steps\n\nAs a previously assessed business, you can unlock your matched opportunities for a one-time fee of $19.\n\nUnlock your matched opportunities here:\n${link}\n\nRegards,\nAshwani Kumar\nFounder, FSI Digital`;
+    text = `Hi ${firstName},\n\nBased on your profile details saved on FSI Digital:${textBullets}\n\nUnlock your Funding Match Report ($19 one-time):\n${link}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
   } else {
-    subject = "New government funding opportunities identified";
+    subject = "Explore active Canadian & US government funding programs";
     contentHtml = `
       <p style="margin: 0 0 16px 0;">
-        We recently expanded our funding database and identified several government funding opportunities that may be relevant to growing businesses.
+        Our funding database currently tracks active federal, provincial, and state grants, wage subsidies, and R&amp;D tax credits for small businesses.
       </p>
 
       <p style="margin: 16px 0;">
-        During our review, we identified multiple funding opportunities that may be worth investigating further, including programs with funding amounts ranging from several thousand dollars to significantly larger programs depending on eligibility.
-      </p>
-
-      <p style="margin: 16px 0;">
-        We've prepared a personalized funding summary showing:
-      </p>
-
-      <ul style="padding-left: 20px; margin: 16px 0; line-height: 1.6; list-style-type: none;">
-        <li style="margin-bottom: 6px;">• Relevant funding opportunities</li>
-        <li style="margin-bottom: 6px;">• Estimated funding amounts</li>
-        <li style="margin-bottom: 6px;">• Eligibility requirements</li>
-        <li style="margin-bottom: 6px;">• Priority opportunities to review first</li>
-        <li style="margin-bottom: 6px;">• Recommended next steps</li>
-      </ul>
-
-      <p style="margin: 16px 0;">
-        As a subscriber, you can unlock your matched opportunities for a one-time fee of <strong>$19</strong>.
+        You can get a curated <strong>Funding Match Report ($19 one-time)</strong> or update your business inputs in our calculator anytime to see which programs fit hiring, equipment, or R&amp;D costs.
       </p>
     `;
-    text = `Hi ${firstName},\n\nWe recently expanded our funding database and identified several government funding opportunities that may be relevant to growing businesses.\n\nDuring our review, we identified multiple funding opportunities that may be worth investigating further, including programs with funding amounts ranging from several thousand dollars to significantly larger programs depending on eligibility.\n\nWe've prepared a personalized funding summary showing:\n• Relevant funding opportunities\n• Estimated funding amounts\n• Eligibility requirements\n• Priority opportunities to review first\n• Recommended next steps\n\nAs a subscriber, you can unlock your matched opportunities for a one-time fee of $19.\n\nUnlock your matched opportunities here:\n${link}\n\nRegards,\nAshwani Kumar\nFounder, FSI Digital`;
+    text = `Hi ${firstName},\n\nOur database tracks active grants, wage subsidies, and R&D tax credits for small businesses.\n\nGet a Funding Match Report ($19 one-time):\n${link}\n\nBest regards,\nAshwani K\nFounder, FSI Digital`;
   }
 
-  // Determine footer based on type
   const footerText = isNewsletterOnly
-    ? "This access is intended only for our newsletter subscribers."
-    : "This access is available only to businesses that have already completed an eligibility assessment.";
+    ? "Sent to FSI Digital funding newsletter subscribers."
+    : "Sent based on your prior funding assessment profile on FSI Digital.";
 
   const preheaderText = isNewsletterOnly
-    ? "New government funding opportunities have been identified for Canadian businesses."
-    : "We reviewed your funding profile and found matching government funding programs.";
+    ? "Explore active government grants, wage subsidies, and tax credits."
+    : "Active government funding opportunities matched to your saved profile.";
 
-  // Append button and footer to html
   const finalContentHtml = `
     ${contentHtml}
     
     <div style="text-align: center; margin: 28px 0;">
-      <a href="${link}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(5,150,105,0.2);">
-        Unlock Your Matched Opportunities &rarr;
+      <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(5,150,105,0.2);">
+        Get Funding Match Report ($19) &rarr;
       </a>
     </div>
 
@@ -384,7 +341,7 @@ export async function sendMissingFundingAlertEmail(data: MissingFundingAlertData
     html: wrapNewsletterTemplate(finalContentHtml, data.unsubscribeToken, firstName, preheaderText),
     text,
     tagType: "newsletter-missing-funding",
-    companyName: data.companyName,
+    companyName: stripPlaceholderText(data.companyName),
     forceResend: data.forceResend,
     preferProvider: data.forceResend ? undefined : "brevo"
   });
@@ -413,6 +370,7 @@ export interface ReactivationEmailData {
   to: string;
   name?: string;
   loginToken: string;
+  unsubscribeToken?: string;
   companyName?: string;
   region?: string;
   industry?: string;
@@ -422,17 +380,16 @@ export interface ReactivationEmailData {
 }
 
 export function getLeadSegmentation(data: ReactivationEmailData) {
-  // Reuses top-level cleanField helper
-
-  const cleanIndustry = cleanField(data.industry);
-  const cleanRegion = cleanField(data.region);
-  const provinceName = getProvinceName(cleanRegion);
+  const rawIndustry = cleanField(data.industry);
+  const rawRegion = cleanField(data.region);
+  const cleanIndustry = rawIndustry ? formatIndustryPlain(rawIndustry) : '';
+  const provinceName = rawRegion ? formatRegionPlain(rawRegion) : '';
   const cleanStage = cleanField(data.businessStage);
   const companyName = cleanField(data.companyName);
 
   const hasCompany = !!companyName;
   const hasIndustry = !!cleanIndustry;
-  const hasRegion = !!cleanRegion;
+  const hasRegion = !!provinceName;
   const hasStage = !!cleanStage;
 
   const leadClass = (hasCompany && hasIndustry && hasRegion)
@@ -445,7 +402,7 @@ export function getLeadSegmentation(data: ReactivationEmailData) {
     leadClass,
     companyName,
     industry: cleanIndustry,
-    region: cleanRegion,
+    region: provinceName,
     provinceName,
     businessStage: cleanStage,
     hasCompany,
@@ -530,7 +487,7 @@ export async function sendReactivationReminderEmail(data: ReactivationEmailData)
   return sendEmail({
     to: data.to,
     subject,
-    html: wrapNewsletterTemplate(contentHtml, data.loginToken, firstName),
+    html: wrapNewsletterTemplate(contentHtml, data.unsubscribeToken, firstName),
     text: textCopy,
     tagType: "reactivation-reminder",
     companyName: data.companyName,
@@ -614,7 +571,7 @@ export async function sendReactivationCaseStudyEmail(data: ReactivationEmailData
   return sendEmail({
     to: data.to,
     subject,
-    html: wrapNewsletterTemplate(contentHtml, data.loginToken, firstName),
+    html: wrapNewsletterTemplate(contentHtml, data.unsubscribeToken, firstName),
     text: textCopy,
     tagType: "reactivation-casestudy",
     companyName: data.companyName,
@@ -687,7 +644,7 @@ export async function sendReactivationLastChanceEmail(data: ReactivationEmailDat
   return sendEmail({
     to: data.to,
     subject,
-    html: wrapNewsletterTemplate(finalHtml, data.loginToken, firstName),
+    html: wrapNewsletterTemplate(finalHtml, data.unsubscribeToken, firstName),
     text: textCopy,
     tagType: "reactivation-lastchance",
     companyName: data.companyName,
@@ -757,7 +714,7 @@ export async function sendReactivationFinalCloseEmail(data: ReactivationEmailDat
   return sendEmail({
     to: data.to,
     subject,
-    html: wrapNewsletterTemplate(contentHtml, data.loginToken, firstName),
+    html: wrapNewsletterTemplate(contentHtml, data.unsubscribeToken, firstName),
     text: textCopy,
     tagType: "reactivation-finalclose",
     companyName: data.companyName,
@@ -771,9 +728,7 @@ export async function sendReactivationFinalCloseEmail(data: ReactivationEmailDat
 export async function sendReactivationFounderEmail(data: ReactivationEmailData) {
   const firstName = getFirstName(data.name);
   const targetUrl = `https://www.fsidigital.ca/portfolio?token=${data.loginToken}&source=reactivation_founder`;
-  const unsubscribeUrl = data.loginToken
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(data.loginToken)}`
-    : 'https://www.fsidigital.ca/subscribe/unsubscribe';
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(data.unsubscribeToken);
 
   const { leadClass, companyName, industry, region, provinceName } = getLeadSegmentation(data);
 
@@ -851,10 +806,12 @@ export async function sendReactivationFounderEmail(data: ReactivationEmailData) 
 /**
  * Send automated welcome responder for newsletter subscriptions.
  */
-export async function sendNewsletterWelcomeEmail(to: string, name?: string, loginToken?: string) {
+export async function sendNewsletterWelcomeEmail(to: string, name?: string, loginToken?: string, unsubscribeToken?: string) {
   const firstName = getFirstName(name);
   const token = loginToken || "";
-  const dashboardUrl = `https://www.fsidigital.ca/portfolio?token=${token}&source=newsletter_welcome`;
+  const dashboardUrl = token
+    ? `https://www.fsidigital.ca/portfolio?token=${encodeURIComponent(token)}&source=newsletter_welcome`
+    : 'https://www.fsidigital.ca/calculator?source=newsletter_welcome';
   
   const subject = "Welcome to FSI Digital — Your Funding Intelligence Partner";
   
@@ -863,7 +820,7 @@ export async function sendNewsletterWelcomeEmail(to: string, name?: string, logi
     <p>We will send you regular updates on government grants, tax credits, and business funding opportunities tailored to Canadian small businesses.</p>
     <p>In the meantime, you can access your personalized funding readiness dashboard using the link below:</p>
     <div style="text-align: center; margin: 28px 0;">
-      <a href="${dashboardUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 700; display: inline-block;">View My Dashboard</a>
+      <a href="${escapeHtml(dashboardUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 700; display: inline-block;">View My Dashboard</a>
     </div>
     <p style="margin-top: 24px;">From your dashboard, you can also:</p>
     <ul style="padding-left: 20px; margin: 12px 0;">
@@ -873,7 +830,7 @@ export async function sendNewsletterWelcomeEmail(to: string, name?: string, logi
     </ul>
   `;
   
-  const html = wrapNewsletterTemplate(contentHtml, token, firstName, "Welcome to FSI Digital");
+  const html = wrapNewsletterTemplate(contentHtml, unsubscribeToken, firstName, "Welcome to FSI Digital");
   const text = `Hi ${firstName},\n\nThank you for subscribing to the FSI Digital newsletter!\n\nWe will send you regular updates on government grants and tax credits.\n\nAccess your personalized funding dashboard: ${dashboardUrl}\n\nBest,\nAshwani K\nFounder, FSI Digital`;
 
   return sendEmail({

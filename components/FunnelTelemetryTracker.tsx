@@ -3,6 +3,7 @@
 import { useEffect, Suspense, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { calculateTrafficQuality } from '@/lib/telemetry/traffic-quality';
+import { worksheetReferral } from '@/lib/telemetry/worksheet-referral';
 
 function getOrSetSessionId(): string {
   if (typeof window === 'undefined') return '';
@@ -52,6 +53,7 @@ function TelemetryTrackerInner() {
       },
       body: JSON.stringify({
         eventName: 'page_view',
+        ...worksheetReferral(),
         sessionId,
         pagePath: pathname,
         referrer,

@@ -62,10 +62,10 @@ export async function GET(request: NextRequest) {
       cartRecoveryMax: 5,
       closedLoopOptions: openerPush
         ? {
-            minOpenerWaitHours: 4,
-            allowFreshReopenFollowUp: true,
-            minReopenSpacingHours: 11,
-            maxFollowUpsIn7d: 2,
+            minOpenerWaitHours: 24,
+            allowFreshReopenFollowUp: false,
+            minReopenSpacingHours: 336,
+            maxFollowUpsIn7d: 1,
           }
         : undefined,
     });

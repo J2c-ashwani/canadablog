@@ -3,14 +3,15 @@ import { Footer } from "@/components/Footer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { CheckCircle, Download, FileText, Shield, Clock, Star, ArrowLeft, Lightbulb, Code, Zap } from "lucide-react"
+import { ProjectCheck } from '@/components/products/ProjectCheck';
+import { CheckCircle, FileText, Clock, ArrowLeft, Lightbulb, Code, Zap } from "lucide-react"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { DownloadForm } from "./DownloadForm"
 
 export const metadata: Metadata = {
   title: "Download IRAP Application Kit | Free R&D Grant Templates & Guides",
-  description: "Get your free IRAP application kit with technical templates, project frameworks, and step-by-step R&D grant guides. Increase your approval chances by 89%.",
+  description: "Prepare your Canadian R&D project with a free IRAP application kit. Check your project milestones, technical risks and budget before contacting NRC.",
   keywords: "IRAP application kit, Canada R&D grant templates, free tech grant templates, IRAP project framework, NRC funding guide",
   alternates: {
     canonical: "https://www.fsidigital.ca/download/irap-application-kit",
@@ -32,24 +33,8 @@ export default function IRAPApplicationKitDownload() {
               <h1 className="text-4xl md:text-5xl font-bold mb-6">
                 Get Your Free IRAP Application Kit
               </h1>
-              <p className="text-xl text-emerald-100 mb-8">
-                Complete R&D grant templates, technical frameworks, and project guides used by our experts 
-                to achieve an 89% IRAP approval rate for Canadian tech companies.
-              </p>
-              <div className="flex items-center justify-center space-x-6 text-sm">
-                <div className="flex items-center">
-                  <Star className="w-4 h-4 text-yellow-400 mr-2" />
-                  <span>4.9/5 Rating</span>
-                </div>
-                <div className="flex items-center">
-                  <Download className="w-4 h-4 text-emerald-200 mr-2" />
-                  <span>1,847+ Downloads</span>
-                </div>
-                <div className="flex items-center">
-                  <Shield className="w-4 h-4 text-green-400 mr-2" />
-                  <span>100% Secure</span>
-                </div>
-              </div>
+              <p className="text-lg text-emerald-50 mb-5">Plan the technical work, costs and milestones for your Canadian R&D project.</p>
+              <a className="font-semibold underline" href="#free-kit">Skip to the free kit download ↓</a>
             </div>
           </div>
         </section>
@@ -58,6 +43,7 @@ export default function IRAPApplicationKitDownload() {
         <section className="py-16">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-6xl mx-auto">
+              <ProjectCheck page="irap" />
               <div className="grid lg:grid-cols-2 gap-12 items-start">
                 {/* Kit Contents */}
                 <div>
@@ -181,17 +167,14 @@ export default function IRAPApplicationKitDownload() {
                     </Card>
 
                     <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-                      <h4 className="font-semibold text-emerald-800 mb-2">🚀 Proven Results</h4>
-                      <p className="text-emerald-700 text-sm">
-                        Canadian tech companies using our IRAP application kit have an 89% approval rate compared to 
-                        the industry average of 52%. Average funding secured: $320K per project.
-                      </p>
+                      <h4 className="font-semibold text-emerald-800 mb-2">Before your first conversation</h4>
+                      <p className="text-emerald-700 text-sm">Bring your project summary, a draft budget and the earliest date you expect to incur costs. Only NRC can determine whether your project receives support.</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Download Form - Client Component */}
-                <div className="lg:sticky lg:top-8">
+                <div id="free-kit" className="scroll-mt-24 lg:sticky lg:top-8">
                   <DownloadForm />
                   
                   <div className="mt-6 text-center">
@@ -208,31 +191,7 @@ export default function IRAPApplicationKitDownload() {
           </div>
         </section>
 
-        {/* Social Proof */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto text-center">
-              <h3 className="text-2xl font-bold text-gray-900 mb-8">
-                Join 1,800+ Canadian Tech Companies Who've Downloaded This Kit
-              </h3>
-              
-              <div className="grid md:grid-cols-3 gap-8">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-emerald-600 mb-2">89%</div>
-                  <div className="text-gray-600">Approval Rate</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-blue-600 mb-2">$320K</div>
-                  <div className="text-gray-600">Average R&D Funding</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-purple-600 mb-2">60+ Hours</div>
-                  <div className="text-gray-600">Time Saved</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <p className="px-5 pb-10 text-center text-sm text-slate-600">FSI Digital is independent of NRC. The kit is free. No purchase is required to apply.</p>
       </div>
       <Footer />
     </>

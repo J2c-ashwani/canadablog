@@ -1,24 +1,25 @@
 /**
- * FSI Digital — "Pre-Fiscal Intake Allocation Notice" (Touch 2 Direct-Response Asset)
- * 
- * Styled as an Official Treasury Courier Slip / Custody Allocation Record.
- * Creates credible urgency around government fiscal intake windows, expenditure caps,
- * and expiring temporary custody holds.
- * 
- * Strict CEO Directives:
- * - ZERO references to "AI", "algorithm", or "automated engine".
- * - All reviews attributed to "our senior grant advisory team".
- * - Dynamic product pricing ($19, $49, or $79) matching lead score.
- * - Outbound from funding.fsidigital.ca with direct reply to ashwani@fsidigital.ca.
+ * FSI Digital — Pre-Fiscal Intake & Program Breakdown (Touch 2 Reactivation Email)
  */
 
-import { sendEmail, getFirstName, cleanRegionName, cleanIndustryName, cleanCompanyName, escapeHtml } from './mailer';
+import {
+  sendEmail,
+  getFirstName,
+  escapeHtml,
+  formatRegionPlain,
+  formatIndustryPlain,
+  isPlaceholderText,
+  buildSafeUnsubscribeUrl,
+} from './mailer';
 import {
   ProductOfferRecommendation,
+  MatchedProgramSummary,
   resolveRecommendedProduct,
+  resolveOptionalBusinessName,
   buildDirectReactivationCheckoutUrl,
   buildReactivationDeliverablesBullets,
 } from './funding-leak-receipt';
+import { resolveProgramHook } from './funding-context';
 
 export interface IntakeAllocationNoticeInput {
   to: string;
@@ -27,6 +28,8 @@ export interface IntakeAllocationNoticeInput {
   province?: string;
   industry?: string;
   verifiedMatchCount?: number | null;
+  topPrograms?: MatchedProgramSummary[];
+  estimatedRange?: string;
   loginToken?: string;
   unsubscribeToken?: string;
   checkoutUrl?: string;
@@ -48,10 +51,12 @@ export function renderIntakeAllocationNoticeHtml({
   province,
   industry,
   verifiedMatchCount,
+  topPrograms,
+  estimatedRange,
   checkoutUrl,
   unsubscribeUrl,
-  referenceId,
-  dateFormatted,
+  referenceId = 'FSI-SUMMARY',
+  dateFormatted = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase(),
   productOffer,
 }: {
   firstName: string;
@@ -59,6 +64,8 @@ export function renderIntakeAllocationNoticeHtml({
   province?: string;
   industry?: string;
   verifiedMatchCount?: number | null;
+  topPrograms?: MatchedProgramSummary[];
+  estimatedRange?: string;
   checkoutUrl: string;
   unsubscribeUrl: string;
   referenceId: string;
@@ -66,144 +73,134 @@ export function renderIntakeAllocationNoticeHtml({
   productOffer?: ProductOfferRecommendation;
 }): string {
   const cleanFirst = getFirstName(firstName);
-  const rawCompany = cleanCompanyName(companyName);
-  const isIndividual = Boolean(rawCompany && cleanFirst && (
-    rawCompany.toLowerCase() === cleanFirst.toLowerCase() ||
-    rawCompany.toLowerCase().startsWith(cleanFirst.toLowerCase() + ' ')
-  ));
-  const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : 'Your Enterprise';
-  const cleanProv = cleanRegionName(province);
-  const cleanInd = cleanIndustryName(industry);
-  const displayContact = cleanFirst && cleanFirst !== 'Founder' ? cleanFirst : 'Executive Leadership';
-  const greeting = cleanFirst && cleanFirst !== 'Founder'
-    ? `To ${escapeHtml(cleanFirst)} and the Executive Team at ${escapeHtml(cleanCompany)}:`
-    : `To the Executive Leadership Team at ${escapeHtml(cleanCompany)}:`;
+  const cleanCompany = resolveOptionalBusinessName(companyName, cleanFirst);
+  const provPlain = formatRegionPlain(province);
+  const indPlain = formatIndustryPlain(industry);
+  const hasRealIndustry = !isPlaceholderText(industry) && indPlain.toLowerCase() !== 'business';
+  const programHook = resolveProgramHook(provPlain, indPlain, province);
   const offer = productOffer || {
     productId: 'funding-match-report' as const,
     productName: 'Funding Match Report',
     price: '$19',
     priceAmount: 19,
-    ctaText: 'Claim Your Allocation Roadmap ($19) →',
+    ctaText: 'Get Your Funding Match Report ($19) →',
   };
 
   const hasGenuineMatches = typeof verifiedMatchCount === 'number' && verifiedMatchCount > 0;
-  const matchRowHtml = hasGenuineMatches ? `
-    <tr style="border-bottom: 1px dashed #cbd5e1;">
-      <td style="padding: 10px 0; color: #475569; font-weight: 600;">ACTIVE INTAKE MATCHES</td>
-      <td style="padding: 10px 0; text-align: right; color: #0284c7; font-weight: 700;">${verifiedMatchCount} Verified Programs</td>
-    </tr>
-  ` : '';
+  const cleanRange = !isPlaceholderText(estimatedRange) ? String(estimatedRange).trim() : '';
+  const safeTopPrograms = (topPrograms || [])
+    .filter(p => p && p.programName && !isPlaceholderText(p.programName))
+    .slice(0, 3);
+  const deliverables = buildReactivationDeliverablesBullets(offer, provPlain, hasRealIndustry ? indPlain : 'your business');
+  const greeting = cleanFirst !== 'Founder' ? `Hi ${escapeHtml(cleanFirst)},` : 'Hello,';
+
+  const contextHtml = cleanCompany
+    ? `When businesses in <strong>${escapeHtml(provPlain)}</strong> look for non-dilutive capital for <strong>${escapeHtml(cleanCompany)}</strong>, relying on a single grant means leaving significant co-funding on the table.`
+    : `When founders in <strong>${escapeHtml(provPlain)}</strong> explore non-dilutive capital, relying on a single program often leaves 30%–50% of eligible co-funding untouched.`;
+
+  const programsHtml = safeTopPrograms.length > 0
+    ? `
+      <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 6px; margin: 18px 0;">
+        <div style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+          Priority Programs Identified For Your Profile
+        </div>
+        <ul style="margin: 0; padding-left: 18px; color: #0f172a; font-size: 13px; line-height: 1.6;">
+          ${safeTopPrograms.map(p => `<li><strong>${escapeHtml(p.programName)}</strong> (${escapeHtml(p.agency)}) — ${escapeHtml(p.fundingAmount)}</li>`).join('')}
+        </ul>
+      </div>
+    `
+    : `
+      <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 6px; margin: 18px 0;">
+        <div style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+          Example ${escapeHtml(provPlain)} Funding Stack (${escapeHtml(hasRealIndustry ? indPlain : 'Growth')})
+        </div>
+        <div style="font-size: 13px; color: #0f172a; line-height: 1.55;">
+          ${escapeHtml(programHook.programPair)} — usable toward ${escapeHtml(programHook.costFocus)}.
+        </div>
+      </div>
+    `;
 
   return `
-    <div style="background-color: #0b1120; padding: 40px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0;">
-      <div style="max-width: 550px; margin: 0 auto;">
-        
-        <!-- Official Treasury Courier Slip Artifact -->
-        <div style="background-color: #ffffff; border-radius: 4px; padding: 32px 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); border-top: 5px solid #0284c7; border-bottom: 3px solid #cbd5e1;">
-          
-          <div style="font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace; color: #0f172a; font-size: 13px; line-height: 1.5;">
-            
-            <!-- Slip Header -->
-            <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 14px;">
-              <div style="font-weight: 900; font-size: 14px; letter-spacing: 1px; color: #0f172a;">
-                GOVERNMENT CAPITAL ALLOCATION DESK
-              </div>
-              <div style="font-size: 11px; font-weight: 700; color: #0369a1; margin-top: 3px; letter-spacing: 0.5px;">
-                FSI DIGITAL SENIOR GRANT ADVISORY SERVICE
-              </div>
-              <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
-                PRE-FISCAL INTAKE ALLOCATION NOTICE · DOCKET: ALLOC-${escapeHtml(referenceId)}
-              </div>
+    <div style="background-color: #f1f5f9; padding: 36px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0;">
+      <div style="max-width: 560px; margin: 0 auto;">
+        <div style="background-color: #ffffff; border-radius: 8px; padding: 32px 28px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); border-top: 4px solid #0284c7;">
+          <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px;">
+            <div style="font-size: 11px; font-weight: 800; color: #0284c7; letter-spacing: 0.6px; text-transform: uppercase;">
+              FSI Digital · Program Stacking Brief
             </div>
-
-            <!-- Custody Status Badge -->
-            <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; padding: 10px 14px; margin-bottom: 20px; border-radius: 2px;">
-              <div style="font-size: 10px; font-weight: 700; color: #0369a1; letter-spacing: 0.5px;">
-                STATUS: TEMPORARY CUSTODY HOLD — PENDING CLAIM
-              </div>
-              <div style="font-size: 11px; color: #334155; margin-top: 2px;">
-                Intake Allocation Window: Active through ${escapeHtml(dateFormatted)}
-              </div>
+            <div style="font-size: 19px; font-weight: 800; color: #0f172a; margin-top: 6px;">
+              ${cleanCompany ? `${escapeHtml(cleanCompany)}: ` : ''}Active ${escapeHtml(provPlain)} Intake &amp; Stacking Windows
             </div>
-
-            <!-- Enterprise Metadata Table -->
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
-              <tr style="border-bottom: 1px dashed #cbd5e1;">
-                <td style="padding: 8px 0; color: #64748b; text-transform: uppercase;">RECIPIENT ENTERPRISE</td>
-                <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">${escapeHtml(cleanCompany)}</td>
-              </tr>
-              <tr style="border-bottom: 1px dashed #cbd5e1;">
-                <td style="padding: 8px 0; color: #64748b; text-transform: uppercase;">DESIGNATED CONTACT</td>
-                <td style="padding: 8px 0; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(displayContact)}</td>
-              </tr>
-              <tr style="border-bottom: 1px dashed #cbd5e1;">
-                <td style="padding: 8px 0; color: #64748b; text-transform: uppercase;">JURISDICTION</td>
-                <td style="padding: 8px 0; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(cleanProv)}</td>
-              </tr>
-              <tr style="border-bottom: 1px dashed #cbd5e1;">
-                <td style="padding: 8px 0; color: #64748b; text-transform: uppercase;">INDUSTRY CLASSIFICATION</td>
-                <td style="padding: 8px 0; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(cleanInd)}</td>
-              </tr>
-              ${matchRowHtml}
-              <tr style="border-bottom: 2px solid #0f172a;">
-                <td style="padding: 10px 0; color: #0f172a; font-weight: 700;">VERIFIED ADVISORY PRODUCT</td>
-                <td style="padding: 10px 0; text-align: right; font-weight: 900; color: #0f172a;">${escapeHtml(offer.productName)} (${escapeHtml(offer.price)})</td>
-              </tr>
-            </table>
-
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
+              Ref: ${escapeHtml(referenceId)} · ${escapeHtml(dateFormatted)}
+            </div>
           </div>
 
-          <!-- Official Advisory Notice Body -->
-          <div style="font-size: 13px; line-height: 1.6; color: #334155; margin-top: 16px;">
-            <p style="margin: 0 0 14px 0; font-weight: 600; color: #0f172a;">
-              ${greeting}
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+            ${cleanCompany ? `
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 8px 12px; color: #64748b;">Business</td>
+              <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #0f172a;">${escapeHtml(cleanCompany)}</td>
+            </tr>` : ''}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 8px 12px; color: #64748b;">Jurisdiction</td>
+              <td style="padding: 8px 12px; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(provPlain)}</td>
+            </tr>
+            ${hasRealIndustry ? `
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 8px 12px; color: #64748b;">Sector</td>
+              <td style="padding: 8px 12px; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(indPlain)}</td>
+            </tr>` : ''}
+            ${cleanRange ? `
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 8px 12px; color: #64748b;">Indicative Program Range</td>
+              <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #0f172a;">${escapeHtml(cleanRange)}</td>
+            </tr>` : ''}
+            ${hasGenuineMatches ? `
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 8px 12px; color: #64748b;">Open Programs Matched</td>
+              <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #0284c7;">${verifiedMatchCount} programs</td>
+            </tr>` : ''}
+            <tr>
+              <td style="padding: 9px 12px; color: #0f172a; font-weight: 700;">Prepared Report</td>
+              <td style="padding: 9px 12px; text-align: right; font-weight: 800; color: #0f172a;">${escapeHtml(offer.productName)} (${escapeHtml(offer.price)})</td>
+            </tr>
+          </table>
+
+          <div style="font-size: 14px; line-height: 1.65; color: #334155;">
+            <p style="margin: 0 0 14px 0; font-weight: 600; color: #0f172a;">${greeting}</p>
+            <p style="margin: 0 0 14px 0;">${contextHtml}</p>
+            ${programsHtml}
+            <p style="margin: 0 0 10px 0; font-weight: 700; color: #0f172a;">
+              What you get in your ${escapeHtml(offer.productName)} (${escapeHtml(offer.price)} one-time):
             </p>
-            <p style="margin: 0 0 14px 0;">
-              Our senior grant advisory team personally audited your company's profile against active federal and provincial capital pools to establish your application roadmap and eligible expenditure baseline.
-            </p>
-            <p style="margin: 0 0 14px 0;">
-              Because government non-dilutive programs enforce strict fiscal intake caps and finite budget allocations, eligible capital cannot be reserved indefinitely. Your company's verified application roadmap remains held under temporary custody.
-            </p>
-            <p style="margin: 0 0 12px 0; font-weight: 700; color: #0f172a;">
-              What you unlock in your ${escapeHtml(offer.productName)} (${escapeHtml(offer.price)} one-time):
-            </p>
-            <ul style="margin: 0 0 20px 0; padding-left: 18px; color: #334155; font-size: 13px; line-height: 1.65;">
-              ${buildReactivationDeliverablesBullets(offer, cleanProv, cleanInd).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+            <ul style="margin: 0 0 20px 0; padding-left: 18px; color: #334155; font-size: 13.5px; line-height: 1.6;">
+              ${deliverables.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
             </ul>
 
-            <!-- Call to Action Button -->
-            <div style="text-align: left; margin: 24px 0;">
+            <div style="text-align: left; margin: 22px 0;">
               <a href="${escapeHtml(checkoutUrl)}"
-                 style="display: inline-block; background-color: #0284c7; color: #ffffff; padding: 13px 24px; font-weight: 700; font-size: 13px; text-decoration: none; border-radius: 4px; letter-spacing: 0.3px;">
+                 style="display: inline-block; background-color: #0284c7; color: #ffffff; padding: 13px 24px; font-weight: 700; font-size: 14px; text-decoration: none; border-radius: 6px;">
                 ${escapeHtml(offer.ctaText)}
               </a>
             </div>
 
-            <!-- Cautionary Note on Allocation Release -->
-            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 14px; border-radius: 4px; font-size: 11px; color: #64748b; margin-top: 24px; line-height: 1.5;">
-              <strong style="color: #475569;">NOTICE OF CUSTODY TIMELINE:</strong>
-              If this file remains unclaimed within 72 hours of this notice, your temporary allocation hold will be released back to the regional candidate pool and your company record will be flagged for archival.
-            </div>
+            <p style="margin: 0 0 18px 0; font-size: 12.5px; color: #64748b;">
+              Questions on eligibility or checkout? Reply directly to this email or write to <a href="mailto:ashwani@fsidigital.ca" style="color: #0284c7; text-decoration: none;">ashwani@fsidigital.ca</a>.
+            </p>
 
-            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
+            <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #64748b;">
               <div style="font-weight: 700; color: #0f172a;">Ashwani K</div>
-              <div>Senior Grant Advisory Team · FSI Digital</div>
-              <div style="margin-top: 4px; font-size: 11px; color: #94a3b8;">
-                Direct questions or inquiries to: <a href="mailto:ashwani@fsidigital.ca" style="color: #0284c7; text-decoration: none;">ashwani@fsidigital.ca</a>
-              </div>
+              <div>Founder, FSI Digital</div>
             </div>
-
           </div>
-
         </div>
 
-        <!-- Footer / CASL Compliance -->
-        <div style="text-align: center; margin-top: 24px; font-size: 11px; color: #64748b; line-height: 1.5;">
-          FSI Digital · 250 Yonge St, Suite 2201, Toronto, ON M5B 2L7, Canada<br>
-          You received this allocation notice because an evaluation was initiated for ${escapeHtml(cleanCompany)}.<br>
-          <a href="${escapeHtml(unsubscribeUrl)}" style="color: #94a3b8; text-decoration: underline;">Unsubscribe from capital allocation alerts</a>
+        <div style="text-align: center; margin-top: 20px; font-size: 11px; color: #64748b; line-height: 1.5;">
+          FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br>
+          You received this funding update because you submitted an assessment on FSI Digital.<br>
+          <a href="${escapeHtml(unsubscribeUrl)}" style="color: #475569; text-decoration: underline;">Unsubscribe from funding alerts</a>
         </div>
-
       </div>
     </div>
   `;
@@ -215,9 +212,11 @@ export function renderIntakeAllocationNoticeText({
   province,
   industry,
   verifiedMatchCount,
+  topPrograms,
+  estimatedRange,
   checkoutUrl,
-  referenceId,
-  dateFormatted,
+  referenceId = 'FSI-SUMMARY',
+  dateFormatted = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase(),
   productOffer,
 }: {
   firstName: string;
@@ -225,66 +224,72 @@ export function renderIntakeAllocationNoticeText({
   province?: string;
   industry?: string;
   verifiedMatchCount?: number | null;
+  topPrograms?: MatchedProgramSummary[];
+  estimatedRange?: string;
   checkoutUrl: string;
   referenceId: string;
   dateFormatted: string;
   productOffer?: ProductOfferRecommendation;
 }): string {
   const cleanFirst = getFirstName(firstName);
-  const rawCompany = cleanCompanyName(companyName);
-  const isIndividual = Boolean(rawCompany && cleanFirst && (
-    rawCompany.toLowerCase() === cleanFirst.toLowerCase() ||
-    rawCompany.toLowerCase().startsWith(cleanFirst.toLowerCase() + ' ')
-  ));
-  const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : 'Your Enterprise';
-  const cleanProv = cleanRegionName(province);
-  const cleanInd = cleanIndustryName(industry);
-  const displayContact = cleanFirst && cleanFirst !== 'Founder' ? cleanFirst : 'Executive Leadership';
-  const greeting = cleanFirst && cleanFirst !== 'Founder'
-    ? `To ${cleanFirst} and the Executive Team at ${cleanCompany}:`
-    : `To the Executive Leadership Team at ${cleanCompany}:`;
+  const cleanCompany = resolveOptionalBusinessName(companyName, cleanFirst);
+  const provPlain = formatRegionPlain(province);
+  const indPlain = formatIndustryPlain(industry);
+  const hasRealIndustry = !isPlaceholderText(industry) && indPlain.toLowerCase() !== 'business';
+  const programHook = resolveProgramHook(provPlain, indPlain, province);
   const offer = productOffer || {
     productId: 'funding-match-report' as const,
     productName: 'Funding Match Report',
     price: '$19',
     priceAmount: 19,
-    ctaText: 'Claim Your Allocation Roadmap ($19) →',
+    ctaText: 'Get Your Funding Match Report ($19) →',
   };
 
-  return `GOVERNMENT CAPITAL ALLOCATION DESK · FSI DIGITAL
-PRE-FISCAL INTAKE ALLOCATION NOTICE · DOCKET: ALLOC-${referenceId}
-STATUS: TEMPORARY CUSTODY HOLD — PENDING CLAIM
-DATE: ${dateFormatted}
+  const hasGenuineMatches = typeof verifiedMatchCount === 'number' && verifiedMatchCount > 0;
+  const cleanRange = !isPlaceholderText(estimatedRange) ? String(estimatedRange).trim() : '';
+  const safeTopPrograms = (topPrograms || [])
+    .filter(p => p && p.programName && !isPlaceholderText(p.programName))
+    .slice(0, 3);
+  const greeting = cleanFirst !== 'Founder' ? `Hi ${cleanFirst},` : 'Hello,';
+
+  const metaLines = [
+    cleanCompany ? `Business: ${cleanCompany}` : '',
+    `Jurisdiction: ${provPlain}`,
+    hasRealIndustry ? `Sector: ${indPlain}` : '',
+    cleanRange ? `Indicative Range: ${cleanRange}` : '',
+    hasGenuineMatches ? `Open Programs Matched: ${verifiedMatchCount}` : '',
+    `Prepared Report: ${offer.productName} (${offer.price})`,
+  ].filter(Boolean).join('\n');
+
+  const programLines = safeTopPrograms.length > 0
+    ? safeTopPrograms.map(p => `- ${p.programName} (${p.agency}) — ${p.fundingAmount}`).join('\n')
+    : `${programHook.programPair} (${programHook.costFocus})`;
+
+  return `FSI DIGITAL · PROGRAM STACKING BRIEF (${referenceId} · ${dateFormatted})
 ---------------------------------------------------------------
-RECIPIENT ENTERPRISE:    ${cleanCompany}
-DESIGNATED CONTACT:      ${displayContact}
-JURISDICTION:            ${cleanProv}
-INDUSTRY CLASSIFICATION: ${cleanInd}
-${verifiedMatchCount ? `ACTIVE INTAKE MATCHES:   ${verifiedMatchCount} Verified Programs\n` : ''}VERIFIED ADVISORY PRODUCT: ${offer.productName} (${offer.price})
+${metaLines}
 ---------------------------------------------------------------
 
 ${greeting}
 
-Our senior grant advisory team personally audited your company's profile against active federal and provincial capital pools to establish your application roadmap and eligible expenditure baseline.
+${cleanCompany ? `For ${cleanCompany} in ${provPlain},` : `In ${provPlain},`} combining complementary federal and regional programs often unlocks significantly more non-dilutive capital than applying to a single grant.
 
-Because government non-dilutive programs enforce strict fiscal intake caps and finite budget allocations, eligible capital cannot be reserved indefinitely. Your company's verified application roadmap remains held under temporary custody.
+Key Programs to Review:
+${programLines}
 
-Your verified ${offer.productName} is prepared and locked under your company profile for ${offer.price}.
-
-Claim your allocation roadmap here:
+Unlock your ${offer.productName} (${offer.price} one-time):
 ${checkoutUrl}
 
-NOTICE OF CUSTODY TIMELINE:
-If this file remains unclaimed within 72 hours of this notice, your temporary allocation hold will be released back to the regional candidate pool and your company record will be flagged for archival.
+Need help with checkout or eligibility? Email ashwani@fsidigital.ca.
 
 Ashwani K
-Senior Grant Advisory Team · FSI Digital
-Direct inquiries to: ashwani@fsidigital.ca
+Founder, FSI Digital
+https://www.fsidigital.ca
 `;
 }
 
 /**
- * Dispatches Touch 2: "Pre-Fiscal Intake Allocation Notice"
+ * Dispatches Touch 2 Reactivation Email
  */
 export async function sendIntakeAllocationNoticeEmail({
   to,
@@ -293,6 +298,8 @@ export async function sendIntakeAllocationNoticeEmail({
   province,
   industry,
   verifiedMatchCount,
+  topPrograms,
+  estimatedRange,
   loginToken,
   unsubscribeToken,
   checkoutUrl,
@@ -301,20 +308,14 @@ export async function sendIntakeAllocationNoticeEmail({
   leadProfile,
 }: IntakeAllocationNoticeInput) {
   const firstName = getFirstName(name);
-  const rawCompany = cleanCompanyName(companyName);
-  const isIndividual = Boolean(rawCompany && (
-    (firstName && rawCompany.toLowerCase() === firstName.toLowerCase()) ||
-    (firstName && rawCompany.toLowerCase().startsWith(firstName.toLowerCase() + ' ')) ||
-    (name && rawCompany.toLowerCase() === name.toLowerCase())
-  ));
-  const cleanCompany = (rawCompany && !isIndividual) ? rawCompany : '';
+  const cleanCompany = resolveOptionalBusinessName(companyName, firstName, name);
 
   const resolvedOffer = productOffer || (leadProfile ? resolveRecommendedProduct(leadProfile) : {
     productId: 'funding-match-report' as const,
     productName: 'Funding Match Report',
     price: '$19',
     priceAmount: 19,
-    ctaText: 'Claim Your Allocation Roadmap ($19) →',
+    ctaText: 'Get Your Funding Match Report ($19) →',
   });
 
   const finalCheckoutUrl = checkoutUrl || buildDirectReactivationCheckoutUrl({
@@ -327,27 +328,23 @@ export async function sendIntakeAllocationNoticeEmail({
     sourceCampaign,
   });
 
-  const scopedUnsub = unsubscribeToken && unsubscribeToken !== 'N/A' ? unsubscribeToken : '';
-  const unsubscribeUrl = scopedUnsub
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(scopedUnsub)}`
-    : 'https://www.fsidigital.ca/subscribe/unsubscribe';
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
 
-  // Deterministic short reference ID
   const emailHash = Math.abs(
     to.split('').reduce((acc, char) => (acc << 5) - acc + char.charCodeAt(0), 0)
   ).toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-  const referenceId = `FLR-${emailHash}`;
+  const referenceId = `FSI-${emailHash}`;
 
   const dateFormatted = new Date().toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
   }).toUpperCase();
 
-  const provLabel = cleanRegionName(province);
+  const provLabel = formatRegionPlain(province);
   const subject = cleanCompany
     ? `What's inside ${cleanCompany}'s ${resolvedOffer.price} funding report (${provLabel})`
-    : `What you get in your ${provLabel} funding report (${resolvedOffer.price})`;
+    : `Active ${provLabel} grant stacking breakdown (${resolvedOffer.price})`;
 
   const html = renderIntakeAllocationNoticeHtml({
     firstName,
@@ -355,6 +352,8 @@ export async function sendIntakeAllocationNoticeEmail({
     province,
     industry,
     verifiedMatchCount,
+    topPrograms,
+    estimatedRange,
     checkoutUrl: finalCheckoutUrl,
     unsubscribeUrl,
     referenceId,
@@ -368,6 +367,8 @@ export async function sendIntakeAllocationNoticeEmail({
     province,
     industry,
     verifiedMatchCount,
+    topPrograms,
+    estimatedRange,
     checkoutUrl: finalCheckoutUrl,
     referenceId,
     dateFormatted,
@@ -381,6 +382,5 @@ export async function sendIntakeAllocationNoticeEmail({
     text,
     tagType: 'intake-allocation-notice',
     companyName: cleanCompany,
-    preferProvider: 'brevo',
   });
 }

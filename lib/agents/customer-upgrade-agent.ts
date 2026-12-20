@@ -6,7 +6,16 @@ import { getStrategyRecoveryRecords } from '@/lib/strategy-session/recovery-stor
 import { getCachedSheetValues } from '@/lib/google-sheets';
 import { getLatestOperationalState, setOperationalState } from '@/lib/growth-os/operations-store';
 import { PRODUCTS } from '@/lib/products/catalog';
-import { sendEmail, escapeHtml } from '@/lib/emails/mailer';
+import {
+  sendEmail,
+  escapeHtml,
+  formatRegionPlain,
+  formatIndustryPlain,
+  isPlaceholderText,
+  stripPlaceholderText,
+  buildSafeCheckoutUrl,
+  buildSafeUnsubscribeUrl,
+} from '@/lib/emails/mailer';
 import {
   hasRecentCommercialProviderAcceptance,
   isTestOrInternalContact,
@@ -242,7 +251,12 @@ export class CustomerUpgradeAgent {
       }
 
       const firstName = formatFirstName(buyer.name);
-      const regionNote = buyer.region && buyer.region !== 'N/A' ? buyer.region : 'your jurisdiction';
+      const regionNote = !isPlaceholderText(buyer.region) && buyer.region !== 'North America'
+        ? formatRegionPlain(buyer.region)
+        : 'your jurisdiction';
+      const industryNote = !isPlaceholderText(buyer.industry) && buyer.industry !== 'your sector'
+        ? formatIndustryPlain(buyer.industry)
+        : 'your sector';
 
       if (buyer.ownsBundle || buyer.ownsRoadmap) {
         // Condition B: Eligible for $199 Strategy Audit with 100% prior spend credit
@@ -260,7 +274,10 @@ export class CustomerUpgradeAgent {
         }
 
         const netPrice = Math.max(0.5, auditProduct.priceUsd - credit);
-        const auditUrl = `${SITE_URL}/audit?email=${encodeURIComponent(buyer.email)}&credit=${credit}&name=${encodeURIComponent(buyer.name)}&source=buyer-upgrade-agent`;
+        const auditUrl = buildSafeCheckoutUrl('/audit', buyer.email, {
+          credit: String(credit),
+          source: 'buyer-upgrade-agent',
+        });
         const subject = `Your $${credit} FSI credit is active ($${netPrice} net for 1-on-1 Funding Strategy Audit)`;
 
         seenCandidateEmails.add(buyer.email);
@@ -284,9 +301,9 @@ export class CustomerUpgradeAgent {
               <p>Hi ${escapeHtml(firstName)},</p>
               <p>Thank you for picking up your <strong>${escapeHtml(priorLabel)}</strong> with FSI Digital.</p>
               <p>Because you are an existing paid client, <strong>100% of your $${credit} purchase is automatically credited</strong> toward a 1-on-1 <strong>Funding Strategy Audit &amp; Custom Eligibility Review</strong> (normally $${auditProduct.priceUsd} USD — your balance is <strong>$${netPrice} USD</strong>).</p>
-              <p>Before we meet for 30 minutes, we pre-screen your ${escapeHtml(buyer.industry)} profile across ${escapeHtml(regionNote)} and federal funding stacks, rank your top 3 highest-probability programs, and build an application filing timeline. And if you later move into full-service grant preparation, your full fee is credited 100% toward that engagement as well.</p>
+              <p>Before we meet for 30 minutes, we pre-screen your ${escapeHtml(industryNote)} profile across ${escapeHtml(regionNote)} and federal funding stacks, rank your top 3 highest-probability programs, and build an application filing timeline. And if you later move into full-service grant preparation, your full fee is credited 100% toward that engagement as well.</p>
               <p style="margin: 24px 0;">
-                <a href="${auditUrl}" style="background-color: #0f766e; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+                <a href="${escapeHtml(auditUrl)}" style="background-color: #0f766e; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
                   Apply $${credit} Credit &amp; Book Audit ($${netPrice} USD)
                 </a>
               </p>
@@ -294,7 +311,7 @@ export class CustomerUpgradeAgent {
               <p>Best regards,<br/>Ashwani Kumar<br/>FSI Digital</p>
               <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
               <p style="font-size: 11px; color: #64748b;">
-                FSI Digital · <a href="${unsubUrl}" style="color: #64748b;">Unsubscribe</a>
+                FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada · <a href="${escapeHtml(unsubUrl)}" style="color: #64748b;">Unsubscribe</a>
               </p>
             </div>`,
           textBuilder: (unsubUrl) =>
@@ -307,10 +324,9 @@ export class CustomerUpgradeAgent {
         // Paid $19 Report Owner -> Upgrade to $79 Complete Funding Blueprint ($60 net w/ automatic $19 credit)
         const credit = 19;
         const netPrice = bundleProduct.priceUsd - credit; // $60
-        const tokens = await resolveTokensReadSafe(buyer.email, sub);
-        const bundleUrl = tokens?.loginToken
-          ? `${SITE_URL}/products/bundle?token=${encodeURIComponent(tokens.loginToken)}&source=report-upgrade`
-          : `${SITE_URL}/products/bundle?email=${encodeURIComponent(buyer.email)}&source=report-upgrade`;
+        const bundleUrl = buildSafeCheckoutUrl('/products/bundle', buyer.email, {
+          source: 'report-upgrade',
+        });
         const subject = `Upgrade your Funding Report with $${credit} automatic credit ($${netPrice} net Blueprint)`;
 
         seenCandidateEmails.add(buyer.email);
@@ -369,20 +385,22 @@ export class CustomerUpgradeAgent {
         if (check.blocked) blockedCount++;
         continue;
       }
-      const tokens = await resolveTokensReadSafe(email, sub);
-      const bundleUrl = tokens?.loginToken
-        ? `${SITE_URL}/products/bundle?token=${encodeURIComponent(tokens.loginToken)}&source=warm-inquiry-self-serve`
-        : `${SITE_URL}/products/bundle?email=${encodeURIComponent(email)}&source=warm-inquiry-self-serve`;
+      const bundleUrl = buildSafeCheckoutUrl('/products/bundle', email, {
+        source: 'warm-inquiry-self-serve',
+      });
       const firstName = formatFirstName(sub.name);
-      const subject = `Your personalized ${sub.region || ''} Funding Blueprint ($79 self-serve) — ready whenever you are`.replace(/\s+/g, ' ');
+      const regionPlain = !isPlaceholderText(sub.region) ? formatRegionPlain(sub.region) : '';
+      const subject = regionPlain
+        ? `Your personalized ${regionPlain} Funding Blueprint ($79 self-serve) — ready whenever you are`
+        : `Your personalized Funding Blueprint ($79 self-serve) — ready whenever you are`;
 
       seenCandidateEmails.add(email);
       candidates.push({
         email,
         name: sub.name || 'Founder',
-        region: sub.region || 'North America',
-        industry: sub.industry || 'your business',
-        companyName: sub.companyName || 'your company',
+        region: regionPlain || 'North America',
+        industry: formatIndustryPlain(sub.industry),
+        companyName: stripPlaceholderText(sub.companyName),
         track: 'WARM_INQUIRY_SELF_SERVE',
         priority: 85,
         targetOffer: `${bundleProduct.name} ($79 self-serve, 100% creditable)`,
@@ -396,10 +414,10 @@ export class CustomerUpgradeAgent {
           <div style="font-family: Arial, sans-serif; color: #1e293b; max-width: 600px; margin: 0 auto; line-height: 1.6;">
             <p>Hi ${escapeHtml(firstName)},</p>
             <p>Following up on your recent funding review with FSI Digital — before scheduling any paid consulting time, we built a complete self-serve way for you to get immediate clarity today.</p>
-            <p>The <strong>Complete Funding Blueprint ($79 USD)</strong> compiles your ranked ${escapeHtml(sub.region || 'federal/provincial')} grants, tax credits, application timelines, and multi-year stacking sequence into one instant web dashboard and downloadable PDF.</p>
+            <p>The <strong>Complete Funding Blueprint ($79 USD)</strong> compiles your ranked ${escapeHtml(regionPlain || 'federal/provincial')} grants, tax credits, application timelines, and multi-year stacking sequence into one instant web dashboard and downloadable PDF.</p>
             <p>If you later decide you want a 1-on-1 advisor review, <strong>100% of your $79 is credited</strong> dollar-for-dollar toward a strategy session.</p>
             <p style="margin: 24px 0;">
-              <a href="${bundleUrl}" style="background-color: #1d4ed8; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+              <a href="${escapeHtml(bundleUrl)}" style="background-color: #1d4ed8; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
                 Access Your Complete Funding Blueprint ($79 USD)
               </a>
             </p>
@@ -407,11 +425,11 @@ export class CustomerUpgradeAgent {
             <p>Best regards,<br/>FSI Digital</p>
             <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
             <p style="font-size: 11px; color: #64748b;">
-              FSI Digital · <a href="${unsubUrl}" style="color: #64748b;">Unsubscribe</a>
+              FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada · <a href="${escapeHtml(unsubUrl)}" style="color: #64748b;">Unsubscribe</a>
             </p>
           </div>`,
         textBuilder: (unsubUrl) =>
-          `Hi ${firstName},\n\nFollowing up on your recent funding check — if you want immediate funding clarity without scheduling a call first, your Complete Funding Blueprint ($79 USD) compiles ranked ${sub.region || ''} grants, tax credits, milestones, and document checklists.\n\n100% of the $79 fee also credits toward any future 1-on-1 strategy session if you choose to book one later: ${bundleUrl}\n\nReply anytime with questions.\n\nBest,\nFSI Digital\nUnsubscribe: ${unsubUrl}`,
+          `Hi ${firstName},\n\nFollowing up on your recent funding check — if you want immediate funding clarity without scheduling a call first, your Complete Funding Blueprint ($79 USD) compiles ranked ${regionPlain ? `${regionPlain} ` : ''}grants, tax credits, milestones, and document checklists.\n\n100% of the $79 fee also credits toward any future 1-on-1 strategy session if you choose to book one later: ${bundleUrl}\n\nReply anytime with questions.\n\nBest,\nFSI Digital\nUnsubscribe: ${unsubUrl}`,
       });
     }
 
@@ -466,16 +484,9 @@ export class CustomerUpgradeAgent {
         continue;
       }
 
-      const tokens = await resolveTokensReadSafe(email, sub);
-      const tokenParam = tokens?.loginToken
-        ? `token=${encodeURIComponent(tokens.loginToken)}`
-        : `email=${encodeURIComponent(email)}`;
       const firstName = formatFirstName(sub.name || intent.name);
-      const regionLabel = String(sub.region || '').trim();
-      const companyLabel =
-        sub.companyName && !/^(n\/a|not provided|none)$/i.test(sub.companyName.trim())
-          ? sub.companyName.trim()
-          : '';
+      const regionLabel = !isPlaceholderText(sub.region) ? formatRegionPlain(sub.region) : '';
+      const companyLabel = stripPlaceholderText(sub.companyName);
 
       // Determine exact intended product (do not force $79 Blueprint onto $19/$49 multi-attempt founders)
       let primaryPid = String(intent.productId || 'funding-match-report').toLowerCase().trim();
@@ -500,8 +511,12 @@ export class CustomerUpgradeAgent {
           ? '/products/action-plan'
           : '/products/bundle';
 
-      const primaryUrl = `${SITE_URL}${productPath}?${tokenParam}&source=checkout-fix-recovery`;
-      const actionPlanAltUrl = `${SITE_URL}/products/action-plan?${tokenParam}&source=checkout-fix-recovery`;
+      const primaryUrl = buildSafeCheckoutUrl(productPath, email, {
+        source: 'checkout-fix-recovery',
+      });
+      const actionPlanAltUrl = buildSafeCheckoutUrl('/products/action-plan', email, {
+        source: 'checkout-fix-recovery',
+      });
 
       const stageHints = `${sub.businessStage || ''} ${sub.businessDescription || ''}`.toLowerCase();
       const isLaunchingSoon = /(refin|launch|onboarding|pre_revenue|pre-revenue|startup|early)/i.test(stageHints);
@@ -510,15 +525,15 @@ export class CustomerUpgradeAgent {
         ? `Direct card/PayPal checkout fixed — your $${chosenProduct.priceUsd} ${regionLabel ? `${regionLabel} ` : ''}Funding Report`.replace(/\s+/g, ' ')
         : wantsRoadmap
           ? `Checkout fixed — your $${chosenProduct.priceUsd} ${regionLabel ? `${regionLabel} ` : ''}Funding Action Plan`.replace(/\s+/g, ' ')
-          : `Checkout fixed (no popups) — your ${regionLabel} Funding Blueprint link`.replace(/\s+/g, ' ');
+          : `Checkout fixed (no popups) — your ${regionLabel ? `${regionLabel} ` : ''}Funding Blueprint link`.replace(/\s+/g, ' ');
 
       seenCandidateEmails.add(email);
       candidates.push({
         email,
         name: sub.name || intent.name || 'Founder',
-        region: sub.region || 'North America',
-        industry: sub.industry || 'your business',
-        companyName: companyLabel || 'your company',
+        region: regionLabel || 'North America',
+        industry: formatIndustryPlain(sub.industry),
+        companyName: companyLabel,
         track: 'HISTORICAL_MOBILE_ABANDONER',
         priority: 70 + Math.min(attempts, 20),
         targetOffer: `${chosenProduct.name} ($${chosenProduct.priceUsd} one-time, exact historical intent)`,
@@ -583,9 +598,7 @@ export class CustomerUpgradeAgent {
         continue;
       }
 
-      const unsubUrl = c.subscriber?.unsubscribeToken
-        ? `${SITE_URL}/subscribe/unsubscribe?token=${encodeURIComponent(c.subscriber.unsubscribeToken)}`
-        : `${SITE_URL}/subscribe/unsubscribe`;
+      const unsubUrl = buildSafeUnsubscribeUrl(c.subscriber?.unsubscribeToken);
 
       if (ctx.mode === 'dry-run') {
         ctx.sameDayClaimedEmails.add(c.email);
@@ -614,7 +627,6 @@ export class CustomerUpgradeAgent {
         text: c.textBuilder(unsubUrl),
         tagType: 'customer-upgrade-agent',
         companyName: c.companyName,
-        preferProvider: ctx.brevoConfigured ? 'brevo' : 'resend',
       });
 
       if (sendRes.success && sendRes.providerMessageId) {

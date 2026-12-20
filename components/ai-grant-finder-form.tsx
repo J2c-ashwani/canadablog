@@ -268,8 +268,8 @@ export function AIGrantFinderForm() {
 
   const handleDirectRedirect = async () => {
     const cleanEmail = checkoutEmailRef.current.trim()
-    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
-      setEmailValidationError("Enter a valid email above, or clear it to use your PayPal email.")
+    if (!isValidCheckoutEmail(cleanEmail)) {
+      setEmailValidationError("Enter a valid delivery email before continuing to PayPal.")
       return
     }
     setEmailValidationError("")
@@ -394,9 +394,9 @@ export function AIGrantFinderForm() {
           setPaymentError(null)
           setEmailValidationError("")
           const currentEmail = checkoutEmailRef.current.trim()
-          if (currentEmail && !isValidCheckoutEmail(currentEmail)) {
-            setEmailValidationError("Enter a valid email above, or clear it to use your PayPal email.")
-            throw new Error("Enter a valid email above, or clear it to use your PayPal email.")
+          if (!isValidCheckoutEmail(currentEmail)) {
+            setEmailValidationError("Enter a valid delivery email before continuing to PayPal.")
+            throw new Error("Enter a valid delivery email before continuing to PayPal.")
           }
           const activeProductId = selectedProductIdRef.current
           let price = activeProductId === 'funding-bundle' ? 79 : activeProductId === 'funding-roadmap' ? 49 : 19;
@@ -416,7 +416,7 @@ export function AIGrantFinderForm() {
           const checkout = await createServerPayPalProductCheckout({
             productId: activeProductId,
             email: currentEmail,
-            guestCheckout: currentEmail.length === 0,
+            guestCheckout: false,
             returnPath: window.location.pathname,
             name: currentEmail ? currentEmail.split("@")[0] : 'Founder',
             profileData: {
@@ -734,11 +734,11 @@ export function AIGrantFinderForm() {
                         </div>
                         <div className="space-y-1">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                            Delivery Email &middot; Optional (or leave blank to use PayPal email)
+                            Delivery email &middot; Required
                           </label>
                           <Input
                             type="email"
-                            placeholder="Optional: you@business.com"
+                            placeholder="you@business.com"
                             value={checkoutEmail}
                             onChange={(e) => {
                               setCheckoutEmail(e.target.value)

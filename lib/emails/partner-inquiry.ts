@@ -1,3 +1,5 @@
+import { validateCustomerEmailContent } from "./mailer"
+
 type PartnerReceiptInput = {
   to: string
   name: string
@@ -262,6 +264,21 @@ export async function sendPartnerReceiptEmail(data: PartnerReceiptInput) {
     replyToEmail,
   })
 
+  const subject = `Application received: B2B lead partnership review for ${data.companyName}`
+  const text = `Hi ${firstName},\n\nWe received your partner application for ${data.companyName}. Our compliance team is currently reviewing your profile to verify active lead inventory for ${data.leadType}. We will respond with approval within 1-2 hours.\n\nBest regards,\nAshwani K\nFounder, FSI Digital`
+
+  const guard = validateCustomerEmailContent({
+    to: data.to,
+    subject,
+    html,
+    text,
+    tagType: "partner-receipt",
+  })
+  if (!guard.valid) {
+    console.error(`🛑 [EMAIL QUALITY GUARD] ${guard.reason}`)
+    return { success: false, skipped: true, error: guard.reason }
+  }
+
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -273,9 +290,9 @@ export async function sendPartnerReceiptEmail(data: PartnerReceiptInput) {
         from: fromEmail,
         to: [data.to],
         reply_to: replyToEmail,
-        subject: `Application received: B2B lead partnership review for ${data.companyName}`,
+        subject,
         html,
-        text: `Hi ${firstName},\n\nWe received your partner application for ${data.companyName}. Our compliance team is currently reviewing your profile to verify active lead inventory for ${data.leadType}. We will respond with approval within 1-2 hours.\n\nBest regards,\nAshwani K\nFounder, FSI Digital`,
+        text,
         tags: [{ name: "type", value: "partner-receipt" }],
       }),
     })
@@ -316,6 +333,20 @@ export async function sendPartnerApprovalEmailAndAlert(data: PartnerApprovalInpu
 
   const alertHtml = buildInternalAlertHtml(data)
 
+  const approvalSubject = `Approved: Purchase your starter business funding lead pilot`
+  const approvalText = `Hi ${firstName},\n\nGood news - your lead buyer profile for ${data.companyName} has been approved. You can purchase a starter lead pilot batch directly via PayPal here: https://www.fsidigital.ca/partners#pricing.\n\nBest regards,\nAshwani K\nFounder, FSI Digital`
+  const guard = validateCustomerEmailContent({
+    to: data.to,
+    subject: approvalSubject,
+    html: approvalHtml,
+    text: approvalText,
+    tagType: "partner-approved",
+  })
+  if (!guard.valid) {
+    console.error(`🛑 [EMAIL QUALITY GUARD] ${guard.reason}`)
+    return { success: false, skipped: true, error: guard.reason }
+  }
+
   try {
     // Send Approval welcome email to partner
     const welcomeResponse = await fetch("https://api.resend.com/emails", {
@@ -328,9 +359,9 @@ export async function sendPartnerApprovalEmailAndAlert(data: PartnerApprovalInpu
         from: fromEmail,
         to: [data.to],
         reply_to: replyToEmail,
-        subject: `Approved: Purchase your starter business funding lead pilot`,
+        subject: approvalSubject,
         html: approvalHtml,
-        text: `Hi ${firstName},\n\nGood news - your lead buyer profile for ${data.companyName} has been approved. You can purchase a starter lead pilot batch directly via PayPal here: https://www.fsidigital.ca/partners#pricing.\n\nBest regards,\nAshwani K\nFounder, FSI Digital`,
+        text: approvalText,
         tags: [{ name: "type", value: "partner-approved" }],
       }),
     })

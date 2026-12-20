@@ -90,16 +90,16 @@ export default function ToolkitPage() {
       <Header />
       
       {/* Hero / Sales Section */}
-      <section className="relative overflow-hidden pt-20 pb-16 sm:pb-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+      <section className="relative overflow-hidden pt-8 lg:pt-20 pb-16 sm:pb-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.12),transparent_50%)]"></div>
-        <div className="max-w-6xl mx-auto px-4 relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="max-w-6xl mx-auto px-4 relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-start">
           
           {/* Pitch */}
-          <div className="lg:col-span-7 space-y-6 text-left">
+          <div className="lg:col-span-7 space-y-3 lg:space-y-6 text-left">
             <div className="inline-flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
               <Sparkles className="w-3.5 h-3.5 animate-pulse" /> Excel Grant Budgets & Pre-Submission Checklists
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-none text-slate-100">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-none text-slate-100">
               Submit Stronger Funding Applications in Less Time.
             </h1>
             <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl font-medium">
@@ -107,7 +107,7 @@ export default function ToolkitPage() {
             </p>
 
             {/* Trust Badges */}
-            <div className="grid grid-cols-2 gap-4 border-y border-slate-800 py-4 max-w-lg">
+            <div className="hidden lg:grid grid-cols-2 gap-4 border-y border-slate-800 py-4 max-w-lg">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-450 shrink-0" />
                 <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider leading-tight">
@@ -125,7 +125,7 @@ export default function ToolkitPage() {
             </div>
 
             {/* Checklist of what's inside */}
-            <div className="space-y-3 pt-2">
+            <div className="hidden lg:block space-y-3 pt-2">
               {[
                 { title: 'Excel Grant Budget Builder', desc: 'Pre-formatted formulas for cost calculations, contractor splits, and overhead stacking.' },
                 { title: '12-Week Hiring & Training Planner', desc: 'Exact framework required by Youth Employment Programs and provincial training grants.' },

@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { captureEmailLead, appendQuarantinedLeadForReview } from "@/lib/google-sheets"
+import { captureEmailLead, appendQuarantinedLeadForReview, appendLeadToSheet, getCachedSheetValues } from "@/lib/google-sheets"
+import { alertChoice } from "@/lib/leads/grant-alert-choice"
+import { createUnsubscribeToken } from "@/lib/auth/subscriber-tokens"
 import { applyRateLimit } from "@/lib/rate-limit"
 import { validateEmail } from "@/lib/email-validator"
 import { evaluateLeadForBotSignatures } from "@/lib/leads/bot-detector"
@@ -118,6 +120,29 @@ export async function POST(request: NextRequest) {
         pagePath: pagePath || "/api/subscribe",
       });
       return NextResponse.json({ error: emailCheck.error || "Invalid email address" }, { status: 400 })
+    }
+
+    // Only the current, explicit email-only forms can add a marketing opt-in.
+    // Older lead magnets, waitlists and quiz submissions retain their original behavior.
+    if ("alertSurface" in body) {
+      const choice = alertChoice(body, new Date().toISOString())
+      if (!choice) return NextResponse.json({ error: "Confirm your email choice." }, { status: 400 })
+      const address = String(email).trim().toLowerCase()
+      const received = () => NextResponse.json({ requestReceived: true })
+      // Never re-enable opt-outs or create a second subscriber. Do not reveal list membership.
+      const addresses = await getCachedSheetValues("Leads!C2:C", 0)
+      if (addresses.some(row => row[0]?.trim().toLowerCase() === address)) return received()
+      const saved = await appendLeadToSheet({ ...choice, email:address, unsubscribeToken:createUnsubscribeToken() })
+      await recordLeadCaptureAudit({
+        endpoint: "/api/subscribe",
+        outcome: saved.success ? "persisted" : saved.queuedDurable ? "queued_durable" : "persist_failed",
+        classification: saved.success || saved.queuedDurable ? "human_candidate" : "system_error",
+        ruleId: "alerts_" + body.alertSurface, pagePath: choice.pagePath,
+      })
+      if (!saved.success && !saved.queuedDurable) {
+        return NextResponse.json({ error: "Could not save request" }, { status: 503 })
+      }
+      return received()
     }
 
     // Save subscriber with source and segmentation, never returning 200 on silent persistence failure

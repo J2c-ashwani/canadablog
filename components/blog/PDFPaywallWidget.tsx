@@ -170,8 +170,8 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
 
   const handleDirectRedirect = async () => {
     const cleanEmail = emailRef.current.trim()
-    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
-      setPaymentError("Enter a valid email above, or clear it to use your PayPal email.")
+    if (!isValidCheckoutEmail(cleanEmail)) {
+      setPaymentError("Enter a valid delivery email before continuing to PayPal.")
       return
     }
     setPaymentError(null)
@@ -287,8 +287,8 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
         createOrder: async () => {
           setPaymentError(null);
           const currentEmail = emailRef.current.trim();
-          if (currentEmail && !isValidCheckoutEmail(currentEmail)) {
-            throw new Error("Enter a valid email above, or clear it to use your PayPal email.");
+          if (!isValidCheckoutEmail(currentEmail)) {
+            throw new Error("Enter a valid delivery email before continuing to PayPal.");
           }
 
           if (currentEmail) {
@@ -306,7 +306,7 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
           const checkout = await createServerPayPalProductCheckout({
             productId: 'guide-companion-kit',
             email: currentEmail,
-            guestCheckout: currentEmail.length === 0,
+            guestCheckout: false,
             returnPath: window.location.pathname,
             name: 'Guide Reader',
             profileData: { province: 'ON', industry: 'other', revenue: '10-49', goal: 'execute' },
@@ -434,12 +434,12 @@ export function PDFPaywallWidget({ guideName, guideSlug }: PDFPaywallWidgetProps
                   )}
                   <div className="space-y-1">
                     <Label htmlFor="guide-email" className="text-[9px] font-bold text-slate-450 uppercase tracking-wider">
-                      Delivery Email &middot; Optional
+                      Delivery email &middot; Required
                     </Label>
                     <Input
                       id="guide-email"
                       type="email"
-                      placeholder="Optional (or use PayPal email)"
+                      placeholder="you@company.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="bg-white text-xs h-9"

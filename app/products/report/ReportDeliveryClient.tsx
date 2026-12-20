@@ -15,6 +15,7 @@ import { createServerPayPalProductOrder, finalizeServerPayPalProductOrder } from
 import {
   getPayPalProductSdk,
   isSyntheticGuestEmail,
+  isValidCheckoutEmail,
   loadPayPalProductSdkScript,
   resolveProductPayPalClientId,
   startRedirectPayPalCheckout,
@@ -33,6 +34,7 @@ function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number
   const [report, setReport] = useState<FundingMatchReport | null>(null);
   const [platformResult, setPlatformResult] = useState<FundingRecommendationResult | null>(null);
   const [purchaseInfo, setPurchaseInfo] = useState<any>(null);
+  const hasUpgradeEmail = isValidCheckoutEmail(purchaseInfo?.email || '');
   const [isDownloading, setIsDownloading] = useState(false);
   const [hasStrategyUnlocked, setHasStrategyUnlocked] = useState(false);
   const [strategyData, setStrategyData] = useState<any>(null);
@@ -228,7 +230,7 @@ function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number
   // Render PayPal buttons when SDK is ready
   useEffect(() => {
     const paypalSdk = getPayPalProductSdk();
-    if (!sdkReady || !paypalSdk || hasStrategyUnlocked || !report) return;
+    if (!sdkReady || !paypalSdk || hasStrategyUnlocked || !report || !hasUpgradeEmail) return;
 
     const container = document.getElementById("roadmap-paypal-button");
     if (container) container.innerHTML = "";
@@ -267,7 +269,7 @@ function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number
           return createServerPayPalProductOrder({
             productId: 'funding-roadmap',
             email: cleanEmail,
-            guestCheckout: !cleanEmail,
+            guestCheckout: false,
             name: purchaseInfo?.name || 'Customer',
             profileData: {
               province: platformResult?.profile?.province || report.profile.province,
@@ -324,7 +326,7 @@ function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number
       console.error("Failed to render PayPal buttons:", err);
       setPaymentError("Could not load embedded checkout. Use the direct PayPal & Card button below.");
     }
-  }, [sdkReady, hasStrategyUnlocked, report, purchaseInfo]);
+  }, [sdkReady, hasStrategyUnlocked, report, purchaseInfo, hasUpgradeEmail]);
   // --- Loading State ---
   if (loading) {
     return (
@@ -902,6 +904,11 @@ function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number
                 <p className="text-xs text-slate-500 leading-relaxed">
                   We tell you exactly what to do first, second, and third. Unlock the step-by-step application timelines, sequencing guidance, required check-sheets, and risk factors.
                 </p>
+                {!hasUpgradeEmail ? (
+                  <Link href="/products/action-plan" className="block text-sm font-bold text-indigo-700 underline">
+                    Enter your delivery email and check your upgrade price before paying
+                  </Link>
+                ) : <>
                 {purchaseInfo?.productId === 'funding-match-report' ? (
                   <div className="space-y-1">
                     <div className="text-xs font-bold text-indigo-600 uppercase tracking-wide">Subscriber Discount Applied</div>
@@ -924,6 +931,7 @@ function ReportContent({ trackedProgramsCount }: { trackedProgramsCount?: number
                 >
                   {redirectingUpgrade ? 'Opening PayPal & Card checkout...' : 'Or Pay Directly on PayPal (Mobile & Card Friendly) →'}
                 </button>
+                </>}
                 
                 <p className="text-[10px] text-slate-400">100% refund guarantee if your eligibility is not confirmed.</p>
               </div>

@@ -18,8 +18,12 @@ async function run() {
       removeItem: (key: string) => storage.delete(key),
     },
   });
-  const input = { productId: 'funding-match-report', email: 'test@example.com', name: 'Test', profileData: {} };
+  const input = { productId: 'funding-match-report', email: 'buyer+checkout@fixture-mail.ca', name: 'Test', profileData: {} };
   try {
+    globalThis.fetch = async () => { throw new Error('Invalid address reached the network'); };
+    for (const email of ['', 'invalid', 'guest-123@checkout.fsidigital.ca', 'user@example.com', 'a..b@domain.ca']) {
+      await assert.rejects(createServerPayPalProductCheckout({ ...input, email, guestCheckout: true }), /valid delivery email/);
+    }
     globalThis.fetch = async () => Response.json({
       orderId: 'TEST-ORDER', intentId: 'TEST-INTENT', approveUrl: 'https://www.paypal.com/checkoutnow?token=TEST-ORDER',
     });

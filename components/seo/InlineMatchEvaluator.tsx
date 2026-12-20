@@ -154,8 +154,8 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
 
   const handleDirectRedirect = async () => {
     const cleanEmail = emailRef.current.trim()
-    if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
-      setPaymentError("Enter a valid email above, or clear it to use your PayPal email.")
+    if (!isValidCheckoutEmail(cleanEmail)) {
+      setPaymentError("Enter a valid delivery email before continuing to PayPal.")
       return
     }
     setPaymentError(null)
@@ -196,8 +196,8 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
         createOrder: async () => {
           setPaymentError(null)
           const cleanEmail = emailRef.current.trim()
-          if (cleanEmail && !isValidCheckoutEmail(cleanEmail)) {
-            throw new Error("Enter a valid email above, or clear it to use your PayPal email.")
+          if (!isValidCheckoutEmail(cleanEmail)) {
+            throw new Error("Enter a valid delivery email before continuing to PayPal.")
           }
           const comp = companyNameRef.current.trim()
 
@@ -216,7 +216,7 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
           const checkout = await createServerPayPalProductCheckout({
             productId: 'funding-match-report',
             email: cleanEmail,
-            guestCheckout: cleanEmail.length === 0,
+            guestCheckout: false,
             returnPath: window.location.pathname,
             name: comp ? `${comp} Founder` : 'Member',
             profileData: { province: region, industry, revenue: companySize, goal: (program as any).fundingPurpose || 'research' },
@@ -506,7 +506,7 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
                 <form onSubmit={handleSaveLeadDraft} className="space-y-2.5 border border-slate-100 rounded-xl p-3 bg-slate-50/70">
                   <div className="flex gap-2 items-start text-[10px] text-slate-500 font-semibold">
                     <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400 mt-0.5" />
-                    <span>Optional: enter company &amp; email to save your search copy (or pay directly below using your PayPal email).</span>
+                    <span>Enter your delivery email to check out. Adding your company and saving your search is optional.</span>
                   </div>
 
                   {error && (
@@ -525,7 +525,7 @@ export function InlineMatchEvaluator({ program, onUnlock }: InlineMatchEvaluator
                     />
                     <input
                       type="email"
-                      placeholder="Email Copy (Optional)"
+                      placeholder="Delivery email (required for checkout)"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full h-9 px-3 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold"

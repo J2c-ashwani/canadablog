@@ -47,42 +47,54 @@ async function runQATestSuite() {
     },
   };
 
-  // ── TEST 1: Touch 1 Receipt Compilation ──
-  console.log('▶ [QA 1/5] Testing Touch 1: "The Funding Leak Receipt"...');
+  // ── TEST 1: Touch 1 Funding Profile Summary Compilation ──
+  console.log('▶ [QA 1/6] Testing Touch 1: "Funding Profile Summary"...');
   const t1Html = renderFundingLeakReceiptHtml(mockData);
   const t1Text = renderFundingLeakReceiptText(mockData);
-  assert(t1Html.includes('THE FUNDING LEAK RECEIPT'), 'Touch 1 HTML missing receipt header');
-  assert(t1Html.includes('senior grant advisory team'), 'Touch 1 HTML missing senior advisory phrasing');
+  assert(t1Html.includes('FSI Digital · Funding Profile Summary'), 'Touch 1 HTML missing summary header');
+  assert(t1Html.includes('Ref: FLR-TEST01'), 'Touch 1 HTML missing reference ID');
+  assert(t1Html.includes('ashwani@fsidigital.ca'), 'Touch 1 HTML missing direct support contact');
+  assert(t1Html.includes('100 King Street West'), 'Touch 1 HTML missing canonical CASL address');
   assert(t1Html.includes('Complete Funding Blueprint'), 'Touch 1 HTML missing dynamic product');
   assert(t1Html.includes('$79'), 'Touch 1 HTML missing dynamic price');
+  assert(!t1Html.includes('THE FUNDING LEAK RECEIPT'), 'Touch 1 HTML leaks removed receipt title');
+  assert(!t1Html.includes('Not established'), 'Touch 1 HTML leaks forbidden "Not established"');
+  assert(!t1Html.includes('UNKNOWN'), 'Touch 1 HTML leaks forbidden "UNKNOWN"');
+  assert(!t1Html.includes('personally audited'), 'Touch 1 HTML leaks fabricated personal audit claim');
   assert(!t1Html.toLowerCase().includes('algorithm'), 'Touch 1 HTML contains forbidden word "algorithm"');
   assert(!t1Html.toLowerCase().includes('engine flashed'), 'Touch 1 HTML contains forbidden phrase "engine flashed"');
-  console.log('  ✅ Touch 1 (Receipt) passed: Visual artifact compiled, advisory copy verified.');
+  console.log('  ✅ Touch 1 (Funding Profile Summary) passed.');
 
-  // ── TEST 2: Touch 2 Allocation Notice Compilation ──
-  console.log('▶ [QA 2/5] Testing Touch 2: "Pre-Fiscal Intake Allocation Notice"...');
+  // ── TEST 2: Touch 2 Program Stacking Brief Compilation ──
+  console.log('▶ [QA 2/6] Testing Touch 2: "Program Stacking Brief"...');
   const t2Html = renderIntakeAllocationNoticeHtml(mockData);
   const t2Text = renderIntakeAllocationNoticeText(mockData);
-  assert(t2Html.includes('GOVERNMENT CAPITAL ALLOCATION DESK'), 'Touch 2 HTML missing header');
-  assert(t2Html.includes('PRE-FISCAL INTAKE ALLOCATION NOTICE'), 'Touch 2 HTML missing notice title');
-  assert(t2Html.includes('TEMPORARY CUSTODY HOLD'), 'Touch 2 HTML missing custody hold badge');
-  assert(t2Html.includes('ALLOC-FLR-TEST01'), 'Touch 2 HTML missing docket reference');
-  assert(t2Html.includes('senior grant advisory team'), 'Touch 2 HTML missing senior advisory phrasing');
+  assert(t2Html.includes('FSI Digital · Program Stacking Brief'), 'Touch 2 HTML missing header');
+  assert(t2Html.includes('Ref: FLR-TEST01'), 'Touch 2 HTML missing reference ID');
+  assert(t2Html.includes('Complete Funding Blueprint'), 'Touch 2 HTML missing dynamic product');
+  assert(t2Html.includes('$79'), 'Touch 2 HTML missing dynamic price');
+  assert(t2Html.includes('100 King Street West'), 'Touch 2 HTML missing canonical CASL address');
+  assert(!t2Html.includes('GOVERNMENT CAPITAL ALLOCATION DESK'), 'Touch 2 HTML leaks removed fake agency header');
+  assert(!t2Html.includes('TEMPORARY CUSTODY HOLD'), 'Touch 2 HTML leaks removed fake custody hold');
+  assert(!t2Html.includes('personally audited'), 'Touch 2 HTML leaks fabricated personal audit claim');
   assert(!t2Html.toLowerCase().includes('algorithm'), 'Touch 2 HTML contains forbidden word "algorithm"');
   assert(!t2Html.toLowerCase().includes('ai system'), 'Touch 2 HTML contains forbidden phrase "ai system"');
-  console.log('  ✅ Touch 2 (Allocation Notice) passed: Courier slip artifact compiled, custody hold verified.');
+  console.log('  ✅ Touch 2 (Program Stacking Brief) passed.');
 
-  // ── TEST 3: Touch 3 Advisory Closeout Memo Compilation ──
-  console.log('▶ [QA 3/5] Testing Touch 3: "The Senior Advisory Closeout Memo"...');
+  // ── TEST 3: Touch 3 Founder Follow-Up Compilation ──
+  console.log('▶ [QA 3/6] Testing Touch 3: "Founder Follow-Up"...');
   const t3Html = renderAdvisoryCloseoutMemoHtml(mockData);
   const t3Text = renderAdvisoryCloseoutMemoText(mockData);
-  assert(t3Html.includes('MEMORANDUM · INTAKE CLOSEOUT ADVISORY'), 'Touch 3 HTML missing header');
-  assert(t3Html.includes('AUD-FLR-TEST01'), 'Touch 3 HTML missing file reference');
-  assert(t3Html.includes('senior grant advisory team'), 'Touch 3 HTML missing senior advisory phrasing');
+  assert(t3Html.includes('FSI Digital · Founder Follow-Up'), 'Touch 3 HTML missing header');
+  assert(t3Html.includes('Ref: FLR-TEST01'), 'Touch 3 HTML missing reference ID');
+  assert(t3Html.includes('ashwani@fsidigital.ca'), 'Touch 3 HTML missing direct support contact');
   assert(t3Html.includes('Ashwani K'), 'Touch 3 HTML missing founder signoff');
+  assert(t3Html.includes('100 King Street West'), 'Touch 3 HTML missing canonical CASL address');
+  assert(!t3Html.includes('MEMORANDUM · INTAKE CLOSEOUT ADVISORY'), 'Touch 3 HTML leaks removed memo header');
+  assert(!t3Html.includes('senior grant advisory team'), 'Touch 3 HTML leaks removed advisory team claim');
   assert(!t3Html.toLowerCase().includes('algorithm'), 'Touch 3 HTML contains forbidden word "algorithm"');
   assert(!t3Html.toLowerCase().includes('automated engine'), 'Touch 3 HTML contains forbidden phrase "automated engine"');
-  console.log('  ✅ Touch 3 (Closeout Memo) passed: Executive memo compiled, respectful finality verified.');
+  console.log('  ✅ Touch 3 (Founder Follow-Up) passed.');
 
   // ── TEST 4: Domain & Reply-To Routing Verification ──
   console.log('▶ [QA 4/5] Verifying Subdomain Routing & Sender Identity...');
@@ -132,6 +144,10 @@ async function runQATestSuite() {
     assert(!lower.includes('not_provided'), `${out.name} leaks forbidden string "not_provided"`);
     assert(!lower.includes('not-provided'), `${out.name} leaks forbidden string "not-provided"`);
     assert(!lower.includes('>n/a<'), `${out.name} leaks forbidden placeholder ">N/A<"`);
+    assert(!/\bYour Company\b/.test(out.content), `${out.name} leaks forbidden placeholder "Your Company"`);
+    assert(!/\bYour Enterprise\b/.test(out.content), `${out.name} leaks forbidden placeholder "Your Enterprise"`);
+    assert(!/\bYour Business\b/.test(out.content), `${out.name} leaks forbidden placeholder "Your Business"`);
+    assert(!/>\s*your (?:company|enterprise|business)\s*</i.test(out.content), `${out.name} leaks placeholder cell value`);
   }
   console.log('  ✅ Zero Placeholder Leakage verified: "Not provided", "N/A", and similar placeholders are completely purged.');
 

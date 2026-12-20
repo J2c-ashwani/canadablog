@@ -21,6 +21,8 @@ export function isTestOrInternalContact(contact: CommercialContact) {
     || identity.includes('audit test')
     || identity.includes('alert-nurture-test')
     || identity.includes('sukashwanikumar')
+    || identity.includes('jhasalcreativepeople@gmail.com')
+    || identity.includes('jhasalcreativepeople')
     || identity.includes('ashwani kumar')
     || identity.includes('sona2015harsh@gmail.com')
     || identity.includes('sona2015harsh')
@@ -44,6 +46,13 @@ export function hasRecentCommercialProviderAcceptance(
     [activity.calcRecoveryEmail2AcceptedAt, activity.calcRecoveryEmail2ProviderMessageId],
     [activity.calcRecoveryEmail3AcceptedAt, activity.calcRecoveryEmail3ProviderMessageId],
     [activity.revenueSprintAcceptedAt, activity.revenueSprintProviderMessageId],
+    [activity.engagedResultFollowupAt, activity.engagedResultFollowupProviderMessageId],
+    [activity.hunterOutreachSentAt, activity.hunterOutreachProviderMessageId || activity.hunterActionId],
+    [activity.fundingWatchInviteSentAt, activity.fundingWatchProviderMessageId],
+    [activity.upgradeOutreachSentAt, activity.upgradeOutreachProviderMessageId],
+    [activity.touch1SentAt, activity.touch1ProviderId],
+    [activity.touch2SentAt, activity.touch2ProviderId],
+    [activity.touch3SentAt, activity.touch3ProviderId],
   ];
   const cutoff = Date.now() - withinHours * 60 * 60 * 1000;
   return pairs.some(([acceptedAt, providerMessageId]) => {
@@ -51,4 +60,36 @@ export function hasRecentCommercialProviderAcceptance(
     const timestamp = new Date(String(acceptedAt)).getTime();
     return Number.isFinite(timestamp) && timestamp >= cutoff;
   });
+}
+
+/** Returns the newest recorded outreach timestamp (in epoch ms) across commercial sequences. */
+export function getLatestCommercialTouchMs(contact: CommercialContact): number {
+  const activity = parseCommercialActivity(contact.leadActivity);
+  const candidates = [
+    activity.lastContactedAt,
+    activity.engagedResultFollowupAt,
+    ...(Array.isArray(activity.engagedResultFollowupHistory) ? activity.engagedResultFollowupHistory : []),
+    activity.hunterOutreachSentAt,
+    activity.fundingWatchInviteSentAt,
+    activity.upgradeOutreachSentAt,
+    activity.lastNewsletterAcceptedAt,
+    activity.b2bOutreachAcceptedAt,
+    activity.revenueSprintAcceptedAt,
+    activity.touch1SentAt,
+    activity.touch2SentAt,
+    activity.touch3SentAt,
+    activity.cartRecoveryEmail1AcceptedAt,
+    activity.cartRecoveryEmail2AcceptedAt,
+    activity.cartRecoveryEmail3AcceptedAt,
+    activity.calcRecoveryEmail1AcceptedAt,
+    activity.calcRecoveryEmail2AcceptedAt,
+    activity.calcRecoveryEmail3AcceptedAt,
+  ];
+  let maxMs = 0;
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const ms = new Date(String(raw)).getTime();
+    if (Number.isFinite(ms) && ms > maxMs) maxMs = ms;
+  }
+  return maxMs;
 }

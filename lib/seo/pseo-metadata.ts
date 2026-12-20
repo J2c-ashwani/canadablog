@@ -12,11 +12,24 @@ const CANADIAN_REGION_SLUGS = new Set(['on', 'bc', 'ab', 'qc', 'mb', 'sk', 'ns',
 const FUTURE_DATE_CUTOFF_MS = Date.parse('2026-12-07T23:59:59Z');
 
 /** Describe the research offered; never manufacture award amounts or open intake counts. */
+// Two existing URLs only. Ottawa stays unchanged as a directional comparison.
+const searchCopyPilot = new Map([
+    ['/grants/mb/winnipeg/women-entrepreneurs', {
+        title: 'Grants and Loans for Women Entrepreneurs in Winnipeg',
+        description: 'Starting or growing a business in Winnipeg? Compare Manitoba funding options, see what you must repay and check which project costs may qualify.',
+    }],
+    ['/grants/qc/montreal/women-entrepreneurs', {
+        title: 'Business Grants for Women in Montreal: Eligibility and Loans',
+        description: 'Compare funding for women entrepreneurs in Montreal. Check Quebec and federal eligibility, distinguish grants from loans and plan your next application.',
+    }],
+]);
+
 export function generatePseoMetadata(page: PseoPage): Metadata {
     const path = `/grants/${page.provinceSlug}/${page.citySlug}/${page.industrySlug}`;
     const phase1Guide = getPhase1DeepGuide(path);
     const guide = getLocalIndexingGuide(path);
-    const title = guide?.editorialTitle ?? `${page.industryName} Grants in ${page.cityName}, ${page.provinceName} (2026)`;
+    const pilot = searchCopyPilot.get(path);
+    const title = pilot?.title ?? guide?.editorialTitle ?? `${page.industryName} Grants in ${page.cityName}, ${page.provinceName} (2026)`;
     const isCanada = CANADIAN_REGION_SLUGS.has(page.provinceSlug.toLowerCase());
     const stateDetail = isCanada ? undefined : getStateDetailBySlugOrAbbreviation(page.provinceSlug);
     const evidence = getPseoProgramEvidence(page, getAllPrograms());
@@ -37,7 +50,7 @@ export function generatePseoMetadata(page: PseoPage): Metadata {
                 ? `${page.cityName}, ${page.provinceName} ${page.industryName.toLowerCase()} funding: review ${leadProg} and ${agencyLabel} rules before applying.`
                 : `${page.cityName}, ${page.provinceName} ${page.industryName.toLowerCase()} funding via ${agencyLabel}. Compare grants, credits, and loan rules.`;
 
-    const safeRawDescription = rawDescription.replace(/\$\S*/g, 'funding');
+    const safeRawDescription = pilot?.description ?? rawDescription.replace(/\$\S*/g, 'funding');
     const description = safeRawDescription.length <= 158
         ? safeRawDescription
         : `${safeRawDescription.slice(0, 155).replace(/\s+\S*$/, '')}.`;

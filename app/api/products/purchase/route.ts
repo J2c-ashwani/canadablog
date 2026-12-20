@@ -562,7 +562,7 @@ export async function POST(request: NextRequest) {
         pagePath: resolvedAttribution.landingPage || '',
         referrer: resolvedAttribution.referrer || 'direct',
         productId,
-        revenue: product.priceUsd.toFixed(2),
+        revenue: Math.max(0, netProductPrice).toFixed(2),
         journeyId,
         funnelId,
         heuristicMetadata,

@@ -1,5 +1,5 @@
 import { appendCallLogToSheet, updateLeadInSheet } from '@/lib/google-sheets';
-import { sendEmail, getFirstName } from '@/lib/emails/mailer';
+import { sendEmail, getFirstName, stripPlaceholderText, escapeHtml, buildSafeCheckoutUrl } from '@/lib/emails/mailer';
 import { CommercialActionTracker, generateActionId } from '@/lib/ceo-agent/ledger/action-tracker';
 import { SubscriberRepository } from '@/lib/leads/SubscriberRepository';
 import { normalizeToE164 } from '@/lib/phone-validator';
@@ -144,7 +144,8 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
   const email = (payload.customerEmail || '').trim().toLowerCase();
   const phone = (payload.customerPhone || '').trim();
   const name = payload.customerName?.trim() || 'Founder';
-  const company = payload.companyName?.trim() || 'Your Business';
+  const company = stripPlaceholderText(payload.companyName);
+  const companyDisplay = company || 'your business';
   const callId = payload.callId || `CALL-${Date.now()}`;
   const provider = (payload.provider || 'voice').toLowerCase();
   const disposition = (payload.disposition || 'COMPLETED').toUpperCase();
@@ -246,10 +247,15 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
         };
       }
 
-      const glue = product.path.includes('?') ? '&' : '?';
-      const checkoutUrl = `${baseUrl}${product.path}${glue}email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}&utm_source=ai_calling_agent&utm_medium=phone_close&utm_campaign=${encodeURIComponent(callId)}`;
+      const checkoutUrl = buildSafeCheckoutUrl(product.path, email, {
+        utm_source: 'ai_calling_agent',
+        utm_medium: 'phone_close',
+        utm_campaign: callId,
+      });
 
-      const subject = `Your Requested Checkout Link: ${product.name} — ${company}`;
+      const subject = company
+        ? `Your Requested Checkout Link: ${product.name} — ${company}`
+        : `Your Requested Checkout Link: ${product.name}`;
 
       const emailHtml = `
         <div style="background-color:#0f172a;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
@@ -270,7 +276,7 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
               </p>
               
               <p style="font-size:15px;color:#334155;line-height:1.6;">
-                Thank you for speaking with our funding specialist regarding the non-dilutive capital options for <strong>${company}</strong>.
+                Thank you for speaking with our funding specialist regarding the non-dilutive capital options${company ? ` for <strong>${escapeHtml(company)}</strong>` : ' for your business'}.
               </p>
 
               <div style="background-color:#f8fafc;border-left:4px solid #059669;padding:16px;border-radius:0 8px 8px 0;margin:20px 0;">
@@ -287,7 +293,7 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
               </p>
 
               <div style="text-align:center;margin:32px 0;">
-                <a href="${checkoutUrl}" target="_blank" rel="noopener noreferrer"
+                <a href="${escapeHtml(checkoutUrl)}" target="_blank" rel="noopener noreferrer"
                    style="background:linear-gradient(135deg,#059669 0%,#047857 100%);color:#ffffff;padding:16px 36px;text-decoration:none;border-radius:10px;font-weight:800;display:inline-block;font-size:16px;box-shadow:0 4px 14px rgba(5,150,105,0.4);">
                   Complete Payment &amp; Unlock Package ($${product.priceUSD}) &rarr;
                 </a>
@@ -320,7 +326,7 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
         </div>
       `;
 
-      const emailText = `Hi ${firstName},\n\nThank you for speaking with our funding specialist regarding ${company}.\n\nDiscussion summary: ${payload.summary || 'We reviewed your project criteria and mapped out applicable government funding streams.'}\n\nHere is your requested checkout link for the ${product.name} ($${product.priceUSD} USD):\n${checkoutUrl}\n\nBest regards,\nAshwani K.\nFounder, FSI Digital`;
+      const emailText = `Hi ${firstName},\n\nThank you for speaking with our funding specialist regarding ${companyDisplay}.\n\nDiscussion summary: ${payload.summary || 'We reviewed your project criteria and mapped out applicable government funding streams.'}\n\nHere is your requested checkout link for the ${product.name} ($${product.priceUSD} USD):\n${checkoutUrl}\n\nBest regards,\nAshwani K.\nFounder, FSI Digital`;
 
       const emailRes = await sendEmail({
         to: email,
@@ -368,7 +374,9 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
 
     // ── 3B. Customer is INTERESTED_IN_INFO: Send Informational Overview (NO Payment Push) ──
     else if (email && disposition === 'INTERESTED_IN_INFO') {
-      const subject = `Funding Strategy Overview & Information — ${company}`;
+      const subject = company
+        ? `Funding Strategy Overview & Information — ${company}`
+        : `Funding Strategy Overview & Information`;
 
       const emailHtml = `
         <div style="background-color:#0f172a;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
@@ -389,7 +397,7 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
               </p>
               
               <p style="font-size:15px;color:#334155;line-height:1.6;">
-                It was great speaking with you today regarding funding options for <strong>${company}</strong>.
+                It was great speaking with you today regarding funding options${company ? ` for <strong>${escapeHtml(company)}</strong>` : ' for your business'}.
               </p>
 
               <div style="background-color:#f8fafc;border-left:4px solid #64748b;padding:16px;border-radius:0 8px 8px 0;margin:20px 0;">
@@ -425,7 +433,7 @@ export async function handleCallConclusion(payload: CallConclusionPayload): Prom
         </div>
       `;
 
-      const emailText = `Hi ${firstName},\n\nIt was great speaking with you today regarding funding options for ${company}.\n\nWhat we reviewed: ${payload.summary || 'Your project aligns with Canadian non-dilutive funding programs.'}\n\nWhen you are ready to explore next steps, feel free to reply to this email or visit www.fsidigital.ca.\n\nBest regards,\nAshwani K.\nFounder, FSI Digital`;
+      const emailText = `Hi ${firstName},\n\nIt was great speaking with you today regarding funding options${company ? ` for ${company}` : ''}.\n\nWhat we reviewed: ${payload.summary || 'Your project aligns with Canadian non-dilutive funding programs.'}\n\nWhen you are ready to explore next steps, feel free to reply to this email or visit www.fsidigital.ca.\n\nBest regards,\nAshwani K.\nFounder, FSI Digital`;
 
       const emailRes = await sendEmail({
         to: email,

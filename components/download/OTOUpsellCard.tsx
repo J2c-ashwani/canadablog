@@ -69,8 +69,8 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
 
   const handleDirectRedirect = async () => {
     const targetEmail = (checkoutEmailRef.current || '').trim()
-    if (targetEmail && !isValidCheckoutEmail(targetEmail)) {
-      setPaymentError("Enter a valid email above, or clear it to use your PayPal email.")
+    if (!isValidCheckoutEmail(targetEmail)) {
+      setPaymentError("Enter a valid delivery email before continuing to PayPal.")
       return
     }
     setPaymentError(null)
@@ -114,8 +114,8 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
         createOrder: async () => {
           setPaymentError(null)
           const targetEmail = (checkoutEmailRef.current || '').trim()
-          if (targetEmail && !isValidCheckoutEmail(targetEmail)) {
-            throw new Error("Enter a valid email above, or clear it to use your PayPal email.")
+          if (!isValidCheckoutEmail(targetEmail)) {
+            throw new Error("Enter a valid delivery email before continuing to PayPal.")
           }
 
           if (targetEmail) {
@@ -133,7 +133,7 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
           const checkout = await createServerPayPalProductCheckout({
             productId: 'funding-toolkit',
             email: targetEmail,
-            guestCheckout: targetEmail.length === 0,
+            guestCheckout: false,
             returnPath: window.location.pathname,
             name: targetEmail ? targetEmail.split('@')[0] : 'Founder',
             profileData: { province: 'ON', industry: 'other', revenue: 'startup', goal: 'research' },
@@ -263,19 +263,19 @@ export function OTOUpsellCard({ guideName }: OTOUpsellCardProps) {
 
                 <div className="space-y-3 mb-3">
                   <Label htmlFor="checkout-email" className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                    Delivery Email &middot; Optional
+                    Delivery email &middot; Required
                   </Label>
                   <Input
                     id="checkout-email"
                     type="email"
-                    placeholder="Optional (or use PayPal email)"
+                    placeholder="you@company.com"
                     value={checkoutEmail}
                     onChange={(e) => setCheckoutEmail(e.target.value)}
                     className="bg-white text-xs h-9"
                   />
                   {checkoutEmail.trim().length > 0 && !isEmailValid && (
                     <p className="text-[10px] text-amber-600 font-semibold">
-                      Enter a valid email format, or clear to use your PayPal email.
+                      Enter a valid delivery email before continuing to PayPal.
                     </p>
                   )}
                 </div>

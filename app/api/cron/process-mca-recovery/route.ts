@@ -65,7 +65,8 @@ export async function GET(request: NextRequest) {
           to: sub.email,
           name: sub.name,
           companyName: sub.companyName,
-          province: sub.region
+          province: sub.region,
+          unsubscribeToken: sub.unsubscribeToken || '',
         })
         if (res.success) {
           activity.mcaRecover2SentAt = new Date().toISOString()
@@ -80,7 +81,8 @@ export async function GET(request: NextRequest) {
           to: sub.email,
           name: sub.name,
           companyName: sub.companyName,
-          province: sub.region
+          province: sub.region,
+          unsubscribeToken: sub.unsubscribeToken || '',
         })
         if (res.success) {
           activity.mcaRecover3SentAt = new Date().toISOString()

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/payments/stripe';
 import { buildServerCheckout } from '@/lib/products/checkout';
+import { PromoCheckoutError } from '@/lib/products/sunday-promo';
 import { actionContextFromAttribution, parseTrackedGrowthToken, recordGrowthActionEvent } from '@/lib/growth-os/action-attribution';
 
 export async function POST(request: NextRequest) {
@@ -130,6 +131,16 @@ export async function POST(request: NextRequest) {
       checkoutUrl: session.url,
     });
   } catch (error: any) {
+    if (error instanceof PromoCheckoutError) {
+      return NextResponse.json(
+        {
+          error: error.message,
+          promoExpired: error.promoExpired,
+          regularPriceUsd: error.regularPriceUsd,
+        },
+        { status: error.status }
+      );
+    }
     console.error('❌ Error creating Stripe checkout session:', error);
     return NextResponse.json(
       { error: error.message || 'Unable to create Stripe checkout session' },

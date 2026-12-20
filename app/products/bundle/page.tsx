@@ -55,16 +55,16 @@ export default function BundlePage() {
       <Header />
       
       {/* Hero / Sales Section */}
-      <section className="relative overflow-hidden pt-20 pb-16 sm:pb-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+      <section className="relative overflow-hidden pt-8 lg:pt-20 pb-16 sm:pb-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(79,70,229,0.15),transparent_50%)]"></div>
-        <div className="max-w-6xl mx-auto px-4 relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="max-w-6xl mx-auto px-4 relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-start">
           
           {/* Pitch */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="inline-flex items-center gap-1.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
+          <div className="lg:col-span-7 space-y-3 lg:space-y-6 text-left">
+            <div className="hidden lg:inline-flex items-center gap-1.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
               <Sparkles className="w-3.5 h-3.5 animate-pulse" /> Complete All-in-One Executive Package
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-none text-slate-100">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-none text-slate-100">
               Complete Funding Blueprint ($79)
             </h1>
             <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl font-medium">
@@ -72,7 +72,7 @@ export default function BundlePage() {
             </p>
 
             {/* Trust Badges */}
-            <div className="grid grid-cols-2 gap-4 border-y border-slate-800 py-4 max-w-lg">
+            <div className="hidden lg:grid grid-cols-2 gap-4 border-y border-slate-800 py-4 max-w-lg">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-indigo-400 shrink-0" />
                 <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider leading-tight">
@@ -90,7 +90,7 @@ export default function BundlePage() {
             </div>
 
             {/* Feature Bullet Points */}
-            <div className="space-y-3 pt-2">
+            <div className="hidden lg:block space-y-3 pt-2">
               {[
                 'Everything in the $19 Funding Match Report',
                 'Everything in the $49 Strategy & Action Plan',
@@ -110,12 +110,12 @@ export default function BundlePage() {
 
           {/* Checkout Widget Card */}
           <div className="lg:col-span-5">
-            <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative">
-              <div className="absolute -top-3.5 right-6 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full shadow-lg">
+            <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-0 lg:p-6 shadow-2xl backdrop-blur-xl relative">
+              <div className="hidden lg:block absolute -top-3.5 right-6 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full shadow-lg">
                 ★ Best Value Package ($79)
               </div>
 
-              <div className="mb-6 border-b border-slate-800 pb-4 text-left">
+              <div className="hidden lg:block mb-6 border-b border-slate-800 pb-4 text-left">
                 <div className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1">Instant Digital Unlock</div>
                 <div className="text-2xl font-black text-slate-100">Complete Funding Blueprint</div>
                 <div className="flex items-baseline gap-2 mt-2">

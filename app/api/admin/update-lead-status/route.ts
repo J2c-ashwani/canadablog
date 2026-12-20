@@ -86,7 +86,8 @@ export async function POST(request: NextRequest) {
           const emailRes = await sendPostCallSummaryEmail({
             to: email,
             name: subscriber.name || 'Founder',
-            companyName: subscriber.companyName || 'Your Company'
+            companyName: subscriber.companyName || '',
+            unsubscribeToken: subscriber.unsubscribeToken || '',
           });
           console.log(`[Update Lead Status] Post-call email sent to ${email}. Skipped: ${emailRes.skipped}`);
         }

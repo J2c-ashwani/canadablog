@@ -555,7 +555,7 @@ export default function PortfolioClient() {
           return createServerPayPalProductOrder({
             productId: 'portfolio-assessment',
             email: String(profile.email || '').trim(),
-            guestCheckout: !String(profile.email || '').trim(),
+            guestCheckout: false,
             returnPath: window.location.pathname,
             name: profile.name || 'Customer',
             profileData: {

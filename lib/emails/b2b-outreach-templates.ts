@@ -1,4 +1,4 @@
-import { escapeHtml, getFirstName, cleanRegionName, cleanIndustryName } from './mailer';
+import { escapeHtml, getFirstName, formatRegionPlain, formatIndustryPlain, buildSafeUnsubscribeUrl } from './mailer';
 
 export type B2BOutreachStage = 'b2b_day1' | 'b2b_day4' | 'b2b_day7';
 
@@ -18,8 +18,9 @@ function wrapB2BEmailTemplate(contentHtml: string, firstName: string, unsubscrib
           Best regards,<br/><strong>Ashwani Kumar</strong><br/>
           <span style="color:#64748b;font-size:12px;">Founder, FSI Digital</span>
           <div style="margin-top:24px;padding-top:16px;border-top:1px dashed #e2e8f0;font-size:11px;color:#94a3b8;text-align:center;">
+            FSI Digital · 100 King Street West, Suite 5600, Toronto, ON M5X 1C9, Canada<br/>
             You receive this because you opted in for funding information from FSI Digital.<br/>
-            <a href="${unsubscribeUrl}" style="color:#64748b;text-decoration:underline;margin-top:8px;display:inline-block;">Unsubscribe</a>
+            <a href="${escapeHtml(unsubscribeUrl)}" style="color:#64748b;text-decoration:underline;margin-top:8px;display:inline-block;">Unsubscribe</a>
           </div>
         </div>
       </div>
@@ -39,11 +40,9 @@ export function getB2BEmailContent(
   unsubscribeToken = ''
 ) {
   const safeName = getFirstName(firstName);
-  const unsubscribeUrl = unsubscribeToken
-    ? `https://www.fsidigital.ca/subscribe/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
-    : 'https://www.fsidigital.ca/subscribe/unsubscribe';
-  const region = cleanRegionName(state);
-  const industryLabel = cleanIndustryName(industry);
+  const unsubscribeUrl = buildSafeUnsubscribeUrl(unsubscribeToken);
+  const region = formatRegionPlain(state);
+  const industryLabel = formatIndustryPlain(industry);
   const context = telemetrySignal === 'calculator'
     ? `You recently used the FSI Digital funding calculator for ${region}.`
     : telemetrySignal === 'pdf'

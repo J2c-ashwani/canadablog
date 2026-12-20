@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       to: subscriber.email,
       name: subscriber.name || "Founder",
       loginToken: subscriber.loginToken || "",
-      companyName: subscriber.companyName || "Your Company",
+      companyName: subscriber.companyName || "",
       readinessScore: readiness.score,
       estimatedFunding: stackingRange.formatted
     }).catch((err) => {
